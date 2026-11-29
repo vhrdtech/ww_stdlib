@@ -2,197 +2,141 @@
 level: advanced
 ---
 
-# ww_dfu: A/B scenarios
+# Updates into two slots
 
-The four [`ww_dfu`](ww_dfu.md) scenarios for a flash that holds two images: the update goes into the inactive slot
-while the app keeps running, and an image that doesn't confirm itself is reverted at the next reset. **2C** (*Swap*)
-when the bootloader copies the new image into place, **2R** (*Flip*) when the hardware or boot ROM remaps the boot
-address. [Picking yours](ww_dfu.md#picking-yours) says which one fits; each section below is complete on its own.
+This chapter follows an update on a device whose flash holds two images. The running application receives the plan and
+writes the new image into the other slot, so the device keeps working during the whole download. An image that does not
+confirm itself is reverted at the next reset. [Firmware update](ww_dfu.md) introduces the traits and the codes that
+this chapter uses.
+
+## How the device switches images
+
+The two layouts differ in what makes the new image the running one:
+
+|                        | `2C`, *Swap*                                     | `2R`, *Flip*                                          |
+|------------------------|--------------------------------------------------|-------------------------------------------------------|
+| What switches          | the bootloader swaps the contents of the slots   | the hardware or boot ROM maps the other bank          |
+| The image runs from    | always the same address                          | the same address, whichever bank is mapped there      |
+| Cost of the switch     | copying one slot, page by page                   | a reboot, the same for a first boot and for a revert  |
+| A power cut during it  | the bootloader continues from its swap state     | the switch is one write, so it happened or it did not |
+| Typical parts          | `embassy-boot` on STM32 F1, G0, other one-bank parts | STM32 H7, G4 and L4 bank swap, RP2350, ESP32, nRF dual bank |
+
+In both layouts the bootloader has no link of its own. The application serves `UpdateNode`, `BootControl` and `Stage`,
+plus `Inventory` so that a host can plan a delta, plus `StageBulk` for updates in one stream. `UpdateNode::node` reports
+the layout as `Profile::AB` with `SlotSwitch::Copy` or `SlotSwitch::Remap`.
+
+## Step by step
+
+Choose step by step (*Shuttle*) when the link answers within milliseconds, such as USB, Ethernet or a local network.
+The update goes like this:
+
+1. The host calls `UpdateNode::node` and reads the layout, the version, the boot state and the manifest digest. A
+   digest that the host knows means that it knows every chunk and can plan a delta. Otherwise it reads
+   `Inventory::chunks`.
+2. The host reads `Stage::limits`. `max_piece` is the largest piece of a chunk in one call, and `in_flight` is the
+   number of calls that may wait for a reply at once.
+3. The host calls `Stage::begin(Target::Live, header)`. The device checks everything it can before it writes: the
+   format, the flash layout, the security counter, the signature and the boot state.
+4. The host sends every step with `Stage::erase`, `copy` or `write`. All of them write into the other slot, so
+   nothing that the application runs from is touched.
+5. The host calls `Stage::finish`. The device checks the new image against its signed descriptor and marks it
+   `Staged`.
+6. The host calls `BootControl::reboot(BootTarget::App)`. The device switches images and starts the new one on trial.
+7. The host connects again. The new image checks what matters to it and calls `BootControl::confirm`. Without a
+   confirm, the next reset switches back, and the boot state becomes `Reverted`.
+
+A lost link or a power cut during the download costs only time, because the other slot holds nothing that runs. A step
+that the device refuses changes nothing and names the reason. The device checks the hash of a COPY source before it
+copies, the hash of a WRITE chunk once all its pieces are in, every index against the slot, and the whole image in
+`finish`.
+
+After a lost link, call `begin` with the same header again. The reply has `resumed` set and names the next step in
+`resume_step`. After a reset during the download, the device has forgotten the session, because the session lives in
+RAM, and the host starts over.
+
+## In one stream
+
+Choose one stream (*Freight*) when a round trip takes long or costs money, such as LoRa, LTE-M, satellite or a gateway
+that stores and forwards. A call for each step would cost more time than a delta saves. A host on a fast link may also
+choose it to keep the link full.
+
+The host sends the plan on the `plan` [[credit sink]] of `StageBulk`. The device grants credit in bytes as it frees its
+buffer, so the host never sends more than fits. A lost segment is sent again from the position that the device
+reports.
+
+1. The host calls `UpdateNode::node`, and `Stage::limits` unless it knows the device.
+2. The host calls `StageBulk::begin_bulk` with the header, the length of the plan after the header and `ack_every`.
+   `None` asks for one acknowledgement at the end.
+3. The host opens the `plan` sink and sends the plan in `PlanSegment` pieces. The device applies each step as soon as
+   its bytes are complete.
+4. When all bytes are in, the device sends a `PlanAck` with the status `Complete` on the `plan_ack` stream.
+5. `finish`, `reboot` and `confirm` follow as in the step-by-step flow.
+
+The host of the test begins the session and sends the first half of the plan:
+
+```rust
+--8<-- "tests/dfu_scenarios/src/scenarios.rs:bulk"
+```
+
+A step that fails ends the session with a `PlanAck` whose status is `Failed` with the error. A segment that does not
+continue what the device has is answered with the status `Gap` and the position to send from. The device checks the
+offset of each segment, then each step as in the step-by-step flow.
+
+### Resuming a stream
+
+`begin_bulk` with the same header answers with `resumed` set and with `resume_byte`, counted from the end of the header.
+The sink also continues its own session. A host that saved `Sink::cursor()` opens the sink again with
+`plan_resume(cursor)`, which answers how many segments the device has. A device that lost the session, for example
+through a reset, answers with `StreamError::SinkSessionLost`, and the host starts over. The test restarts its host in
+the middle of an update:
+
+```rust
+--8<-- "tests/dfu_scenarios/src/scenarios.rs:bulk_resume"
+```
+
+[Resuming a credit sink](../api/credit_sinks.md#resume) explains the cursor.
 
 ## 2C-APP-STEP: Swap Shuttle
 
-*A/B with a copying bootloader; the running app receives the plan one call per step over a fast link.*
+A copying bootloader, step by step, over simulated USB with 64-byte packets. The host plans a delta from version 1 to
+version 2 with four ERASE, three COPY and four WRITE steps. It sends one step twice, as if the reply was lost, then
+finishes, reboots and confirms the image. The test is `swap_shuttle_2c_app_step`.
 
-**Setup.** Two slots of the same size; the image always runs from the active one, and the bootloader copies the new
-image into place at the next reset, page by page through a swap page, so a cut during the copy resumes (embassy-boot
-on STM32 F1, G0 and other single-bank parts).
+??? example "The recorded exchange"
 
-```text
-| bootloader (no transport) | ACTIVE slot: runs here | DFU slot: the update goes here | swap / state pages |
-```
-
-The app implements `UpdateNode`, `BootControl`, `Inventory` and `Stage` (`Profile::AB(SlotSwitch::Copy)`). The
-bootloader has no transport.
-
-**Choose it when** the flash holds two images, the part can't remap banks, and the link answers within milliseconds
-(USB, Ethernet, a LAN). The device keeps running during the whole download.
-
-**Flow.**
-
-1. `UpdateNode::node`: profile, version, boot state, manifest digest. A known digest means the host knows every chunk
-   and can plan a delta; otherwise it reads `Inventory::chunks`.
-2. `Stage::limits`: `max_piece` (chunks larger than this come in pieces), `in_flight`.
-3. `Stage::begin(Target::Live, header)`: every check that can be made before writing (format, geometry, security floor,
-   signature, boot state).
-4. `Stage::erase` / `copy` / `write` for every step, into the DFU slot; nothing the app runs from is touched.
-5. `Stage::finish`: the image in the DFU slot is checked against the signed descriptor and marked `Staged`.
-6. `BootControl::reboot(BootTarget::App)`: the bootloader swaps the slots and starts the new image on **trial**.
-7. The host reconnects; the new image checks what matters to it and calls `BootControl::confirm`. Without a confirm,
-   the next reset swaps back (`BootState::Reverted`).
-
-**Failures and power cuts.** A lost link or a cut during the download costs only time: the DFU slot is scratch. A cut
-during the swap is resumed by the bootloader from its swap state. A refused step changes nothing and names why.
-
-**Resume.** After a lost link, `begin` with the same header answers `resumed: true, resume_step: <next step>`. After
-a reset during the download the session is gone (it lives in RAM); the host starts over.
-
-**What the device checks** in this scenario: a COPY source hash before copying, each WRITE's chunk hash once all its
-pieces are in, every index against the slot, and the whole image against the descriptor in `finish`.
-
-#### Transcript
-
-The host plans a delta from version 1 to 2 (four ERASE, three COPY, four WRITE), resends one step as if its reply
-was lost, finishes, reboots, and confirms the trial image. Test: `swap_shuttle_2c_app_step` over simulated USB, 64 B
-packets.
-
---8<-- "tests/dfu_scenarios/transcripts/2C-APP-STEP.md"
+    --8<-- "tests/dfu_scenarios/transcripts/2C-APP-STEP.md"
 
 ## 2C-APP-BULK: Swap Freight
 
-*A/B with a copying bootloader; the running app receives the whole plan as one stream over a slow link.*
+A copying bootloader, in one stream, over simulated UDP. The host sends three segments and restarts. On a new
+connection it continues at byte 192 and takes up the sink's session at segment 3. It then receives one `Complete`,
+finishes, reboots and confirms. The test is `swap_freight_2c_app_bulk`.
 
-**Setup.** Two slots of the same size; the image always runs from the active one, and the bootloader copies the new
-image into place at the next reset, page by page through a swap page, so a cut during the copy resumes (embassy-boot
-on single-bank parts).
+??? example "The recorded exchange"
 
-```text
-| bootloader (no transport) | ACTIVE slot: runs here | DFU slot: the update goes here | swap / state pages |
-```
-
-The app implements `UpdateNode`, `BootControl`, `Stage` and `StageBulk` (`Inventory` too if hosts may not know its
-manifest). The bootloader has no transport.
-
-**Choose it when** the flash holds two images, the part can't remap banks, and a round trip takes long (LoRa, LTE-M,
-satellite, a store-and-forward gateway): a call per step would cost more than the delta saves.
-
-**Flow.**
-
-1. `UpdateNode::node` (and `Stage::limits` for `max_piece`, unless the host knows the device type).
-2. `StageBulk::begin_bulk(Target::Live, header, total_len, ack_every)`: the checks of `Stage::begin`; `ack_every: None`
-   asks for one acknowledgement at the end.
-3. The host opens the `plan` credit sink and sends the plan after its header as `PlanSegment { offset, data }`. The
-   device grants credit in bytes as it frees its buffer, so the host never sends more than fits; lost segments are
-   sent again from the device's position (go-back-N). The device applies the steps into the DFU slot as they arrive.
-4. When all bytes are in, the device sends `PlanAck { have: total_len, status: Complete }` on `plan_ack`.
-5. `Stage::finish`: checked against the descriptor, `Staged`.
-6. `BootControl::reboot(BootTarget::App)`: the bootloader swaps the slots and starts the new image on trial; the host
-   reconnects and calls `BootControl::confirm`.
-
-**Failures and power cuts.** A lost link or a cut during the download costs only time: the DFU slot is scratch. A
-step that fails ends the session with `PlanAck { status: Failed(error) }`; a segment that doesn't continue what the
-device has is answered with `BulkStatus::Gap` and the position to resend from. A cut during the swap is resumed by
-the bootloader.
-
-**Resume.** `begin_bulk` with the same header answers `resumed: true` and `resume_byte`, in bytes after the header;
-the host sends from there. The `plan` sink continues its own session too: a host that saved `Sink::cursor()` opens it
-again with `plan_resume(cursor)`, which answers how many segments the device has in it (one unit per segment), so
-nothing the device already took is sent again and a device that lost the session (a reset) is reported as
-`StreamError::SinkSessionLost`: the host starts over. See [credit sinks](../api/credit_sinks.md#resume). The
-transcript shows a host that restarts half way.
-
-**What the device checks**: each segment's offset against what it has, each step as it completes (COPY source hash,
-WRITE hash, index ranges), the image against the descriptor in `finish`.
-
-#### Transcript
-
-The host sends three segments, restarts (a new connection), resumes at byte 192 and continues the `plan` sink's
-session at segment 3, gets one `Complete`, finishes, reboots and confirms. Test: `swap_freight_2c_app_bulk` over simulated UDP.
-
---8<-- "tests/dfu_scenarios/transcripts/2C-APP-BULK.md"
+    --8<-- "tests/dfu_scenarios/transcripts/2C-APP-BULK.md"
 
 ## 2R-APP-STEP: Flip Shuttle
 
-*A/B with a hardware remap; the running app receives the plan one call per step over a fast link.*
+A remap, step by step, over a simulated WebSocket. This scenario sends a full image of four ERASE and seven WRITE steps
+without any COPY, so the host needs no manifest. The reboot, the trial and the confirm follow. The test is
+`flip_shuttle_2r_app_step`.
 
-**Setup.** Two banks or partitions; the hardware or boot ROM maps the chosen one to the address the image runs from,
-so nothing is copied and the switch is instant (STM32 H7, G4, L4 bank swap; RP2350 partition table with an A/B pair
-and try-before-you-buy; ESP32 OTA partitions; nRF dual bank).
+??? example "The recorded exchange"
 
-```text
-bank 1: | image A: runs (mapped to the boot address) |
-bank 2: | image B: the update goes here              |      boot ROM / option bytes choose the bank
-```
-
-The app implements `UpdateNode`, `BootControl`, `Inventory` and `Stage` (`Profile::AB(SlotSwitch::Remap)`).
-
-**Choose it when** the part can remap its banks and the link answers within milliseconds. The first boot of the new
-image takes no longer than any other boot, and so does a revert.
-
-**Flow.**
-
-1. `UpdateNode::node`, `Stage::limits`.
-2. `Stage::begin(Target::Live, header)`.
-3. `Stage::erase` / `copy` / `write` for every step, into the inactive bank.
-4. `Stage::finish`: checked against the descriptor, `Staged`.
-5. `BootControl::reboot(BootTarget::App)`: the bootloader (or boot ROM) maps the other bank and starts it on trial.
-6. The host reconnects, `BootControl::boot_state` is `Trial`; the image calls `BootControl::confirm`.
-
-**Failures and power cuts.** Nothing the app runs from is touched until the switch, and the switch is a single
-write (an option byte, a partition flag), so a cut or a lost link at any point costs nothing but time. An image that
-doesn't confirm is mapped out again at the next reset.
-
-**Resume.** After a lost link, `begin` with the same header continues at `resume_step`; after a reset the host
-starts over.
-
-**What the device checks**: COPY source hashes, WRITE chunk hashes, every index against the bank, the image against
-the descriptor in `finish`.
-
-#### Transcript
-
-A **plain full image**: four ERASE and seven WRITE, no COPY, so the host needs no manifest. Then the reboot, the
-trial and the confirm. Test: `flip_shuttle_2r_app_step` over simulated WebSocket.
-
---8<-- "tests/dfu_scenarios/transcripts/2R-APP-STEP.md"
+    --8<-- "tests/dfu_scenarios/transcripts/2R-APP-STEP.md"
 
 ## 2R-APP-BULK: Flip Freight
 
-*A/B with a hardware remap; the running app receives the whole plan as one stream.*
+A remap, in one stream, over simulated USB with 512-byte packets. The host sends a delta and receives one `Complete`.
+The new image fails its own checks after the reboot and calls `BootControl::revert`. The next reset maps version 1
+back, and `LastResult` reports `Reverted`. The test is `flip_freight_2r_app_bulk`.
 
-**Setup.** Two banks or partitions; the hardware or boot ROM maps the chosen one to the boot address, nothing is
-copied, the switch is instant (dual-bank STM32, RP2350 partitions, ESP32 OTA, nRF dual bank).
+??? example "The recorded exchange"
 
-```text
-bank 1: | image A: runs (mapped to the boot address) |
-bank 2: | image B: the update goes here              |      boot ROM / option bytes choose the bank
-```
+    --8<-- "tests/dfu_scenarios/transcripts/2R-APP-BULK.md"
 
-The app implements `UpdateNode`, `BootControl`, `Stage` and `StageBulk` (`Profile::AB(SlotSwitch::Remap)`).
+## Where to go next
 
-**Choose it when** the part can remap its banks and round trips are long or metered, or simply when the whole plan
-should go in one stream (a high-speed link where the host wants to keep the pipe full).
-
-**Flow.**
-
-1. `UpdateNode::node`, `Stage::limits`.
-2. `StageBulk::begin_bulk(Target::Live, header, total_len, ack_every: None)`.
-3. The plan after its header on the `plan` credit sink; the device applies steps into the inactive bank as they
-   complete.
-4. `PlanAck { status: Complete }` on `plan_ack`, then `Stage::finish`: `Staged`.
-5. `BootControl::reboot(BootTarget::App)`: the other bank starts on trial.
-6. The new image confirms with `BootControl::confirm`, or gives up with `BootControl::revert` (or never confirms):
-   the next reset maps the previous bank back, `BootState::Reverted`, `LastResult { outcome: Reverted }`.
-
-**Failures and power cuts.** As for any A/B: nothing the app runs from is touched until the switch, a cut costs only
-time. A failed step ends the session with `PlanAck { status: Failed(error) }`.
-
-**Resume.** `begin_bulk` with the same header answers the byte to continue from.
-
-**What the device checks**: segment offsets, each completed step (COPY source hash, WRITE hash, ranges), the image
-against the descriptor in `finish`.
-
-#### Transcript
-
-The delta in one stream, one `Complete`, reboot into the trial; the new image fails its own checks and calls
-`revert`, the reset maps version 1 back. Test: `flip_freight_2r_app_bulk` over simulated USB, 512 B packets.
-
---8<-- "tests/dfu_scenarios/transcripts/2R-APP-BULK.md"
+- [Updates in one slot](ww_dfu_one_slot.md) covers devices that cannot hold two images.
+- [Transcripts and chunky](ww_dfu_internals.md) explains the notation of the recorded exchanges.

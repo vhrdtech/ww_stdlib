@@ -3,8 +3,10 @@
 
 use ww_api::prelude::*;
 
+// --8<-- [start:api]
 #[ww_api_root]
 pub trait DfuLeanApp {
     ww_impl!(node: ww_dfu::UpdateNode);
     ww_impl!(boot: ww_dfu::BootControl);
 }
+// --8<-- [end:api]

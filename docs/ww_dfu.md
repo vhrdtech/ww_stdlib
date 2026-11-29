@@ -2,125 +2,192 @@
 level: advanced
 ---
 
-# ww_dfu: firmware updates
+# Firmware update
 
-`ww_dfu` is the firmware update API every WireWeaver device shares: a handful of small traits a node picks from, and
-eight ways to put them together, depending on how much flash the device has, who receives the update and how fast
-the link is. The docs are organized by those eight **scenarios**. Read the overview on this page, pick your scenario
-with the questions below, then read only its section, on the [A/B](ww_dfu_ab.md) or the [one-slot](ww_dfu_one_slot.md)
-page: each one is complete on its own, with the flash layout, the flow, what happens on a power cut, and the real
-exchange recorded from its test.
+A device in the field needs new firmware without a debug probe. `ww_dfu` is the standard API for this: a handful of
+traits that a device puts into its API, so that any host that knows them can update it over any link. This chapter
+explains what an update carries, which traits a device serves, and which of eight arrangements fits your flash and
+your link. The two chapters after it follow each arrangement through to the end.
 
-## Overview
+The examples come from the tests of the crate `dfu_scenarios`. A simulated device with simulated flash runs next to the
+host, over a simulated USB, UDP or WebSocket link. Run the update that this chapter shows from a checkout of the
+`ww_stdlib` repository:
 
-An update is a **plan**: a header (which image it produces, for which flash geometry, signed) and a list of steps that
-turn what the device holds into the new image:
+```console
+$ cargo nextest run -p dfu_scenarios swap_shuttle_2c_app_step
+```
 
-- **ERASE** an erase block,
-- **COPY** a chunk the device already has (a delta: unchanged code is not sent again),
-- **WRITE** a chunk whose data comes with the step.
+## What an update carries
 
-A plain full image is a plan made only of ERASE and WRITE, so a node that doesn't do deltas implements the same traits
-and simply never sees a COPY. The plan, manifest and descriptor are records of the chunky protocol, defined in octets by
-its [`SPEC.md`](https://github.com/romixlab/chunky_mcu_updater/blob/main/SPEC.md) (a draft) and implemented by
-[`chunky_format`](https://github.com/romixlab/chunky_mcu_updater/blob/main/chunky_format/src/lib.rs); `ww_dfu` only
-carries them, as raw bytes. See [the other side: chunky](ww_dfu_internals.md#the-other-side-chunky): chunky also has
-the real implementation of the A/B app (`chunky_ww` on the device, `chunky_ww_host` on the host), and
+An update is an [[update plan]]: a header and a list of steps that turn what the device holds into the new
+[[firmware image]]. The header names the image that the plan produces and the flash layout that it was made for, and it
+is signed. A step is one of three operations:
+
+| Step  | What the device does          | What travels over the link |
+|-------|-------------------------------|----------------------------|
+| ERASE | erases one erase block        | the block number           |
+| COPY  | copies a chunk it already has | two chunk numbers, a hash  |
+| WRITE | writes a chunk of new data    | the data and its hash      |
+
+A [[chunk]] is the fixed-size unit of an image that a step reads or writes. A **delta** plan contains COPY steps:
+code that did not change is moved or kept, not sent again. A **full image** is a plan made only of ERASE and WRITE
+steps. A device that does not do deltas serves the same traits and never sees a COPY. A host sends a full image when it
+does not know what the device holds, for example with a development build, or when a delta would not be smaller.
+
+The plan, the [[manifest]] (the list of chunks the device holds) and the descriptor of the image are records of the
+chunky protocol. [`chunky_mcu_updater`](https://github.com/romixlab/chunky_mcu_updater) defines them byte by byte in
+its [`SPEC.md`](https://github.com/romixlab/chunky_mcu_updater/blob/main/SPEC.md) (a draft) and implements them in
+[`chunky_format`](https://github.com/romixlab/chunky_mcu_updater/blob/main/chunky_format/src/lib.rs). `ww_dfu` only
+carries these records, as raw bytes. The same repository has the code of a real application and host, which
+[The other side: chunky](ww_dfu_internals.md#the-other-side-chunky) describes.
 [`ww dfu flash`](../cli_reference.md#ww-dfu-flash) updates such a device in one command.
 
-| Trait         | What it is for                                                                     | Implemented by                   |
-|---------------|------------------------------------------------------------------------------------|----------------------------------|
-| `UpdateNode`  | Who this node is, its versions and state, and which of the other traits it offers. | every node                       |
-| `BootControl` | Boot state, confirm, revert, reboot into the app or the updater.                   | every node                       |
-| `Inventory`   | What the node holds now, chunk by chunk (the manifest the host plans against).     | the node that receives the plan  |
-| `Stage`       | Receive a plan step by step, apply or store it, finish it; session control.        | the node that receives the plan  |
-| `StageBulk`   | Receive a whole plan as one stream on a credit sink, one acknowledgement at the end. | the node that receives the plan on a slow link |
+## Where the new image goes
 
-A host always starts with `UpdateNode::node`: one call tells it the profile, versions, boot state, the manifest
-digest and which traits are there (`Offers`). On a slow link that is often the only call before the update.
+How a device switches to a new image depends on its flash. The figure shows the four layouts that `ww_dfu` covers,
+each named by a code and a nickname.
 
-### The scenarios
+<figure class="ww-figure" markdown="0">
+--8<-- "docs/figures/dfu_slots.svg"
+<figcaption>Where the update is written, and what makes it the running image, in each of the four layouts.</figcaption>
+</figure>
 
-Each scenario has a code, `<slots><switch>-<receiver>-<delivery>`, and a two-word name:
+A **slot** is a part of flash that holds one image. With two slots (an A/B layout), the running application writes the
+new image into the other slot, and an image that does not confirm itself is reverted. With one slot, there is no way
+back once the old image is overwritten. An **updater** is a program that receives updates while the application does
+not run: a bootloader with its own link, or a small write-protected recovery application.
 
-- **slots and switch**: `2C` two slots, the bootloader **c**opies the new image into place; `2R` two slots, the
-  hardware **r**emaps the boot address; `1S` one slot, the plan is **s**tored and applied by the bootloader; `1L` one
-  slot, applied **l**ive by an updater.
-- **receiver**: `APP` the running application receives the plan; `UPD` an updater does (a bootloader with a
-  transport, or a recovery app).
-- **delivery**: `STEP` one call per step (`Stage`); `BULK` the whole plan as one stream (`StageBulk`).
-- **name**: the mode (*Swap*, *Flip*, *Parcel*, *Pit stop*) and the delivery (*Shuttle*: back and forth for every
-  step; *Freight*: one load, one receipt).
+## The traits
 
-| Code                                     | Name             | Flash                       | Receives | Delivery     | Bootloader transport | Downtime                 | Revert | Test link   |
-|------------------------------------------|------------------|-----------------------------|----------|--------------|----------------------|--------------------------|--------|-------------|
-| [2C-APP-STEP](ww_dfu_ab.md#2c-app-step-swap-shuttle) | Swap Shuttle     | A/B, bootloader copies      | app      | step by step | none                 | one slot copy at reboot  | yes    | USB 64 B    |
-| [2C-APP-BULK](ww_dfu_ab.md#2c-app-bulk-swap-freight) | Swap Freight     | A/B, bootloader copies      | app      | bulk         | none                 | one slot copy at reboot  | yes    | UDP         |
-| [2R-APP-STEP](ww_dfu_ab.md#2r-app-step-flip-shuttle) | Flip Shuttle     | A/B, hardware remap         | app      | step by step | none                 | a reboot                 | yes    | WebSocket   |
-| [2R-APP-BULK](ww_dfu_ab.md#2r-app-bulk-flip-freight) | Flip Freight     | A/B, hardware remap         | app      | bulk         | none                 | a reboot                 | yes    | USB 512 B   |
-| [1S-APP-STEP](ww_dfu_one_slot.md#1s-app-step-parcel-shuttle) | Parcel Shuttle | one slot + plan area        | app      | step by step | none                 | applying the plan        | no     | USB 64 B    |
-| [1S-APP-BULK](ww_dfu_one_slot.md#1s-app-bulk-parcel-freight) | Parcel Freight | one slot + plan area        | app      | bulk         | none                 | applying the plan        | no     | UDP         |
-| [1L-UPD-STEP](ww_dfu_one_slot.md#1l-upd-step-pit-stop-shuttle) | Pit-stop Shuttle | one slot                | updater  | step by step | yes (or recovery app) | download and apply      | no     | USB 64 B    |
-| [1L-UPD-BULK](ww_dfu_one_slot.md#1l-upd-bulk-pit-stop-freight) | Pit-stop Freight | one slot                | updater  | bulk         | yes (or recovery app) | download and apply      | no     | WebSocket   |
+A device picks from five traits, according to its role in an update:
 
-The other combinations make no sense, which is why they have no code:
+| Trait         | What it is for                                                               | Served by                       |
+|---------------|------------------------------------------------------------------------------|---------------------------------|
+| `UpdateNode`  | says who the device is, its versions and state, and which other traits exist | every device                    |
+| `BootControl` | boot state, confirm, revert, reboot into the application or the updater      | every device                    |
+| `Inventory`   | lists the chunks the device holds, which the host plans a delta against      | the program that gets the plan  |
+| `Stage`       | receives a plan one step at a time, finishes or aborts the session           | the program that gets the plan  |
+| `StageBulk`   | receives a whole plan as one stream, with one acknowledgement at the end     | the same, on a slow link        |
 
-- **A/B with a stored plan** (`2x` + `Stored`): the inactive slot already is the place to put the update; storing a
-  plan to apply it in place later costs a plan area and gives up the revert. An A/B node answers
-  `Error::Unsupported` (`StageLimits::stored` is false).
-- **A/B received by an updater** (`2x-UPD`): the app can write the inactive slot while it runs; rebooting into an
-  updater only adds downtime and a second transport.
-- **One slot, live, received by the app** (`1L-APP`): the app would overwrite the code it runs from. An app that copies
-  itself to RAM to do this is an updater.
-- **One slot, stored, received by an updater** (`1S-UPD`): an updater with a transport can apply live, and resumes
-  after a power cut just as well; storing first only costs the plan area.
-- **Full image** is not a scenario of its own: a plan of ERASE and WRITE steps works in all eight. Use it when the host
-  has no manifest for the device (a development build) or the delta isn't smaller. [2R-APP-STEP](ww_dfu_ab.md#2r-app-step-flip-shuttle)
-  shows one.
-- **Bootloader or recovery app** as the updater is not a scenario either: the flow is the same, only
-  `NodeInfo::role` differs (`Bootloader` or `Recovery`).
+The application of a device with two slots serves all five. This is the whole API of the simulated one:
 
-### Picking yours
+```rust
+--8<-- "tests/dfu_app_api/src/lib.rs:api"
+```
+
+An application that an updater updates serves only the first two, and the updater serves all five:
+
+```rust
+--8<-- "tests/dfu_lean_app_api/src/lib.rs:api"
+```
+
+A host always starts with `UpdateNode::node`. One call tells it the flash layout, the versions, the boot state, a
+digest of the manifest and which traits are there. On a slow link, this is often the only call before the update.
+
+## One update, from start to finish
+
+This is the simplest case: two slots on a fast link. The host connects, asks the device who it is, and asks `Stage` for
+its limits, such as the largest piece of a chunk that one call can carry:
+
+```rust
+--8<-- "tests/dfu_scenarios/src/scenarios.rs:ask"
+```
+
+The host then opens an [[update session]] by sending the plan header, which the device checks before it writes
+anything. Next, the host sends every step. `finish` checks the finished image against its signed descriptor, and
+`reboot` restarts the device:
+
+```rust
+--8<-- "tests/dfu_scenarios/src/scenarios.rs:send"
+```
+
+The `send_steps!` macro of the test calls `Stage::erase`, `copy` or `write` for each step. The test sends step 5
+twice, as a host does after a lost reply; the device recognises a step it already has and skips it.
+
+After the reset, the new image runs **on trial**. The host connects to the same device again and confirms the image:
+
+```rust
+--8<-- "tests/dfu_scenarios/src/scenarios.rs:confirm"
+```
+
+Without `confirm`, the next reset switches back to the previous image. The
+[recorded exchange](ww_dfu_ab.md#2c-app-step-swap-shuttle) shows every message of this update, down to the USB
+packets.
+
+## The scenarios
+
+Each arrangement has a code, `<slots><switch>-<receiver>-<delivery>`, and a two-word nickname:
+
+- **Slots and switch**: `2C` two slots, the bootloader copies the new image into place; `2R` two slots, the hardware
+  remaps the boot address; `1S` one slot, the plan is stored and applied later; `1L` one slot, applied live.
+- **Receiver**: `APP` the running application receives the plan; `UPD` an updater does.
+- **Delivery**: `STEP` one call per step, through `Stage`; `BULK` the whole plan as one stream, through `StageBulk`.
+- **Nickname**: the layout (*Swap*, *Flip*, *Parcel*, *Pit stop*) and the delivery (*Shuttle* goes back and forth for
+  every step; *Freight* sends one load and gets one receipt).
+
+| Code                                                           | Nickname         | Flash                  | Receives | Downtime           | Revert |
+|----------------------------------------------------------------|------------------|------------------------|----------|--------------------|--------|
+| [2C-APP-STEP](ww_dfu_ab.md#2c-app-step-swap-shuttle)           | Swap Shuttle     | two slots, copy        | app      | one slot copy      | yes    |
+| [2C-APP-BULK](ww_dfu_ab.md#2c-app-bulk-swap-freight)           | Swap Freight     | two slots, copy        | app      | one slot copy      | yes    |
+| [2R-APP-STEP](ww_dfu_ab.md#2r-app-step-flip-shuttle)           | Flip Shuttle     | two slots, remap       | app      | a reboot           | yes    |
+| [2R-APP-BULK](ww_dfu_ab.md#2r-app-bulk-flip-freight)           | Flip Freight     | two slots, remap       | app      | a reboot           | yes    |
+| [1S-APP-STEP](ww_dfu_one_slot.md#1s-app-step-parcel-shuttle)   | Parcel Shuttle   | one slot and plan area | app      | applying the plan  | no     |
+| [1S-APP-BULK](ww_dfu_one_slot.md#1s-app-bulk-parcel-freight)   | Parcel Freight   | one slot and plan area | app      | applying the plan  | no     |
+| [1L-UPD-STEP](ww_dfu_one_slot.md#1l-upd-step-pit-stop-shuttle) | Pit-stop Shuttle | one slot               | updater  | download and apply | no     |
+| [1L-UPD-BULK](ww_dfu_one_slot.md#1l-upd-bulk-pit-stop-freight) | Pit-stop Freight | one slot               | updater  | download and apply | no     |
+
+The bootloader needs a link of its own only in the two *Pit stop* scenarios, unless a recovery application takes its
+place. A full image works in all eight scenarios.
+
+The other combinations have no code, because another one is always better:
+
+- **Two slots with a stored plan**: the second slot already is the place for the update. Storing a plan to apply it in
+  place later costs a plan area and gives up the revert. Such a device answers `Unsupported`, and
+  `StageLimits::stored` is false.
+- **Two slots received by an updater**: the application can write the second slot while it runs, so rebooting into an
+  updater only adds downtime and a second link.
+- **One slot, applied live, received by the application**: the application would overwrite the code it runs from. An
+  application that copies itself to RAM to do this is an updater.
+- **One slot, stored, received by an updater**: an updater with a link can apply the plan live, and it resumes after a
+  power cut just as well, so storing first only costs the plan area.
+
+## Picking yours
 
 1. **Does the flash hold two images?**
-    - Yes, and the chip or its boot ROM maps either bank to the boot address (dual-bank flash with bank swap on
-      STM32 H7, G4, L4; RP2350 partition tables; ESP32 OTA partitions; nRF dual bank): **2R** (*Flip*).
-    - Yes, but the image always runs from the same address (single-bank parts with embassy-boot, STM32 F1, G0):
-      **2C** (*Swap*).
-    - No: go on.
-2. **One slot. Must the device keep working during the download, or can't the bootloader have a transport?** (A
-   download over LoRa can take hours; a bootloader in 8 KB has no room for USB.)
-    - Yes, and there is flash for a plan area as large as the largest plan: **1S** (*Parcel*).
-    - No, the bootloader (or a write-protected recovery app) has a transport: **1L** (*Pit stop*).
+    - Yes, and the chip or its boot ROM can map either one to the boot address (bank swap on STM32 H7, G4 and L4,
+      RP2350 partition tables, ESP32 OTA partitions, nRF dual bank): choose **2R**.
+    - Yes, but the image always runs from the same address (single-bank parts with `embassy-boot`, STM32 F1 and G0):
+      choose **2C**.
+    - No: continue with question 2.
+2. **Must the device keep working during the download, or can the bootloader not have a link?** A download over LoRa
+   can take hours, and an 8 KB bootloader has no room for USB.
+    - Yes, and the flash has a plan area as large as the largest plan: choose **1S**.
+    - No, and the bootloader or a recovery application has a link: choose **1L**.
 3. **How long is a round trip?**
-    - Short (USB, Ethernet, WebSocket on a LAN, RTT): **STEP** (*Shuttle*). Errors are named per step, up to
-      `StageLimits::in_flight` calls can be outstanding.
-    - Long or metered (LoRa, LTE-M, satellite, a gateway that stores and forwards): **BULK** (*Freight*). The plan
-      flows on a credit sink, never more than the device has room for, one acknowledgement at the end.
+    - Short (USB, Ethernet, a local network, RTT): choose **STEP**. Errors name the step that failed, and up to
+      `StageLimits::in_flight` calls can wait for their replies at once.
+    - Long or metered (LoRa, LTE-M, satellite, a gateway that stores and forwards): choose **BULK**. The plan flows on
+      a [[credit sink]], never more than the device has room for.
 
-### What every scenario shares
+## What every scenario shares
 
-- **The device trusts nothing it receives.** It checks every index and offset against its own layout before touching
-  flash (`Error::OutOfRange`), every COPY source and every WRITE against the hash in its step
-  (`Error::SourceMismatch`, `Error::HashMismatch`), the plan header against its geometry, its security floor and the
-  release signature before the first step (`Error::WrongGeometry`, `Error::BelowFloor`, `Error::BadSignature`), and
-  the finished image against the signed descriptor before it is staged (`Error::VerifyFailed`). Per-chunk hashes are
-  not a trust boundary on their own; the signed descriptor over the whole image is. Chunky's device core refuses
-  what needs no key (magic, format, signature scheme, reserved bytes, image length) on the raw bytes before it
-  verifies the signature, so a junk plan never costs a signature check.
-- **A session is identified by its plan header.** `Stage::begin` (or `StageBulk::begin_bulk`) with the header of an
-  unfinished session does not start over: it answers `Session { resumed: true, resume_from }` and the host continues
-  from there.
-- **Step order.** A step ahead of its turn is `Error::OutOfOrder(expected)`; a step the node already has is accepted
-  again and skipped (its reply was lost), so resending is always harmless.
-- **Reboots.** `BootControl::reboot` answers before the reset; the host then reconnects to the same device (USB serial
-  number, IP address) and finds whatever firmware answers there. When the updater is a boot ROM that doesn't speak
-  WireWeaver (RP2350 BOOTSEL), see [Following a reboot](../transport/follow_reboot.md).
+- **The device trusts nothing it receives.** It checks every index and offset against its own layout before it touches
+  flash (`OutOfRange`). A COPY source and a WRITE chunk must match the hash in their step (`SourceMismatch`,
+  `HashMismatch`). It checks the plan header against its layout, its lowest allowed security counter and the release
+  signature before the first step (`WrongGeometry`, `BelowFloor`, `BadSignature`). It checks the finished image
+  against the signed descriptor before it stages it (`VerifyFailed`). The hash of one chunk is not a trust boundary;
+  the signed descriptor of the whole image is.
+- **A session is identified by its plan header.** `begin` or `begin_bulk` with the header of an unfinished session does
+  not start over. The reply has `resumed` set and says where to continue.
+- **Steps have an order.** The device refuses a step ahead of its turn with `OutOfOrder` and names the step it expects.
+  It accepts a step it already has and skips it, so sending a step again is always harmless.
+- **A reboot ends the connection.** `BootControl::reboot` replies before the reset. The host then connects to the same
+  device again, by its USB serial number or IP address, and talks to whichever program answers. When that is a boot ROM
+  that does not speak WireWeaver, see [Following a reboot](../transport/follow_reboot.md).
 
-## More
+## Where to go next
 
-- [A/B scenarios](ww_dfu_ab.md): 2C (*Swap*) and 2R (*Flip*), step by step and bulk.
-- [One-slot scenarios](ww_dfu_one_slot.md): 1S (*Parcel*) and 1L (*Pit stop*), step by step and bulk.
-- [Transcripts and chunky](ww_dfu_internals.md): how the recorded exchanges are made and checked, and the chunky
-  records (descriptor, plan, manifest) `ww_dfu` carries.
-- The code of the API itself: [`ww_dfu/src/lib.rs`](https://github.com/vhrdtech/ww_stdlib/blob/main/ww_dfu/src/lib.rs).
+- [Updates into two slots](ww_dfu_ab.md) covers *Swap* and *Flip*, step by step and in one stream.
+- [Updates in one slot](ww_dfu_one_slot.md) covers *Parcel* and *Pit stop*.
+- [Transcripts and chunky](ww_dfu_internals.md) says how the recorded exchanges are made and checked.
+- The traits and their types are in [`ww_dfu/src/lib.rs`].

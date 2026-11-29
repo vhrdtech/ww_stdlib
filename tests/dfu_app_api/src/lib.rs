@@ -3,6 +3,7 @@
 
 use ww_api::prelude::*;
 
+// --8<-- [start:api]
 #[ww_api_root]
 pub trait DfuApp {
     ww_impl!(node: ww_dfu::UpdateNode);
@@ -11,3 +12,4 @@ pub trait DfuApp {
     ww_impl!(stage: ww_dfu::Stage);
     ww_impl!(bulk: ww_dfu::StageBulk);
 }
+// --8<-- [end:api]

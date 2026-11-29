@@ -73,6 +73,7 @@ fn swap_shuttle_2c_app_step() {
             Firmware::App,
         )
         .await;
+        // --8<-- [start:ask]
         let host = connect!(AppClient, &dev.addr);
 
         let node = host.node().node().call().await.unwrap();
@@ -80,7 +81,9 @@ fn swap_shuttle_2c_app_step() {
         assert_eq!(node.app.map(|a| a.version.0), Some(1));
         let stage = host.stage();
         let limits = stage.limits().call().await.unwrap();
+        // --8<-- [end:ask]
 
+        // --8<-- [start:send]
         let plan = Plan::ab(&v1(), &v2());
         let session = stage
             .begin(Target::Live, header(&plan))
@@ -98,7 +101,9 @@ fn swap_shuttle_2c_app_step() {
         assert_eq!(stage.finish().call().await.unwrap(), BootState::Staged);
         host.boot().reboot(BootTarget::App).call().await.unwrap();
         drop(host);
+        // --8<-- [end:send]
 
+        // --8<-- [start:confirm]
         assert_eq!(dev.booted().await, Firmware::App);
         dev.rec.note("host reconnects to the same device");
         let host = connect!(AppClient, &dev.addr);
@@ -111,6 +116,7 @@ fn swap_shuttle_2c_app_step() {
         let node = host.node().node().call().await.unwrap();
         assert_eq!(node.boot_state, BootState::Confirmed);
         assert_eq!(node.last_result.outcome, Outcome::Confirmed);
+        // --8<-- [end:confirm]
         check_or_update(CODE, &dev.rec.transcript(LINK.units()));
     })
 }
@@ -133,6 +139,7 @@ fn swap_freight_2c_app_bulk() {
         assert!(node.offers.stage_bulk);
         let max_piece = host.stage().limits().call().await.unwrap().max_piece.get();
 
+        // --8<-- [start:bulk]
         let plan = Plan::ab(&v1(), &v2());
         let total = plan.body.len() as u32;
         let bulk = host.bulk();
@@ -144,6 +151,8 @@ fn swap_freight_2c_app_bulk() {
         assert_eq!(session.resume_byte.get(), 0);
         let half = 3 * max_piece;
         let sink = send_bulk!(bulk, plan, 0, half, max_piece);
+        // --8<-- [end:bulk]
+        // --8<-- [start:bulk_resume]
         // saved with the host's own progress: the plan sink's session and the segments the device accepted
         let cursor = sink.cursor().unwrap();
         drop(sink);
@@ -176,6 +185,7 @@ fn swap_freight_2c_app_bulk() {
         assert_eq!(at, 3, "segments the device has");
         let ack = acks.recv().await.unwrap();
         assert_eq!((ack.have.get(), ack.status), (total, BulkStatus::Complete));
+        // --8<-- [end:bulk_resume]
         assert_eq!(
             host.stage().finish().call().await.unwrap(),
             BootState::Staged
@@ -479,11 +489,13 @@ fn pit_stop_shuttle_1l_upd_step() {
             Firmware::LeanApp,
         )
         .await;
+        // --8<-- [start:to_updater]
         let app = connect!(LeanAppClient, &dev.addr);
         let node = app.node().node().call().await.unwrap();
         assert!(!node.offers.stage);
         app.boot().reboot(BootTarget::Updater).call().await.unwrap();
         drop(app);
+        // --8<-- [end:to_updater]
 
         assert_eq!(dev.booted().await, Firmware::Updater);
         dev.rec
@@ -538,6 +550,7 @@ fn pit_stop_shuttle_1l_upd_step() {
         assert_eq!(dev.booted().await, Firmware::Updater);
         dev.rec
             .note("host: the call fails (link lost), reconnects when the device is back");
+        // --8<-- [start:resume]
         let host = connect!(UpdaterClient, &dev.addr);
         let node = host.node().node().call().await.unwrap();
         assert_eq!(
@@ -552,6 +565,7 @@ fn pit_stop_shuttle_1l_upd_step() {
             .unwrap();
         assert_eq!((session.resumed, session.resume_step.get()), (true, 7));
         send_steps!(stage, plan, 7, limits.max_piece.get());
+        // --8<-- [end:resume]
         assert_eq!(stage.finish().call().await.unwrap(), BootState::Confirmed);
         host.boot().reboot(BootTarget::App).call().await.unwrap();
         drop(host);
