@@ -343,6 +343,7 @@ mod tests {
         let pwm = client.pwm();
         let channel = pwm.channel(0);
 
+        // --8<-- [start:output]
         let output = PwmOutput {
             freq: Hertz::from_parts(Prefix::Kilo, NumericValue::U32(10)),
             duty: Duty16::new(32768),
@@ -375,6 +376,7 @@ mod tests {
         assert!(m.lock().unwrap().channels[0].is_none());
         let state = channel.state().call().await.unwrap();
         assert!(matches!(state, PwmState::Idle));
+        // --8<-- [end:output]
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

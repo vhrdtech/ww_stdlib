@@ -488,6 +488,7 @@ mod tests {
         let client = connect(&device).await;
         let adc = client.adc();
 
+        // --8<-- [start:read]
         let caps = adc.capabilities().call().await.unwrap();
         assert_eq!(caps.channels.len(), 2);
         let mut channels = caps.channels.iter();
@@ -507,6 +508,7 @@ mod tests {
             adc.read(Index::new(9)).call().await.unwrap_err().device(),
             Some(&AdcError::NoSuchChannel)
         );
+        // --8<-- [end:read]
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -582,6 +584,7 @@ mod tests {
         let client = connect(&device).await;
         let adc_capture = client.adc_capture();
 
+        // --8<-- [start:capture]
         let caps = adc_capture.capture_capabilities().call().await.unwrap();
         assert!(caps.simultaneous);
 
@@ -608,6 +611,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(data.as_slice(), &[0, 7, 14, 21]);
+        // --8<-- [end:capture]
 
         assert!(matches!(
             adc_capture

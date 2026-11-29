@@ -37,6 +37,7 @@ unsafe fn HardFault(_frame: &ExceptionFrame) -> ! {
     loop {}
 }
 
+// --8<-- [start:engine]
 type I2c = I2cSlave<256, 64, 4, 64, 8, 64>;
 type Spi = SpiSlave<256, 64, 4, 64, 8, 64>;
 
@@ -44,6 +45,7 @@ static mut I2C_REGS: I2c = I2c::new();
 static mut I2C_QUEUE: I2c = I2c::new();
 static mut SPI_REGS: Spi = Spi::new();
 static mut SPI_QUEUE: Spi = Spi::new();
+// --8<-- [end:engine]
 
 /// The I2C hooks behind `#[inline(never)]`, as an interrupt handler calls them.
 #[inline(never)]
@@ -71,6 +73,7 @@ fn main() -> ! {
     let spi_regs = unsafe { &mut *core::ptr::addr_of_mut!(SPI_REGS) };
     let spi_queue = unsafe { &mut *core::ptr::addr_of_mut!(SPI_QUEUE) };
     let addr = I2cAddress::seven(0x50).unwrap();
+    // --8<-- [start:configure]
     i2c_regs
         .configure(&I2cSlaveConfig {
             addr,
@@ -83,6 +86,7 @@ fn main() -> ! {
             },
         })
         .unwrap();
+    // --8<-- [end:configure]
     i2c_queue
         .configure(&I2cSlaveConfig {
             addr,

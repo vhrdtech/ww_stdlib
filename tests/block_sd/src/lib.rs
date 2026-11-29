@@ -598,6 +598,7 @@ mod tests {
         let (device, m) = start("block_sd/block");
         let client = connect(&device).await;
 
+        // --8<-- [start:geometry_read]
         let g = client.card().geometry().call().await.unwrap();
         assert_eq!((g.block_size.get(), g.block_count.get()), (512, BLOCKS));
         assert_eq!(g.name.as_str(), "MOCK1");
@@ -628,6 +629,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(crc, crc32(&data));
+        // --8<-- [end:geometry_read]
         assert!(matches!(
             common_error(
                 client
@@ -649,6 +651,7 @@ mod tests {
             BlockErrorOwned::OutOfRange
         );
 
+        // --8<-- [start:no_lease]
         // writes need the lease
         let new = vec![0xa5u8; BLOCK];
         let r = client
@@ -662,7 +665,9 @@ mod tests {
             .call()
             .await;
         assert_eq!(block_error(r), BlockErrorOwned::BadLease);
+        // --8<-- [end:no_lease]
 
+        // --8<-- [start:lease]
         // claiming stops the card's user, one lease at a time
         assert!(m.lock().unwrap().user_running);
         let lease = client.card().claim(Secs::new(10)).call().await.unwrap();
@@ -734,6 +739,7 @@ mod tests {
         );
 
         client.card().release(lease).call().await.unwrap();
+        // --8<-- [end:lease]
         assert!(m.lock().unwrap().user_running);
         assert_eq!(
             block_error(client.card().release(lease).call().await),
@@ -822,6 +828,7 @@ mod tests {
         let (device, m) = start("block_sd/sd");
         let client = connect(&device).await;
 
+        // --8<-- [start:sd_registers]
         let caps = client.sd().capabilities().call().await.unwrap();
         assert_eq!(caps.unrestricted, ww_sd::UNRESTRICTED);
         let state = client.sd().state().call().await.unwrap();
@@ -831,7 +838,9 @@ mod tests {
         let regs = client.sd().registers().call().await.unwrap();
         assert_eq!(&regs.cid[3..8], b"MOCK1");
         assert_eq!(regs.scr, Some([0x02, 0x35, 0x80, 0, 0, 0, 0, 0]));
+        // --8<-- [end:sd_registers]
 
+        // --8<-- [start:sd_command]
         // a free command: status, then a block read with its data and timing
         let r = client
             .sd()
@@ -860,6 +869,7 @@ mod tests {
             .unwrap();
         assert!(r.data.iter().all(|&b| b == 7) && r.data.len() == BLOCK);
         assert_eq!(r.timing.data, Some(Micros::new(120)));
+        // --8<-- [end:sd_command]
 
         // erase and reinit need the lease of `ww_block`
         let erase = raw(38, 0, DataPhaseOwned::None);

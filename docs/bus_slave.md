@@ -2,7 +2,7 @@
 level: advanced
 ---
 
-# I2C and SPI slave engine
+# Being an I2C or SPI slave
 
 A device that implements the `slave` group of [`ww_i2c`](ww_i2c.md#slave-mode) or
 [`ww_spi`](ww_spi.md#slave-mode) stands in for a chip on another master's bus. What it answers, when
@@ -14,6 +14,8 @@ sans-IO and needs no allocator.
 [dependencies]
 ww_bus_slave = "0.5"
 ```
+
+The examples come from the benchmark firmware `qemu-bus-slave` in `examples_mcu/mcu_qemu`. It runs on a simulated Cortex-M3 and counts the instructions that each hook takes. Run it from a checkout of the `ww_stdlib` repository with the recipes of that directory.
 
 ## Two sides
 
@@ -28,12 +30,13 @@ ww_bus_slave = "0.5"
 
 The firmware decides how the two share the engine, usually a critical-section mutex in a `static`. `new` is a
 `const fn`, so the engine (map, queue and event ring, a few KB) is built in place in that `static` and never
-passes through the stack:
+passes through the stack. The benchmark keeps four engines this way, with the sizes as const parameters:
 
 ```rust
-type Slave = ww_bus_slave::I2cSlave<256, 64, 4, 64, 8, 64>;
-static SLAVE: Mutex<CriticalSectionRawMutex, RefCell<Slave>> = Mutex::new(RefCell::new(Slave::new()));
+--8<-- "examples_mcu/mcu_qemu/src/bin/bus_slave.rs:engine"
 ```
+
+A firmware that shares an engine between an interrupt and a task wraps the `static` in a critical-section mutex.
 
 The const parameters are the sizes: register map bytes, room for staged host updates (each takes 6 bytes more than
 its data), answer slots and their length, events and the bytes kept per event. They are what the device reports in
@@ -43,6 +46,12 @@ its data), answer slots and their length, events and the bytes kept per event. T
 Times are `u32` microseconds of the device clock, wrapping, the unit the events carry.
 
 ## I2C
+
+The benchmark configures an engine as an EEPROM-like register map at address `0x50`, with a one-byte register pointer, 256 bytes and a page size of 16:
+
+```rust
+--8<-- "examples_mcu/mcu_qemu/src/bin/bus_slave.rs:configure"
+```
 
 | Peripheral event | Call |
 |---|---|
