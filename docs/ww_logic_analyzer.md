@@ -4,6 +4,8 @@ level: advanced
 
 # ww_logic_analyzer
 
+The [chapter on captures](logic_capture.md) walks through one capture; this page lists every type.
+
 Part of the [IO trait family](io_family.md). `ww_logic_analyzer` is a global WireWeaver trait family for timestamped capture of many digital channels on one
 common time base: an MCU with a DMA-able GPIO port or a PIO, up to a dedicated analyzer. It is `no_std` by default
 and depends on `wire_weaver`, `ww_si` (`Hertz`/`Second`/`Volt`), `ww_gpio` (`Level`) and `ww_i2c` (`I2cAddress`, for
@@ -32,23 +34,7 @@ Triggered capture into device RAM, read out after — the same shape as `ww_adc:
 configuration, poll the status, read the data out, abort.
 
 ```rust
-#[ww_trait]
-pub trait LogicAnalyzer {
-    #[effect(read)]
-    fn capabilities() -> LaCapabilities<'i>;
-    #[effect(job)]
-    fn capture(config: CaptureConfig<'i>) -> Result<CaptureActual, LaError>;
-    #[effect(job)]
-    fn rearm() -> Result<CaptureActual, LaError>;
-    #[effect(read)]
-    fn status() -> CaptureStatus;
-    #[effect(read)]
-    fn read_raw(range: SampleRange) -> Result<RawChunk<'i>, LaError>;
-    #[effect(read)]
-    fn read_transitions(channel: u8, from: u32) -> Result<TransitionsChunk<'i>, LaError>;
-    #[effect(edit)]
-    fn abort();
-}
+--8<-- "ww_logic_analyzer/src/lib.rs:analyzer"
 ```
 
 * `capabilities` - channels, rates, memory, storage and read encodings, and which triggers work
@@ -79,13 +65,7 @@ of how it is read out: either storage can be read back in either encoding the de
 Continuous capture, streamed while the link keeps up:
 
 ```rust
-#[ww_trait]
-pub trait LogicStream {
-    #[stream(StreamChunk<'i>, counted)]
-    fn data(config: StreamConfig<'i>) -> Result<StreamActual, LaError>;
-    #[effect(read)]
-    fn stream_capabilities() -> StreamCapabilities<'i>;
-}
+--8<-- "ww_logic_analyzer/src/lib.rs:stream"
 ```
 
 * `data` - a counted [stream function](../api/streams.md#stream-functions): the host opens it with channels, rate
@@ -120,11 +100,7 @@ wrap and a host unwraps them, as with any fixed-width timestamp in the family).
 ## Triggers
 
 ```rust
-pub enum Trigger<'i> {
-    Now,
-    Stages(MaxLen<RefVec<'i, TriggerStage<'i>>, MAX_STAGES>),
-    External { edge: Edge },
-}
+--8<-- "ww_logic_analyzer/src/lib.rs:trigger"
 ```
 
 `Trigger::Stages` is met stage after stage, each one after the one before; the capture triggers when the last one
@@ -184,10 +160,7 @@ available by enabling the crate's `std` / `defmt` features.
 ## Composing into a device API
 
 ```rust
-#[ww_api_root]
-pub trait MyProbe {
-    ww_impl!(la: ww_logic_analyzer::LogicAnalyzer);
-}
+--8<-- "tests/logic_analyzer_api/src/lib.rs:api"
 ```
 
 `ChannelInfo::gpio_pin` cross-references the same pin's index in the device's own `ww_gpio::Bank::pin`, so a host
