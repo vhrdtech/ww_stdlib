@@ -176,7 +176,9 @@ The other combinations have no code, because another one is always better:
   `HashMismatch`). It checks the plan header against its layout, its lowest allowed security counter and the release
   signature before the first step (`WrongGeometry`, `BelowFloor`, `BadSignature`). It checks the finished image
   against the signed descriptor before it stages it (`VerifyFailed`). The hash of one chunk is not a trust boundary;
-  the signed descriptor of the whole image is.
+  the signed descriptor of the whole image is. The device code of chunky refuses what needs no key (magic, format,
+  signature scheme, reserved bytes and image length) on the raw bytes, before it verifies the signature. A junk plan
+  therefore never costs a signature check.
 - **A session is identified by its plan header.** `begin` or `begin_bulk` with the header of an unfinished session does
   not start over. The reply has `resumed` set and says where to continue.
 - **Steps have an order.** The device refuses a step ahead of its turn with `OutOfOrder` and names the step it expects.
