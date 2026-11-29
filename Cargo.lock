@@ -2463,6 +2463,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "logic_analyzer"
+version = "0.1.0"
+dependencies = [
+ "book_outputs",
+ "logic_analyzer_api",
+ "tests_common",
+ "tokio",
+ "tracing-subscriber",
+ "wire_weaver",
+ "wire_weaver_client",
+ "ww_client_server",
+ "ww_logic_analyzer",
+ "ww_si",
+]
+
+[[package]]
+name = "logic_analyzer_api"
+version = "0.1.0"
+dependencies = [
+ "ww_api",
+ "ww_logic_analyzer",
+]
+
+[[package]]
 name = "lru"
 version = "0.18.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"

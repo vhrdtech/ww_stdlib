@@ -204,7 +204,7 @@ and what is planned, for humans and AI agents alike.
 - 🚧 **STD-21 `ww_logic_analyzer`** · `v0.5.x` — `LogicAnalyzer` (triggered capture into RAM), `LogicStream`;
   `Raw` and per-channel `Transitions` encodings (edges as a `Series<u32>`), staged pattern triggers and protocol
   stages (UART byte, I2C address, SPI first byte). Skeleton written, docs
-  page `docs/std_library/ww_logic_analyzer.md`; mock-server test pair still open (STD-13).
+  page `docs/std_library/ww_logic_analyzer.md`; mock-server test pair `tests/logic_analyzer`.
 - 🚧 **STD-22 `ww_signal_generator`** · `v0.5.x` — `PatternGenerator` (digital, replays analyzer captures through
   a credit sink), `WaveformGenerator` (DAC channels). Skeleton written, docs page
   `docs/std_library/ww_signal_generator.md`; mock-server test pair still open (STD-13).

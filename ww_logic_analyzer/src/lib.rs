@@ -79,6 +79,7 @@ pub const MAX_RATE_LIMITS: usize = 8;
 /// Triggered capture into device RAM, read out after.
 ///
 /// Same shape as `ww_adc::AdcCapture`: arm with a configuration, poll the status, read the data out, abort.
+// --8<-- [start:analyzer]
 #[ww_trait]
 pub trait LogicAnalyzer {
     /// Channels, rates, memory, encodings and triggers.
@@ -130,12 +131,14 @@ pub trait LogicAnalyzer {
     #[effect(edit)]
     fn abort();
 }
+// --8<-- [end:analyzer]
 
 /// Continuous capture, sent on the `data` stream.
 ///
 /// Opening `data` starts sampling with its configuration, closing it stops; opening it again restarts it with the
 /// new one. Every chunk carries its own sample range, and the stream is counted: the host knows exactly which chunks
 /// the device dropped, and each chunk may carry the device time of its first sample in the event head.
+// --8<-- [start:stream]
 #[ww_trait]
 pub trait LogicStream {
     /// Captured data in `config`'s encoding: raw chunks, or transition chunks of each channel as they fill. Opening
@@ -152,6 +155,7 @@ pub trait LogicStream {
     #[effect(read)]
     fn stream_capabilities() -> StreamCapabilities<'i>;
 }
+// --8<-- [end:stream]
 
 /// What a device's analyzer offers, see `LogicAnalyzer::capabilities`.
 #[derive_shrink_wrap(
@@ -275,6 +279,7 @@ pub struct CaptureActual {
 }
 
 /// When a capture triggers.
+// --8<-- [start:trigger]
 #[derive_shrink_wrap(
     owned(feature = "std"),
     cfg_attr_borrowed(feature = "defmt", derive(defmt::Format)),
@@ -289,6 +294,7 @@ pub enum Trigger<'i> {
     /// On the external trigger input.
     External { edge: Edge },
 }
+// --8<-- [end:trigger]
 
 /// One step of [Trigger::Stages]. Protocol stages are matched on the decoded stream next to the capture, decoding
 /// only as much as the match needs.
