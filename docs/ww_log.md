@@ -5,7 +5,7 @@ level: basic
 # ww_log
 
 `ww_log` is the log of a device: its `defmt` frames, decoded on the host with the firmware's ELF (`LogDefmt`), or
-text records for firmware without `defmt` (`LogText`). Both are [reliable streams](../api/stream_reliability.md):
+text records for firmware without `defmt` (`LogText`). Both are [reliable streams](../nomicon/stream_loss.md):
 the device keeps what it logged until the host has it, also while no host is connected, and tells the host exactly
 how many messages it dropped and where. It is `no_std` by default and depends only on `wire_weaver`.
 
@@ -65,7 +65,7 @@ let mut frames = device.log().frames_resume(cursor).call().await?;
 ```
 
 The backlog arrives as the backfill run while new logs come live, see
-[stream reliability](../api/stream_reliability.md). When the store is full, its `FullPolicy` decides: with
+[stream reliability](../nomicon/stream_loss.md). When the store is full, its `FullPolicy` decides: with
 `DropOldest` it keeps the latest logs, which matter most after a fault, and the host gets the dropped ones as one
 gap. A store on SD or NOR flash (`ww_stream`'s `LogStore`) keeps the logs across reboots and power cuts with nothing
 changed in the API.

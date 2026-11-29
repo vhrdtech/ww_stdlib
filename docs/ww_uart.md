@@ -58,9 +58,9 @@ pub trait Uart {
   idle for more than `UartConfig::idle_chars` character times, when it is full, or on a line error, so each chunk is
   one burst of back-to-back characters (a frame of most protocols, or the part of it that fit). A counted stream, opened by calling it: its unit is a
   byte, so the event head carries each chunk's byte position, the device time of its first byte, and exactly how
-  many bytes the device dropped before it ([stream delivery](../api/stream_reliability.md)); the chunk itself says
+  many bytes the device dropped before it ([stream delivery](../nomicon/stream_loss.md)); the chunk itself says
   when its last byte arrived, if the device measures it ([Time](#time) below).
-* `tx` - bytes to send, a [credit sink](../api/credit_sinks.md) (API-28): the host tracks the device's TX buffer
+* `tx` - bytes to send, a [credit sink](../nomicon/sink_credit.md) (API-28): the host tracks the device's TX buffer
   (`Capabilities::tx_buffer`) and never sends more than it holds, so a large write (e.g. a file piped to the UART)
   can't overrun it. Its positions count bytes of the payload (API-34), so the device's position is the bytes taken
   for the line, and `credit_progress()` on the host says how many.

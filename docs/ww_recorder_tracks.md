@@ -45,7 +45,7 @@ indices changes only when the device boots. Each track serves this trait:
 ```
 
 `info` says where the track comes from, in numbers only. It gives the path of the stream in the API of the device as
-[resource identifiers](../api/addressing.md), a signature of the item type, a stable 64-bit key and the nominal rate.
+[resource identifiers](../nomicon/addressing_paths.md), a signature of the item type, a stable 64-bit key and the nominal rate.
 The device holds no names. A host turns the numbers into names such as `can[1].rx` with the API description of the
 device.
 

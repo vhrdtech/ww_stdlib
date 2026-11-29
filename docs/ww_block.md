@@ -138,7 +138,7 @@ The `bulk` group is for long jobs and slow links: writing a prepared filesystem,
 leaves it out with `omit = ["card.bulk"]` (the path from your API root, see
 [Optional items](../api/optional_items.md)), and a host calling it gets `Unimplemented`.
 
-- `write_runs` is a [credit sink](../api/credit_sinks.md) of `WriteRun { lease, lba, crc, data }`: the host never
+- `write_runs` is a [credit sink](../nomicon/sink_credit.md) of `WriteRun { lease, lba, crc, data }`: the host never
   sends more than the device has room for. Each run is written as `write` would, and its outcome comes on `written`
   as `RunAck { lba, count, status }`, in the order the runs came. `RunStatus` is `Written` or the reason it was not
   (`BadLength`, `OutOfRange`, `BadLease`, `BadCrc`, `WriteFailed`, `NoMedium`). `written` is a counted stream, unit:

@@ -39,7 +39,7 @@ chunky protocol. [`chunky_mcu_updater`](https://github.com/romixlab/chunky_mcu_u
 its [`SPEC.md`](https://github.com/romixlab/chunky_mcu_updater/blob/main/SPEC.md) (a draft) and implements them in
 [`chunky_format`](https://github.com/romixlab/chunky_mcu_updater/blob/main/chunky_format/src/lib.rs). `ww_dfu` only
 carries these records, as raw bytes. The same repository has the code of a real application and host, which
-[The other side: chunky](ww_dfu_internals.md#the-other-side-chunky) describes.
+[The other side: chunky](ww_dfu_chunky.md) describes.
 [`ww dfu flash`](../cli_reference.md#ww-dfu-flash) updates such a device in one command.
 
 ## Where the new image goes
@@ -191,5 +191,5 @@ The other combinations have no code, because another one is always better:
 
 - [Updates into two slots](ww_dfu_ab.md) covers *Swap* and *Flip*, step by step and in one stream.
 - [Updates in one slot](ww_dfu_one_slot.md) covers *Parcel* and *Pit stop*.
-- [Transcripts and chunky](ww_dfu_internals.md) says how the recorded exchanges are made and checked.
+- [Inside ww_dfu](ww_dfu_internals.md) shows the simulated device behind the transcripts; [Reading a transcript](ww_dfu_transcripts.md) says how they are made and checked.
 - The traits and their types are in [`ww_dfu/src/lib.rs`].

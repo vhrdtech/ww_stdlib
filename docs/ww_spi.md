@@ -77,7 +77,7 @@ pub trait Spi {
   the bus settings needed to decode frames (mode, bit order, word size, IO level) and receives one `SpiFrame` per CS
   assertion seen on the bus, in order, until it closes the stream. The monitor doesn't drive CS or the clock itself, it only listens.
   Its unit is a frame: the event head carries when CS was asserted and how many frames the device dropped
-  ([stream delivery](../api/stream_reliability.md)). A device without monitoring hardware leaves it out, and a
+  ([stream delivery](../nomicon/stream_loss.md)). A device without monitoring hardware leaves it out, and a
   host sees that in the device's introspection.
 
 ### Slave mode
@@ -120,7 +120,7 @@ SPI has no clock stretching: the master clocks whenever it likes, so what the de
 goes active. `answers` picks where it comes from:
 
 * `SpiSlaveAnswers::Queue { idle, repeat_last }` - answers the host sends on the `slave_answers` [credit
-  sink](../api/credit_sinks.md), one per frame (CS assertion). A shorter frame leaves the rest unsent, a longer one
+  sink](../nomicon/sink_credit.md), one per frame (CS assertion). A shorter frame leaves the rest unsent, a longer one
   gets `idle` for the rest. With none queued when CS goes active (the host was too slow), the frame sends `idle`, or
   the last answer again with `repeat_last` (a status the master polls), and `SpiSlaveFrame::underrun` says so; an
   answer that comes during a frame waits for the next one. A device with a TX FIFO loads a frame's first bytes

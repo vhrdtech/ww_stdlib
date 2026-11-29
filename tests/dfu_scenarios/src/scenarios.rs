@@ -64,8 +64,10 @@ fn header(plan: &Plan) -> MaxLen<Vec<u8>, { ww_dfu::MAX_HEADER_LEN }> {
 #[test]
 fn swap_shuttle_2c_app_step() {
     run(async {
+        // --8<-- [start:link_line]
         const CODE: &str = "2C-APP-STEP";
         const LINK: Link = Link::UsbFullSpeed;
+        // --8<-- [end:link_line]
         let mut dev = start(
             CODE,
             LINK,

@@ -86,12 +86,12 @@ Used by the codegen and introspection; an API crate rarely depends on these dire
 
 * [`ww_version`](ww_version.md) — `Version`, `FullVersion` (SemVer, with pre and build strings), `CompactVersion`
   (a global type id and the version numbers): how an API is identified on the wire
-* [`ww_client_server`](ww_client_server.md) — `Request`, `Event`, `Error`: the protocol every generated server and
+* [`ww_client_server`](../nomicon/wire_request.md) — `Request`, `Event`, `Error`: the protocol every generated server and
   client speaks underneath a device's own API (in `wire_weaver`)
-* [`ww_self`](ww_self.md) — `ApiBundle`, `ApiLevel`, `Type`, `Value`: WireWeaver's model of an API and its types,
+* [`ww_self`](../nomicon/model_bundle.md) — `ApiBundle`, `ApiLevel`, `Type`, `Value`: WireWeaver's model of an API and its types,
   for introspection and dynamic access (in `wire_weaver`)
 
-`ww_global` (the global type id registry, see [addressing](../api/addressing.md)) lives in `ww_base`; it has no page
+`ww_global` (the global type id registry, see [addressing](../nomicon/addressing_paths.md)) lives in `ww_base`; it has no page
 of its own.
 
 ## Host-side `_hl` crates

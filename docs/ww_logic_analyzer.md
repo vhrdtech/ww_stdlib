@@ -76,7 +76,7 @@ Continuous capture, streamed while the link keeps up:
   `Transitions` (bounded by the edge rate fitting the link, not the sample rate).
 
 The stream's unit is a **chunk**: the event head says exactly how many chunks the device dropped and where
-([stream delivery](../api/stream_reliability.md)), and each chunk's own sample range (`RawChunk::first`,
+([stream delivery](../nomicon/stream_loss.md)), and each chunk's own sample range (`RawChunk::first`,
 `TransitionsChunk::from`) tells which samples they covered. The head's `t` is the device time of a chunk's first
 sample.
 

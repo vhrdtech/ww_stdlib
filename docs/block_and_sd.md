@@ -52,7 +52,7 @@ The firmware decides which links may claim the card. A USB link may be allowed, 
 
 ## Writing many blocks
 
-Single calls cost a round trip each. The bulk calls `write_runs` and `read_runs` move many runs of blocks over a [credit sink](../api/credit_sinks.md) and report how far they got with `written`. The [reference page](ww_block.md#bulk) describes them. A small device leaves them out, like any [optional item](../api/optional_items.md).
+Single calls cost a round trip each. The bulk calls `write_runs` and `read_runs` move many runs of blocks over a [credit sink](../nomicon/sink_credit.md) and report how far they got with `written`. The [reference page](ww_block.md#bulk) describes them. A small device leaves them out, like any [optional item](../api/optional_items.md).
 
 ## Looking at the SD card itself
 

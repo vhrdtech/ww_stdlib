@@ -810,6 +810,7 @@ fn ws_payload(frame: &[u8]) -> Option<&[u8]> {
 /// Compare `transcript` with `tests/dfu_scenarios/transcripts/<code>.md`, or write it when `DFU_TRANSCRIPTS=update`
 /// (`just dfu-transcripts`). The docs include these files, so a change of the exchange fails here until the
 /// transcripts are regenerated and the change is looked at.
+// --8<-- [start:golden]
 pub fn check_or_update(code: &str, transcript: &str) {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("transcripts")
@@ -830,3 +831,4 @@ pub fn check_or_update(code: &str, transcript: &str) {
         );
     }
 }
+// --8<-- [end:golden]

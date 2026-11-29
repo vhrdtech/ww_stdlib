@@ -34,6 +34,7 @@ impl Firmware {
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct PowerCut;
 
+// --8<-- [start:cut]
 /// A power cut injected by a test.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Cut {
@@ -42,6 +43,7 @@ pub enum Cut {
     /// The updater loses power half way into applying step `n` it just received.
     Download(u32),
 }
+// --8<-- [end:cut]
 
 /// The stored plan (in place, [ww_dfu::Target::Stored]).
 #[derive(Clone, Debug, Default)]
@@ -138,12 +140,14 @@ impl Flash {
         Ok(())
     }
 
+    // --8<-- [start:nor_program]
     /// NOR programming: bits only go from 1 to 0, so programming over data that isn't erased corrupts it.
     pub fn program(&mut self, bank: usize, at: usize, data: &[u8]) {
         for (cell, b) in self.banks[bank][at..at + data.len()].iter_mut().zip(data) {
             *cell &= *b;
         }
     }
+    // --8<-- [end:nor_program]
 
     /// Apply one step to the target bank, COPY reading from the running image. `half` cuts it half way, as a power
     /// cut would.

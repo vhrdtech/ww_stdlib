@@ -94,7 +94,7 @@ the middle of an update:
 --8<-- "tests/dfu_scenarios/src/scenarios.rs:bulk_resume"
 ```
 
-[Resuming a credit sink](../api/credit_sinks.md#resume) explains the cursor.
+[Resuming a credit sink](../nomicon/sink_resume.md) explains the cursor.
 
 ## 2C-APP-STEP: Swap Shuttle
 
@@ -139,4 +139,4 @@ back, and `LastResult` reports `Reverted`. The test is `flip_freight_2r_app_bulk
 ## Where to go next
 
 - [Updates in one slot](ww_dfu_one_slot.md) covers devices that cannot hold two images.
-- [Transcripts and chunky](ww_dfu_internals.md) explains the notation of the recorded exchanges.
+- [Reading a transcript](ww_dfu_transcripts.md) explains the notation of the recorded exchanges.

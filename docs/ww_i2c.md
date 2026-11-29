@@ -155,7 +155,7 @@ pub trait I2cWatch {
   next read is always reported.
 * `changes` - results, in the order the watches were read, as [`I2cWatchEvent`](#types). A counted stream (unit:
   result): the host opens it by calling it, the event head carries when each read started and how many results the
-  device dropped ([stream delivery](../api/stream_reliability.md)).
+  device dropped ([stream delivery](../nomicon/stream_loss.md)).
 
 `I2cWatchReport` (part of `I2cWatchConfig`) decides when a result is worth a report:
 
@@ -188,7 +188,7 @@ pub trait I2cMonitor {
 `records` is a counted [stream function](../api/streams.md#stream-functions): opening it starts monitoring (at
 `io_level`, as in `I2cConfig`; the adapter's pull-ups stay as they are, the watched bus has its own), closing it
 stops. Its unit is a transaction: the event head carries the time of each start condition and exactly how many
-records the device dropped and where ([stream delivery](../api/stream_reliability.md)).
+records the device dropped and where ([stream delivery](../nomicon/stream_loss.md)).
 
 ### Slave mode
 
@@ -233,7 +233,7 @@ Opening `slave_events` with an `I2cSlaveConfig { addr, io_level, answers }` star
   transactions, never inside one, so the master never reads half of a multi-byte value. EEPROMs, sensors, PMICs,
   anything register-based.
 * `I2cSlaveAnswers::Queue { empty }` - answers the host sends on the `slave_answers` [credit
-  sink](../api/credit_sinks.md), one per master read: a shorter read leaves the rest unsent, a longer one gets the
+  sink](../nomicon/sink_credit.md), one per master read: a shorter read leaves the rest unsent, a longer one gets the
   fill byte. For command-response protocols where the host computes each answer.
 
 `slave_events` returns one `I2cSlaveEvent::Transfer` per transaction addressed to the device (what the master wrote

@@ -80,7 +80,7 @@ The `const_model` argument of the macro selects the function, and `omit` leaves 
 ## On the host
 
 The command [`ww counters`](../cli_reference.md#ww-counters) works with any device that serves `Counters` anywhere in
-its API, through a [global trait path](../api/addressing.md). It reads `INFO`, finds the ELF file and shows the
+its API, through a [global trait path](../nomicon/addressing_paths.md). It reads `INFO`, finds the ELF file and shows the
 counters with the views of `cnt`. The terminal view of the test device looks like this:
 
 ```ww

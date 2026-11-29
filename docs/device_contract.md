@@ -24,7 +24,7 @@ same global traits.
 
 [A device that tells about itself](device_info.md) puts the traits into a `Device` subtree of the API root and serves
 them from a simulated sensor node. Each trait goes in once, at any depth: `ww` finds it by its global trait path
-([addressing](../api/addressing.md)), so `ww info` works with any device, also one flashed years ago. A device that
+([addressing](../nomicon/addressing_paths.md)), so `ww info` works with any device, also one flashed years ago. A device that
 doesn't implement a trait, or an incompatible version of it, is reported as such for that part, and the rest is still
 shown. Every item of the first four crates is a `const`, served from a value without a handler
 ([const items](../api/properties.md#const-items)), and a host reads it once per connection.

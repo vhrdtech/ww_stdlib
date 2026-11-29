@@ -88,7 +88,7 @@ pub trait PwmCaptureChannel {
   measure (`CaptureMode`) and the measurement window (`CaptureConfig::gate`), gets back what was actually set, then
   one `CaptureValue` per window until it closes the stream. Its unit is a measurement; the event head carries the
   end of each window as its time and how many measurements the device dropped
-  ([stream delivery](../api/stream_reliability.md)).
+  ([stream delivery](../nomicon/stream_loss.md)).
 * `set_capture` - picks what to measure and the window without a stream, for polling with `read_capture`, and
   returns what was actually set.
 * `read_capture` - the last measurement, without waiting on the stream. Fails with `CommonError::WrongState` before the

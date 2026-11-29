@@ -47,7 +47,7 @@ The device returns the bytes in the order of the configured channels, with the s
 
 ## Producing a PWM signal
 
-The trait `Pwm` has one `channel[]` [array](../api/addressing.md) of outputs. Channel `n` is the entry `n` of the capabilities, which also tell the frequency range and the number of duty bits. A channel sets three things: the frequency, the duty cycle and the polarity.
+The trait `Pwm` has one `channel[]` [array](../nomicon/addressing_paths.md) of outputs. Channel `n` is the entry `n` of the capabilities, which also tell the frequency range and the number of duty bits. A channel sets three things: the frequency, the duty cycle and the polarity.
 
 The duty cycle is a `Duty16`, a fraction of the period in 16 bits, so `32768` is 50 %. The device sets the nearest value its timer can do and returns what it set. Channels that share a timer share its frequency. Setting another frequency on a second channel of the group fails with `PwmError::SharedTimer`.
 
@@ -63,7 +63,7 @@ Measuring a pulse is a separate trait, `PwmCapture`, because it needs a timer in
 
 ## Playing patterns and waveforms
 
-The trait `PatternGenerator` of `ww_signal_generator` plays digital patterns on several pins. It takes the same chunks that a [logic analyzer](logic_capture.md) produces, so a host can replay a capture on another device. The trait `WaveformGenerator` drives a digital-to-analog converter (DAC) with a waveform or a table that you send on a [credit sink](../api/credit_sinks.md). The [reference page](ww_signal_generator.md) lists both.
+The trait `PatternGenerator` of `ww_signal_generator` plays digital patterns on several pins. It takes the same chunks that a [logic analyzer](logic_capture.md) produces, so a host can replay a capture on another device. The trait `WaveformGenerator` drives a digital-to-analog converter (DAC) with a waveform or a table that you send on a [credit sink](../nomicon/sink_credit.md). The [reference page](ww_signal_generator.md) lists both.
 
 ## Where to go next
 

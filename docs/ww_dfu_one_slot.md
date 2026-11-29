@@ -150,5 +150,5 @@ segments of 32 bytes, then one `Complete` and `finish` into `Confirmed`, and the
 ## Where to go next
 
 - [Updates into two slots](ww_dfu_ab.md) covers devices that can hold two images.
-- [Transcripts and chunky](ww_dfu_internals.md) explains the notation of the recorded exchanges.
+- [Reading a transcript](ww_dfu_transcripts.md) explains the notation of the recorded exchanges.
 - [Recording onto a tape](ww_recorder.md) is the next chapter.

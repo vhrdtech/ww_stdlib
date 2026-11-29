@@ -96,7 +96,7 @@ pub trait Pin {
 * `event` - a counted [stream function](../api/streams.md#stream-functions) of `IoPinEvent`s (rising/falling edge,
   custom sources): the host opens it with the sources to report (`CommonError::Unsupported` for one the pin can't
   generate) and closes it to stop. Its unit is an event: the event head carries the device time of each
-  edge and exactly how many edges the device dropped ([stream delivery](../api/stream_reliability.md)).
+  edge and exactly how many edges the device dropped ([stream delivery](../nomicon/stream_loss.md)).
 * `set_mode` / `mode` - switch between push-pull, open-drain, input, high-z, analog or a custom mode, optionally
   setting the initial output level before the switch. Can fail with `CommonError::Unsupported`, or `DifferentModes` on a
   bank whose pins share one mode.

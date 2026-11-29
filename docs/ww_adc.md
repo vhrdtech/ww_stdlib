@@ -68,7 +68,7 @@ pub trait AdcStream {
 
 The stream's unit is a **sample set** (one sample of every configured channel). Positions, sets the device dropped
 and the device time of a block's first set travel in the event head the framework adds
-([stream delivery](../api/stream_reliability.md)), so a block is pure sample data:
+([stream delivery](../nomicon/stream_loss.md)), so a block is pure sample data:
 
 ```rust
 // host
