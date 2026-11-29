@@ -2,239 +2,146 @@
 level: advanced
 ---
 
-# ww_recorder
+# Recording on the device
 
-`ww_recorder` (STD-34) controls a **recorder**: a device that logs many tracks (streams of any type) to an SD card or
-flash on its own, with sessions, recordings and markers, and shows the log over USB or reads it back over
-WireWeaver. The first user is the logring engine (repo `logring`), but nothing in the API is
-specific to it: any recorder with a card, tracks and a ring can serve it.
+Some data matters most when no computer is connected, such as the moments before a fault on a test drive. A
+[[recorder]] is a device that logs its own streams to a Secure Digital (SD) card or a flash chip. `ww_recorder` is the
+standard API for controlling one. This chapter shows how to ask a recorder about its card, how to format the card, and
+how to label the parts of the log that matter. The next chapter covers tracks, settings and small firmware builds.
 
-The API carries **control, not data**. A **track** is one stream declared in some trait of the device's own API — a
-`stream!(..)` such as `can[1].rx` — identified by its numeric resource path (see [Settings and
-tracks](#settings-and-tracks)). The recorder logs that stream's items as they come, and a host reads them back
-through the same stream's own reliable protocol (backfill from the store, see [streams](../api/streams.md)): the
-data itself never goes through `Recorder`, only through the stream it names. A PC tool decodes a card from the API
-bundle stored on it. `Recorder` is what you call to see the state of the card, format it, label spans and moments,
-and tune how it writes.
-
-```rust
-#[ww_trait]
-pub trait Recorder {
-    ww_impl!(track[]: Track);
-    #[effect(read)]
-    fn status() -> Status<'i>;
-    #[effect(read)]
-    fn card() -> Option<CardFacts<'i>>;
-    #[effect(read)]
-    fn prepare_format(action: FormatAction) -> Result<FormatOffer<'i>, RecorderError<'i>>;
-    #[effect(persist, destructive)]
-    fn format(token: u32, rw_mb: Option<u32>) -> Result<(), RecorderError<'i>>;
-    #[effect(persist, job)]
-    fn recording_start(trigger: Trigger, pre_trigger_s: u16) -> Result<u32, RecorderError<'i>>;
-    #[effect(persist)]
-    fn recording_stop() -> Result<u32, RecorderError<'i>>;
-    #[effect(read)]
-    fn recordings(after: u32) -> Result<MaxLen<RefVec<'i, RecordingInfo>, 8>, RecorderError<'i>>;
-    #[effect(persist)]
-    fn marker(kind: MarkerKind, label: MaxLen<&'i str, 64>, value: Option<i64>) -> Result<(), RecorderError<'i>>;
-    #[effect(persist)]
-    fn sync() -> Result<(), RecorderError<'i>>;
-    #[effect(edit)]
-    property!(rw settings: Settings, RecorderError<'i>);
-    #[effect(read)]
-    fn counters() -> RecorderCounters;
-    #[optional]
-    #[effect(edit)]
-    fn refresh_usb() -> Result<(), RecorderError<'i>>;
-}
-
-#[ww_trait]
-pub trait Track {
-    #[effect(read)]
-    fn info() -> TrackInfo<'i>;
-    #[effect(edit)]
-    property!(rw enabled: bool, RecorderError<'i>);
-    #[effect(edit)]
-    property!(rw durability: Durability, RecorderError<'i>);
-    #[optional]
-    #[effect(edit)]
-    property!(rw compression: Compression, RecorderError<'i>);
-    #[effect(read)]
-    fn counters() -> TrackCounters;
-}
-```
-
-## Status
-
-`status()` answers what the recorder is doing:
-
-| `State` | Meaning | What a UI offers |
-|---|---|---|
-| `NoCard` | nothing in the slot | "insert a card" |
-| `NeedsFormat` | a card without a log (new, or from another system) | "format?" with [`prepare_format`](#formatting) |
-| `Unbound { reason }` | the card has a ring file, but it is not where the device put it (moved, deleted, replaced by a PC, other card); logging stays off and nothing is overwritten | re-create the ring file (keeps the read-write files) or format |
-| `Formatting { percent }` | a card check or format is running | progress |
-| `Logging` | everything works | |
-| `Full` | the ring is full and the full policy is `DropNewest`: new items are refused and counted | download, then format or switch the policy |
-| `Failed { reason }` | a write error, or the card was removed while logging | check the card |
-
-`Status` also has the session of this boot (counts up for the life of the card), the running recording, the device
-time of the newest record, and how much of the ring holds data. `State` is an `Unsized` enum, a later version can add
-a state without breaking older hosts.
-
-`card()` is `None` without a card, else `CardFacts`: kind (SD, eMMC, NOR), capacity, product name, manufacturer and
-serial from the CID, and what the card reports about its own geometry: allocation unit, the recording unit of its
-speed class, speed class, UHS grade and video class (`0` where the card reports nothing). It also says what is on the
-card (`CardContent`: unrecognised, other files, a ring, an unbound ring) and the result of the last card check
-(`CardCheck`).
-
-## Formatting
-
-A format erases a card, so it takes two steps and the second needs what the first returned:
-
-1. `prepare_format(action)` reads the card and writes nothing. It answers a `FormatOffer`: a one-use `token`, how long
-   it stays valid, the card, how many bytes would be erased, whether the card holds ring data or files in its
-   read-write region (a UI warns on these), the default and the limits of the read-write region in MB, and the ring
-   size that gives. `action` is `Format` (everything) or `RecreateRing` (after `Unbound`, keeps the read-write files).
-2. `format(token, rw_mb)` carries it out. The token works once, for the card the offer was made for, and expires.
-   `rw_mb` of `None` is the offer's default and is ignored for `RecreateRing`. The call stops logging, runs the
-   **card check**, then writes the layout; progress is `State::Formatting` in `status()`.
-
-The card check is why the second step is separate: it overwrites the card. It tests that the card really has the
-capacity it claims (a fake card wraps around when written past its true size), measures sustained sequential write
-speed and the longest stall, and sweeps write sizes to find the best flush size for this card. The result is
-`CardCheck { aliasing_ok, write_kib_s, worst_stall_ms, best_flush_bytes, rating }` where the `Rating` compares the
-card with the configured data rate: `Good`, `Marginal` (keeps up on average, but its worst stall is longer than the
-RAM buffer holds: drops are possible), `TooSlow` or `Unchecked`. A card that fails the aliasing test is refused with
-`CardFailed` before anything is formatted.
-
-A device with no UI can start the same flow from a button (long press) and call the same handlers itself.
-
-## Recordings and markers
-
-A **recording** is a labelled span of the log with an id that counts up for the life of the card. It is started by a
-`Trigger` (`Api`: this call; `Button`; more kinds are planned) and stopped by a call, the button or a duration.
-`recording_start(trigger, pre_trigger_s)` returns the id. In the default `RecordingMode::Continuous` everything is
-logged all the time, so a recording only labels a span and `pre_trigger_s` moves its start back by that many seconds
-for free; in `Triggered` mode tracks are written only inside recordings, and a pre-trigger needs a RAM ring per
-track (`Unsupported` on a device that has none). `recordings(after)` lists them oldest first, eight per page, with
-their trigger, device-time start and length, how they ended (`StopReason`) and how many bytes of the ring they
-cover. Recordings whose data the ring already overwrote are not listed. A recording survives a reboot; a power cut
-in the middle continues it.
-
-A **marker** is a moment to find again: `marker(kind, label, value)` writes a record into the system track (track 0)
-at once, not with the next flush. `MarkerKind` is `Api`, `Button`, `Trigger` or `User { code }` (the application's
-own, stored as a byte `>= 3`, see `MarkerKind::code`).
-
-`sync()` writes what is in RAM to the card now and answers when it is there: before a planned power-off, or from a
-brown-out warning.
-
-## Settings and tracks
-
-`settings` is one property, `Settings`:
-
-| Field | Default | Takes effect |
-|---|---|---|
-| `flush_bytes` | 64 KB, or the card check's best | at once; a multiple of 512 and of the card's recording unit, at most a segment |
-| `flush_interval_ms` | 1000 | at once; the most a power cut takes when data comes slowly |
-| `full` | `DropOldest` (a logger); `DropNewest` stops when full | next boot |
-| `mode` | `Continuous`; or `Triggered` | next boot |
-| `usb_view` | split by recording; `by_time`, `by_track`, `csv` add folders and files | next refresh or mount |
-
-A write outside the limits answers `CommonError::InvalidArgument`. Larger flushes are faster on most cards and lose more in
-a power cut: nothing written before the last completed flush is lost, and the next mount counts what was in RAM.
-
-`track[]` is the array of the session's tracks, indexed by track number: **0 is the system track** (markers,
-recordings, drops, card events), the data tracks follow from 1. `valid_indices_root_track` returns those, and they
-change only on a boot. Each `Track` has:
-
-- `info()`: the track's identity, numbers only: the stream's resource path in the device API as resource ids with
-  array indices (the form requests use, [addressing](../api/addressing.md); empty for the system track), the item
-  type as its `ww_self` [signature](ww_self.md) and `ww_global` id, a stable 64-bit key (the same track across
-  sessions and firmware that keeps the path, made from numbers only) and the nominal rate. The device has no
-  resource or type names at hand: a host makes `can[1].rx` and `ww_can_bus::Frame` from the device's API, and
-  what a position counts (bytes, frames) from the item type;
-- `enabled` (a disabled track keeps its place and position and counts its items as dropped; track 0 can't be
-  disabled), `durability` (`Normal`: with the next flush; `Immediate`: written right after each item, for events and
-  errors) and the optional `compression` (`None`, `Lz4`, `Heatshrink`);
-- `counters()`: records and item bytes stored this boot, where the stream continues (`next`, counts across boots),
-  up to where the track is on the card (`durable`), up to where the host released it, and units dropped.
-
-## Counters
-
-`counters()` is for a status screen and for deciding whether a card is good enough: bytes written since the format,
-data segments reused and ring size (their ratio is the overwritten span), torn blocks and records found by mounts,
-units dropped in all tracks, card stalls over the threshold with the longest, card write errors, the number of
-sessions, and the device time of the oldest data still in the ring. A card that falls behind shows as counted
-drops and card events in track 0, never as silent loss. Numbers are variable length: the counters of an idle track
-fit in 8 bytes (a test checks it).
-
-## USB view
-
-`refresh_usb()` (optional) tells the USB mass storage view to show the log as it is now. The view is a snapshot taken
-when the host mounts the virtual volume, so new data shows only after a re-mount; this raises a media change
-instead. A device without a USB view leaves the call out.
-
-## Optional groups
-
-A small firmware doesn't need every tier of this API: formatting a card from the host, labelled recordings, markers,
-per-track durability, counters and the USB view can each be left out whole, not just `refresh_usb` and
-`track[].compression` one call at a time. [Optional groups](../api/optional_items.md) name them so `omit` /
-`omit_if` in `ww_codegen!` can drop a whole group with one entry.
-
-The minimum every device keeps, whatever it leaves out: `status`, `card`, `sync`, the `settings` property, and
-`track[].info` / `track[].enabled`.
-
-| Group | Leaves out | A device without it |
-|---|---|---|
-| `formatting` | `prepare_format`, `format` | can't erase or lay out its own card (formatted elsewhere, or fixed at the factory) |
-| `recording` | `recording_start`, `recording_stop`, `recordings` | logs one continuous span, nothing to label |
-| `markers` | `marker` | has no button or application event worth finding again |
-| `track_settings` | `track[].durability` | flushes every track the same way, no per-track timing |
-| `counting` | `counters`, `track[].counters` | has no status screen and doesn't judge the card by its wear |
-| `usb` | `refresh_usb` | has no USB mass storage view |
-
-`track[].compression` keeps its own plain `#[optional]` (not a group of its own): a device without a codec leaves
-only that one property out, same as before.
-
-A build that leaves every group out (`tests/recorder_groups` compiles and round-trips one end to end):
-
-```rust
-ww_codegen!(
-    my_api::Device for Server,
-    server = true,
-    omit_if(not(feature = "recorder-full")) = [
-        "recorder.formatting",
-        "recorder.recording",
-        "recorder.markers",
-        "recorder.track.track_settings",
-        "recorder.counting",
-        "recorder.track.counting",
-        "recorder.usb",
-    ],
-);
-```
-
-Without `recorder-full`, the dispatch arms and handlers of every group above are compiled out; with it, nothing is
-left out. A device picks any subset the same way, one `omit_if(..)` entry (or plain `omit = [..]`) per group.
-
-## Serving it
-
-Generate handler stubs with `ww api scaffold` (AGENTS.md describes the flow) for the same options as your
-`ww_codegen!` call:
+The examples come from the tests of the crate `recorder_groups`. A simulated recorder serves the smallest form of the
+API, and a generated client calls it. Run the tests from a checkout of the `ww_stdlib` repository:
 
 ```sh
-cargo ww api scaffold ww_recorder --root Recorder
+cargo nextest run -p recorder_groups
 ```
 
-It prints the server struct, a stub for every handler (`status`, `card`, `prepare_format`, ..., `track_info`,
-`track_counters`, `valid_indices_root_track`, the `settings` getter and setter) and the matching `ww_codegen!`; the
-output compiles as it is. `--omit formatting,recording,markers,track.track_settings,counting,track.counting,usb`
-leaves the same groups' stubs out.
+## What a recorder logs
 
-## Evolution
+A [[track]] is one stream that a trait of your device's API declares, such as `can[1].rx`. The recorder logs the items
+of that stream as they come. The API of the recorder carries control and no data. A host reads the items back through
+the same [stream](../api/streams.md), which the recorder serves from its log. A computer can also decode the card
+directly, because the card stores the API description of the device.
 
-No type uses `sized` or `final_structure`, so fields can be appended with `#[default = ..]` and variants added
-without breaking older hosts; an enum reads a newer variant as `Unknown(u32)`. Adding a method
-or an optional item is wire compatible. `ww_recorder` is versioned like any API crate (its version is its
-identity, see [crate layers](../evolution/crate_layers.md)).
+Nothing in the API is specific to one logging engine. A device with a card, tracks and a ring that overwrites its
+oldest data can serve it, and the [logring](../logring.md) engine is one such design. A computer can also record the
+streams of a device into a [tape](../tapes.md), without this API.
+
+## What is the recorder doing?
+
+Three calls answer most questions. `status` describes the recorder, `card` describes the medium, and `prepare_format`
+is the first half of a format:
+
+```rust
+--8<-- "ww_recorder/src/lib.rs:read"
+```
+
+The `state` field of the status is the one to show first:
+
+| `State`                  | Meaning                                                                       | What a user interface offers                  |
+|--------------------------|-------------------------------------------------------------------------------|-----------------------------------------------|
+| `NoCard`                 | the slot is empty                                                             | "insert a card"                               |
+| `NeedsFormat`            | the card has no log, because it is new or comes from another system           | a format                                      |
+| `Unbound { reason }`     | the log file is not where the device put it; nothing is overwritten           | creating the log file again, or a full format |
+| `Formatting { percent }` | a card check or a format is running                                           | the progress                                  |
+| `Logging`                | the recorder works                                                            | recording controls                            |
+| `Full`                   | the ring is full and new items are refused and counted                        | a download, then a format                     |
+| `Failed { reason }`      | a write failed or the card was removed, so logging is off                     | a check of the card                           |
+
+A later version of the API can add a state, and an older host still decodes the status. The status also carries the
+session of this boot, the running recording, the device time of the newest record, and how much of the ring holds data.
+A **session** is the span between two boots, numbered for the life of the card.
+
+`card` returns `None` when the slot is empty. Otherwise it returns the kind and capacity of the medium, its product
+name, manufacturer and serial number, and what the card reports about its write units and speed classes. It also says
+what is on the card and holds the result of the last card check.
+
+The test asks the minimum recorder for its status and its card, and then tells it to write out its data:
+
+```rust
+--8<-- "tests/recorder_groups/src/lib.rs:ask"
+```
+
+## Formatting a card
+
+A format erases a card, so it takes two calls, and the second call needs a value that the first one returned:
+
+```rust
+--8<-- "ww_recorder/src/lib.rs:format"
+```
+
+1. Call `prepare_format` with a `FormatAction`: `Format` erases everything, and `RecreateRing` creates the log file
+   again and keeps the other files. This call writes nothing.
+2. Show the user the `FormatOffer` that it returns. The offer names the card and the number of bytes that would be
+   erased. It says whether the card holds logged data or files of its own, and it gives the limits for the region that
+   the user can write files to.
+3. Call `format` with the token of the offer and the size of that region, or `None` for the default size.
+
+The token works once, only for the card that the offer was made for, and only for a limited time. A stale or foreign
+token is refused with `BadToken`. During the format, logging stops and `status` reports `Formatting`.
+
+`format` starts with a **card check**, which overwrites the card. The check finds a fake card, which claims more
+capacity than it has. It also measures the sequential write speed and the longest pause of the card, and it finds the
+best write size. The result is in the `check` field of the card facts, with a rating:
+
+| `Rating`    | Meaning                                                                             |
+|-------------|-------------------------------------------------------------------------------------|
+| `Good`      | the card keeps up with the configured data rate, also across its pauses             |
+| `Marginal`  | it keeps up on average, but its longest pause can overflow the buffer of the device |
+| `TooSlow`   | it is slower than the data rate, so data will be lost                               |
+| `Unchecked` | no check has run                                                                    |
+
+A card that fails the check is refused with `CardFailed`, and nothing is formatted. A device without a user interface
+can run the same two steps from a long press of a button.
+
+## Labelling spans of the log
+
+A [[recording]] is a labelled span of the log, with an identifier that counts up for the life of the card:
+
+```rust
+--8<-- "ww_recorder/src/lib.rs:recording"
+```
+
+A call or a button starts a recording, and a call, a button or a time limit stops it. What a recording means depends on
+the recording mode in the settings:
+
+- In `Continuous` mode, the default, the recorder logs all tracks all the time. A recording only labels a span, so
+  `pre_trigger` can move its start back by that long at no cost.
+- In `Triggered` mode, the recorder writes tracks only inside recordings. A pre-trigger then needs a buffer in memory
+  for every track, and a device without one answers `Unsupported`.
+
+`recordings` lists the recordings from oldest to newest, eight at a time. Pass the last identifier that you received
+to get the next page, and `0` for the first page. Each entry says what started the recording, when it started, how long
+it ran, why it stopped and how many bytes it covers. A recording whose data the ring has overwritten is not listed. A
+device may continue a recording after a power cut. If it does not, the recording ends with the reason `Reboot`.
+
+## Marking a moment
+
+A [[marker]] is a single moment that you want to find again, such as a button press or a note from the operator:
+
+```rust
+--8<-- "ww_recorder/src/lib.rs:marker"
+```
+
+The recorder writes a marker into track 0, the system track, at once and does not wait for the next write. A marker has
+a kind, a label of up to 64 bytes and an optional number. The kinds `Api`, `Button` and `Trigger` are fixed, and
+`User { code }` is for your application. [`ww_recorder/src/recording.rs`] defines the byte that the log stores for each
+kind.
+
+## Writing data out before a power cut
+
+The recorder collects data in memory and writes it to the card in larger blocks, because that is faster. A power cut
+loses what is still in memory. Call `sync` before a planned power-off, or when your supply voltage starts to fall:
+
+```rust
+--8<-- "ww_recorder/src/lib.rs:sync"
+```
+
+The reply arrives when the data is on the card.
+
+## Where to go next
+
+- [Tracks and recorder settings](ww_recorder_tracks.md) covers what each track can be told to do and how to leave parts
+  of the API out of small firmware.
+- [Metadata](../api/metadata.md#track-how-a-stream-is-recorded) explains how an API marks the layout of a recorded
+  stream.

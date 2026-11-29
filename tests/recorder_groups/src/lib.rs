@@ -145,6 +145,7 @@ mod tests {
                 server = true, no_alloc = true, use_async = false,
                 method_model = "_=immediate",
                 property_model = "_=get_set",
+                // --8<-- [start:omit]
                 omit = [
                     "recorder.formatting",
                     "recorder.recording",
@@ -155,6 +156,7 @@ mod tests {
                     "recorder.usb",
                     "recorder.track.compression",
                 ],
+                // --8<-- [end:omit]
                 // debug_to_file = "../../target/tests_recorder_groups_server.rs"
             );
         }
@@ -244,11 +246,14 @@ mod tests {
         let (device, data) = start("recorder_groups/minimum");
         let client = connect(&device).await;
 
+        // --8<-- [start:ask]
         let status = client.recorder().status().call().await.unwrap();
         assert_eq!(status.session, SessionId(1));
         assert!(client.recorder().card().call().await.unwrap().is_none());
         client.recorder().sync().call().await.unwrap();
+        // --8<-- [end:ask]
 
+        // --8<-- [start:tune]
         let settings = client.recorder().read_settings().read().await.unwrap();
         assert_eq!(settings.flush, Bytes::new(64u32 << 10));
         client
@@ -285,5 +290,6 @@ mod tests {
             .write()
             .await;
         assert!(err.is_err());
+        // --8<-- [end:tune]
     }
 }

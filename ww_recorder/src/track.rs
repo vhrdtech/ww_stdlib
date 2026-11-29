@@ -20,6 +20,7 @@ pub const MAX_PATH: usize = 16;
 pub struct TrackKey(pub u64);
 
 /// One track of the log, `Recorder::track[n]`.
+// --8<-- [start:trait]
 #[ww_trait]
 pub trait Track {
     /// Where the track comes from and what it carries.
@@ -50,6 +51,7 @@ pub trait Track {
     #[effect(read)]
     fn counters() -> TrackCounters;
 }
+// --8<-- [end:trait]
 
 /// A track's identity, see [Track::info]. Numbers only: the device has no resource or type names at hand, a host
 /// makes them (`can[1].rx`, `ww_can_bus::Frame`) from the device's API.

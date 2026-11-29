@@ -82,6 +82,7 @@ pub trait Recorder {
     /// only when the device boots.
     ww_impl!(track[]: Track);
 
+    // --8<-- [start:read]
     /// What the recorder is doing now.
     #[effect(read)]
     fn status() -> Status<'i>;
@@ -90,7 +91,9 @@ pub trait Recorder {
     /// speed rating is the result of the last card check, made by [Recorder::format].
     #[effect(read)]
     fn card() -> Option<CardFacts<'i>>;
+    // --8<-- [end:read]
 
+    // --8<-- [start:format]
     /// First step of a format: reads the card (facts, what is on it, limits) and answers what a format would do,
     /// with a one-use token for the second step. Writes nothing; logging goes on until [Recorder::format].
     ///
@@ -116,7 +119,9 @@ pub trait Recorder {
     #[errors(CommonError(Busy, InvalidArgument), NoCard, BadToken, CardFailed)]
     #[effect(persist, destructive)]
     fn format(token: FormatToken, rw_mb: Option<Mebibytes<u32>>) -> Result<(), RecorderError<'i>>;
+    // --8<-- [end:format]
 
+    // --8<-- [start:recording]
     /// Starts a recording: a labelled span of the log. Everything is logged all the time in the default
     /// [RecordingMode::Continuous], so `pre_trigger` can set the start back by that long; in
     /// `Triggered` mode tracks are written only inside recordings and the pre-trigger needs a RAM ring per track
@@ -149,7 +154,9 @@ pub trait Recorder {
     fn recordings(
         after: RecordingId,
     ) -> Result<MaxLen<RefVec<'i, RecordingInfo>, MAX_RECORDINGS>, RecorderError<'i>>;
+    // --8<-- [end:recording]
 
+    // --8<-- [start:marker]
     /// Drops a marker into the system track: a moment to find again (a button press, a note, a trigger). Written
     /// at once, not with the next flush.
     #[optional(markers)]
@@ -160,17 +167,22 @@ pub trait Recorder {
         label: MaxLen<&'i str, MAX_LABEL>,
         value: Option<i64>,
     ) -> Result<(), RecorderError<'i>>;
+    // --8<-- [end:marker]
 
+    // --8<-- [start:sync]
     /// Writes what is in RAM to the card now (all tracks), instead of waiting for [Settings::flush] or
     /// [Settings::flush_interval]. Answers when it is on the card. Before a planned power-off, on a brown-out warning.
     #[errors(NotLogging)]
     #[effect(persist)]
     fn sync() -> Result<(), RecorderError<'i>>;
+    // --8<-- [end:sync]
 
+    // --8<-- [start:settings]
     /// Settings: flush thresholds, full policy, recording mode, USB view. Each field says when it takes effect.
     #[errors(CommonError(InvalidArgument, Unsupported))]
     #[effect(edit)]
     property!(rw settings: Settings, RecorderError<'i>);
+    // --8<-- [end:settings]
 
     /// Totals since the card was formatted and since this boot.
     #[optional(counting)]
