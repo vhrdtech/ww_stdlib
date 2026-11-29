@@ -47,7 +47,7 @@ carries these records, as raw bytes. The same repository has the code of a real 
 How a device switches to a new image depends on its flash. The figure shows the four layouts that `ww_dfu` covers,
 each named by a code and a nickname.
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/figures/dfu_slots.svg"
 <figcaption>Where the update is written, and what makes it the running image, in each of the four layouts.</figcaption>
 </figure>
