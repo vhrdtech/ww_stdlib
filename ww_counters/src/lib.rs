@@ -67,6 +67,7 @@ pub const MAX_WORDS: usize = 64;
 /// Longest build id, in bytes (20 with `--build-id=sha1`).
 pub const BUILD_ID_MAX_LEN: usize = 32;
 
+// --8<-- [start:trait]
 /// The device's `cnt` counters: raw buffer words, decoded on the host with the firmware's ELF (`cnt_core`).
 ///
 /// # Errors
@@ -102,6 +103,7 @@ pub trait Counters {
     #[stream(CounterChanges<'i>, counted)]
     fn watch(period: Second) -> Second;
 }
+// --8<-- [end:trait]
 
 /// One of the two `cnt` buffers.
 #[derive_shrink_wrap(

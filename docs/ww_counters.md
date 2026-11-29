@@ -2,144 +2,132 @@
 level: advanced
 ---
 
-# ww_counters
+# Counters
 
-`ww_counters` carries a device's [`cnt`](https://crates.io/crates/cnt) counters over WireWeaver: the same counters
-`cnt read` and `cnt tui` show through a debug probe, now over USB, UDP or any other link, with the same views
-(`ww counters`).
+A counter is the cheapest way to learn how often something happened inside firmware, such as a retry or a checksum
+error. The [`cnt`](https://crates.io/crates/cnt) crate declares such counters and reads them through a debug probe.
+`ww_counters` carries the same counters over WireWeaver, so you see them over USB, a network or any other link, in the
+same views.
 
-`cnt` counts into two buffers of 32-bit words: RAM (zeroed at boot) and backup (in memory that survives a reset). A
-`u64` counter is two words, low first. A counter's word index is assigned by the linker, and what each word is (name,
-group, type, unit, severity, source location) is in symbol names of the firmware's ELF only: it exists after the link,
-so it can't be compiled into the same image. So the device sends **raw words** and the host decodes them with the ELF
-(`cnt_core`), exactly as over a probe. The ELF is found by the firmware's **build id**.
+The examples come from the tests of the crate `counters`. A simulated device lays out its counters as a small test
+firmware does, and the host decodes them with the executable file of that firmware. Run the tests from a checkout of
+the `ww_stdlib` repository:
 
-```rust
-#[ww_trait]
-pub trait Counters {
-    const INFO: CountersInfo<'i>;
-    #[errors(CommonError(InvalidArgument, Unsupported))]
-    #[effect(read)]
-    fn read(buffer: CounterBuffer, offset: u16) -> Result<MaxLen<RefVec<'i, UVlq32>, 64>, CountersError<'i>>;
-    #[errors(CommonError(Unsupported))]
-    #[effect(destructive)]
-    fn reset(buffer: CounterBuffer) -> Result<(), CountersError<'i>>;
-    #[optional]
-    #[stream(CounterChanges<'i>, counted)]
-    fn watch(period: Second) -> Result<Second, CountersError<'i>>;
-}
+```sh
+cargo nextest run -p counters
 ```
 
-* `INFO` - a [`const` item](../api/properties.md#const-items): the `cnt` format version (`cnt::SIGNATURE_VERSION`,
-  2 today), `ram` and `backup` (`None` without one) as `BufferInfo { used_words, capacity_words }`, and the
-  `build_id` (the same as [`FirmwareInfo::BUILD_ID`](ww_firmware_info.md#build-id), empty without the note). All are
-  fixed at link time, so a server provides it as a `fn` (`const_model = "INFO=fn"`).
-* `read(buffer, offset)` - words of `Ram` or `Backup` from word `offset`, at most 64, never past the used words
-  (empty at the end). Words are `UVlq32`: a counter at 0 costs one byte, so a 64-word buffer of mostly small counters
-  is one call of about 80 bytes. `CommonError::Unsupported` for the backup buffer of a device without one,
-  `CommonError::InvalidArgument` for an offset past the used words.
-* `reset(buffer)` - zero a buffer.
-* `watch(period)` - optional and not served by anything yet: changed words every `period`, for slow links where
-  polling `read` costs too much. Leave it out with `omit = ["counters.watch"]`.
+## Why the device sends raw words
+
+`cnt` keeps its counters in two buffers of 32-bit words. The RAM buffer is zeroed at boot, and the **backup buffer**
+lives in memory that survives a reset. A `u64` counter takes two words, the low one first.
+
+The name, group, type, unit, severity and source location of each counter exist only in the symbol names of the linked
+firmware, an ELF file. The linker also decides the word that each counter uses. Both exist only after the link, so the
+firmware cannot contain them. The device therefore sends raw words, and the host decodes them with the ELF file, as
+`cnt` does through a debug probe. The host finds the right file by the [[build id]] of the firmware, a hash that the
+linker stores in the image.
+
+## The trait
+
+A device serves one trait, [`Counters`](https://github.com/vhrdtech/ww_stdlib/blob/main/ww_counters/src/lib.rs):
+
+```rust
+--8<-- "ww_counters/src/lib.rs:trait"
+```
+
+| Item    | What it is                                                                                                    |
+|---------|---------------------------------------------------------------------------------------------------------------|
+| `INFO`  | a [constant](../api/properties.md#const-items): the `cnt` format version, the size and use of both buffers, the build id |
+| `read`  | up to 64 words of one buffer from a word offset                                                               |
+| `reset` | zeroes one buffer                                                                                             |
+| `watch` | optional: changed words at a period, for links where polling costs too much                                   |
+
+`read` never returns words past the used ones, so the last page is shorter and a read at the end is empty. A counter at
+zero costs one byte on the link, because the words are variable-length integers. A page of 64 small counters takes about
+80 bytes. `read` answers `Unsupported` for the backup buffer of a device without one, and `InvalidArgument` for an
+offset past the used words. The device copies one page at once, so a page is a snapshot of the counters at one moment.
+
+`INFO.backup` is `None` on a device without a backup buffer. The build id is empty when the firmware does not keep its
+note in flash; it is the same value as [`FirmwareInfo::BUILD_ID`](ww_firmware_info.md#build-id).
 
 ## Serving the counters
 
-The helpers in `ww_counters` serve `read` and `reset` from `cnt`'s buffers. `read_words` copies one page of atomics
-into a 64-word scratch in the server struct (256 bytes) at once, so a page is one snapshot. For
-`counters: ww_counters::Counters` in the API root `Device`:
+The helpers `read_words` and `reset_words` serve the two calls from the buffers of `cnt`. The server keeps a scratch
+of 64 words, 256 bytes, and `read_words` copies one page into it. The test server uses plain arrays of atomic words in
+place of the buffers of `cnt`:
 
 ```rust
-pub struct Server {
-    scratch: [UVlq32; ww_counters::MAX_WORDS],
-    // ..
-}
-
-impl api_impl::DeviceConsts for Server {
-    fn counters_info(&self) -> CountersInfo<'_> {
-        CountersInfo {
-            format: cnt::SIGNATURE_VERSION,
-            ram: BufferInfo::new(cnt::ram_used_words(), cnt::counters_ram_buffer()),
-            backup: None, // Some(BufferInfo::new(cnt::bkp_used_words(), cnt::counters_bkp_buffer()))
-            build_id: MaxLen::new_unchecked(RefVec::new_bytes(ww_firmware_info::build_id())),
-        }
-    }
-}
-
-impl Server {
-    fn counters_read(
-        &mut self,
-        _cx: &mut Context<'_, impl BlockingEventOut>,
-        buffer: CounterBuffer,
-        offset: u16,
-    ) -> RpcResult<Result<MaxLen<RefVec<'_, UVlq32>, 64>, CountersError<'_>>> {
-        RpcResult::Ready(match buffer {
-            CounterBuffer::Ram => {
-                read_words(cnt::counters_ram_buffer(), cnt::ram_used_words(), offset, &mut self.scratch)
-            }
-            CounterBuffer::Backup => Err(CountersError::unsupported()),
-        })
-    }
-
-    fn counters_reset(
-        &mut self,
-        _cx: &mut Context<'_, impl BlockingEventOut>,
-        buffer: CounterBuffer,
-    ) -> RpcResult<Result<(), CountersError<'_>>> {
-        match buffer {
-            CounterBuffer::Ram => reset_words(cnt::counters_ram_buffer()),
-            CounterBuffer::Backup => return RpcResult::Ready(Err(CountersError::unsupported())),
-        }
-        RpcResult::Ready(Ok(()))
-    }
-}
-
-mod api_impl {
-    wire_weaver::ww_codegen!(
-        device_api :: Device for super::Server,
-        server = true, no_alloc = true, use_async = false,
-        const_model = "INFO=fn",
-        omit = ["counters.watch"],
-    );
-}
+--8<-- "tests/counters/src/lib.rs:server"
 ```
 
-`cnt::ram_used_words()`, `cnt::bkp_used_words()` and `cnt::SIGNATURE_VERSION` are new in `cnt` 0.5. The build id
-needs the note in flash, see [build id](ww_firmware_info.md#build-id); `tests/counters` has a complete server.
+The constant `INFO` depends on the layout that the linker chose, so the server supplies it from a function:
+
+```rust
+--8<-- "tests/counters/src/lib.rs:consts"
+```
+
+In firmware, `format` is `cnt::SIGNATURE_VERSION`, `ram` is
+`BufferInfo::new(cnt::ram_used_words(), cnt::counters_ram_buffer())`, and `build_id` comes from
+`ww_firmware_info::build_id()`. These functions need `cnt` 0.5 or later.
+
+The `const_model` argument of the macro selects the function, and `omit` leaves `watch` out:
+
+```rust
+--8<-- "tests/counters/src/lib.rs:codegen"
+```
 
 ## On the host
 
+The command [`ww counters`](../cli_reference.md#ww-counters) works with any device that serves `Counters` anywhere in
+its API, through a [global trait path](../api/addressing.md). It reads `INFO`, finds the ELF file and shows the
+counters with the views of `cnt`. The terminal view of the test device looks like this:
+
+```ww
+--8<-- "docs/generated/counters/tui.txt"
 ```
-$ ww counters tui --serial 4B333720
-Using ELF target/thumbv8m.main-none-eabihf/release/usb_io_fw
+
+The host looks for the ELF file in this order:
+
+1. The file that you name with `--elf PATH`. The command refuses it if its build id differs from the build id of the
+   device, unless you add `--force`.
+2. A file named `<build id>.elf` in the directories of `WW_ELF_PATH`, then in `~/.cache/ww/elf`.
+3. The binaries under `target/` of the Cargo project, when you run the command inside the project of the firmware.
+
+`cnt elf add` fills `~/.cache/ww/elf` from one ELF file or from the release archive of a firmware, and stores each file
+under its build id. A device without a build id gets the newest file under `target/`, with a warning that it cannot be
+checked. The host also compares the number of used words with the file, and refuses a file that needs more words than
+the device uses. `cnt` applies the same build id check when it reads through a debug probe.
+
+A `u64` counter can tear when it carries between the reads of its two words. The host reads such a counter again when
+its high word changed or its value went down, until the high word reads the same twice.
+
+### Reading counters from your own program
+
+The `host` feature of `ww_counters` provides `WwSource`, a source of counter words for the `cnt_core` crate. It needs
+the two calls of a generated client, which you implement once:
+
+```rust
+--8<-- "tests/counters/src/lib.rs:device"
 ```
 
-[`ww counters`](../cli_reference.md#ww-counters) reads `INFO`, finds the ELF with the device's build id and shows the counters
-with the views of `cnt` (crate `cnt_view`): `read` (default), `watch`, `tui`, `reset`, `info`, `--format json|jsonl`.
-It works with any device implementing `Counters` anywhere in its API, through a
-[global trait path](../api/addressing.md).
+The test finds the ELF file by the build id, checks it against `INFO` and reads the counters:
 
-The ELF is looked up in this order (`cnt_core::elf`):
+```rust
+--8<-- "tests/counters/src/lib.rs:load"
+--8<-- "tests/counters/src/lib.rs:read"
+```
 
-1. `--elf PATH`: used, and **refused if its build id differs** from the device's (`--force` to use it anyway);
-2. `<build id>.elf` in the directories of `WW_ELF_PATH`, then in the ELF directory `~/.cache/ww/elf`;
-3. the binaries under the cargo project's `target/` (when run inside the firmware's project).
+`cnt_core` decodes the words, and the `cnt_view` crate draws them.
 
-`cnt elf add <ELF or release archive>` fills the ELF directory: a single ELF, or a firmware release's
-`<firmware>-<version>-elf.tar.zst` with every ELF of the release, each stored under its build id. A device without
-a build id gets the newest ELF under `target/`, with a warning that it can't be checked. `INFO`'s used words are
-checked against the ELF as well: an ELF that needs more words than the device uses is other firmware.
+## Changing the API later
 
-A `u64` counter can tear between its two words (a carry between reading them). The host reads a `u64` counter again
-when its high word changed or its value went down since the last read, until its high word reads the same twice.
+`CounterBuffer` can never gain a variant, because `cnt` has exactly these two buffers. `CountersInfo`, `BufferInfo`
+and `CounterChanges` are evolvable structs, so a later version can append fields. The calls fail only with common
+errors. A new layout of the `cnt` buffers raises `cnt::SIGNATURE_VERSION`, which `INFO.format` carries, and the host
+refuses a format that it cannot read.
 
-`cnt` over a probe does the same check: it reads the build id note from the target's flash and refuses an ELF of
-other firmware, so neither path decodes words with the wrong names any more.
+## Where to go next
 
-From code, `ww_counters::host::WwSource` (feature `host`) is a `cnt_core::Source` over a `CountersDevice`, the two
-calls on a generated client; `cnt_core::Counters::read` / `read_changes` decode, `cnt_view` shows.
-
-## Evolution
-
-`CounterBuffer` is `no_future_version` (`cnt` has these two buffers); `CountersInfo`, `BufferInfo` and
-`CounterChanges` are evolvable structs; the calls fail only with the common errors. A new `cnt` buffer
-layout bumps `cnt::SIGNATURE_VERSION`, which `INFO.format` carries: the host refuses a format it doesn't read.
+- [Device time and clock sync](ww_timebase.md) is the next chapter.
+- [`ww counters`](../cli_reference.md#ww-counters) lists every option of the command.

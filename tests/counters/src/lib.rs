@@ -49,6 +49,7 @@ mod tests {
             BufferInfo, CountersInfo, Index, MAX_WORDS, Word, read_words, reset_words,
         };
 
+        // --8<-- [start:server]
         pub struct Server {
             pub buffers: Arc<Buffers>,
             pub build_id: Vec<u8>,
@@ -94,7 +95,9 @@ mod tests {
                 }
             }
         }
+        // --8<-- [end:server]
 
+        // --8<-- [start:consts]
         /// Used words and the build id are fixed at link time: a `fn` (`const_model`).
         impl api_impl::CountersTestConsts for Server {
             fn counters_info(&self) -> CountersInfo<'_> {
@@ -110,7 +113,9 @@ mod tests {
                 }
             }
         }
+        // --8<-- [end:consts]
 
+        // --8<-- [start:codegen]
         pub mod api_impl {
             wire_weaver::ww_codegen!(
                 counters_api :: CountersTest for super::Server,
@@ -122,6 +127,7 @@ mod tests {
                 omit = ["counters.watch"],
             );
         }
+        // --8<-- [end:codegen]
 
         impl TestProcessEvents for Server {
             type Medium = ();
@@ -166,6 +172,7 @@ mod tests {
 
     use std_client::StdClient;
 
+    // --8<-- [start:device]
     /// The calls `WwSource` makes, on the generated client.
     struct Device(StdClient);
 
@@ -192,6 +199,7 @@ mod tests {
                 .map_err(|e| anyhow::anyhow!("{e:?}"))
         }
     }
+    // --8<-- [end:device]
 
     fn start(
         path: &str,
@@ -276,17 +284,21 @@ mod tests {
         set(buffers.bkp.as_ref().unwrap(), &[(2, 100)]);
         let (client, info) = connect(&device).await;
 
+        // --8<-- [start:load]
         // The ELF directory has the firmware's ELF under its build id
         let dir = std::env::temp_dir().join(format!("ww-counters-test-{}", std::process::id()));
         elf::add(&fixture(), &dir).unwrap();
         let found = elf::find_in_dirs(&info.build_id, std::slice::from_ref(&dir)).unwrap();
         let mut counters = Counters::load_elf(&found).unwrap();
         std::fs::remove_dir_all(&dir).unwrap();
+        // --8<-- [end:load]
 
         let result = tokio::task::spawn_blocking(move || {
+            // --8<-- [start:read]
             let mut source = WwSource::new(Device(client), info);
             source.check(&counters, &found)?;
             counters.read(&mut source)?;
+            // --8<-- [end:read]
             let first = values(&counters);
 
             // RAM reset over WireWeaver, BKP stays
@@ -382,18 +394,17 @@ mod tests {
         assert_eq!(words, (0..150).map(|i| i * 1000).collect::<Vec<u32>>());
     }
 
-    /// What `ww counters tui` shows: one frame of the TUI drawn from the device's words over WireWeaver.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn tui_shows_the_device_counters() {
-        let (device, buffers) = start("counters/tui", fixture_build_id(), RAM_USED, true);
+    /// One frame of the TUI of `ww counters tui`, drawn from the device's words over WireWeaver.
+    async fn tui_screen(path: &str) -> String {
+        let (device, buffers) = start(path, fixture_build_id(), RAM_USED, true);
         set(&buffers.ram, &[(3, 9), (4, 2)]);
         let (client, info) = connect(&device).await;
         let resolved = elf::resolve(Some(&fixture()), Some(&info.build_id), false).unwrap();
         assert_eq!(resolved.warning, None);
         let mut counters = Counters::load_elf(&resolved.path).unwrap();
-        let screen = tokio::task::spawn_blocking(move || {
+        tokio::task::spawn_blocking(move || {
             let mut source = WwSource::new(Device(client), info);
-            let mut terminal = Terminal::new(TestBackend::new(110, 24)).unwrap();
+            let mut terminal = Terminal::new(TestBackend::new(110, 19)).unwrap();
             cnt_view::tui::draw_once(&mut terminal, &mut counters, &mut source, "over WireWeaver")
                 .unwrap();
             let cells: Vec<&str> = terminal
@@ -405,11 +416,16 @@ mod tests {
                 .collect();
             cells
                 .chunks(110)
-                .map(|line| line.concat() + "\n")
+                .map(|line| line.concat().trim_end().to_owned() + "\n")
                 .collect::<String>()
         })
         .await
-        .unwrap();
+        .unwrap()
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn tui_shows_the_device_counters() {
+        let screen = tui_screen("counters/tui").await;
         for text in [
             "Counters · over WireWeaver · 2 of 8 non-zero",
             "link/overruns              9",
@@ -418,5 +434,12 @@ mod tests {
         ] {
             assert!(screen.contains(text), "{text:?} not in\n{screen}");
         }
+    }
+
+    /// The same frame as the book shows it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn book_output_counters_tui() {
+        let screen = tui_screen("counters/book_tui").await;
+        book_outputs::check("counters/tui.txt", &screen);
     }
 }

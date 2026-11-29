@@ -722,6 +722,7 @@ name = "counters"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "book_outputs",
  "cnt_core 0.5.1",
  "cnt_view",
  "counters_api",

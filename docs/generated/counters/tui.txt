@@ -1,0 +1,19 @@
+                                 Counters · over WireWeaver · 2 of 8 non-zero
+╭ 📍  RAM counters at 0x20000000, 28 of 64 B used ────────────────────────────────────────────────────────────╮
+│  Severity  Name            Value         Type  Location                                                    │
+│                                                                                                            │
+│▶ ● INFO    boots                      0  u32   counters_fw @ src/main.rs:21                                │
+│  ● INFO    loops                      0  u64   counters_fw @ src/main.rs:24                                │
+│  ✖ ERROR   link/overruns              9  u32   counters_fw @ src/main.rs:25                                │
+│  ▲ WARN    uart/CrcError              2  u32   counters_fw LinkEvent @ src/main.rs:16                      │
+│  ● INFO    uart/RxBytes              0B  u64   counters_fw LinkEvent @ src/main.rs:16                      │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭ 📍  BKP counters at 0x38800000, 16 of 32 B used ────────────────────────────────────────────────────────────╮
+│  Severity  Name            Value         Type  Location                                                    │
+│                                                                                                            │
+│  ● INFO    power_cycles               0  u32   counters_fw @ src/main.rs:22                                │
+│  ▲ WARN    radio/CrcError             0  u32   counters_fw LinkEvent @ src/main.rs:17                      │
+│  ● INFO    radio/RxBytes             0B  u64   counters_fw LinkEvent @ src/main.rs:17                      │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+q quit  ↑↓/jk select  g/G first/last  Tab switch table  r reset RAM  R reset BKP
