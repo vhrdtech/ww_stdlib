@@ -22,7 +22,7 @@ connection. Ids are read from the chip at boot, so a server provides them as a `
 
 The **first id is the primary id**. A device puts its hex (lower case, no separators) into the USB serial number
 string and a host shows it in `ww list`. When the unit reboots into a ROM bootloader that reports the same id
-(RP2350 BOOTSEL, STM32 DFU) the host finds it again by it; see [follow reboot](../transport/follow_reboot.md).
+(RP2350 BOOTSEL, STM32 DFU) the host finds it again by it; see [follow reboot](../advanced/follow_reboot.md).
 
 ## `UniqueId`
 

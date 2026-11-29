@@ -185,7 +185,7 @@ The other combinations have no code, because another one is always better:
   It accepts a step it already has and skips it, so sending a step again is always harmless.
 - **A reboot ends the connection.** `BootControl::reboot` replies before the reset. The host then connects to the same
   device again, by its USB serial number or IP address, and talks to whichever program answers. When that is a boot ROM
-  that does not speak WireWeaver, see [Following a reboot](../transport/follow_reboot.md).
+  that does not speak WireWeaver, see [Following a reboot](../advanced/follow_reboot.md).
 
 ## Where to go next
 

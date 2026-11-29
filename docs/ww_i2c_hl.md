@@ -56,7 +56,7 @@ The limits are the device's `I2cCapabilities`, capped at what the wire format ca
 
 A latency-bound driver sets its requests urgent: `I2cMaster::urgent()` or `set_priority(Priority::URGENT)`. An
 urgent request leaves the host at once and the device answers at once, instead of after the accumulation window of
-the link ([latency and priority](../transport/ww_framer.md#latency-and-priority)). The priority belongs to the handle: other handles on the same
+the link ([latency and priority](../advanced/framer.md#latency)). The priority belongs to the handle: other handles on the same
 client keep theirs. A USB PD sink driving a FUSB302 has 15 ms (tReceiverResponse) to answer a message, and an
 urgent I2C round trip over USB is around 2 ms, so the driver's requests have to be urgent.
 

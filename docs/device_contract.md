@@ -121,7 +121,7 @@ Last reset Panic, boot 3 since cleared, ran 2.5 s
 The same data as JSON with `--format json` (each part is `{"status": "value" | "not_implemented" | "error", ...}`).
 It needs no ELF and no user API. `API`'s crate version is for display; `wire w2.3` is what [link setup and
 `#[since]`](ww_version.md) decide on. `Hello` is the per-layer generations this connection agreed on
-([the frozen hello](../transport/ww_link.md#the-frozen-hello)).
+([the frozen hello](../advanced/link_sessions.md#the-hello)).
 
 ## `ww report`
 
