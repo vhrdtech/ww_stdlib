@@ -27,11 +27,12 @@ ratatui.workspace = true
 serde = { workspace = true, features = ["std"] }
 serde_json.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync"] }
-tracing = "0.1"
+tracing.workspace = true
 wire_weaver.workspace = true
 wire_weaver_cli.workspace = true
-wire_weaver_client = { workspace = true, features = ["picoboot", "stm32_dfu", "hub"] }
+wire_weaver_client = { workspace = true, features = ["hub"] }
 ww_board_info = { workspace = true, features = ["std"] }
+ww_boot_rom.workspace = true
 ww_counters = { workspace = true, features = ["std", "host"] }
 ww_dfu = { workspace = true, features = ["std"] }
 ww_indication = { workspace = true, features = ["std"] }

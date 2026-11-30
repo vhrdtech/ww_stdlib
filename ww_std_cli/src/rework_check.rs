@@ -10,11 +10,12 @@ use std::io::{BufRead, IsTerminal, Write};
 use anyhow::{Result, bail};
 use clap::Args;
 use console::style;
-use wire_weaver_client::follow::Found;
+use wire_weaver_client::DeviceInfo;
 use wire_weaver_client::{ClientMeta, DynClient};
 use ww_board_info::ReworkId;
 use ww_board_info::guard::{ImageId, StoredAllowance};
 use ww_board_info::table::{IdRanges, ReworkSet};
+use ww_boot_rom::Kind;
 use ww_dfu::{BootTarget, Profile};
 use ww_report::clients::BoardInfoClient;
 use ww_report::rework_check::{
@@ -60,10 +61,10 @@ pub(crate) enum Rom {
 }
 
 impl Rom {
-    fn is(self, found: &Found) -> bool {
+    fn is(self, info: &DeviceInfo) -> bool {
         match self {
-            Rom::Rp => matches!(found, Found::RpBootsel(_)),
-            Rom::Stm32 => matches!(found, Found::Stm32Dfu(_)),
+            Rom::Rp => Kind::of(info) == Kind::RpBootsel,
+            Rom::Stm32 => Kind::of(info) == Kind::Stm32Dfu,
         }
     }
 
@@ -89,15 +90,11 @@ pub(crate) async fn before_rom_flash(
     let Some(serial) = serial else {
         return Ok(None);
     };
-    let devices: Vec<Found> = wire_weaver_client::list_all_usb_devices()
+    let devices = wire_weaver_client::list_all_usb_devices()
         .await
-        .unwrap_or_default()
-        .into_iter()
-        .map(Found::classify)
-        .collect();
-    let has_serial = |f: &Found| {
-        f.info()
-            .serials
+        .unwrap_or_default();
+    let has_serial = |i: &DeviceInfo| {
+        i.serials
             .iter()
             .any(|s| s.to_lowercase().contains(&serial.to_lowercase()))
     };
@@ -105,18 +102,18 @@ pub(crate) async fn before_rom_flash(
         return Ok(None);
     }
     let config = selection.client_config();
-    let running: Vec<&Found> = devices
+    let running: Vec<&DeviceInfo> = devices
         .iter()
-        .filter(|f| matches!(f, Found::WireWeaver(_)) && config.matches(f.info()))
+        .filter(|i| Kind::of(i) == Kind::WireWeaver && config.matches(i))
         .collect();
     let device = match running.as_slice() {
         [] => return Ok(None),
-        [one] => one.info(),
+        [one] => one,
         many => bail!(
             "{} running devices match --serial {serial}, give more of it: {}",
             many.len(),
             many.iter()
-                .map(|f| escape(f.info().serials.first().map_or("?", |s| s.as_str())))
+                .map(|i| escape(i.serials.first().map_or("?", |s| s.as_str())))
                 .collect::<Vec<_>>()
                 .join(", ")
         ),
