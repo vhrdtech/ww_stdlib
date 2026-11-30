@@ -18,14 +18,14 @@ The test fails when the exchange changes, until `just dfu-transcripts` writes th
 
 ## Two views
 
-- The **readable view** decodes each `ww_link` message with the API model of the firmware that runs. A method shows its arguments and result, a sink write (`⇐`) and a stream item (`⇒`) their data, and credit and sideband events their fields. Each message has its size and first bytes.
-- The **wire view** shows every unit of the medium: USB packets, UDP datagrams or WebSocket frames.
+- The **readable view** decodes each `ww_link` message with the API model of the firmware that runs. A [[method]] shows its arguments and result, a [[sink]] write (`⇐`) and a [[stream]] item (`⇒`) their data, and credit and [[sideband]] [[events]] their fields. Each message has its size and first bytes.
+- The **wire view** shows every unit of the [[medium]]: USB packets, UDP [[datagrams]] or WebSocket frames.
 
 Both are taken on the device side.
 
 ## What is left out
 
-- **Link setup**: `Nop`, `Hello`, `LinkSetup`, `LinkReady` and the WebSocket upgrade. They are the same on every connection and carry crate versions that change with each release.
+- **Link setup**: `Nop`, `Hello`, `LinkSetup`, `LinkReady` and the WebSocket upgrade. They are the same on every [[connection]] and carry crate versions that change with each release.
 - **Pings.**
 - **The WebSocket mask**: frames from the host are masked with a random key. They are shown unmasked, with the key zeroed.
 
