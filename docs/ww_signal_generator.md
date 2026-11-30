@@ -24,22 +24,7 @@ A device with a pattern generator, such as DMA to GPIO or a PIO program, impleme
 `PatternGenerator` drives digital channels from a pattern at a steady rate, all switching on the same tick:
 
 ```rust
-#[ww_trait]
-pub trait PatternGenerator {
-    #[effect(read)]
-    fn capabilities() -> PgCapabilities<'i>;
-    #[effect(edit)]
-    fn configure(config: PgConfig<'i>) -> Result<PgActual, PgError>;
-    #[credit]
-    #[effect(edit)]
-    sink!(pattern: StreamChunk<'i>);
-    #[effect(actuate)]
-    fn start() -> Result<(), PgError>;
-    #[effect(actuate)]
-    fn stop();
-    #[effect(read)]
-    fn status() -> PgStatus;
-}
+--8<-- "ww_signal_generator/src/lib.rs:pattern_generator"
 ```
 
 * `capabilities` - the channels, the rates, the pattern memory, which encodings it accepts (`raw` / `transitions`), and which conditions can start the output (`external_start`, `analyzer_start`).
@@ -60,27 +45,9 @@ A **start condition** (`Start`) says when the output starts. `Now` starts on `st
 `WaveformGenerator` drives DAC outputs, with one [[sub-trait]] per channel:
 
 ```rust
-#[ww_trait]
-pub trait WaveformGenerator {
-    ww_impl!(channel[]: WaveformChannel);
-    #[effect(read)]
-    fn capabilities() -> WgCapabilities<'i>;
-    #[effect(actuate)]
-    fn start_together(channels: MaxLen<RefVec<'i, u8>, MAX_CHANNELS>) -> Result<(), WgError>;
-}
+--8<-- "ww_signal_generator/src/lib.rs:waveform_generator"
 
-#[ww_trait]
-pub trait WaveformChannel {
-    #[effect(actuate)]
-    fn set(waveform: Waveform) -> Result<WaveformActual, WgError>;
-    #[effect(actuate)]
-    fn stop(level: Volt) -> Result<Volt, WgError>;
-    #[effect(read)]
-    fn state() -> WaveformState;
-    #[credit]
-    #[effect(edit)]
-    sink!(table: MaxLen<RefVec<'i, u8>, MAX_TABLE_CHUNK>);
-}
+--8<-- "ww_signal_generator/src/lib.rs:waveform_channel"
 ```
 
 * `capabilities` - the channels with their ranges, rates, resolution and table formats (`WgChannelInfo`).
@@ -121,12 +88,7 @@ Every enum and struct derives `#[derive_shrink_wrap]` with `owned(feature = "std
 ## Composing into a device API
 
 ```rust
-#[ww_api_root]
-pub trait MyBench {
-    ww_impl!(la: ww_logic_analyzer::LogicAnalyzer);
-    ww_impl!(pattern: ww_signal_generator::PatternGenerator);
-    ww_impl!(dac: ww_signal_generator::WaveformGenerator);
-}
+--8<-- "tests/book_api/src/lib.rs:bench"
 ```
 
 A device with both `ww_logic_analyzer` and `PatternGenerator` can replay what it just captured. A host reads the capture out in an encoding that both share, and feeds it straight to the `pattern` [[sink]]. See [`ww_logic_analyzer`](ww_logic_analyzer.md#composing-into-a-device-api).

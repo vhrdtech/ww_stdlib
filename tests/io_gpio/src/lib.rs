@@ -841,4 +841,55 @@ mod tests {
         .unwrap();
         assert_eq!(banks.lock().unwrap()[0].pins[1].output_level, Level::High);
     }
+
+    /// The host code of `docs/ww_gpio.md`, run against the mock banks.
+    mod book {
+        use super::*;
+        use embedded_hal_async::digital::Wait;
+        use std::error::Error;
+        use ww_gpio_hl::asynchronous::Flex;
+
+        /// A stand-in for a chip driver that takes its bus and its interrupt line.
+        struct Fusb302<I2C, IRQ> {
+            i2c: I2C,
+            irq: IRQ,
+        }
+
+        impl<I2C, IRQ: Wait> Fusb302<I2C, IRQ> {
+            fn new(i2c: I2C, irq: IRQ) -> Self {
+                Self { i2c, irq }
+            }
+
+            /// Waits for the chip to ask for attention, then hands back its bus.
+            async fn wait_for_interrupt(mut self) -> Result<I2C, IRQ::Error> {
+                self.irq.wait_for_low().await?;
+                Ok(self.i2c)
+            }
+        }
+
+        async fn drive_a_chip<I2C>(device: &StdClient, i2c: I2C) -> Result<I2C, Box<dyn Error>> {
+            // --8<-- [start:irq]
+            let irq = Flex::new_ignore_mode(device.bank(0).pin(2).attachment())?
+                .urgent()
+                .into_input(Pull::Up)
+                .await?;
+            let fusb = Fusb302::new(i2c, irq);
+            // --8<-- [end:irq]
+            Ok(fusb.wait_for_interrupt().await?)
+        }
+
+        #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+        async fn the_book_s_host_code_runs() {
+            let (device, _banks) = start("io_gpio/book");
+            let client = connect(&device).await;
+            let bank = client.bank(0);
+            bank.pin(2)
+                .set_output_level(Level::Low)
+                .call()
+                .await
+                .unwrap();
+            let bus = drive_a_chip(&client, "i2c").await.unwrap();
+            assert_eq!(bus, "i2c");
+        }
+    }
 }

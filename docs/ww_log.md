@@ -14,10 +14,7 @@ ww_log = "0.1"
 ```
 
 ```rust
-#[ww_api_root]
-pub trait MyDevice {
-    ww_impl!(log: ww_log::LogDefmt);
-}
+--8<-- "tests/book_api/src/lib.rs:device"
 ```
 
 The device side of `LogDefmt` is the crate `ww_defmt_logger`. It is the firmware's `defmt` global logger, and it also copies every frame to RTT (see [below](#the-device-side-ww_defmt_logger)).
@@ -25,20 +22,11 @@ The device side of `LogDefmt` is the crate `ww_defmt_logger`. It is the firmware
 ## `LogDefmt`
 
 ```rust
-#[ww_trait]
-pub trait LogDefmt {
-    const DEFMT: DefmtInfo<'i>;
-    #[stream(DefmtFrames<'i>, reliable)]
-    fn frames() -> Result<(), LogError<'i>>;
-}
+--8<-- "ww_log/src/lib.rs:log_defmt"
 
-pub struct DefmtInfo<'i> {
-    pub encoding: DefmtEncoding,                          // Raw, Rzcobs
-    pub build_id: MaxLen<RefVec<'i, u8>, 32>,
-}
-pub struct DefmtFrames<'i> {
-    pub bytes: MaxLen<RefVec<'i, u8>, 512>,               // one or more whole frames
-}
+--8<-- "ww_log/src/lib.rs:defmt_info"
+
+--8<-- "ww_log/src/lib.rs:defmt_frames"
 ```
 
 * `DEFMT` - the encoding that `defmt` is built with, which is its cargo feature `encoding-raw` or `encoding-rzcobs`. It also holds the [[build id]] of the firmware. The host takes the ELF with this build id to decode the frames, since the format strings are interned there and never sent.
@@ -51,9 +39,8 @@ The timestamps are those of `defmt` (`defmt::timestamp!`), inside each frame, an
 The device starts the session of the [[stream]] at boot, without a host, and keeps logging into the store. A host that wants these logs **resumes** that session from its start. Opening the stream instead starts a new session and empties the store:
 
 ```rust
-let status = device.log().frames_status().read().await?;
-let cursor = StreamCursor { session: status.session.unwrap(), pos: UVlq64(0) };
-let mut frames = device.log().frames_resume(cursor).call().await?;
+--8<-- "tests/log_defmt/src/lib.rs:status"
+--8<-- "tests/log_defmt/src/lib.rs:resume"
 ```
 
 The backlog arrives as the [[backfill]] while new logs come live; see [stream reliability](../nomicon/stream_loss.md). When the store is full, its `FullPolicy` decides what goes. With `DropOldest` it keeps the latest logs, which matter most after a fault, and the host gets the dropped ones as one gap. A store on SD or NOR flash (`LogStore` of `ww_stream`) keeps the logs across reboots and power cuts, with nothing changed in the API.
@@ -96,25 +83,12 @@ SECTIONS {
 2. `LOG.pump(&mut stream)` runs in the [[event]] loop and takes the committed frames out of the ring, without a critical section. It packs up to 512 bytes of whole frames into one `DefmtFrames` item, with `units` = frames, and pushes the item into the store of the [[stream]]. The frames that the ring dropped become the stream's `lost`, exactly where the ring dropped them.
 
 ```rust
-ww_defmt_logger::global_logger!(LOG, 4096);
+--8<-- "examples_mcu/rp2/src/bin/usb_log.rs:logger"
 
-// at boot
-let channels = rtt_init! { up: { 0: { size: 1024, mode: NoBlockSkip, name: "defmt" } } };
-LOG.set_rtt_channel(channels.up.0);       // probe-rs and `cnt run` keep showing the logs
-state.log_stream.start_session(1).await?; // keep logs until a host resumes
+--8<-- "examples_mcu/rp2/src/bin/usb_log.rs:boot_rtt"
+--8<-- "examples_mcu/rp2/src/bin/usb_log.rs:boot_session"
 
-// the event loop
-loop {
-    if let Either::First(ready) = select(server.wait(), Timer::after_millis(5)).await
-        && let Some(LinkEvent::Down(_)) = server.handle(ready, state).await
-    {
-        state.log_stream.detach();
-    }
-    LOG.pump(&mut state.log_stream).await?;
-    if server.is_up() {
-        state.poll_streams(&mut server.sink(), now_ms, &mut buf, 2048).await?;
-    }
-}
+--8<-- "examples_mcu/rp2/src/bin/usb_log.rs:event_loop"
 ```
 
 * **RAM**: the ring, and about 1 KiB for packing an item. The ring size is a power of two, and each frame takes its encoded length plus 6 bytes. The ring only has to hold what the firmware logs between two pumps, and the store holds the rest.
@@ -130,21 +104,11 @@ A test on the host has four threads log into a ring of 512 bytes while another t
 `LogText` is for firmware without `defmt`: the `log` crate on embassy or `std` targets, or ESP-IDF.
 
 ```rust
-#[ww_trait]
-pub trait LogText {
-    #[stream(LogRecord<'i>, reliable)]
-    fn records() -> Result<(), LogError<'i>>;
-    #[effect(edit)]
-    property!(rw level: LevelFilter, LogError<'i>);
-}
+--8<-- "ww_log/src/lib.rs:log_text"
 
-pub struct LogRecord<'i> {
-    pub severity: Severity,               // Error, Warn, Info, Debug, Trace
-    pub target: MaxLen<&'i str, 48>,      // module path
-    pub message: MaxLen<&'i str, 256>,
-    pub truncated: bool,                  // the message was cut at the device's limit
-}
-pub enum LevelFilter { Off, Error, Warn, Info, Debug, Trace }
+--8<-- "ww_log/src/lib.rs:log_record"
+
+--8<-- "ww_log/src/lib.rs:level_filter"
 ```
 
 * `records` - one record per message, with the record as the unit. The `t` of the [[stream head]] carries the device time of the record. Logs from before the host connects come the same way as with `LogDefmt`, by resuming.

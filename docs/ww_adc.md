@@ -28,13 +28,7 @@ A thermometer or a battery monitor implements `Adc` only, and a data logger adds
 `Adc` lists the channels with their units and ranges, and takes one calibrated reading on demand:
 
 ```rust
-#[ww_trait]
-pub trait Adc {
-    #[effect(read)]
-    fn read(channel: u8) -> Result<Reading, AdcError>;
-    #[effect(read)]
-    fn capabilities() -> AdcCapabilities<'i>;
-}
+--8<-- "ww_adc/src/lib.rs:adc"
 ```
 
 * `read` - one calibrated reading of `channel`, in the channel's unit. It answers `NoSuchChannel`, `CommonError::Busy` when a [[stream]] or a capture can't be interrupted, `CommonError::NoPower` or `CommonError::Timeout`.
@@ -47,13 +41,7 @@ Channels are numbered `0..n` in the order that `AdcCapabilities::channels` lists
 `AdcStream` samples the chosen channels continuously, and sends the samples while the link keeps up:
 
 ```rust
-#[ww_trait]
-pub trait AdcStream {
-    #[stream(SampleBlock<'i>, counted)]
-    fn samples(config: StreamConfig<'i>) -> Result<StreamActual, AdcError>;
-    #[effect(read)]
-    fn stream_capabilities() -> StreamCapabilities<'i>;
-}
+--8<-- "ww_adc/src/lib.rs:adc_stream"
 ```
 
 * `samples` - a counted [stream function](../api/streams.md#stream-functions). The host opens it with the channels, rate and format to sample. It gets back what the device set, the nearest rate the hardware can do, or an `AdcError`. Each `SampleBlock` holds whole sample sets, interleaved in the order of `StreamConfig::channels` and packed as `StreamConfig::format`.
@@ -64,18 +52,9 @@ Closing the stream stops sampling, and the device still sends the blocks it alre
 The [[stream unit]] is a sample set. The framework adds a [[stream head]] to each [[event]] ([stream delivery](../nomicon/stream_loss.md)). The head holds the position, the sets the device dropped, and the device time of a block's first set. A block therefore holds only sample data:
 
 ```rust
-// host
-let (actual, mut samples) = adc.adc_stream().samples(config).call().await??;
-while let Ok(ev) = samples.recv_event().await {
-    match ev {
-        StreamEvent::Item { pos, units, t, value, .. } => { /* `units` sets from set `pos`, the first at `t` */ }
-        StreamEvent::Gap { at, units, cause, .. } => { /* `units` sets missing from `at` */ }
-        _ => {}
-    }
-}
+--8<-- "tests/io_adc/src/lib.rs:samples"
 
-// device, in the event loop: two sets just sampled, the first at `t`
-api_impl::stream_data_ser().adc_stream().samples_send_blocking(&mut server.samples, &block, 2, Some(t), &mut server.sink())?;
+--8<-- "tests/io_adc/src/lib.rs:send"
 ```
 
 ### `AdcCapture`
@@ -83,19 +62,7 @@ api_impl::stream_data_ser().adc_stream().samples_send_blocking(&mut server.sampl
 `AdcCapture` is the lossless capture. Samples go into device RAM at any rate that the hardware can do, and the host reads them out afterwards:
 
 ```rust
-#[ww_trait]
-pub trait AdcCapture {
-    #[effect(read)]
-    fn capture_capabilities() -> CaptureCapabilities<'i>;
-    #[effect(job)]
-    fn capture(config: CaptureConfig<'i>) -> Result<CaptureActual, AdcError>;
-    #[effect(read)]
-    fn capture_status() -> CaptureStatus;
-    #[effect(read)]
-    fn capture_read(offset: u32, len: u16) -> Result<MaxLen<RefVec<'i, u8>, MAX_CAPTURE_READ_LEN>, AdcError>;
-    #[effect(edit)]
-    fn capture_abort();
-}
+--8<-- "ww_adc/src/lib.rs:adc_capture"
 ```
 
 * `capture_capabilities` - the rates, the memory depth, which triggers work, and the formats.
@@ -129,12 +96,7 @@ Every enum and struct derives `#[derive_shrink_wrap]` with `owned(feature = "std
 A device puts the traits it supports on its API root, or nests them under a group, as `tests/io_adc_api` does:
 
 ```rust
-#[ww_api_root]
-pub trait IoAdcTest {
-    ww_impl!(adc: ww_adc::Adc);
-    ww_impl!(adc_stream: ww_adc::AdcStream);
-    ww_impl!(adc_capture: ww_adc::AdcCapture);
-}
+--8<-- "tests/io_adc_api/src/lib.rs:root"
 ```
 
 ## Worked example (`tests/io_adc`)

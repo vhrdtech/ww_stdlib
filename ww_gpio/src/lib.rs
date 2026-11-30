@@ -24,6 +24,7 @@ ww_si::unit! {
     pub struct CustomEvent = "custom event" (long "custom event"), base;
 }
 
+// --8<-- [start:bank]
 /// A bank of related IO pins.
 /// Every pin of a bank uses the same IO level, adjustable on hardware with level translators ([BankConfig]).
 #[ww_trait]
@@ -52,7 +53,9 @@ pub trait Bank {
     #[effect(read)]
     fn name() -> &'i str;
 }
+// --8<-- [end:bank]
 
+// --8<-- [start:pin]
 /// One pin from a GPIO bank.
 ///
 /// Commonly used operations are defined first, to get more compact resource paths.
@@ -120,6 +123,7 @@ pub trait Pin {
     #[effect(read)]
     fn capabilities() -> PinCapabilities<'i>;
 }
+// --8<-- [end:pin]
 
 /// What one pin can do, see `Pin::capabilities`.
 #[derive_shrink_wrap(

@@ -25,25 +25,9 @@ Measuring pulses is a trait of its own, not a mode of the channels of `Pwm`. It 
 ### `Pwm`
 
 ```rust
-#[ww_trait]
-pub trait Pwm {
-    ww_impl!(channel[]: PwmChannel);
+--8<-- "ww_pwm/src/lib.rs:pwm"
 
-    #[effect(read)]
-    fn capabilities() -> PwmCapabilities<'i>;
-}
-
-#[ww_trait]
-pub trait PwmChannel {
-    #[effect(actuate)]
-    fn set_output(output: PwmOutput) -> Result<PwmActual, PwmError>;
-    #[effect(actuate)]
-    fn set_duty(duty: Duty16) -> Result<Duty16, PwmError>;
-    #[effect(actuate)]
-    fn stop(idle_high: bool) -> Result<(), PwmError>;
-    #[effect(read)]
-    fn state() -> PwmState;
-}
+--8<-- "ww_pwm/src/lib.rs:pwm_channel"
 ```
 
 * `channel[]` - one PWM output per channel; channel `n` is `channels[n]` of `capabilities()`.
@@ -56,21 +40,9 @@ pub trait PwmChannel {
 ### `PwmCapture`
 
 ```rust
-#[ww_trait]
-pub trait PwmCapture {
-    ww_impl!(channel[]: PwmCaptureChannel);
-}
+--8<-- "ww_pwm/src/lib.rs:pwm_capture"
 
-#[ww_trait]
-pub trait PwmCaptureChannel {
-    #[stream(CaptureValue, counted)]
-    fn capture(config: CaptureConfig) -> Result<CaptureConfig, PwmError>;
-
-    #[effect(edit)]
-    fn set_capture(config: CaptureConfig) -> Result<CaptureConfig, PwmError>;
-    #[effect(read)]
-    fn read_capture() -> Result<CaptureSample, PwmError>;
-}
+--8<-- "ww_pwm/src/lib.rs:pwm_capture_channel"
 ```
 
 * `channel[]` - one capture input per channel. Channel `n` has the same index as in the `channel[]` of `Pwm`; see `PwmChannelInfo::capture`.
@@ -98,11 +70,7 @@ Every enum and struct derives `#[derive_shrink_wrap]` with `owned(feature = "std
 A device puts its PWM outputs and, when it can measure, its capture inputs on its API root as separate [[resources]], as the crate `tests/io_pwm_api` does:
 
 ```rust
-#[ww_api_root]
-pub trait IoPwmTest {
-    ww_impl!(pwm: ww_pwm::Pwm);
-    ww_impl!(pwm_capture: ww_pwm::PwmCapture);
-}
+--8<-- "tests/io_pwm_api/src/lib.rs:root"
 ```
 
 `Pwm` and `PwmCapture` each contain their own `channel[]`, so the resources end up two levels deep: `pwm.channel(0).set_output(..)`, `pwm_capture.channel(0).set_capture(..)`.
@@ -114,10 +82,7 @@ pub trait IoPwmTest {
 The mock shows the [[handler]] names that `ww_codegen!` expects for a trait nested in an array, such as `pwm_channel_set_output` and `pwm_capture_channel_read_capture`. It also shows how the [[server]] sends a measurement on a channel's counted `capture` [[stream]] from the device's [[event]] loop. The server keeps a `ww_stream::tx::Counted` state per channel for that (`stream_pwm_capture_channel_capture`):
 
 ```rust
-api_impl::stream_data_ser()
-    .pwm_capture()
-    .channel(idx)
-    .capture_send_blocking(&mut self.capture[idx as usize], &value, 1, Some(t), out)?;
+--8<-- "tests/io_pwm/src/lib.rs:send"
 ```
 
 `tests/io_pwm/src/lib.rs` holds the full mock server and the [[client]] calls of the test:

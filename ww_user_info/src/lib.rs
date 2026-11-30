@@ -21,6 +21,7 @@ pub type NameMax = Bytes<u8, Range<0, { MAX_NAME_LEN as i64 }>>;
 /// A device's notes length cap, 0 to [MAX_NOTES_LEN] bytes (0 when notes are left out).
 pub type NotesMax = Bytes<u16, Range<0, { MAX_NOTES_LEN as i64 }>>;
 
+// --8<-- [start:user_info]
 /// A name and notes the user gives this unit.
 ///
 /// # Errors
@@ -43,6 +44,7 @@ pub trait UserInfo {
     #[effect(persist)]
     property!(rw notes: MaxLen<&'i str, MAX_NOTES_LEN>, UserInfoError);
 }
+// --8<-- [end:user_info]
 
 /// What a device keeps of the user's name and notes.
 #[derive_shrink_wrap(

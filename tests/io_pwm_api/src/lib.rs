@@ -3,8 +3,10 @@
 
 use ww_api::prelude::*;
 
+// --8<-- [start:root]
 #[ww_api_root]
 pub trait IoPwmTest {
     ww_impl!(pwm: ww_pwm::Pwm);
     ww_impl!(pwm_capture: ww_pwm::PwmCapture);
 }
+// --8<-- [end:root]

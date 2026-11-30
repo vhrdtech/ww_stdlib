@@ -58,6 +58,7 @@ pub const MAX_TARGET_LEN: usize = 48;
 /// compatible.
 pub const MAX_MESSAGE_LEN: usize = 256;
 
+// --8<-- [start:log_defmt]
 /// defmt logs of the firmware, decoded on the host with its ELF (the format strings are interned there).
 #[ww_trait]
 pub trait LogDefmt {
@@ -72,7 +73,9 @@ pub trait LogDefmt {
     #[stream(DefmtFrames<'i>, reliable)]
     fn frames();
 }
+// --8<-- [end:log_defmt]
 
+// --8<-- [start:defmt_info]
 /// How to decode `LogDefmt::frames`, see `LogDefmt::DEFMT`.
 #[derive_shrink_wrap(
     owned(feature = "std"),
@@ -86,6 +89,7 @@ pub struct DefmtInfo<'i> {
     /// didn't keep the note; a host then falls back to the newest ELF it finds and warns.
     pub build_id: MaxLen<RefVec<'i, u8>, MAX_BUILD_ID_LEN>,
 }
+// --8<-- [end:defmt_info]
 
 /// defmt wire encoding, as chosen by defmt's `encoding-raw` / `encoding-rzcobs` cargo feature.
 #[derive_shrink_wrap(
@@ -102,6 +106,7 @@ pub enum DefmtEncoding {
     Rzcobs,
 }
 
+// --8<-- [start:defmt_frames]
 /// One or more whole defmt frames, back to back, in [DefmtInfo::encoding]. Never half a frame: a decoder fed one
 /// item after the other never has to resync, also with raw encoding and after a loss.
 #[derive_shrink_wrap(
@@ -112,7 +117,9 @@ pub enum DefmtEncoding {
 pub struct DefmtFrames<'i> {
     pub bytes: MaxLen<RefVec<'i, u8>, MAX_FRAMES_LEN>,
 }
+// --8<-- [end:defmt_frames]
 
+// --8<-- [start:log_text]
 /// Text log for firmware without defmt (the `log` crate on embassy or std targets, ESP-IDF).
 #[ww_trait]
 pub trait LogText {
@@ -129,7 +136,9 @@ pub trait LogText {
     #[effect(edit)]
     property!(rw level: LevelFilter);
 }
+// --8<-- [end:log_text]
 
+// --8<-- [start:log_record]
 /// One text log message, see `LogText::records`.
 #[derive_shrink_wrap(
     owned(feature = "std"),
@@ -145,6 +154,7 @@ pub struct LogRecord<'i> {
     /// The message was cut.
     pub truncated: bool,
 }
+// --8<-- [end:log_record]
 
 /// Severity of a [LogRecord], the five levels of `log`, `tracing` and `defmt`.
 #[derive_shrink_wrap(
@@ -163,6 +173,7 @@ pub enum Severity {
     Trace,
 }
 
+// --8<-- [start:level_filter]
 /// Which records `LogText` produces: `Info` means `Error`, `Warn` and `Info`.
 #[derive_shrink_wrap(
     borrowed,
@@ -181,6 +192,7 @@ pub enum LevelFilter {
     Debug,
     Trace,
 }
+// --8<-- [end:level_filter]
 
 impl LevelFilter {
     /// Whether a record of `severity` passes this filter.

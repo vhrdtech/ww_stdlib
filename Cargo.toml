@@ -133,6 +133,7 @@ ww_pwm = { version = "0.1.0", path = "./ww_pwm", default-features = false }
 ww_recorder = { version = "0.1.0", path = "./ww_recorder", default-features = false }
 ww_report = { version = "0.5.0", path = "./ww_report" }
 ww_sd = { version = "0.1.0", path = "./ww_sd", default-features = false }
+ww_signal_generator = { version = "0.1.0", path = "./ww_signal_generator", default-features = false }
 ww_spi = { version = "0.1.0", path = "./ww_spi", default-features = false }
 ww_uart = { version = "0.1.0", path = "./ww_uart", default-features = false }
 ww_uid = { version = "0.1.0", path = "./ww_uid", default-features = false }
@@ -143,6 +144,7 @@ all_gpio_api = { version = "0.1.0", path = "./examples/all_gpio_api" }
 all_gpio_device = { version = "0.1.0", path = "./examples/all_gpio_device" }
 block_sd_api = { version = "0.1.0", path = "./tests/block_sd_api" }
 board_info_api = { version = "0.1.0", path = "./tests/board_info_api" }
+book_api = { version = "0.1.0", path = "./tests/book_api" }
 counters_api = { version = "0.1.0", path = "./tests/counters_api" }
 defmt_log_api = { version = "0.1.0", path = "./examples/defmt_log_api", default-features = false }
 device_report_api = { version = "0.1.0", path = "./tests/device_report_api" }

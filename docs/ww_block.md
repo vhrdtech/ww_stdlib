@@ -21,38 +21,9 @@ ww_block = "0.1"
 Raw SD commands and the card's registers are [`ww_sd`](ww_sd.md), served next to `ww_block` for the same card. Register access by word, with flags for side effects and with watches, is [`ww_memory`](ww_memory.md). A block device has a different contract: geometry and erase units, permission to write, CRCs and bulk transfers. So the two are separate crates.
 
 ```rust
-pub const MAX_TRANSFER: usize = 4096;
+--8<-- "ww_block/src/lib.rs:max_transfer"
 
-#[ww_trait]
-pub trait BlockDevice {
-    #[effect(read)]
-    fn geometry() -> Result<Geometry<'i>, BlockError<'i>>;
-    #[effect(read)]
-    fn read(lba: Index<Block, u64>, count: Count<Block, u16>) -> Result<MaxLen<RefVec<'i, u8>, MAX_TRANSFER>, BlockError<'i>>;
-    #[effect(read)]
-    fn crc(lba: Index<Block, u64>, count: Count<Block, u32>) -> Result<u32, BlockError<'i>>;
-
-    #[effect(edit)]
-    fn claim(lease: Secs<u16>) -> Result<Lease, BlockError<'i>>;
-    #[effect(edit)]
-    fn release(lease: Lease) -> Result<(), BlockError<'i>>;
-    #[effect(persist)]
-    fn write(lease: Lease, lba: Index<Block, u64>, data: MaxLen<RefVec<'i, u8>, MAX_TRANSFER>, crc: u32)
-        -> Result<(), BlockError<'i>>;
-    #[effect(persist, destructive)]
-    fn erase(lease: Lease, lba: Index<Block, u64>, count: Count<Block, u32>) -> Result<(), BlockError<'i>>;
-
-    #[optional(bulk)]
-    #[credit]
-    #[effect(persist)]
-    sink!(write_runs: WriteRun<'i>);
-    #[optional(bulk)]
-    #[counted]
-    stream!(written: RunAck);
-    #[optional(bulk)]
-    #[stream(ReadRun<'i>, counted)]
-    fn read_runs(lba: Index<Block, u64>, count: Count<Block, u64>) -> Result<(), BlockError<'i>>;
-}
+--8<-- "ww_block/src/lib.rs:block_device"
 ```
 
 The LBA, block counts and sizes are typed numbers of `ww_si`: `Index<Block, u64>`, `Count<Block, T>` and `Bytes<T>`. The unit is in the type, not in the field name, and the bytes are those of the plain integers they replace. A **lease** is the host's permission to write, described [below](#writes-need-a-lease). Its type `Lease`, a newtype of `u32`, is also a dependency of `ww_sd`, for the commands of `ww_sd` that need the same lease.

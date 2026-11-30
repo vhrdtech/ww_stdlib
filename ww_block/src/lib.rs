@@ -27,13 +27,16 @@ use ww_api::prelude::*;
 use ww_si::units::Block;
 use ww_si::{Bytes, Count, Index, Secs};
 
+// --8<-- [start:max_transfer]
 /// Most bytes one [BlockDevice::read], [BlockDevice::write] or bulk run carries: 8 blocks of 512 bytes, or one
 /// 4 KiB flash sector. A device with smaller messages or buffers takes less, see [Geometry::max_blocks].
 pub const MAX_TRANSFER: usize = 4096;
+// --8<-- [end:max_transfer]
 
 /// Longest name in [Geometry::name], in bytes.
 pub const MAX_NAME: usize = 32;
 
+// --8<-- [start:block_device]
 /// A block device: an SD card, eMMC, or a NOR or NAND flash, addressed in blocks.
 ///
 /// # Errors
@@ -134,6 +137,7 @@ pub trait BlockDevice {
     #[stream(ReadRun<'i>, counted)]
     fn read_runs(lba: Index<Block, u64>, count: Count<Block, u64>) -> Result<(), BlockError<'i>>;
 }
+// --8<-- [end:block_device]
 
 /// The medium, see [BlockDevice::geometry].
 #[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug, PartialEq))]

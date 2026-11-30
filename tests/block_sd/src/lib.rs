@@ -67,6 +67,44 @@ mod tests {
         }
 
         impl Server {
+            /// The mock's card: it answers CMD13 and CMD17, and times out on anything else.
+            fn run_command(&mut self, cmd: ww_sd::RawCommand<'_>) -> ww_sd::RawResponse<'_> {
+                self.m.lock().unwrap().commands.push((cmd.app, cmd.index));
+                let tran = CardStatus {
+                    bits: (4 << 9) | CardStatus::READY_FOR_DATA,
+                };
+                let (outcome, status) = match (cmd.app, cmd.index) {
+                    (false, 13) => (Outcome::Ok, Some(tran)),
+                    (false, 17) => {
+                        let at = cmd.arg as usize * BLOCK;
+                        self.sd_data = self.card[at..at + BLOCK].to_vec();
+                        (Outcome::Ok, Some(tran))
+                    }
+                    _ => (Outcome::ResponseTimeout, None),
+                };
+                if cmd.index != 17 {
+                    self.sd_data.clear();
+                }
+                let response: &[u8] = match status {
+                    Some(s) => {
+                        self.sd_response = s.bits.to_be_bytes();
+                        &self.sd_response
+                    }
+                    None => &[],
+                };
+                ww_sd::RawResponse {
+                    outcome,
+                    response: MaxLen::new(RefVec::new_bytes(response)).unwrap(),
+                    status,
+                    data: MaxLen::new(RefVec::new_bytes(&self.sd_data)).unwrap(),
+                    timing: ww_sd::Timing {
+                        response: status.map(|_| Micros::new(3)),
+                        data: (cmd.index == 17).then_some(Micros::new(120)),
+                        busy: None,
+                    },
+                }
+            }
+
             /// Renews and checks the lease: `false` for a lapsed or other one.
             fn lease_ok(&mut self, lease: u32) -> bool {
                 match &mut self.lease {
@@ -406,6 +444,7 @@ mod tests {
                 }))
             }
 
+            // --8<-- [start:command_access]
             fn sd_command(
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
@@ -417,42 +456,10 @@ mod tests {
                 if let Err(e) = ww_sd::check_access(&cmd, lease_ok) {
                     return Ready(Err(e.into()));
                 }
-                self.m.lock().unwrap().commands.push((cmd.app, cmd.index));
-                // the mock answers CMD13 and CMD17, and times out on anything else
-                let tran = CardStatus {
-                    bits: (4 << 9) | CardStatus::READY_FOR_DATA,
-                };
-                let (outcome, status) = match (cmd.app, cmd.index) {
-                    (false, 13) => (Outcome::Ok, Some(tran)),
-                    (false, 17) => {
-                        let at = cmd.arg as usize * BLOCK;
-                        self.sd_data = self.card[at..at + BLOCK].to_vec();
-                        (Outcome::Ok, Some(tran))
-                    }
-                    _ => (Outcome::ResponseTimeout, None),
-                };
-                if cmd.index != 17 {
-                    self.sd_data.clear();
-                }
-                let response: &[u8] = match status {
-                    Some(s) => {
-                        self.sd_response = s.bits.to_be_bytes();
-                        &self.sd_response
-                    }
-                    None => &[],
-                };
-                Ready(Ok(ww_sd::RawResponse {
-                    outcome,
-                    response: MaxLen::new(RefVec::new_bytes(response)).unwrap(),
-                    status,
-                    data: MaxLen::new(RefVec::new_bytes(&self.sd_data)).unwrap(),
-                    timing: ww_sd::Timing {
-                        response: status.map(|_| Micros::new(3)),
-                        data: (cmd.index == 17).then_some(Micros::new(120)),
-                        busy: None,
-                    },
-                }))
+                // hand the command to the driver
+                Ready(Ok(self.run_command(cmd)))
             }
+            // --8<-- [end:command_access]
         }
 
         const fn step(index: u8, app: bool, arg: u32, response: u32, repeats: u16) -> InitStep {

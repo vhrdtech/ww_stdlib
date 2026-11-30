@@ -16,20 +16,7 @@ ww_sd = "0.1"
 Reading and writing data is the `BlockDevice` of [`ww_block`](ww_block.md), served for the same card. `ww_block` holds the write lease that the changing commands of `ww_sd` need.
 
 ```rust
-#[ww_trait]
-pub trait SdCard {
-    #[effect(read)]
-    fn capabilities() -> Capabilities;
-    #[effect(read)]
-    fn state() -> CardState;
-    stream!(detect: bool);
-    #[effect(read)]
-    fn registers() -> Result<SdRegisters<'i>, SdError>;
-    #[effect(edit)]
-    fn reinit(lease: Lease, max_clock: Fixed<Hertz, Kilo, u32>, bus_width: BusWidth) -> Result<InitReport<'i>, SdError>;
-    #[effect(persist, destructive)]
-    fn command(lease: Option<Lease>, cmd: RawCommand<'i>) -> Result<RawResponse<'i>, SdError>;
-}
+--8<-- "ww_sd/src/lib.rs:sd_card"
 ```
 
 `Lease` is the type of `ww_block`, the same lease that `BlockDevice::claim` hands out. `max_clock` is a typed number of `ww_si`, `Fixed<Hertz, Kilo, u32>`, with the same bytes as the plain `u32` of kHz that it replaces.
@@ -101,18 +88,7 @@ A card in SPI mode answers with responses of its own, based on R1, and some comm
 The rule is an allow-list: a command not known to only read needs the lease. A firmware built with the feature **`raw-sd-unrestricted`** of `ww_sd` lets restricted commands through with the lease. That is for bring-up builds only, and `Capabilities::unrestricted` says so. `ww_sd::check_access(&cmd, lease_ok)` is the whole rule for the device's `command` [[handler]].
 
 ```rust
-fn sd_command(
-    &mut self,
-    _cx: &mut Context<'_, impl BlockingEventOut>,
-    lease: Option<ww_block::Lease>,
-    cmd: ww_sd::RawCommand<'_>,
-) -> RpcResult<Result<ww_sd::RawResponse<'_>, ww_sd::SdError>> {
-    let lease_ok = lease.is_some_and(|l| self.lease_ok(l));
-    if let Err(e) = ww_sd::check_access(&cmd, lease_ok) {
-        return Ready(Err(e));
-    }
-    // hand the command to the driver
-}
+--8<-- "tests/block_sd/src/lib.rs:command_access"
 ```
 
 The firmware decides per link who may call the lease commands at all, where it hands out the lease. `ww_block` then answers `claim` with `CommonError::Refused`; see [Who may write](ww_block.md#who-may-write). `ww_sd` has no access rules of its own.

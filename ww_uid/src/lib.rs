@@ -8,6 +8,7 @@
 
 use ww_api::prelude::*;
 
+// --8<-- [start:uid]
 /// The unique ids of this unit.
 ///
 /// The list is never empty on a device that has any id at all; the first entry is the primary id, see the
@@ -17,6 +18,7 @@ pub trait Uid {
     /// All ids of this unit, the primary one first. At most 4.
     const IDS: MaxLen<RefVec<'i, UniqueId<'i>>, 4>;
 }
+// --8<-- [end:uid]
 
 /// One unique id of a unit, where it comes from and what kind of number it is.
 #[derive_shrink_wrap(

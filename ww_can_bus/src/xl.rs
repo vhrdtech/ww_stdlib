@@ -10,6 +10,7 @@ use crate::{CanError, TxMarker};
 #[cfg(feature = "xl")]
 pub const MAX_XL_DATA_LEN: usize = 2048;
 
+// --8<-- [start:can_xl]
 /// CAN XL frames of one controller (behind the `xl` cargo feature, so devices without XL don't carry its 2 KiB
 /// frames): a device puts it next to its controllers, `ww_impl!(can_xl[]: ww_can_bus::CanXl)`, element `i` being
 /// controller `i`. Classic and FD frames of the same controller stay on `Can::rx` / `Can::tx`.
@@ -32,6 +33,7 @@ pub trait CanXl {
     #[effect(outbound)]
     sink!(tx_xl: XlTxFrame<'i>);
 }
+// --8<-- [end:can_xl]
 
 /// A CAN XL frame.
 #[cfg(feature = "xl")]

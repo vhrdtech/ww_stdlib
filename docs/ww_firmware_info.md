@@ -19,13 +19,7 @@ ww_firmware_info = { version = "0.1", features = ["build"] }
 ## `FirmwareInfo`
 
 ```rust
-#[ww_trait]
-pub trait FirmwareInfo {
-    const FIRMWARE: FirmwareSummary<'i>;
-    const BUILD_ID: MaxLen<RefVec<'i, u8>, 32>;
-    #[optional]
-    const BUILD_RECORD: MaxLen<RefVec<'i, u8>, 512>;
-}
+--8<-- "ww_firmware_info/src/lib.rs:firmware_info"
 ```
 
 * `FIRMWARE` - name, `ww_version::Version`, git commit (20 bytes) and dirty flag, build time and profile. A host
@@ -52,15 +46,7 @@ rerun when `.git/HEAD` or `.git/index` changes. `firmware_summary!()` builds the
 `firmware: FirmwareInfo` in the API root `Device`:
 
 ```rust
-impl api_impl::DeviceConsts for Server {
-    const FIRMWARE_FIRMWARE: FirmwareSummary<'static> = ww_firmware_info::firmware_summary!();
-
-    fn firmware_build_id(&self) -> MaxLen<RefVec<'_, u8>, BUILD_ID_MAX_LEN> {
-        MaxLen::new_unchecked(RefVec::new_bytes(ww_firmware_info::build_id()))
-    }
-
-    const FIRMWARE_BUILD_RECORD: MaxLen<RefVec<'static, u8>, 512> = /* bedrock's COMPACT record */;
-}
+--8<-- "examples_mcu/rp2/src/bin/rework_guard.rs:consts"
 ```
 
 Outside git the commit is empty and `git` is `None`. Strings are cut at their bounds.
@@ -92,15 +78,7 @@ With the `build-id` feature, `ww_firmware_info::build_id()` returns the bytes of
 ## `LastReset`
 
 ```rust
-#[ww_trait]
-pub trait LastReset {
-    #[effect(read)]
-    fn last_reset() -> ResetRecord<'i>;
-    #[effect(read)]
-    fn boot_count() -> u32;
-    #[effect(destructive)]
-    fn clear();
-}
+--8<-- "ww_firmware_info/src/lib.rs:last_reset"
 ```
 
 `ResetRecord` holds:

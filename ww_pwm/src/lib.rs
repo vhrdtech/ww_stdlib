@@ -50,6 +50,7 @@ pub const MAX_CHANNELS: usize = 32;
 /// Longest channel name ([PwmChannelInfo::name]).
 pub const MAX_NAME_LEN: usize = 16;
 
+// --8<-- [start:pwm]
 /// PWM outputs: frequency, duty cycle and polarity, channel by channel.
 #[ww_trait]
 pub trait Pwm {
@@ -60,7 +61,9 @@ pub trait Pwm {
     #[effect(read)]
     fn capabilities() -> PwmCapabilities<'i>;
 }
+// --8<-- [end:pwm]
 
+// --8<-- [start:pwm_channel]
 /// One PWM output, see [PwmCapabilities::channels] for its group and whether it also captures.
 #[ww_trait]
 pub trait PwmChannel {
@@ -87,14 +90,18 @@ pub trait PwmChannel {
     #[effect(read)]
     fn state() -> PwmState;
 }
+// --8<-- [end:pwm_channel]
 
+// --8<-- [start:pwm_capture]
 /// Pulse measurement: frequency, duty cycle, pulse width or edge count, channel by channel.
 #[ww_trait]
 pub trait PwmCapture {
     /// One capture input per channel; channel `n` is the same index as `Pwm`'s, see [PwmChannelInfo::capture].
     ww_impl!(channel[]: PwmCaptureChannel);
 }
+// --8<-- [end:pwm_capture]
 
+// --8<-- [start:pwm_capture_channel]
 /// One capture input, measuring over successive `gate` windows: streamed, or polled.
 #[ww_trait]
 pub trait PwmCaptureChannel {
@@ -119,6 +126,7 @@ pub trait PwmCaptureChannel {
     #[effect(read)]
     fn read_capture() -> Result<CaptureSample, PwmError>;
 }
+// --8<-- [end:pwm_capture_channel]
 
 /// What to set, see `PwmChannel::set_output`.
 #[derive_shrink_wrap(

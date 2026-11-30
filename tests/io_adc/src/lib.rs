@@ -234,6 +234,8 @@ mod tests {
                 let bytes = sample_bytes(config.format) * config.channels.len() * 2;
                 let data: Vec<u8> = (0..bytes as u8).collect();
                 let t = self.now();
+                // --8<-- [start:send]
+                // device, in the event loop: two sets just sampled, the first at `t`
                 let _ = api_impl::stream_data_ser()
                     .adc_stream()
                     .samples_send_blocking(
@@ -245,6 +247,7 @@ mod tests {
                         Some(t),
                         out,
                     );
+                // --8<-- [end:send]
             }
 
             fn adc_stream_stream_capabilities(
@@ -683,5 +686,67 @@ mod tests {
             .await
             .unwrap()
             .unwrap();
+    }
+
+    /// The host code of `docs/ww_adc.md` and `docs/io_family.md`, run against the mock.
+    mod book {
+        use super::*;
+        use std::error::Error;
+
+        async fn receive_samples(
+            adc: &Client,
+            config: StreamConfigOwned,
+        ) -> Result<(), Box<dyn Error>> {
+            // --8<-- [start:samples]
+            // host
+            // --8<-- [start:open]
+            let (actual, mut samples) = adc.adc_stream().samples(config).call().await??;
+            // --8<-- [end:open]
+            while let Ok(ev) = samples.recv_event().await {
+                match ev {
+                    StreamEvent::Item {
+                        pos,
+                        units,
+                        t,
+                        value,
+                        ..
+                    } => {
+                        // `units` sets from set `pos`, the first at `t`
+                        println!("{units} sets from {pos} at {t:?}: {} B", value.data.len());
+                    }
+                    StreamEvent::Gap {
+                        at, units, cause, ..
+                    } => {
+                        // `units` sets missing from `at`
+                        println!("{units} sets missing from {at}: {cause:?}");
+                    }
+                    _ => {}
+                }
+            }
+            // --8<-- [end:samples]
+            println!("sampled at {:?}", actual.rate);
+            Ok(())
+        }
+
+        #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+        async fn the_book_s_host_code_runs() {
+            let device = start("adc/book");
+            let client = connect(&device).await;
+            let config = StreamConfigOwned {
+                channels: MaxLen::new(vec![Index::new(0), Index::new(1)]).unwrap(),
+                rate: Hertz::from_parts(Prefix::Kilo, NumericValue::U32(100)),
+                format: SampleFormat::U16,
+                flush_interval: None,
+            };
+            // the loop runs as long as the stream does: it ends here, after the block the open asked for
+            tokio::select! {
+                r = receive_samples(&client, config) => panic!("receiving ended: {r:?}"),
+                () = async {
+                    for _ in 0..3 {
+                        client.adc_stream().stream_capabilities().call().await.unwrap();
+                    }
+                } => {}
+            }
+        }
     }
 }

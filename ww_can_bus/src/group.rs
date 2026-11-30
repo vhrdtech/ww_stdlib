@@ -12,6 +12,7 @@ pub const MAX_CLOCK_SOURCES: usize = 8;
 /// Longest clock source name.
 pub const MAX_NAME_LEN: usize = 32;
 
+// --8<-- [start:can_group]
 /// Controllers that share a clock, power and message memory, as all FDCAN instances of an STM32: none of them can be
 /// clocked, powered down or re-laid out alone. The group is enabled (clocked) or disabled as a whole; each
 /// controller is `interface[i]`, configured on its own once the group is enabled.
@@ -54,6 +55,7 @@ pub trait CanGroup {
     #[effect(read)]
     fn performance() -> Performance;
 }
+// --8<-- [end:can_group]
 
 /// Throughput a controller or group guarantees, see `CanGroup::performance` and [Capabilities::performance].
 #[derive_shrink_wrap(

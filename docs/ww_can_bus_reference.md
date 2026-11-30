@@ -15,41 +15,7 @@ This page covers what [`ww_can_bus`](ww_can_bus.md) offers beyond the common cas
 ## `Can`
 
 ```rust
-#[ww_trait]
-pub trait Can {
-    #[effect(read)]
-    fn capabilities() -> Capabilities<'i>;
-    #[effect(edit)]
-    fn configure(config: CanConfig) -> Result<CanConfig, CanError>;
-    #[effect(read)]
-    fn config() -> CanConfig;
-    property!(ro status: Status);
-    #[counted]
-    stream!(rx: RxFrame<'i>);
-    #[credit]
-    #[effect(outbound)]
-    sink!(tx: TxFrame<'i>);
-
-    #[optional] #[effect(edit)] fn set_mode(mode: Mode) -> Result<Mode, CanError>;
-    #[optional] #[effect(edit)] fn recover() -> Result<(), CanError>;
-    #[optional] #[effect(edit)] fn tx_abort() -> Fixed<units::Frame, One, u32>;
-    #[optional] #[counted] stream!(tx_events: TxEvent);
-    #[optional] #[counted] stream!(bus_errors: BusError);
-    #[optional] #[effect(edit)] fn protocol_status() -> ProtocolStatus;
-    #[optional] property!(ro bus_load: BusLoad);
-    #[optional] #[effect(edit)] fn detect_timing(candidates: MaxLen<RefVec<'i, Timing>, 16>, per_candidate: Second)
-        -> Result<Option<CanConfig>, CanError>;
-    #[optional(filters)] #[effect(edit)] fn set_filters(filters: FilterConfig<'i>) -> Result<(), CanError>;
-    #[optional] #[effect(edit)] fn set_layout(layout: MemoryLayout) -> Result<MemoryLayout, CanError>;
-    #[optional(rx_buffers)] #[effect(edit)] fn rx_buffer(index: BufferIndex) -> Result<Option<BufferedFrame<'i>>, CanError>;
-    #[optional(tx_buffers)] #[effect(outbound)] fn tx_buffer(index: BufferIndex, frame: Option<TxFrame<'i>>, period: Option<Second>)
-        -> Result<(), CanError>;
-    #[optional(transceiver)] #[effect(edit)] fn set_transceiver(mode: TransceiverMode) -> Result<TransceiverMode, CanError>;
-    #[optional(transceiver)] property!(ro transceiver_state: TransceiverState);
-    #[optional(terminator)] #[effect(actuate)] fn set_termination(termination: Termination) -> Result<Termination, CanError>;
-    #[optional(terminator)] property!(ro termination: Termination);
-    #[optional] #[effect(outbound, actuate)] fn test_pins(tx: TxPin) -> Result<BusLevel, CanError>;
-}
+--8<-- "ww_can_bus/src/lib.rs:can"
 ```
 
 | Item | Required | What it is for |
@@ -96,19 +62,7 @@ Which controllers have what:
 ## `CanGroup`
 
 ```rust
-#[ww_trait]
-pub trait CanGroup {
-    ww_impl!(interface[]: Can);
-    #[effect(read)]
-    fn group_capabilities() -> GroupCapabilities<'i>;
-    #[effect(edit)]
-    fn enable() -> Result<GroupClock, CanError>;
-    #[effect(edit)]
-    fn disable() -> Result<(), CanError>;
-    property!(ro group_state: GroupState);
-    #[optional(clock)] #[effect(edit)] fn set_clock(clock: GroupClock) -> Result<GroupClock, CanError>;
-    #[optional] #[effect(read)] fn performance() -> Performance;
-}
+--8<-- "ww_can_bus/src/group.rs:can_group"
 ```
 
 On STM32 every FDCAN instance hangs off one kernel clock and one message RAM. No instance can be clocked, powered
@@ -134,12 +88,7 @@ XL parts go next to it as arrays indexed like the controllers, valid only at the
 
 
 ```rust
-#[ww_api_root]
-trait Analyzer {
-    ww_impl!(can: ww_can_bus::CanGroup);                 // can.interface[i]
-    ww_impl!(can_tt[]: ww_can_bus::CanTimeTriggered);    // can_tt[i] is controller i
-    ww_impl!(can_xl[]: ww_can_bus::CanXl);               // can_xl[i] is controller i
-}
+--8<-- "tests/book_api/src/lib.rs:analyzer"
 ```
 
 ## CAN XL
@@ -149,13 +98,7 @@ frames are therefore not part of `Frame` but of `CanXl`, behind the cargo featur
 neither reserve buffers of 2 KiB nor carry the types.
 
 ```rust
-#[ww_trait]
-pub trait CanXl {
-    #[effect(edit)]
-    fn configure_xl(config: Option<XlConfig>) -> Result<Option<XlConfig>, CanError>;
-    #[counted] stream!(rx_xl: XlFrame<'i>);
-    #[credit] #[effect(outbound)] sink!(tx_xl: XlTxFrame<'i>);
-}
+--8<-- "ww_can_bus/src/xl.rs:can_xl"
 ```
 
 `XlFrame` has the 11-bit priority ID, the VCID, the SDU type, the SEC bit, the acceptance field and 1-2048 data
@@ -180,12 +123,7 @@ device that sends XL frames of full size takes WireWeaver messages of at least 2
   [`ww_memory`](ww_memory.md) next to it.
 
 ```rust
-let can = dev.can().interface(0);
-can.set_mode(Mode::Config).call().await?;
-can.set_layout(MemoryLayout { standard_filters: Fixed::new(64), ..layout }).call().await?;
-can.set_filters(filters).call().await?;
-can.set_mode(Mode::ListenOnly).call().await?;
-let ps = can.protocol_status().call().await?;
+--8<-- "tests/io_can/src/lib.rs:debug"
 ```
 
 ## Measured on the device
@@ -213,19 +151,7 @@ CAN_L open or shorted, a dominant timeout, or over temperature.
 ## Filters, memory and dedicated buffers
 
 ```rust
-node.can().set_filters(FilterConfigOwned {
-    filters: MaxLen::new(vec![
-        Filter { matching: FilterMatch::Exact(CanId::standard(0x100).unwrap()), action: FilterAction::Buffer(Index::new(2)) },
-        Filter {
-            matching: FilterMatch::Range { from: CanId::standard(0x200).unwrap(), to: CanId::standard(0x20F).unwrap() },
-            action: FilterAction::Fifo { fifo: Index::new(0), high_priority: false },
-        },
-    ])?,
-    non_matching_standard: NonMatching::Reject,
-    non_matching_extended: NonMatching::Accept { fifo: Index::new(1) },
-    reject_remote: false,
-}).call().await?;
-let latest = node.can().rx_buffer(Index::new(2)).call().await?; // the last 0x100 frame, if one came
+--8<-- "tests/io_can/src/lib.rs:filters"
 ```
 
 The first matching filter wins. A device maps the list to its hardware (filter banks, elements, masks). When it
@@ -242,14 +168,7 @@ sending until the host writes the buffer again or clears it with `None`.
 ## Time-triggered CAN
 
 ```rust
-#[ww_trait]
-pub trait CanTimeTriggered {
-    #[effect(edit)]
-    fn configure_tt(config: Option<TtConfig>) -> Result<Option<TtConfig>, CanError>;
-    #[effect(edit)]
-    fn set_schedule(triggers: MaxLen<RefVec<'i, Trigger>, MAX_TRIGGERS>) -> Result<(), CanError>;
-    property!(ro tt_status: TtStatus);
-}
+--8<-- "ww_can_bus/src/time_triggered.rs:can_tt"
 ```
 
 `TtConfig` sets the level of ISO 11898-4, the role, the ID of the reference message, the length of the matrix cycle

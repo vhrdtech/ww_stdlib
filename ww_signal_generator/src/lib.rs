@@ -51,6 +51,7 @@ pub const MAX_FORMATS: usize = 8;
 /// Largest piece of a waveform table sent to the `table` sink, in bytes.
 pub const MAX_TABLE_CHUNK: usize = 512;
 
+// --8<-- [start:pattern_generator]
 /// Digital channels driven from a pattern at a fixed rate, all switching on the same tick.
 ///
 /// `configure` sets it up, the `pattern` sink loads the data (`Open` starts a new pattern, `Close` completes it),
@@ -91,7 +92,9 @@ pub trait PatternGenerator {
     #[effect(read)]
     fn status() -> PgStatus;
 }
+// --8<-- [end:pattern_generator]
 
+// --8<-- [start:waveform_generator]
 /// DAC outputs.
 #[ww_trait]
 pub trait WaveformGenerator {
@@ -108,7 +111,9 @@ pub trait WaveformGenerator {
     #[effect(actuate)]
     fn start_together(channels: MaxLen<RefVec<'i, u8>, MAX_CHANNELS>) -> Result<(), WgError>;
 }
+// --8<-- [end:waveform_generator]
 
+// --8<-- [start:waveform_channel]
 /// One DAC output.
 #[ww_trait]
 pub trait WaveformChannel {
@@ -134,6 +139,7 @@ pub trait WaveformChannel {
     #[effect(edit)]
     sink!(table: MaxLen<RefVec<'i, u8>, MAX_TABLE_CHUNK>);
 }
+// --8<-- [end:waveform_channel]
 
 /// What a pattern generator offers, see `PatternGenerator::capabilities`.
 #[derive_shrink_wrap(

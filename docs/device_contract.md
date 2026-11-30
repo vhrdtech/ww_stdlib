@@ -197,10 +197,7 @@ global trait calls.
 `ww_report` is the library behind both commands:
 
 ```rust
-let device = DynClient::from_config(config).connect().await?;
-let contract = ww_report::clients::Contract::new(&device);   // keep it: dropping it disconnects the device
-let report = ww_report::report::collect_report(&contract, &ReportOptions::default()).await;
-println!("{}", ww_report::report::render_report(&report));
+--8<-- "tests/device_report/src/lib.rs:report"
 ```
 
 `tests/device_report` runs it against a mock device implementing every trait of the contract.

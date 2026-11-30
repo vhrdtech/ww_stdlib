@@ -56,6 +56,7 @@ pub const IDLE_CHARS_DEFAULT: u8 = 2;
 /// Most discrete IO levels a device lists in [Capabilities::io_levels].
 pub const MAX_IO_LEVELS: usize = 8;
 
+// --8<-- [start:uart]
 /// A serial port: configure, receive on `rx`, send on the `tx` credit sink.
 #[ww_trait]
 #[claim(exclusive)]
@@ -116,6 +117,7 @@ pub trait Uart {
     #[stream(MonitorChunk<'i>, counted)]
     fn monitor(config: MonitorConfig) -> MonitorConfig;
 }
+// --8<-- [end:uart]
 
 /// Received bytes that came back to back, see `Uart::rx` and `Uart::monitor`: when the first byte arrived is the
 /// time in the event head, when the last one did is `end` (see the crate docs, "Time").

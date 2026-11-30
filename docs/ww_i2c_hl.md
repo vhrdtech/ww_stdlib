@@ -15,11 +15,7 @@ ww_i2c_hl = "0.1"
 ```
 
 ```rust
-let device = MyAdapter::new().connect().await?;
-// reads the device's limits once (I2c::i2c_capabilities)
-let i2c = I2cMaster::new(device.i2c().attachment()).await?.urgent();
-let mut sensor = tmp1x2::Tmp1x2::new(i2c, tmp1x2::SlaveAddr::default());
-let t = sensor.read_temperature().await?;
+--8<-- "tests/io_i2c/src/lib.rs:driver"
 ```
 
 `I2cMaster::new_blocking` is the same for sync code, `I2cMaster::with_limits` skips the capabilities call when the

@@ -708,4 +708,60 @@ mod tests {
         lines.close().await.unwrap();
         eventually(&m, |m| m.monitor_config.is_none()).await;
     }
+
+    /// The host code of `docs/ww_uart.md`, run against the mock port.
+    mod book {
+        use super::*;
+        use std::error::Error;
+
+        async fn receive_with_times(
+            client: &StdClient,
+            config: UartConfig,
+        ) -> Result<(), Box<dyn Error>> {
+            // --8<-- [start:receive]
+            let actual = client.uart().configure(config).call().await?;
+            let char_time = actual.frame_bits().unwrap().get() as f64 / actual.baud_rate.to_f64();
+            let mut rx = client.uart().rx().call().await?;
+            loop {
+                match rx.recv_event().await? {
+                    StreamEvent::Item {
+                        t: Some(first),
+                        value,
+                        ..
+                    } => {
+                        let n = value.bytes.len();
+                        // measured, or one character time per byte after the first
+                        let last = value
+                            .end
+                            .map(|end| end.to_f64())
+                            .unwrap_or(first.to_f64() + (n - 1) as f64 * char_time);
+                        println!("{n} bytes from {:.6} s to {last:.6} s", first.to_f64());
+                    }
+                    StreamEvent::Gap { units, .. } => println!("{units} bytes lost"),
+                    _ => {}
+                }
+            }
+            // --8<-- [end:receive]
+        }
+
+        #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+        async fn the_book_s_host_code_runs() {
+            let (device, m) = start("io_uart/book", Model::default());
+            let client = connect(&device).await;
+            let config = m.lock().unwrap().config.clone();
+            // the loop runs as long as the stream does: it ends here, after the bursts it is sent
+            tokio::select! {
+                r = receive_with_times(&client, config) => panic!("receiving ended: {r:?}"),
+                () = async {
+                    eventually(&m, |m| m.rx_open).await;
+                    m.lock().unwrap().received.push(Burst::rx(b"abcdef", Some(85)));
+                    m.lock().unwrap().received.push(Burst::rx(b"gh", None));
+                    // each request lets the mock's event loop send what it received
+                    for _ in 0..3 {
+                        client.uart().tx_pending().call().await.unwrap();
+                    }
+                } => {}
+            }
+        }
+    }
 }

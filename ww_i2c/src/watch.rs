@@ -11,6 +11,7 @@ pub const MAX_WATCHES: usize = 512;
 /// Longest read of one watch, in bytes.
 pub const MAX_WATCH_LEN: usize = 32;
 
+// --8<-- [start:i2c_watch]
 /// Autonomous reads: the device repeats configured reads on its own and reports only what the host asked for
 /// (every result, a change under a mask, or a match with a value), so the host doesn't poll over the link.
 ///
@@ -59,6 +60,7 @@ pub trait I2cWatch {
     #[effect(read)]
     fn watch_list() -> MaxLen<RefVec<'i, WatchSlot>, MAX_WATCHES>;
 }
+// --8<-- [end:i2c_watch]
 
 /// A watch's slot, returned by `I2cWatch::watch_add` and used by `watch_modify`, `watch_remove`, `watch_list` and
 /// [I2cWatchEvent::slot].

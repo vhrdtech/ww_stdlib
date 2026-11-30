@@ -8,19 +8,7 @@ level: basic
 global mode.
 
 ```rust
-#[ww_trait]
-pub trait Indication {
-    #[effect(actuate)]
-    property!(rw mode: Mode);
-    #[optional]
-    #[effect(actuate)]
-    property!(rw brightness: Brightness);
-    #[optional]
-    #[effect(actuate)]
-    fn identify(duration: Second);
-    #[optional]
-    const NAMES: RefVec<'i, &'i str>;
-}
+--8<-- "ww_indication/src/lib.rs:indication"
 ```
 
 `mode` is the only item a device must implement: `AllOff`, `OnlyEssential` (only what must stay visible, such as

@@ -17,6 +17,7 @@ ww_si::unit! {
     pub struct InternedStr = "istr" (long "interned string"), base;
 }
 
+// --8<-- [start:interned]
 /// A string sent as an index into the firmware's string table, or as text.
 #[derive_shrink_wrap(
     owned(feature = "std"),
@@ -30,6 +31,7 @@ pub enum Interned<'i> {
     /// The text itself, from a device without a string table.
     Text(&'i str),
 }
+// --8<-- [end:interned]
 
 /// The text, or `#<id>` for an id not resolved yet.
 impl core::fmt::Display for Interned<'_> {

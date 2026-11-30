@@ -75,6 +75,7 @@ mod tests {
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let measured = std::mem::take(&mut self.m.lock().unwrap().measured);
                 for (idx, sample) in measured {
+                    // --8<-- [start:send]
                     let _ = api_impl::stream_data_ser()
                         .pwm_capture()
                         .channel(idx)
@@ -85,6 +86,7 @@ mod tests {
                             Some(sample.t),
                             out,
                         );
+                    // --8<-- [end:send]
                 }
             }
 

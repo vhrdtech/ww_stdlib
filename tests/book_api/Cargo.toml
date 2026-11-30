@@ -1,0 +1,47 @@
+[package]
+name = "book_api"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The device APIs the crate pages in docs/ show: each page includes its marked section"
+
+# Wire version of the API (EVO-31): link setup decides on its line, `#[since]` names its revisions
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
+[features]
+default = ["std"]
+# host types of every API the roots hold
+std = [
+    "ww_api/std",
+    "ww_can_bus/std",
+    "ww_firmware_info/std",
+    "ww_gpio/std",
+    "ww_i2c/std",
+    "ww_log/std",
+    "ww_logic_analyzer/std",
+    "ww_onewire/std",
+    "ww_signal_generator/std",
+    "ww_spi/std",
+    "ww_uart/std",
+]
+
+[dependencies]
+ww_api.workspace = true
+ww_can_bus = { workspace = true, features = ["xl"] }
+ww_firmware_info.workspace = true
+ww_gpio.workspace = true
+ww_i2c.workspace = true
+ww_log.workspace = true
+ww_logic_analyzer.workspace = true
+ww_onewire.workspace = true
+ww_signal_generator.workspace = true
+ww_spi.workspace = true
+ww_uart.workspace = true
+
+[lints]
+workspace = true

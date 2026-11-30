@@ -450,6 +450,27 @@ mod tests {
         .expect("connect")
     }
 
+    /// The host code of `docs/device_contract.md`.
+    async fn print_a_report(config: ClientConfig) -> Result<(), Box<dyn std::error::Error>> {
+        // --8<-- [start:report]
+        let device = DynClient::from_config(config).connect().await?;
+        // keep it: dropping it disconnects the device
+        let contract = ww_report::clients::Contract::new(&device);
+        let report = ww_report::report::collect_report(&contract, &ReportOptions::default()).await;
+        println!("{}", ww_report::report::render_report(&report));
+        // --8<-- [end:report]
+        Ok(())
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn the_book_s_host_code_runs() {
+        let (device, _, _) = start("device_report/book", fixture_build_id(), 3).await;
+        let config = ClientConfig::new()
+            .in_process_path(device.path())
+            .resolver(tests_common::resolver());
+        print_a_report(config).await.unwrap();
+    }
+
     fn defmt_table() -> Arc<defmt_decoder::Table> {
         Arc::new(table(match ww_defmt_logger::encoding() {
             ww_log::DefmtEncoding::Raw => "Raw",

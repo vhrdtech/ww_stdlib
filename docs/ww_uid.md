@@ -8,10 +8,7 @@ level: basic
 can carry several, which one-trait-per-id could not (a trait cannot be implemented twice on one [[server]]).
 
 ```rust
-#[ww_trait]
-pub trait Uid {
-    const IDS: MaxLen<RefVec<'i, UniqueId<'i>>, 4>;
-}
+--8<-- "ww_uid/src/lib.rs:uid"
 ```
 
 `IDS` is a [`const` item](../api/properties.md#const-items), served without a [[handler]] and read by a host once per

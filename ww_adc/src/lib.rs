@@ -78,6 +78,7 @@ pub const MAX_CAPTURE_READ_LEN: usize = 768;
 /// Most sample formats a device lists.
 pub const MAX_FORMATS: usize = 8;
 
+// --8<-- [start:adc]
 /// The channels and single readings.
 #[ww_trait]
 pub trait Adc {
@@ -92,7 +93,9 @@ pub trait Adc {
     #[effect(read)]
     fn capabilities() -> AdcCapabilities<'i>;
 }
+// --8<-- [end:adc]
 
+// --8<-- [start:adc_stream]
 /// Continuous sampling, sent on the `samples` stream.
 ///
 /// Only one stream runs at a time: opening `samples` again restarts it with the new configuration.
@@ -113,7 +116,9 @@ pub trait AdcStream {
     #[effect(read)]
     fn stream_capabilities() -> StreamCapabilities<'i>;
 }
+// --8<-- [end:adc_stream]
 
+// --8<-- [start:adc_capture]
 /// Lossless capture: samples go into device RAM at any rate the hardware can do, the host reads them out after.
 #[ww_trait]
 pub trait AdcCapture {
@@ -150,6 +155,7 @@ pub trait AdcCapture {
     #[effect(edit)]
     fn capture_abort();
 }
+// --8<-- [end:adc_capture]
 
 /// One calibrated reading, see `Adc::read`.
 #[derive_shrink_wrap(
