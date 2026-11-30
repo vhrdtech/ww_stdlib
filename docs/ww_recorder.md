@@ -145,7 +145,7 @@ The reply arrives when the data is on the card.
 ## Where to go next
 
 - [ww_recorder reference](ww_recorder_reference.md) lists the traits, their types and the error.
-- [Tracks and recorder settings](ww_recorder_tracks.md) covers what each track can be told to do and how to leave parts
-  of the API out of small firmware.
+- [Tracks and recorder settings](ww_recorder_tracks.md) covers what each [[track]] can be told to do and how to leave
+  parts of the API out of small firmware.
 - [Metadata](../api/metadata.md#track-how-a-stream-is-recorded) explains how an API marks the layout of a recorded
   [[stream]].
