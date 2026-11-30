@@ -5,7 +5,7 @@ level: advanced
 # `ww pins` { #ww-pins }
 
 `ww pins` runs pin tests on any device that serves [`ww_pin_diag::PinDiag`](ww_pin_diag.md), wherever it is in its API.
-The command finds it through the introspection data of the device, and `--at diag.pins` picks one when there are
+The command finds it through the [[introspection]] data of the device, and `--at diag.pins` picks one when there are
 several. `ww pins list` shows the points and what each can do, and `ww pins test` tests them:
 
 ```ww
@@ -23,19 +23,21 @@ P4  LED    mcu    refused                  refused      refused      refused    
 
 Each point gets only the tests that its capabilities allow:
 
-1. **Pulls:** the point is an input with the pull-up, then with the pull-down, each after driving the opposite level. The
-   result is an external pull-up, a pull-down, floating, or held high or low when the point is also shorted to that
-   rail.
-2. **GND:** the point is driven high weakly and read back; a low level is a short.
-3. **Supply:** the point is driven low weakly and read back; a high level is a short.
-4. **Shorted to:** each point is driven low alone while the others are on pull-up, then high alone while the others are
-   on pull-down. A point that follows is connected to it.
+1. **Pulls:** the device makes the point an input with the pull-up, then with the pull-down, each after driving the
+   opposite level. The result is an external pull-up, a pull-down, floating, or held high or low when the point also
+   has a short to that rail.
+2. **GND:** the device drives the point high weakly and reads it back; a low level is a short.
+3. **Supply:** the device drives the point low weakly and reads it back; a high level is a short.
+4. **Shorted to:** the device drives each point low alone while the others are on pull-up, then high alone while the
+   others are on pull-down. A point that follows is on the same net.
 
-Outputs that cannot be read, such as those of a shift register, are sources only, so `ww pins test 'chain.*,mcu.*'` shows
-which pins of the microcontroller each output reaches. A test that a point cannot do says `not checked`, and a refusal of
-the firmware (`not capable`, `in use by ...`, `refused: <rule>`) says `refused`, with the reason under `NOTES`; neither
-stops the test. Every point is given back with `release_all` at the end, also on Ctrl+C and on errors. The exit code is
-0 when nothing is shorted and, with a plan, every expectation is met, and 1 otherwise.
+Outputs that the device cannot read back, such as those of a shift register, are sources only. So
+`ww pins test 'chain.*,mcu.*'` shows which pins of the microcontroller each output reaches. A test that a point cannot
+do says `not checked`. A refusal of the firmware (`not capable`, `in use by ...`, `refused: <rule>`) says `refused`,
+with the reason under `NOTES`; neither stops the test.
+
+The command gives every point back with `release_all` at the end, also on Ctrl+C and on errors. The exit code is 0 when
+nothing has a short and, with a plan, the board meets every expectation. It is 1 otherwise.
 
 ## Plan files
 
@@ -60,14 +62,15 @@ same_net = [["GPIO26", "GPIO34"]]  # one net: connected is right, not connected 
 ```
 
 An entry that names a point exactly wins over a range or a glob for `expect`, and a later entry wins over an earlier one.
-The `allow` lists of all matching entries apply. `--save` on a board that is known to be good fills `expect` (an existing
-file keeps its comments and order, and a point whose `expect` differs is taken out of a `names` list into an entry of
-its own), after which `ww pins test --plan FILE` is the pass or fail test. Connections between points are not saved, so
-put real nets into `same_net` by hand.
+The `allow` lists of all matching entries apply.
 
-Point names complete live from the device, which the environment variables and `ww.toml` select. Names that a firmware
-sends as string ids ([`ww_interned`](ww_pin_diag.md#ww_interned)) show as `#17` and are selected that way; looking them
-up in the ELF file of the firmware is not done yet (STD-48).
+`--save` on a board that you know is good fills `expect`. An existing file keeps its comments and order. A point whose
+`expect` differs moves out of a `names` list into an entry of its own. After that, `ww pins test --plan FILE` is the
+pass or fail test. `--save` does not record which points share a net, so put real nets into `same_net` by hand.
+
+Point names complete live from the device, which the environment variables and `ww.toml` select. A firmware may send
+names as string ids ([`ww_interned`](ww_pin_diag.md#ww_interned)). They show as `#17`, and you select them that way.
+`ww` does not look them up in the ELF file of the firmware yet (STD-48).
 
 ```text title="ww pins --help"
 --8<-- "docs/generated/cli/pins.txt"
@@ -83,11 +86,12 @@ up in the ELF file of the firmware is not done yet (STD-48).
 
 ## `ww pins tui` { #ww-pins-tui }
 
-`ww pins tui` shows every point of the device live, laid out for each connector of a board preset. Each pad shows the
-level that was read (`●` high, `○` low, `×` refused) and what was set on it (`▲` or `▼` driving high or low, `↑` or `↓`
-pull-up or pull-down, `→` input). All points are read every `--interval-ms`, 250 by default. The line at the bottom
-gives the pad, its alias and board role, the point, its level, state and capabilities, and what the last key did, or why
-the firmware refused.
+`ww pins tui` shows every point of the device live, laid out for each connector of a board preset.
+
+Each pad shows the level read last (`●` high, `○` low, `×` refused). It also shows what the command set on it: `▲` or
+`▼` driving high or low, `↑` or `↓` pull-up or pull-down, `→` input. The command reads all points every `--interval-ms`, 250 by default.
+The line at the bottom gives the pad, its alias and board role, and the point with its level, state and capabilities.
+It ends with what the last key did, or why the firmware refused.
 
 ```ww
 PinDiag at (root) · NUCLEO-G0B1RE · 6 points · read every 250 ms · 1 set, x releases
@@ -108,27 +112,35 @@ PinDiag at (root) · NUCLEO-G0B1RE · 6 points · read every 250 ms · 1 set, x 
 | `r` | Read all now. |
 | `x` | Release all: every point back to its function. |
 | `p` | Pause or resume reading. |
-| `q`, `Esc`, `Ctrl+C` | Quit; every point is released, also on a signal or an error. |
+| `q`, `Esc`, `Ctrl+C` | Quit; the command releases every point, also on a signal or an error. |
 
-A device without `PinDiag` but with [`ww_gpio`](ww_gpio.md) banks is shown through them: every pin of every bank (arrays
-by their valid indices) is a point, named as its capabilities name it or by bank and index (`PA3`), with the bank as its
-group. The mode and pull of a pin are saved when it is first set and put back on release. The GPIO of a device has no
-board rules, so nothing stops a drive that the board cannot take; that is what `PinDiag` is for. Both work over any link
-that `ww` connects through: USB, UDP, WebSocket, or RTT through a debug probe
-([`--rtt CHIP`](../advanced/other_connections.md#through-a-debug-probe)), as on the Nucleo-64 boards whose only USB is
-the ST-LINK.
+The command shows a device without `PinDiag` but with [`ww_gpio`](ww_gpio.md) banks through those banks. Every pin of
+every bank is a point, with arrays by their valid indices. Its name comes from its capabilities, or from bank and index
+(`PA3`), and the bank is its group. The command saves the mode and pull of a pin when it first sets it, and puts them
+back on release.
+
+The GPIO of a device has no board rules, so nothing stops a drive that the board cannot take; that is what `PinDiag` is
+for. Both work over any link that `ww` connects through: USB, UDP, WebSocket, or RTT through a [[debug probe]]
+([`--rtt CHIP`](../advanced/other_connections.md#through-a-debug-probe)). RTT serves the Nucleo-64 boards, whose only
+USB is the ST-LINK.
 
 ## Board presets
 
-A preset is a board description of boardmap (the `bedrock_board` of embedded_bedrock), read as it is. From it `ww` takes
-the `[board]` name and geometry, the connectors of `[[view.connector]]` (`ref`, `label`), `[aliases]` and `[pins]`
-(`role` free, shared, taken or function; `short`; `note`), and leaves the rest to boardmap. The pads, their numbers,
-positions and nets come from the geometry JSON next to it, so each connector is drawn as it sits on the board, with the
-connectors one above the other in a column. A fitted solder bridge (an `SB*` footprint whose value says `ON`) joins two
-nets, so a header pin on `NetCN7_38` is `PB12` with SB3 on. A pad shows the point of the device named like its net (or a
-joined net), else like the alias of the net or its first word (`D13` for `PA5 = "D13 SCK"`); points on no pad are listed
-in a panel of their own. Pins that the preset marks as taken or function are drawn red, shared yellow, and pads without a
-point dim.
+A preset is a board description of boardmap (the `bedrock_board` of embedded_bedrock), which `ww` reads as it is. `ww`
+takes from it these parts and leaves the rest to boardmap:
+
+- the `[board]` name and geometry;
+- the connectors of `[[view.connector]]` (`ref`, `label`);
+- `[aliases]`;
+- `[pins]`: `role` (free, shared, taken or function), `short` and `note`.
+
+The pads, their numbers, positions and nets come from the geometry JSON next to the preset. `ww` draws each connector as
+it sits on the board, with the connectors one above the other in a column. A fitted solder bridge (an `SB*` footprint
+whose value says `ON`) joins two nets. So a header pin on `NetCN7_38` is `PB12` when `SB3` is on.
+
+A pad shows the point of the device named like its net or a joined net. Failing that, it shows the point named like the
+alias of the net or its first word (`D13` for `PA5 = "D13 SCK"`). A panel of its own lists the points on no pad. Pins
+that the preset marks as taken or function show red, shared ones yellow, and pads without a point dim.
 
 A preset for `ww` alone may leave the geometry out and list the nets of each connector by pin number:
 

@@ -4,24 +4,30 @@ level: basic
 
 # Standard library crates
 
-The standard library is a set of crates with ready-made WireWeaver traits and data types. This page lists them by
+The [[standard library]] is a set of crates with ready-made WireWeaver traits and data types. This page lists them by
 group, each with its traits and its own page. [Using the standard library](using.md) shows how a device puts them into
 its API, and the chapters after it build three devices from them.
 
-Every crate builds without `std` and without a heap; its `std` feature adds the owned types for host code. The API
-crates live in the [`ww_stdlib`](https://github.com/vhrdtech/ww_stdlib) repository, the base types (`ww_si`,
-`ww_numeric`, `ww_version`, `ww_error`, `ww_date_time`) and `ww_global` in
-[`ww_base`](https://github.com/vhrdtech/ww_base), and the framework crates `ww_self`, `ww_client_server` and
-`ww_timebase` in [`wire_weaver`](https://github.com/vhrdtech/wire_weaver). Each crate is versioned on its own: its
-name and version are part of the wire contract, so a host recognises a trait of it on any device.
+Every crate builds without `std` and without a heap; its `std` feature adds the [[owned]] types for host code. The
+crates live in three repositories:
+
+- the [[API crates]] in [`ww_stdlib`](https://github.com/vhrdtech/ww_stdlib);
+- the base types (`ww_si`, `ww_numeric`, `ww_version`, `ww_error`, `ww_date_time`) and `ww_global` in
+  [`ww_base`](https://github.com/vhrdtech/ww_base);
+- the framework crates `ww_self`, `ww_client_server` and `ww_timebase` in
+  [`wire_weaver`](https://github.com/vhrdtech/wire_weaver).
+
+Each crate has a version of its own. Its name and version are part of the wire contract, so a host recognises a trait
+of it on any device.
 
 ## I/O { #io }
 
-Traits for devices that expose IO over the wire: a dev board bridging its pins to a host, a USB adapter, a motor
-controller, a sensor node. The [IO trait family](io_family.md) page has the conventions they share (capabilities
-queried at runtime, one `configure()` call per bus, common errors, typed `ww_si` values, counted streams).
+These traits serve devices that expose IO over the wire: dev boards bridging their pins to a host, USB adapters,
+motor controllers and sensor nodes. The [IO trait family](io_family.md) page has the conventions they share. Hosts
+query capabilities at run time and make one `configure()` call per bus. The traits share [[common errors]], typed `ww_si`
+values and [[counted streams]].
 
-* [`ww_gpio`](ww_gpio.md) — `Bank`, `Pin`: read, drive and reconfigure pins, edge events as a stream
+* [`ww_gpio`](ww_gpio.md) — `Bank`, `Pin`: read, drive and reconfigure pins, edge [[events]] as a [[stream]]
 * [`ww_uart`](ww_uart.md) — `Uart`: bridge a serial port, optionally watch a link without driving it
 * [`ww_can_bus`](ww_can_bus.md) — `Can`, `CanGroup`, `CanTimeTriggered`, `CanXl`: CAN, CAN FD and CAN XL controllers,
   from simple bridges to bus debuggers
@@ -41,28 +47,28 @@ queried at runtime, one `configure()` call per bus, common errors, typed `ww_si`
 * [`ww_memory`](ww_memory.md) — `Memory8`, `Memory32`: read and write words at addresses, optional watches, for
   register maps and raw memory access
 * [`ww_pin_diag`](ww_pin_diag.md) — `PinDiag`: raw access to a board's digital points for bring-up and production
-  tests (shorts, pulls, connectivity), the board's rules kept in the firmware; with `ww_interned` names as ids
-* [`ww_block`](ww_block.md) — `BlockDevice`: read, CRC, erase and write an SD card, eMMC or flash by block; writes
-  under a lease that stops the card's own user, optional bulk sink and read stream
+  tests (shorts, pulls, connectivity). The board's rules stay in the firmware, and names are `ww_interned` ids
+* [`ww_block`](ww_block.md) — `BlockDevice`: read, CRC, erase and write an SD card, eMMC or flash by block. Writes go
+  under a lease that stops the card's own user; a bulk [[sink]] and a read stream are optional
 * [`ww_sd`](ww_sd.md) — `SdCard`: an SD card's state, raw registers, init with a per-step report, raw commands with
   response, status bits and timing
 
 ## Device contract
 
-The crates every device implements, whatever it does, so generic tools have one place to look. The
+Every device implements these crates, whatever it does, so generic tools have one place to look. The
 [device contract](device_contract.md) page shows where to put them and how a host finds the firmware's ELF.
 
-* [`ww_firmware_info`](ww_firmware_info.md) — `FirmwareInfo` (name, version, git, build time, build id),
+* [`ww_firmware_info`](ww_firmware_info.md) — `FirmwareInfo` (name, version, git, build time, [[build id]]),
   `LastReset` (why the device last reset: fault record, stack words, boot count)
 * [`ww_board_info`](ww_board_info.md) — `BoardInfo`: PCB series, revision and how the revision was determined
 * [`ww_uid`](ww_uid.md) — `Uid`: the unit's unique ids (chip id, MAC, EUI-64, ...)
 * [`ww_user_info`](ww_user_info.md) — `UserInfo`: a name and notes the user gives a unit
-* [`ww_log`](ww_log.md) — `LogDefmt`, `LogText`: device logging over a reliable stream, raw `defmt` frames or text;
+* [`ww_log`](ww_log.md) — `LogDefmt`, `LogText`: device logging over a [[reliable stream]], raw `defmt` frames or text;
   `ww_defmt_logger` (repo root) is the device side
 * [`ww_counters`](ww_counters.md) — `Counters`: the device's `cnt` counters, decoded on the host with the firmware's
   ELF (`ww counters`); [reference](ww_counters_reference.md)
 * [`ww_recorder`](ww_recorder.md) — `Recorder`, `Track`: control a logger that writes tracks to an SD card or flash:
-  status, card facts, two-step format, recordings, markers, flush settings, counters; [reference](ww_recorder_reference.md)
+  status, card facts, two-step format, recordings, [[recorder markers]], flush settings, counters; [reference](ww_recorder_reference.md)
 * [`ww_indication`](ww_indication.md) — `Indication`: LED and buzzer mode, brightness, identify
 * [`ww_dfu`](ww_dfu.md) — `UpdateNode`, `BootControl`, `Inventory`, `Stage`, `StageBulk`: firmware updates, A/B or
   in place, step by step or bulk; [reference](ww_dfu_reference.md)
@@ -82,12 +88,12 @@ Types other crates and your own API build on.
 
 ## Framework
 
-Used by the codegen and introspection; an API crate rarely depends on these directly.
+The code generator and [[introspection]] use these crates; an [[API crate]] rarely depends on them directly.
 
 * [`ww_version`](ww_version.md) — `Version`, `FullVersion` (SemVer, with pre and build strings), `CompactVersion`
   (a global type id and the version numbers): how an API is identified on the wire
-* [`ww_client_server`](../nomicon/wire_request.md) — `Request`, `Event`, `Error`: the protocol every generated server and
-  client speaks underneath a device's own API (in `wire_weaver`)
+* [`ww_client_server`](../nomicon/wire_request.md) — `Request`, `Event`, `Error`: the protocol every generated [[server]] and
+  [[client]] speaks underneath a device's own API (in `wire_weaver`)
 * [`ww_self`](../nomicon/model_bundle.md) — `ApiBundle`, `ApiLevel`, `Type`, `Value`: WireWeaver's model of an API and its types,
   for introspection and dynamic access (in `wire_weaver`)
 
@@ -96,7 +102,7 @@ of its own.
 
 ## Host-side `_hl` crates
 
-Crates with a more ergonomic client on top of a generated one, for drivers, CLIs and GUIs rather than firmware.
+These crates put a more ergonomic [[client]] on top of a generated one, for drivers, CLIs and GUIs rather than firmware.
 
 * `ww_gpio_hl` — async, blocking and promise wrappers over `ww_gpio`'s generated client, with embedded-hal digital
   traits ([ww_gpio](ww_gpio.md#embedded-hal-ww_gpio_hl))
