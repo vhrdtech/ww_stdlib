@@ -5,7 +5,7 @@ level: basic
 # ww_uid
 
 `ww_uid` lists the unique ids of a unit: a chip's factory id, a MAC address, an EUI-64. One trait implemented once
-can carry several, which one-trait-per-id could not (a trait cannot be implemented twice on one server).
+can carry several, which one-trait-per-id could not (a trait cannot be implemented twice on one [[server]]).
 
 ```rust
 #[ww_trait]
@@ -14,15 +14,15 @@ pub trait Uid {
 }
 ```
 
-`IDS` is a [`const` item](../api/properties.md#const-items), served without a handler and read by a host once per
+`IDS` is a [`const` item](../api/properties.md#const-items), served without a [[handler]] and read by a host once per
 connection. Ids are read from the chip at boot, so a server provides them as a `fn` (`const_model = "IDS=fn"`,
 `fn uid_ids(&self) -> MaxLen<RefVec<'_, UniqueId<'_>>, 4>` for `uid: Uid`). At most 4 ids.
 
 ## The primary id
 
 The **first id is the primary id**. A device puts its hex (lower case, no separators) into the USB serial number
-string and a host shows it in `ww list`. When the unit reboots into a ROM bootloader that reports the same id
-(RP2350 BOOTSEL, STM32 DFU) the host finds it again by it; see [follow reboot](../advanced/follow_reboot.md).
+string and a host shows it in `ww list`. A unit may reboot into a ROM bootloader that reports the same id,
+such as RP2350 BOOTSEL or STM32 DFU. The host then finds it again by that id; see [follow reboot](../advanced/follow_reboot.md).
 
 ## `UniqueId`
 
@@ -30,4 +30,4 @@ string and a host shows it in `ww list`. When the unit reboots into a ROM bootlo
 * `source: UidSource` - `InternalIc`, `ExternalIc`, `Firmware`, `HardwareStraps`, `Other(name)`.
 * `value` - up to 16 bytes.
 
-Both enums are public and evolvable: a variant from a newer version reads as `Unknown(u32)`.
+Both enums are public and [[evolvable]]: a variant from a newer version reads as `Unknown(u32)`.
