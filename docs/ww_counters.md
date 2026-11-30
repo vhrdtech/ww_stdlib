@@ -131,3 +131,4 @@ refuses a format that it cannot read.
 
 - [Device time and clock sync](ww_timebase.md) is the next chapter.
 - [`ww counters`](cli_counters.md) lists every option of the command.
+- [ww_counters reference](ww_counters_reference.md) lists the trait, its types and its errors.

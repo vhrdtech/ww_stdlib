@@ -1,6 +1,7 @@
 use ww_api::prelude::*;
 use ww_si::{Bytes, Second};
 
+// --8<-- [start:types]
 /// Session of a boot (counts up for the life of the card), see [Status::session] and [RecordingInfo::session].
 #[derive_shrink_wrap(
     borrowed,
@@ -99,6 +100,7 @@ pub enum MarkerKind {
     /// Anything else the application defines, 3 and up on the card.
     User { code: u8 },
 }
+// --8<-- [end:types]
 
 impl MarkerKind {
     /// The kind byte stored in the log.

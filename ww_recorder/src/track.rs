@@ -53,6 +53,7 @@ pub trait Track {
 }
 // --8<-- [end:trait]
 
+// --8<-- [start:types]
 /// A track's identity, see [Track::info]. Numbers only: the device has no resource or type names at hand, a host
 /// makes them (`can[1].rx`, `ww_can_bus::Frame`) from the device's API.
 #[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug, PartialEq))]
@@ -105,6 +106,7 @@ pub struct TrackCounters {
     /// Units refused or lost on the way: producer overflow, disabled track, full ring.
     pub dropped: Count<Item, UVlq64>,
 }
+// --8<-- [end:types]
 
 #[cfg(test)]
 mod tests {

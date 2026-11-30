@@ -8,6 +8,7 @@ use crate::UnknownableBytes;
 /// Longest name in the status and card facts (card product name), in bytes.
 pub const MAX_NAME: usize = 48;
 
+// --8<-- [start:types]
 /// One-use token of a [FormatOffer], see [Recorder::format].
 #[derive_shrink_wrap(
     borrowed,
@@ -169,3 +170,4 @@ pub struct FormatOffer<'i> {
     /// What the ring gets with the default region.
     pub ring: Bytes<u64>,
 }
+// --8<-- [end:types]

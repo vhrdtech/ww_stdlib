@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- Book: reference pages for `ww_counters`, `ww_dfu` and `ww_recorder` with their traits, types and errors from the sources.
 - Book: command reference pages for `ww dfu`, `counters`, `report`, `board` and `pins`, help text from `ww_std_cli`; see `docs/cli_*.md`.
 - `ww_std_cli`'s tap test moved to vhrdtech/ww_tools with the tap decoder (TR-14).
 - Docs name the Portwright repo `portwright` (was `typec_dongle`, renamed).

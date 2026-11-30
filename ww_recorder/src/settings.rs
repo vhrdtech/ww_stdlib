@@ -1,6 +1,7 @@
 use ww_api::prelude::*;
 use ww_si::{Bytes, Millis};
 
+// --8<-- [start:types]
 /// Settings of the recorder, see [Recorder::settings].
 #[derive_shrink_wrap(
     borrowed,
@@ -98,6 +99,7 @@ pub enum Compression {
     Lz4,
     Heatshrink,
 }
+// --8<-- [end:types]
 
 #[cfg(test)]
 mod tests {

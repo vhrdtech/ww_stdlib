@@ -16,6 +16,7 @@ pub const MAX_PIECE_LEN: usize = 1024;
 /// fixed by the protocol spec and is far smaller; this only bounds the message. Raising it is compatible.
 pub const MAX_HEADER_LEN: usize = 256;
 
+// --8<-- [start:trait]
 /// Receive a plan step by step, apply it ([Target::Live]) or store it ([Target::Stored]), and finish it.
 ///
 /// One session at a time per node. The step methods must arrive in plan order: a step with a higher index than
@@ -168,7 +169,9 @@ pub trait Stage {
     /// for the host's progress bar and log. Nothing here is needed for correctness: the method replies are.
     stream!(event: StageEvent);
 }
+// --8<-- [end:trait]
 
+// --8<-- [start:bulk]
 /// Receive a whole plan in one go, for links where a round trip per step would cost more than the delta saves.
 ///
 /// Uses the session control of `Stage` on the same node (`Stage::progress`, `Stage::finish`, `Stage::abort`); only
@@ -226,7 +229,9 @@ pub trait StageBulk {
     /// Sent once at the end (all bytes in, or an error), on an offset gap, and every `ack_every` bytes if asked.
     stream!(plan_ack: PlanAck);
 }
+// --8<-- [end:bulk]
 
+// --8<-- [start:types]
 /// Where a plan goes on the node.
 #[derive_shrink_wrap(
     borrowed,
@@ -388,3 +393,4 @@ pub enum StageEvent {
     /// The session failed.
     Failed(Error),
 }
+// --8<-- [end:types]

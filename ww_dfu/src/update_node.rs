@@ -5,6 +5,7 @@ use crate::BootState;
 /// Longest product name in [NodeInfo::product], in bytes. Raising it is compatible.
 pub const MAX_PRODUCT_LEN: usize = 32;
 
+// --8<-- [start:trait]
 /// Who this node is and what it can do. Every node that takes part in updates implements it: the app, the
 /// bootloader if it has a transport, a recovery app.
 ///
@@ -16,7 +17,9 @@ pub trait UpdateNode {
     #[effect(read)]
     fn node() -> NodeInfo<'i>;
 }
+// --8<-- [end:trait]
 
+// --8<-- [start:types]
 /// What `UpdateNode::node` reports.
 #[derive_shrink_wrap(
     owned(feature = "std"),
@@ -240,3 +243,4 @@ pub enum Outcome {
     /// A stored plan or a live in-place update could not finish and the updater took over.
     Recovery,
 }
+// --8<-- [end:types]

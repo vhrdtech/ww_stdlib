@@ -105,6 +105,7 @@ pub trait Counters {
 }
 // --8<-- [end:trait]
 
+// --8<-- [start:types]
 /// One of the two `cnt` buffers.
 #[derive_shrink_wrap(
     borrowed,
@@ -174,6 +175,7 @@ pub struct WordChange {
     pub index: Index<Word, UNib32>,
     pub value: UVlq32,
 }
+// --8<-- [end:types]
 
 impl BufferInfo {
     /// A buffer of `cnt` (`cnt::counters_ram_buffer()`) with `used` words in use (`cnt::ram_used_words()`).

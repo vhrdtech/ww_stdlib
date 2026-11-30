@@ -1,5 +1,6 @@
 use ww_api::prelude::*;
 
+// --8<-- [start:error]
 /// Errors of the recorder calls.
 #[derive_shrink_wrap(
     owned(feature = "std"),
@@ -28,6 +29,7 @@ pub enum RecorderError<'i> {
     #[display("no recording is running")]
     NoRecording,
 }
+// --8<-- [end:error]
 
 ww_api::api_error!(RecorderError<'i>);
 #[cfg(feature = "std")]

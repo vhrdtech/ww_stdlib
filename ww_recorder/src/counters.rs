@@ -2,6 +2,7 @@ use ww_api::prelude::*;
 use ww_si::units::{Block, Event, Item, Record, Segment, Session};
 use ww_si::{Bytes, Count, Millis, Second};
 
+// --8<-- [start:types]
 /// Totals, see [Recorder::counters]. Numbers are variable length: an idle recorder's answer is a few bytes.
 #[derive_shrink_wrap(
     borrowed,
@@ -32,3 +33,4 @@ pub struct RecorderCounters {
     /// Device time of the oldest data still in the ring, `None` if empty or unknown.
     pub oldest: Option<Second>,
 }
+// --8<-- [end:types]

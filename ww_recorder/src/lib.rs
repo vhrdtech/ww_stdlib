@@ -70,6 +70,7 @@ type ItemRate = Per<Item, ww_si::units::Second>;
 /// A track's nominal rate, `0` meaning unknown, same shape as [UnknownableBytes]. See [TrackInfo::rate].
 type UnknownableRate = Niched<Fixed<ItemRate, One, u32, Range<1, 4_294_967_295>>, Null<0>, u32>;
 
+// --8<-- [start:recorder]
 /// Control of a recorder: a logger that writes tracks to a card or flash.
 ///
 /// # Errors
@@ -197,3 +198,4 @@ pub trait Recorder {
     #[effect(edit)]
     fn refresh_usb() -> Result<(), RecorderError<'i>>;
 }
+// --8<-- [end:recorder]

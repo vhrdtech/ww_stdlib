@@ -2,6 +2,7 @@ use ww_api::prelude::*;
 
 use crate::Error;
 
+// --8<-- [start:trait]
 /// Boot state and the switch between images.
 ///
 /// Implemented by the app (the minimum is `BootControl::reboot` with [BootTarget::Updater], for a node that
@@ -45,7 +46,9 @@ pub trait BootControl {
     #[effect(reset)]
     fn reboot(into: BootTarget) -> Result<(), Error>;
 }
+// --8<-- [end:trait]
 
+// --8<-- [start:state]
 /// Where the device stands between two updates.
 #[derive_shrink_wrap(
     borrowed,
@@ -69,6 +72,7 @@ pub enum BootState {
     /// In place, an update is under way and the app slot does not hold a bootable image (mode 3, in the updater).
     Updating,
 }
+// --8<-- [end:state]
 
 impl BootState {
     /// True when a new update may be started: not while the inactive slot holds the image to switch to or to revert
@@ -81,6 +85,7 @@ impl BootState {
     }
 }
 
+// --8<-- [start:target]
 /// Where `BootControl::reboot` goes.
 #[derive_shrink_wrap(
     borrowed,
@@ -96,3 +101,4 @@ pub enum BootTarget {
     /// The updater (bootloader with a transport, or recovery app), to receive an update there (mode 3).
     Updater,
 }
+// --8<-- [end:target]

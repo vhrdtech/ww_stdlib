@@ -12,6 +12,7 @@ pub const MAX_CHUNKS_PAGE: usize = 64;
 /// is a new major version of this API.
 pub const CHUNK_HASH_LEN: usize = 8;
 
+// --8<-- [start:trait]
 /// What the node holds now, chunk by chunk: the manifest the host plans against.
 ///
 /// The host usually doesn't need it: when [NodeInfo::manifest_digest] matches the manifest of a release it built,
@@ -53,7 +54,9 @@ pub trait Inventory {
         count: Count<Chunk, u16>,
     ) -> Result<MaxLen<RefVec<'i, ChunkState>, MAX_CHUNKS_PAGE>, Error>;
 }
+// --8<-- [end:trait]
 
+// --8<-- [start:types]
 /// A slot of the flash, from the update's point of view.
 #[derive_shrink_wrap(
     borrowed,
@@ -105,3 +108,4 @@ pub enum ChunkState {
     /// Faults on read (ECC: a write or erase cut by power loss). Needs an erase before anything else.
     Unreadable,
 }
+// --8<-- [end:types]

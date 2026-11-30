@@ -4,6 +4,7 @@ use ww_si::units::Step;
 
 use crate::BootState;
 
+// --8<-- [start:error]
 /// Why a request was refused.
 #[derive_shrink_wrap(
     borrowed,
@@ -55,5 +56,6 @@ pub enum Error {
     /// An implementation-specific error: the vendor's own code, no unit.
     Custom(u32),
 }
+// --8<-- [end:error]
 
 ww_api::api_error!(Error);

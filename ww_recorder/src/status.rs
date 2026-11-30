@@ -8,6 +8,7 @@ use crate::{RecordingId, SessionId};
 /// A percentage within 0..=100, see [State::Formatting].
 type BoundedPercent = Fixed<Ratio, Centi, u8, Range<0, 100>>;
 
+// --8<-- [start:types]
 /// What the recorder is doing, see [Recorder::status].
 #[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug, PartialEq))]
 pub struct Status<'i> {
@@ -49,3 +50,4 @@ pub enum State<'i> {
     /// The card failed (write error, removed while logging): logging is off, `reason` says why.
     Failed { reason: MaxLen<&'i str, 64> },
 }
+// --8<-- [end:types]

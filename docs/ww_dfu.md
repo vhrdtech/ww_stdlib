@@ -192,4 +192,4 @@ The other combinations have no code, because another one is always better:
 - [Updates into two slots](ww_dfu_ab.md) covers *Swap* and *Flip*, step by step and in one stream.
 - [Updates in one slot](ww_dfu_one_slot.md) covers *Parcel* and *Pit stop*.
 - [Inside ww_dfu](ww_dfu_internals.md) shows the simulated device behind the transcripts; [Reading a transcript](ww_dfu_transcripts.md) says how they are made and checked.
-- The traits and their types are in [`ww_dfu/src/lib.rs`].
+- [ww_dfu reference](ww_dfu_reference.md) lists the traits, their types and the error.
