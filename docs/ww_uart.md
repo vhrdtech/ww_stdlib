@@ -8,7 +8,7 @@ Part of the [IO trait family](io_family.md). `ww_uart` is a WireWeaver trait for
 the host, and for watching both lines of a serial link without driving them. It is `no_std` by default and depends
 on `wire_weaver` and `ww_si` (for `Baud` rates, the `Volt` reference-voltage type and `Second` timestamps).
 
-Add it to a device API crate with:
+Add it to a device [[API crate]] with:
 
 ```toml
 [dependencies]
@@ -17,11 +17,11 @@ ww_uart = "0.1"
 
 ## Traits
 
-`Uart` is one port: configure it, receive on `rx`, send on the `tx` credit sink, and, on ports with the hardware for
-it, watch both lines of a link between two other devices on the [optional](../api/optional_items.md) `monitor`
-stream. It composes with the rest of the API using [`ww_impl!`](../api/traits.md) and is nested as an
-[array](../api/arrays.md) when a device has more than one UART (`ww_impl!(uart[]: ww_uart::Uart)`, as
-`examples/uart_api` does); monitoring comes with each element, no second array or trait to keep in step.
+A `Uart` is one port: you configure it, receive on `rx` and send on the `tx` [[credit sink]]. On ports with the
+hardware for it, the [optional](../api/optional_items.md) `monitor` [[stream]] also watches both lines of a link
+between two other devices. `Uart` composes with the rest of the API using [`ww_impl!`](../api/traits.md). A device
+with more than one UART nests it as an [[array]], `ww_impl!(uart[]: ww_uart::Uart)`, as `examples/uart_api` does.
+Monitoring comes with each element, so no second array or trait has to match it.
 
 ### `Uart`
 
@@ -54,32 +54,40 @@ pub trait Uart {
 }
 ```
 
-* `rx` - received bytes, chunked as they arrive (see [`RxChunk`](#types) below). A chunk ends when the line stays
-  idle for more than `UartConfig::idle_chars` character times, when it is full, or on a line error, so each chunk is
-  one burst of back-to-back characters (a frame of most protocols, or the part of it that fit). A counted stream, opened by calling it: its unit is a
-  byte, so the event head carries each chunk's byte position, the device time of its first byte, and exactly how
-  many bytes the device dropped before it ([stream delivery](../nomicon/stream_loss.md)); the chunk itself says
-  when its last byte arrived, if the device measures it ([Time](#time) below).
-* `tx` - bytes to send, a [credit sink](../nomicon/sink_credit.md) (API-28): the host tracks the device's TX buffer
-  (`Capabilities::tx_buffer`) and never sends more than it holds, so a large write (e.g. a file piped to the UART)
-  can't overrun it. Its positions count bytes of the payload (API-34), so the device's position is the bytes taken
-  for the line, and `credit_progress()` on the host says how many.
+* `rx` - received bytes, in chunks of back-to-back characters (see [`RxChunk`](#types) below). A chunk ends when it
+  is full, on a line error, or when the line stays idle for more than `UartConfig::idle_chars` character times. `rx`
+  is a [[counted stream]], opened by calling it, and its [[stream unit]] is a byte. Each [[event]]'s [[stream head]]
+  carries the chunk's byte position, its first byte's device time and the bytes lost before it
+  ([stream delivery](../nomicon/stream_loss.md)). The chunk itself says when its last byte arrived, if the device
+  measures it ([Time](#time) below).
+* `tx` - bytes to send, a [credit sink](../nomicon/sink_credit.md) (API-28). The host tracks the device's TX buffer
+  (`Capabilities::tx_buffer`) and never sends more than it holds. A large write, such as a file piped to the UART,
+  therefore can't overrun it. Its positions count bytes of the payload (API-34). The device's position is the number
+  of bytes taken for the line, and `credit_progress()` on the host reads it.
 * `capabilities()` - what this device supports: baud rate range, flow control modes, IO levels, buffer sizes.
-* `configure` - the whole line configuration in one [`UartConfig`](#types) (baud rate, data bits, parity, stop bits,
-  mode, back-feed detector, IO level, the idle time that ends a chunk), answered with what was actually set: the
-  hardware rounds the baud rate to what its divider can do and the idle time to what its receiver can time, and `io_level: None` keeps the level and is answered with the level in effect. One call
-  instead of a property per setting, so a port never runs with half a configuration.
+* `configure` - sets the whole line in one [`UartConfig`](#types): baud rate, data bits, parity, stop bits, mode,
+  back-feed detector, IO level and `idle_chars`. It answers with what was actually set.
+  The hardware rounds the baud rate to what its divider can do and the idle time to what its receiver can time.
+  `io_level: None` keeps the level, and the answer carries the level in effect. One call replaces a [[property]] per
+  setting, so a port never runs with half a configuration.
 * `set_pin_level` - manual control of a pin, only in [`Mode::Test`](#types); every other mode answers
   `CommonError::WrongState`.
 * `send_break` - holds TX low for `duration` (a break condition), after the bytes already queued.
 * `tx_pending()` - bytes queued for sending and not sent yet.
-* `monitor` - `#[optional]`, a counted [stream function](../api/streams.md#stream-functions): the host opens it with the line
-  settings of the watched link (baud rate, data bits, parity, stop bits, IO level) and gets back what was actually
-  set (as `Uart::configure` does), then both directions of the link (rePort: RX and CTS/RX2) in one stream, in
-  the order they arrived: each `MonitorChunk` says which `MonitorLine` it came from, so a request and its answer
-  stay in order. Closing the stream stops receiving. The unit is a byte of either line. Most bridges can't sniff a
-  link they aren't part of: such a device leaves it out with `omit = ["uart.monitor"]` in its `ww_codegen!`, and a
-  host sees that in the device's introspection.
+* `monitor` - `#[optional]`, watches both lines of a link between two other devices, see
+  [Watching a link](#watching-a-link).
+
+### Watching a link
+
+`monitor` is a counted [stream function](../api/streams.md#stream-functions). The host opens it with the line
+settings of the watched link: baud rate, data bits, parity, stop bits and IO level. It gets back what was actually
+set, as `Uart::configure` does. The [[stream]] then carries both directions of the link in the order they arrived;
+on rePort these are RX and CTS/`RX2`. Each `MonitorChunk` says which `MonitorLine` it came from, so a request and its
+answer stay in order.
+
+Closing the stream stops receiving. The [[stream unit]] is a byte of either line. Most bridges can't sniff a link
+they aren't part of. Such a device leaves `monitor` out with `omit = ["uart.monitor"]` in its `ww_codegen!`, and a
+host sees that in the device's [[introspection]].
 
 ## Time
 
@@ -94,22 +102,23 @@ Every received chunk, on `rx` and on `monitor`, says when it arrived, on the dev
 The bytes of a chunk came back to back, so the time of each one follows from the first. Byte `i` (from 0) of a chunk
 of `n` bytes arrived at:
 
-- `first + i * (end - first) / (n - 1)` when `end` is set. This takes up the sender's baud rate error: UARTs accept
-  2-3 % off the nominal rate, which adds up to milliseconds over a long burst, so a device that can time the last
-  byte does.
+- `first + i * (end - first) / (n - 1)` when `end` is set. This takes up the sender's baud rate error. UARTs accept
+  2-3 % off the nominal rate, which adds up to milliseconds over a long burst. A device that can time the last byte
+  therefore does.
 - `first + i * frame_bits / baud` when it isn't: `frame_bits` is start + data + parity + stop bits
   (`UartConfig::frame_bits()`, 10 for 8N1) and `baud` the rate `configure` answered. The last byte is then at
   `first + (n - 1) * frame_bits / baud`.
 
-All are `ww_si::Second`s since the device's clock started, in the prefix and number type the device picks (usually
-a `u32` of microseconds, which wraps every 71.6 minutes; the host unwraps it around `Clock::now()`). With them a host:
+All are `ww_si::Second`s since the device's clock started, in the [[prefix]] and number type the device picks. That
+is usually a `u32` of microseconds, which wraps every 71.6 minutes, and the host unwraps it around `Clock::now()`. With them a host:
 
 - lines up serial traffic with the device's other data: a GPIO edge, an ADC sample, an I2C transaction;
 - tells a request and its answer apart in time on a `monitor` link, and measures the turnaround between them;
-- sees the gaps on the line: a chunk ends on a silence of more than `idle_chars` character times, so the next
-  chunk's first byte comes at least that much after the previous chunk's last one.
+- sees the gaps on the line. A chunk ends on a silence of more than `idle_chars` character times, so the next
+  chunk starts at least that long after the previous one ends.
 
-On the client the head's time is the `t` of `StreamEvent::Item` (`rx.recv_event()`), next to the chunk:
+On the [[client]], the time in the [[stream head]] is the `t` of `StreamEvent::Item` (`rx.recv_event()`), next to
+the chunk:
 
 ```rust
 let actual = client.uart().configure(config).call().await??;
@@ -130,18 +139,20 @@ loop {
 }
 ```
 
-A device that can't time each byte (a DMA that hands over a block when the line goes idle) times the block's end
-from the idle interrupt, sends it as `end`, and takes the first byte a character time per byte earlier at the
-configured baud rate, as `examples_mcu/usb_stm32h725ig` does.
+Some devices can't time each byte, such as one whose DMA hands over a block when the line goes idle. Such a device
+times the block's end from the idle interrupt and sends it as `end`. It places the first byte one character time per
+byte earlier, at the configured baud rate, as `examples_mcu/usb_stm32h725ig` does.
 
-`idle_chars` defaults to `IDLE_CHARS_DEFAULT` (2): a gap of one character time would split the output of senders
-that pause briefly between characters (a CPU feeding its UART byte by byte, a USB-serial bridge between its USB
-packets), more would merge the frames of protocols that keep only a short gap between them (Modbus RTU separates
-frames by 3.5 character times, which 2 still splits). A protocol with its own rule sets it in `UartConfig`.
+`idle_chars` defaults to `IDLE_CHARS_DEFAULT`, which is 2. A gap of one character time would split the output of
+senders that pause briefly between characters. A CPU feeding its UART byte by byte does this, and so does a
+USB-serial bridge between its USB packets.
+
+A longer gap would merge the frames of protocols that keep only a short gap between them. Modbus RTU separates
+frames by 3.5 character times, which 2 still splits. A protocol with its own rule sets `idle_chars` in `UartConfig`.
 
 ## Types
 
-* `ww_si::Baud` - a baud rate (`Baud::base(115_200u32)`), in the number type and prefix the caller picks, like every
+* `ww_si::Baud` - a baud rate (`Baud::base(115_200u32)`), in the number type and [[prefix]] the caller picks, like every
   other `ww_si` quantity.
 * `Mode` - `Asynchronous` (no flow control), `HardwareFlowControl` (RTS/CTS), `SoftwareFlowControl` (XON/XOFF),
   `HighZ` (all pins High-Z), `Test` (manual pin control through `set_pin_level`).
@@ -150,10 +161,11 @@ frames by 3.5 character times, which 2 still splits). A protocol with its own ru
 * `Parity` - `None`, `Odd`, `Even`.
 * `DataBits` - `Eight`, `Seven`, `Nine`, `Six`, `Five`.
 * No error enum of its own: the [common errors](../api/errors.md#common-errors) are all a UART call fails with. Each
-  method lists the variants it returns (`#[errors]`); line errors of received data are `RxFlags` of the chunk, not
+  [[method]] lists the variants it returns (`#[errors]`); line errors of received data are `RxFlags` of the chunk, not
   errors.
-* `RxChunk<'i>` - `end: Option<Second>` (when the last byte arrived, if the device measures it), `flags: Option<RxFlags>`, `bytes: MaxLen<RefVec<'i,
-  u8>, UART_CHUNK_MAX>`; when the first byte arrived is the time in the event head, see [Time](#time).
+* `RxChunk<'i>` - `end: Option<Second>` (when the last byte arrived, if the device measures it), `flags: Option<RxFlags>`,
+  `bytes: MaxLen<RefVec<'i, u8>, UART_CHUNK_MAX>`. The time of the first byte is in the [[stream head]] of the
+  [[event]], see [Time](#time).
 * `MonitorChunk<'i>` - `line: MonitorLine` (`A` or `B`, 1 bit), `chunk: RxChunk<'i>`.
 * `RxFlags` - `parity_error`, `framing_error`, `overrun`, `break_detected`, seen while receiving a chunk.
 * `UartConfig` - `baud_rate: Baud`, `data_bits`, `parity`, `stop_bits`, `mode`, `prevent_back_feed: bool`,
@@ -167,13 +179,13 @@ frames by 3.5 character times, which 2 still splits). A protocol with its own ru
   `hw_flow_control` / `sw_flow_control` / `high_z_mode` / `test_mode` /
   `back_feed_detector: bool`, `rx_buffer` / `tx_buffer: Bytes<u32>` (device receive and transmit buffer sizes).
 
-All enums and structs are behind `#[derive_shrink_wrap]` with `owned(feature = "std")`, so owned (`*Owned`)
+All enums and structs are behind `#[derive_shrink_wrap]` with `owned(feature = "std")`, so [[owned]] (`*Owned`)
 variants are available by enabling the crate's `std` feature; the plain configuration enums (`Mode`,
 `Pin`, `StopBits`, `Parity`, `DataBits`) also derive `PartialEq`/`Eq`.
 
 ## Using it in a device
 
-[A UART bridge](uart_bridge.md) puts `Uart` into an API as `uart[]: ww_uart::Uart`, serves it from a simulated board
-with a GPS receiver and a loopback, and calls it from Rust and Python. A device without monitoring hardware leaves
+[A UART bridge](uart_bridge.md) puts `Uart` into an API as `uart[]: ww_uart::Uart`. It serves the port from a
+[[simulated device]] with a GPS receiver and a loopback, and calls it from Rust and Python. A device without monitoring hardware leaves
 `monitor` out with `omit = ["uart.monitor"]` in its `ww_codegen!` call; `tests/io_uart_api` shows a single port,
 `ww_impl!(uart: ww_uart::Uart)`, whose calls drop the index: `client.uart().rx()`.
