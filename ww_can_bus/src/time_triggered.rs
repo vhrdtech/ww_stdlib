@@ -9,6 +9,7 @@ use crate::{BufferIndex, CanId, FilterIndex};
 /// Most triggers of one `CanTimeTriggered::set_schedule`.
 pub const MAX_TRIGGERS: usize = 64;
 
+// --8<-- [start:can_tt]
 /// Time-triggered CAN (ISO 11898-4, TTCAN) of one controller: a schedule of time windows in a matrix of basic
 /// cycles started by a reference message. A device puts it next to its controllers, `ww_impl!(can_tt[]:
 /// ww_can_bus::CanTimeTriggered)`, element `i` being controller `i` (valid only where the hardware has TTCAN).
@@ -31,6 +32,7 @@ pub trait CanTimeTriggered {
     /// state or the error level.
     property!(ro tt_status: TtStatus);
 }
+// --8<-- [end:can_tt]
 
 /// Time-triggered configuration of a controller, see `CanTimeTriggered::configure_tt`.
 #[derive_shrink_wrap(

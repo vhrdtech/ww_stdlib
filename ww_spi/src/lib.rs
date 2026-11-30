@@ -67,6 +67,7 @@ pub const MAX_OPS: usize = 16;
 /// Most discrete IO levels a device lists in [SpiCapabilities::io_levels].
 pub const MAX_IO_LEVELS: usize = 8;
 
+// --8<-- [start:spi]
 /// An SPI master: configure the bus, full-duplex transfer, transactions with CS held, and plain writes.
 ///
 /// Several operations under one CS assertion (write a command, then read a response) are one `Spi::transaction`,
@@ -129,6 +130,7 @@ pub trait Spi {
     #[stream(SpiFrame<'i>, counted)]
     fn monitor(config: SpiMonitorConfig) -> Result<(), SpiError>;
 
+    // --8<-- [start:spi_slave]
     /// What slave mode supports: queue depth, register map, how fast.
     #[optional(slave)]
     #[effect(read)]
@@ -190,7 +192,9 @@ pub trait Spi {
     #[optional(slave)]
     #[effect(edit)]
     fn slave_clear_answers() -> Count<Item, u32>;
+    // --8<-- [end:spi_slave]
 }
+// --8<-- [end:spi]
 
 /// Everything the bus is configured with, see `Spi::configure`: what is asked for going in, what was actually set
 /// coming back.

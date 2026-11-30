@@ -386,6 +386,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "book"
+version = "0.1.0"
+dependencies = [
+ "book_api",
+ "exact_units",
+ "wire_weaver",
+ "ww_can_bus",
+ "ww_client_server",
+ "ww_si",
+ "ww_spi",
+ "ww_stream",
+]
+
+[[package]]
+name = "book_api"
+version = "0.1.0"
+dependencies = [
+ "ww_api",
+ "ww_can_bus",
+ "ww_firmware_info",
+ "ww_gpio",
+ "ww_i2c",
+ "ww_log",
+ "ww_logic_analyzer",
+ "ww_onewire",
+ "ww_signal_generator",
+ "ww_spi",
+ "ww_uart",
+]
+
+[[package]]
 name = "book_outputs"
 version = "0.1.0"
 source = "git+https://github.com/vhrdtech/wire_weaver#e3188501b5a382c1f405cae805478de4200abc5e"

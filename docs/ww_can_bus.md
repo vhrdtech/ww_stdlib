@@ -28,37 +28,19 @@ A simple bridge puts its controllers straight into its API and implements the si
 (`capabilities`, `configure`, `config`, `status`, `rx` and `tx`):
 
 ```rust
-#[ww_api_root]
-trait Bridge {
-    ww_impl!(can[]: ww_can_bus::Can);
-}
+--8<-- "tests/book_api/src/lib.rs:can_bridge"
 ```
 
 Every item beyond the six required ones is optional; a simple node leaves them all out:
 
 ```rust
-ww_codegen!(
-    my_api::Bridge for Server,
-    server = true,
-    omit = [
-        "can.set_mode", "can.recover", "can.tx_abort", "can.tx_events", "can.bus_errors",
-        "can.protocol_status", "can.bus_load", "can.detect_timing", "can.filters", "can.set_layout",
-        "can.rx_buffers", "can.tx_buffers", "can.transceiver", "can.terminator", "can.test_pins"
-    ],
-);
+--8<-- "tests/book/src/can_bridge.rs:bridge_codegen"
 ```
 
 ## Sending and receiving
 
 ```rust
-let mut rx = node.can().rx().call().await?;
-let mut tx = node.can().tx().await?;
-tx.send_owned(TxFrameOwned { frame, marker: Some(TxMarker(UNib32(1))) }).await?;
-while let Ok(event) = rx.recv_event().await {
-    if let StreamEvent::Item { t, value, .. } = event {
-        println!("{t:?} {:?} {:02x?}", value.frame.id, value.frame.data);
-    }
-}
+--8<-- "tests/io_can/src/lib.rs:send_receive"
 ```
 
 `rx` is a counted stream: every event head carries the frame's position, the frames the device lost right before
@@ -69,19 +51,9 @@ send) is dropped and reported as `TxOutcome::Rejected` on `tx_events`.
 ## Configuration
 
 ```rust
-pub struct CanConfig {
-    pub mode: Mode,                       // Off, Config, Normal, Restricted, ListenOnly, Internal/ExternalLoopback, Test, Sleep
-    pub nominal: Timing,                  // arbitration phase
-    pub fd: Option<FdConfig>,             // data phase timing, TDC, ISO / non-ISO; None: classic only
-    pub options: Options,                 // one_shot, presume_ack, triple_sample, tx_pause, tx_order, rx_overflow,
-                                          // edge_filtering, protocol_exception, wake_on_bus
-    pub bus_off_recovery: Option<Second>, // recover by itself after this long; None: wait for `recover`
-}
+--8<-- "ww_can_bus/src/config.rs:can_config"
 
-pub enum Timing {
-    Rate { rate: Baud, sample_point: Share }, // sample point in ‰ of the bit, 0-1000
-    Segments(BitTiming),                      // prescaler (clock periods per quantum), seg1, seg2, sjw in time quanta
-}
+--8<-- "ww_can_bus/src/config.rs:timing"
 ```
 
 A host asks for a bit rate and sample point, or for exact segments; `configure` always answers with segments, so the
@@ -100,32 +72,13 @@ says the offset it set. A setting the controller doesn't have is `CommonError::U
 queued for sending stay queued) and ends in `CanConfig::mode`.
 
 ```rust
-let actual = node
-    .can()
-    .configure(CanConfig {
-        mode: Mode::Normal,
-        nominal: Timing::Rate { rate: Baud::kilo(500u16), sample_point: Share::try_new(875)? },
-        fd: Some(FdConfig {
-            data: Timing::Rate { rate: Baud::mega(2u8), sample_point: Share::try_new(750)? },
-            tdc: Tdc::Auto,
-            iso: true,
-        }),
-        options,
-        bus_off_recovery: Some(Second::milli(100u8)),
-    })
-    .call()
-    .await?;
-let nominal = actual.nominal.segments().unwrap(); // e.g. prescaler 1, seg1 139, seg2 20 at 80 MHz
+--8<-- "tests/io_can/src/lib.rs:configure"
 ```
 
 ## Frames
 
 ```rust
-pub struct Frame<'i> {
-    pub id: CanId,                                  // Standard(U11) or Extended(U29)
-    pub kind: FrameKind,                            // Data, Remote { len }, Fd { brs, esi }, DataLongDlc { dlc }
-    pub data: MaxLen<RefVec<'i, u8>, MAX_DATA_LEN>, // up to 64 bytes
-}
+--8<-- "ww_can_bus/src/frame.rs:frame"
 ```
 
 `CanId::standard(0x123)` and `CanId::extended(0x18FF_0001)` build an ID (`None` when out of range).
@@ -155,10 +108,7 @@ last_data_error }`, `state` being `Stopped`, `Active`, `Warning`, `Passive`, `Bu
 sends it to observers when the state changes:
 
 ```rust
-let mut status = node.can().observe_status().await?;
-while let Ok(s) = status.recv().await {
-    if s.state == ErrorState::BusOff { node.can().recover().call().await?; }
-}
+--8<-- "tests/io_can/src/lib.rs:status"
 ```
 
 Methods return `CanError` beside the [common errors](../api/errors.md#common-errors) (unsupported, invalid

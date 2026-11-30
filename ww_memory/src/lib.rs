@@ -62,6 +62,7 @@ pub trait Memory8 {
     property!(ro access: Access);
 }
 
+// --8<-- [start:memory32]
 /// Memory or registers with 32-bit addresses and 32-bit words.
 #[ww_trait]
 pub trait Memory32 {
@@ -107,6 +108,7 @@ pub trait Memory32 {
     /// Access rights for this memory region.
     property!(ro access: Access);
 }
+// --8<-- [end:memory32]
 
 /// Access rights of a memory region.
 #[derive_shrink_wrap(

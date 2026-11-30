@@ -2020,4 +2020,188 @@ mod tests {
             &client.can().read_termination().read().await.unwrap_err()
         ));
     }
+
+    /// The host code of `docs/ww_can_bus.md` and `docs/ww_can_bus_reference.md`, run against the full node.
+    mod book {
+        use super::*;
+        use std::error::Error;
+        use ww_can_bus::{FilterConfigOwned, FrameOwned, TxFrameOwned};
+
+        async fn send_and_receive(
+            node: &StdClient,
+            frame: FrameOwned,
+        ) -> Result<(), Box<dyn Error>> {
+            // --8<-- [start:send_receive]
+            let mut rx = node.can().rx().call().await?;
+            let mut tx = node.can().tx().await?;
+            tx.send_owned(TxFrameOwned {
+                frame,
+                marker: Some(TxMarker(UNib32(1))),
+            })
+            .await?;
+            while let Ok(event) = rx.recv_event().await {
+                if let StreamEvent::Item { t, value, .. } = event {
+                    println!("{t:?} {:?} {:02x?}", value.frame.id, value.frame.data);
+                }
+            }
+            // --8<-- [end:send_receive]
+            Ok(())
+        }
+
+        async fn configure(
+            node: &StdClient,
+            options: Options,
+        ) -> Result<BitTiming, Box<dyn Error>> {
+            // --8<-- [start:configure]
+            let actual = node
+                .can()
+                .configure(CanConfig {
+                    mode: Mode::Normal,
+                    nominal: Timing::Rate {
+                        rate: Baud::kilo(500u16),
+                        sample_point: Share::try_new(875)?,
+                    },
+                    fd: Some(FdConfig {
+                        data: Timing::Rate {
+                            rate: Baud::mega(2u8),
+                            sample_point: Share::try_new(750)?,
+                        },
+                        tdc: Tdc::Auto,
+                        iso: true,
+                    }),
+                    options,
+                    bus_off_recovery: Some(Second::milli(100u8)),
+                })
+                .call()
+                .await?;
+            // e.g. prescaler 1, seg1 139, seg2 20 at 80 MHz
+            let nominal = actual.nominal.segments().unwrap();
+            // --8<-- [end:configure]
+            Ok(nominal)
+        }
+
+        async fn recover_from_bus_off(node: &StdClient) -> Result<(), Box<dyn Error>> {
+            // --8<-- [start:status]
+            let mut status = node.can().observe_status().await?;
+            while let Ok(s) = status.recv().await {
+                if s.state == ErrorState::BusOff {
+                    node.can().recover().call().await?;
+                }
+            }
+            // --8<-- [end:status]
+            Ok(())
+        }
+
+        async fn debug_a_bus(
+            dev: &StdClient,
+            layout: MemoryLayout,
+            filters: FilterConfigOwned,
+        ) -> Result<ProtocolStatus, Box<dyn Error>> {
+            // --8<-- [start:debug]
+            let can = dev.can();
+            can.set_mode(Mode::Config).call().await?;
+            can.set_layout(MemoryLayout {
+                standard_filters: Fixed::new(64),
+                ..layout
+            })
+            .call()
+            .await?;
+            can.set_filters(filters).call().await?;
+            can.set_mode(Mode::ListenOnly).call().await?;
+            let ps = can.protocol_status().call().await?;
+            // --8<-- [end:debug]
+            Ok(ps)
+        }
+
+        async fn buffer_a_frame(
+            node: &StdClient,
+        ) -> Result<Option<ww_can_bus::BufferedFrameOwned>, Box<dyn Error>> {
+            // --8<-- [start:filters]
+            node.can()
+                .set_filters(FilterConfigOwned {
+                    filters: MaxLen::new(vec![
+                        Filter {
+                            matching: FilterMatch::Exact(CanId::standard(0x100).unwrap()),
+                            action: FilterAction::Buffer(Index::new(2)),
+                        },
+                        Filter {
+                            matching: FilterMatch::Range {
+                                from: CanId::standard(0x200).unwrap(),
+                                to: CanId::standard(0x20F).unwrap(),
+                            },
+                            action: FilterAction::Fifo {
+                                fifo: Index::new(0),
+                                high_priority: false,
+                            },
+                        },
+                    ])?,
+                    non_matching_standard: NonMatching::Reject,
+                    non_matching_extended: NonMatching::Accept {
+                        fifo: Index::new(1),
+                    },
+                    reject_remote: false,
+                })
+                .call()
+                .await?;
+            // the last 0x100 frame, if one came
+            let latest = node.can().rx_buffer(Index::new(2)).call().await?;
+            // --8<-- [end:filters]
+            Ok(latest)
+        }
+
+        /// A few round trips: what the device sends in answer to the requests before them has arrived.
+        async fn round_trips(node: &StdClient) {
+            for _ in 0..3 {
+                node.can().config().call().await.unwrap();
+            }
+        }
+
+        #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+        async fn the_book_s_host_code_runs() {
+            let (device, m) = start_full("io_can/book");
+            let node = connect(&device).await;
+            let options = default_config().options;
+
+            let nominal = configure(&node, options).await.unwrap();
+            assert_eq!(
+                (nominal.prescaler, nominal.seg1, nominal.seg2),
+                (Fixed::new(1), Fixed::new(139), Fixed::new(20))
+            );
+
+            let latest = buffer_a_frame(&node).await.unwrap();
+            assert!(latest.is_none(), "no 0x100 frame yet");
+
+            let filters = FilterConfigOwned {
+                filters: MaxLen::new(vec![]).unwrap(),
+                non_matching_standard: NonMatching::Reject,
+                non_matching_extended: NonMatching::Reject,
+                reject_remote: false,
+            };
+            debug_a_bus(&node, default_layout(), filters).await.unwrap();
+            assert_eq!(m.lock().unwrap().config.mode, Mode::ListenOnly);
+
+            node.can()
+                .configure(loopback(RATE_500K(), None))
+                .call()
+                .await
+                .unwrap();
+            // the loops run as long as the node does: they end here, after the node's answers
+            let frame = FrameOwned {
+                id: CanId::standard(0x123).unwrap(),
+                kind: FrameKind::Data,
+                data: MaxLen::new(vec![1, 2, 3]).unwrap(),
+            };
+            tokio::select! {
+                r = send_and_receive(&node, frame) => panic!("receiving ended: {r:?}"),
+                () = async {
+                    eventually(&m, |m| !m.sent.is_empty()).await;
+                    round_trips(&node).await;
+                } => {}
+            }
+            tokio::select! {
+                r = recover_from_bus_off(&node) => panic!("observing ended: {r:?}"),
+                () = round_trips(&node) => {}
+            }
+        }
+    }
 }

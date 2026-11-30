@@ -100,7 +100,7 @@ gets back what the device actually set, or an error, and closing the stream stop
 there is no separate configure / start / stop to keep in sync.
 
 ```rust
-let (actual, mut samples) = adc.adc_stream().samples(config).call().await??;
+--8<-- "tests/io_adc/src/lib.rs:open"
 ```
 
 **Counted streams: positions, losses and time in the head.** Every device → host stream of the family with measured
@@ -122,14 +122,7 @@ A device picks whichever traits it supports and puts each one into its API tree 
 generic tooling can find it by global trait path:
 
 ```rust
-#[ww_api_root]
-pub trait MyBridge {
-    ww_impl!(gpio: ww_gpio::Bank);
-    ww_impl!(uart: ww_uart::Uart);
-    ww_impl!(i2c: ww_i2c::I2c);
-    ww_impl!(i2c_monitor: ww_i2c::I2cMonitor);
-    ww_impl!(la: ww_logic_analyzer::LogicAnalyzer);
-}
+--8<-- "tests/book_api/src/lib.rs:family_bridge"
 ```
 
 Channels of different crates that happen to be the same physical pin cross-reference each other by `gpio_pin:

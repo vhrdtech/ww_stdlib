@@ -3,9 +3,11 @@
 
 use ww_api::prelude::*;
 
+// --8<-- [start:root]
 #[ww_api_root]
 pub trait IoAdcTest {
     ww_impl!(adc: ww_adc::Adc);
     ww_impl!(adc_stream: ww_adc::AdcStream);
     ww_impl!(adc_capture: ww_adc::AdcCapture);
 }
+// --8<-- [end:root]

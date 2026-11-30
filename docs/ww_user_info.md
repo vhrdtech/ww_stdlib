@@ -7,15 +7,7 @@ level: basic
 A name and notes the user gives a unit, shown by `ww list`.
 
 ```rust
-#[ww_trait]
-pub trait UserInfo {
-    const CAPABILITIES: UserInfoCaps;
-    #[effect(persist)]
-    property!(rw name: MaxLen<&'i str, 32>, UserInfoError);
-    #[optional]
-    #[effect(persist)]
-    property!(rw notes: MaxLen<&'i str, 256>, UserInfoError);
-}
+--8<-- "ww_user_info/src/lib.rs:user_info"
 ```
 
 `CAPABILITIES` (`name_max: Bytes<u8, Range<0, 32>>`, `notes_max: Bytes<u16, Range<0, 256>>`, `persistent`) says

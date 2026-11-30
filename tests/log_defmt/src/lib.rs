@@ -373,8 +373,11 @@ mod tests {
         let table = table(info.encoding);
         let mut decoder = table.new_stream_decoder();
 
+        // --8<-- [start:status]
         let status = client.defmt().frames_status().read().await.unwrap();
+        // --8<-- [end:status]
         assert_eq!(status.next, UVlq64(20));
+        // --8<-- [start:resume]
         let cursor = StreamCursor {
             session: status
                 .session
@@ -382,6 +385,7 @@ mod tests {
             pos: UVlq64(0),
         };
         let mut frames = client.defmt().frames_resume(cursor).call().await.unwrap();
+        // --8<-- [end:resume]
         let mut got = decode(&mut frames, decoder.as_mut(), 20).await;
         got.sort(); // backfill and live runs may interleave
         let mut expected = samples(0..20);

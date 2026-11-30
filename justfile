@@ -45,7 +45,7 @@ check:
     cd examples_mcu/mcu_qemu && cargo check
     cd examples_mcu/nucleo_h743zi2 && cargo check && cargo check --features streams
     cd examples_mcu/usb_stm32h725ig && cargo check && cargo check --features streams
-    cd examples_mcu/rp2 && cargo check --features usb_log
+    cd examples_mcu/rp2 && cargo check --features usb_log && cargo check --features rework_guard
 
 # Format, manifests, spelling, clippy and rustdoc as CI runs them, warnings are errors; then `just api-check`
 lint:

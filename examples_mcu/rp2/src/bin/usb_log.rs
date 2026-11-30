@@ -27,7 +27,9 @@ use ww_stream::store::{FullPolicy, RamRing};
 use ww_stream::tx::Reliable;
 
 // the defmt global logger: frames between two pumps of the event loop fit into 4 KiB
+// --8<-- [start:logger]
 ww_defmt_logger::global_logger!(LOG, 4096);
+// --8<-- [end:logger]
 
 bind_interrupts!(struct Irqs {
     USBCTRL_IRQ => InterruptHandler<USB>;
@@ -131,6 +133,7 @@ async fn heartbeat() {
 
 #[embassy_executor::main]
 async fn main(spawner: embassy_executor::Spawner) {
+    // --8<-- [start:boot_rtt]
     let channels = rtt_init! {
         up: {
             0: {
@@ -141,6 +144,7 @@ async fn main(spawner: embassy_executor::Spawner) {
         }
     };
     LOG.set_rtt_channel(channels.up.0);
+    // --8<-- [end:boot_rtt]
     info!(
         "defmt over USB and RTT on RP235x starting, build id {=[u8]:02x}",
         build_id()
@@ -152,11 +156,13 @@ async fn main(spawner: embassy_executor::Spawner) {
         log_frames_stream: Reliable::new(RamRing::new().with_policy(FullPolicy::DropOldest)),
         stream_sessions: 0,
     });
+    // --8<-- [start:boot_session]
     // a session from boot on: the store keeps the logs until a host resumes it
     let session = state.new_stream_session();
     if let Err(e) = state.log_frames_stream.start_session(session).await {
         error!("log store: {}", e);
     }
+    // --8<-- [end:boot_session]
 
     let driver = UsbDriver::new(p.USB, Irqs);
     let buffers = USB_BUFFERS.init(UsbBuffers::default());
@@ -179,6 +185,7 @@ async fn main(spawner: embassy_executor::Spawner) {
     spawner.spawn(unwrap!(heartbeat()));
     info!("init done");
 
+    // --8<-- [start:event_loop]
     // the event loop: requests, then the logger's ring into the store, then the store out to the host
     let mut buf = [0u8; 600];
     loop {
@@ -200,6 +207,7 @@ async fn main(spawner: embassy_executor::Spawner) {
                 .await;
         }
     }
+    // --8<-- [end:event_loop]
 }
 
 #[exception]

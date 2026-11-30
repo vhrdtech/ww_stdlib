@@ -10,6 +10,7 @@ use ww_si::{Baud, Fixed, Hertz, Overflow, Prefix, Rounding, Second};
 use crate::capabilities::Capabilities;
 use crate::{Prescaler, Share};
 
+// --8<-- [start:can_config]
 /// Everything a controller is configured with, see `Can::configure`: what is asked for going in, what was set
 /// coming back.
 #[derive_shrink_wrap(borrowed, owned(feature = "std"), derive(Clone, Debug, PartialEq))]
@@ -24,6 +25,7 @@ pub struct CanConfig {
     /// `Can::recover`. A device that can't do one or the other answers `Unsupported`.
     pub bus_off_recovery: Option<Second>,
 }
+// --8<-- [end:can_config]
 
 /// Operating mode of a controller.
 #[derive_shrink_wrap(
@@ -55,6 +57,7 @@ pub enum Mode {
     Sleep,
 }
 
+// --8<-- [start:timing]
 /// Bit timing of one phase: asked for as a bit rate or as segments, answered as segments.
 #[derive_shrink_wrap(
     borrowed,
@@ -72,6 +75,7 @@ pub enum Timing {
     /// Segments in time quanta of `prescaler / Capabilities::clock`.
     Segments(BitTiming),
 }
+// --8<-- [end:timing]
 
 impl Timing {
     /// The segments, `None` for a `Rate`.

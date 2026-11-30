@@ -2591,4 +2591,79 @@ mod tests {
             HlError::InvalidAddress(0x80)
         ));
     }
+
+    /// The host code of `docs/ww_i2c.md` and `docs/ww_i2c_hl.md`, run against the mock adapter.
+    mod book {
+        use super::*;
+        use std::error::Error;
+        use wire_weaver_client::CallError;
+        use ww_i2c::{I2cAddress, MAX_WRITE_LEN};
+        use ww_i2c_hl::I2cMaster;
+
+        #[derive(Debug)]
+        struct SensorError;
+
+        impl From<ww_i2c_hl::Error> for SensorError {
+            fn from(_: ww_i2c_hl::Error) -> Self {
+                SensorError
+            }
+        }
+
+        impl From<tmp1x2::Error<ww_i2c_hl::Error>> for SensorError {
+            fn from(_: tmp1x2::Error<ww_i2c_hl::Error>) -> Self {
+                SensorError
+            }
+        }
+
+        async fn read_a_sensor(device: &StdClient) -> Result<f32, SensorError> {
+            // --8<-- [start:driver]
+            // reads the device's limits once (I2c::i2c_capabilities)
+            let i2c = I2cMaster::new(device.i2c().attachment()).await?.urgent();
+            let mut sensor = tmp1x2::Tmp1x2::new(i2c, tmp1x2::SlaveAddr::default());
+            let t = sensor.read_temperature().await?;
+            // --8<-- [end:driver]
+            Ok(t)
+        }
+
+        async fn write_to_a_device(
+            dev: &StdClient,
+            addr: I2cAddress,
+            data: MaxLen<Vec<u8>, MAX_WRITE_LEN>,
+        ) -> Result<(), Box<dyn Error>> {
+            // --8<-- [start:errors]
+            match dev.i2c().i2c_write(addr, data.clone(), None).call().await {
+                Err(CallError::Device(I2cError::Nack { at: Some(at), .. })) if at.get() == 0 => {
+                    // not there, or busy
+                }
+                Err(e) if e.common().is_some() => {
+                    // the same handling as for any other crate
+                }
+                r => {
+                    r?;
+                }
+            }
+            // --8<-- [end:errors]
+            Ok(())
+        }
+
+        #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+        async fn the_book_s_host_code_runs() {
+            let (device, model) = start("io_i2c/book");
+            let client = connect(&device).await;
+            // a TMP102 at 25 °C: 0x190 * 0.0625
+            let mut tmp102 = PointerDevice::new(2, 8);
+            tmp102.bytes[..2].copy_from_slice(&[0x19, 0x00]);
+            model.lock().unwrap().pointer_devices.insert(0x48, tmp102);
+            assert_eq!(read_a_sensor(&client).await.unwrap(), 25.0);
+
+            let data = MaxLen::new(vec![0]).unwrap();
+            let present = I2cAddress::seven(0x48).unwrap();
+            write_to_a_device(&client, present, data.clone())
+                .await
+                .unwrap();
+            // nothing answers at this address: the NACK is handled
+            let absent = I2cAddress::seven(0x21).unwrap();
+            write_to_a_device(&client, absent, data).await.unwrap();
+        }
+    }
 }

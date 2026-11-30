@@ -20,38 +20,9 @@ Word-addressed register access, with side-effect flags and watches, is [`ww_memo
 a different contract (geometry and erase units, a write lease, CRCs, bulk transfers), so the two are separate crates.
 
 ```rust
-pub const MAX_TRANSFER: usize = 4096;
+--8<-- "ww_block/src/lib.rs:max_transfer"
 
-#[ww_trait]
-pub trait BlockDevice {
-    #[effect(read)]
-    fn geometry() -> Result<Geometry<'i>, BlockError<'i>>;
-    #[effect(read)]
-    fn read(lba: Index<Block, u64>, count: Count<Block, u16>) -> Result<MaxLen<RefVec<'i, u8>, MAX_TRANSFER>, BlockError<'i>>;
-    #[effect(read)]
-    fn crc(lba: Index<Block, u64>, count: Count<Block, u32>) -> Result<u32, BlockError<'i>>;
-
-    #[effect(edit)]
-    fn claim(lease: Secs<u16>) -> Result<Lease, BlockError<'i>>;
-    #[effect(edit)]
-    fn release(lease: Lease) -> Result<(), BlockError<'i>>;
-    #[effect(persist)]
-    fn write(lease: Lease, lba: Index<Block, u64>, data: MaxLen<RefVec<'i, u8>, MAX_TRANSFER>, crc: u32)
-        -> Result<(), BlockError<'i>>;
-    #[effect(persist, destructive)]
-    fn erase(lease: Lease, lba: Index<Block, u64>, count: Count<Block, u32>) -> Result<(), BlockError<'i>>;
-
-    #[optional(bulk)]
-    #[credit]
-    #[effect(persist)]
-    sink!(write_runs: WriteRun<'i>);
-    #[optional(bulk)]
-    #[counted]
-    stream!(written: RunAck);
-    #[optional(bulk)]
-    #[stream(ReadRun<'i>, counted)]
-    fn read_runs(lba: Index<Block, u64>, count: Count<Block, u64>) -> Result<(), BlockError<'i>>;
-}
+--8<-- "ww_block/src/lib.rs:block_device"
 ```
 
 `lba`, block counts and sizes are `ww_si` typed numbers (`Index<Block, u64>`, `Count<Block, T>`, `Bytes<T>`): the unit is

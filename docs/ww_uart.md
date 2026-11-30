@@ -26,32 +26,7 @@ stream. It composes with the rest of the API using [`ww_impl!`](../api/traits.md
 ### `Uart`
 
 ```rust
-#[ww_trait]
-pub trait Uart {
-    #[counted]
-    stream!(rx: RxChunk<'i>);
-
-    #[credit]
-    #[effect(outbound)]
-    sink!(tx: MaxLen<RefVec<'i, u8>, UART_TX_MAX>);
-
-    #[effect(read)]
-    fn capabilities() -> Capabilities<'i>;
-
-    #[effect(edit)]
-    fn configure(config: UartConfig) -> Result<UartConfig, Error>;
-
-    #[effect(outbound, actuate)]
-    fn set_pin_level(pin: Pin, is_high: bool) -> Result<(), Error>;
-    #[effect(outbound)]
-    fn send_break(duration: Second) -> Result<(), Error>;
-    #[effect(read)]
-    fn tx_pending() -> Bytes<u32>;
-
-    #[optional]
-    #[stream(MonitorChunk<'i>, counted)]
-    fn monitor(config: MonitorConfig) -> Result<MonitorConfig, Error>;
-}
+--8<-- "ww_uart/src/lib.rs:uart"
 ```
 
 * `rx` - received bytes, chunked as they arrive (see [`RxChunk`](#types) below). A chunk ends when the line stays
@@ -112,22 +87,7 @@ a `u32` of microseconds, which wraps every 71.6 minutes; the host unwraps it aro
 On the client the head's time is the `t` of `StreamEvent::Item` (`rx.recv_event()`), next to the chunk:
 
 ```rust
-let actual = client.uart().configure(config).call().await??;
-let char_time = actual.frame_bits().unwrap().get() as f64 / actual.baud_rate.to_f64();
-let mut rx = client.uart().rx().call().await?;
-loop {
-    match rx.recv_event().await? {
-        StreamEvent::Item { t: Some(first), value, .. } => {
-            let n = value.bytes.len();
-            // measured, or one character time per byte after the first
-            let last = value.end.map(|end| end.to_f64())
-                .unwrap_or(first.to_f64() + (n - 1) as f64 * char_time);
-            println!("{n} bytes from {:.6} s to {last:.6} s", first.to_f64());
-        }
-        StreamEvent::Gap { units, .. } => println!("{units} bytes lost"),
-        _ => {}
-    }
-}
+--8<-- "tests/io_uart/src/lib.rs:receive"
 ```
 
 A device that can't time each byte (a DMA that hands over a block when the line goes idle) times the block's end

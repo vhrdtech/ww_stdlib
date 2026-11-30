@@ -26,13 +26,7 @@ API tree costs it nothing.
 The channels, their units and ranges, and one calibrated reading on demand:
 
 ```rust
-#[ww_trait]
-pub trait Adc {
-    #[effect(read)]
-    fn read(channel: u8) -> Result<Reading, AdcError>;
-    #[effect(read)]
-    fn capabilities() -> AdcCapabilities<'i>;
-}
+--8<-- "ww_adc/src/lib.rs:adc"
 ```
 
 * `read` - one calibrated reading of `channel`, in the channel's unit (`NoSuchChannel`,
@@ -50,13 +44,7 @@ at the same instant, if `CaptureCapabilities::simultaneous` says the hardware su
 Continuous sampling of chosen channels, streamed while the link keeps up:
 
 ```rust
-#[ww_trait]
-pub trait AdcStream {
-    #[stream(SampleBlock<'i>, counted)]
-    fn samples(config: StreamConfig<'i>) -> Result<StreamActual, AdcError>;
-    #[effect(read)]
-    fn stream_capabilities() -> StreamCapabilities<'i>;
-}
+--8<-- "ww_adc/src/lib.rs:adc_stream"
 ```
 
 * `samples` - a counted [stream function](../api/streams.md#stream-functions): the host opens it with the channels,
@@ -71,18 +59,9 @@ and the device time of a block's first set travel in the event head the framewor
 ([stream delivery](../nomicon/stream_loss.md)), so a block is pure sample data:
 
 ```rust
-// host
-let (actual, mut samples) = adc.adc_stream().samples(config).call().await??;
-while let Ok(ev) = samples.recv_event().await {
-    match ev {
-        StreamEvent::Item { pos, units, t, value, .. } => { /* `units` sets from set `pos`, the first at `t` */ }
-        StreamEvent::Gap { at, units, cause, .. } => { /* `units` sets missing from `at` */ }
-        _ => {}
-    }
-}
+--8<-- "tests/io_adc/src/lib.rs:samples"
 
-// device, in the event loop: two sets just sampled, the first at `t`
-api_impl::stream_data_ser().adc_stream().samples_send_blocking(&mut server.samples, &block, 2, Some(t), &mut server.sink())?;
+--8<-- "tests/io_adc/src/lib.rs:send"
 ```
 
 ### `AdcCapture`
@@ -90,19 +69,7 @@ api_impl::stream_data_ser().adc_stream().samples_send_blocking(&mut server.sampl
 Lossless capture: samples go into device RAM at any rate the hardware can do, the host reads them out after:
 
 ```rust
-#[ww_trait]
-pub trait AdcCapture {
-    #[effect(read)]
-    fn capture_capabilities() -> CaptureCapabilities<'i>;
-    #[effect(job)]
-    fn capture(config: CaptureConfig<'i>) -> Result<CaptureActual, AdcError>;
-    #[effect(read)]
-    fn capture_status() -> CaptureStatus;
-    #[effect(read)]
-    fn capture_read(offset: u32, len: u16) -> Result<MaxLen<RefVec<'i, u8>, MAX_CAPTURE_READ_LEN>, AdcError>;
-    #[effect(edit)]
-    fn capture_abort();
-}
+--8<-- "ww_adc/src/lib.rs:adc_capture"
 ```
 
 * `capture_capabilities` - rates, memory depth, which triggers work, and formats.
@@ -159,12 +126,7 @@ A device exposes whichever traits it supports directly on its API root (or neste
 `tests/io_adc_api`:
 
 ```rust
-#[ww_api_root]
-pub trait IoAdcTest {
-    ww_impl!(adc: ww_adc::Adc);
-    ww_impl!(adc_stream: ww_adc::AdcStream);
-    ww_impl!(adc_capture: ww_adc::AdcCapture);
-}
+--8<-- "tests/io_adc_api/src/lib.rs:root"
 ```
 
 ## Worked example (`tests/io_adc`)

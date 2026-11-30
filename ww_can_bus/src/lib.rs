@@ -135,6 +135,7 @@ pub type Share = Fixed<units::Ratio, Milli, u16, Range<0, 1000>>;
 )]
 pub struct TxMarker(pub UNib32);
 
+// --8<-- [start:can]
 /// One CAN controller with its transceiver: configure it, receive on `rx`, send on the `tx` credit sink, watch its
 /// [Status].
 #[ww_trait]
@@ -312,6 +313,7 @@ pub trait Can {
     #[effect(outbound, actuate)]
     fn test_pins(tx: TxPin) -> Result<BusLevel, CanError>;
 }
+// --8<-- [end:can]
 
 #[cfg(test)]
 mod tests {

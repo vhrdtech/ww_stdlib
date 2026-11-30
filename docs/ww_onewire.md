@@ -34,26 +34,7 @@ early once it has found the family code it is looking for).
 ## Trait
 
 ```rust
-#[ww_trait]
-pub trait OneWire {
-    #[effect(outbound)]
-    fn transaction(t: OneWireTransaction<'i>) -> Result<MaxLen<RefVec<'i, u8>, OW_MAX>, OneWireError>;
-
-    #[effect(outbound)]
-    fn reset() -> Result<bool, OneWireError>;
-
-    #[effect(outbound)]
-    fn search(from: Option<SearchState>, family: Option<FamilyCode>) -> Result<SearchPage<'i>, OneWireError>;
-
-    #[effect(read)]
-    fn capabilities() -> OneWireCapabilities<'i>;
-
-    #[effect(edit)]
-    fn configure(config: OneWireConfig) -> Result<OneWireConfig, OneWireError>;
-
-    #[effect(outbound)]
-    fn triplet(direction: bool) -> Result<Triplet, OneWireError>;
-}
+--8<-- "ww_onewire/src/lib.rs:onewire"
 ```
 
 * `transaction` - reset, ROM select (or skip ROM), write, read `read_len` bytes, optional strong pull-up after the
@@ -108,10 +89,7 @@ variants are available by enabling the crate's `std` feature (on by default).
 A device with one 1-Wire bus implements `OneWire` once, flat, on its API root:
 
 ```rust
-#[ww_api_root]
-pub trait MyAdapter {
-    ww_impl!(onewire: ww_onewire::OneWire);
-}
+--8<-- "tests/book_api/src/lib.rs:onewire_adapter"
 ```
 
 ## Testing (`tests/io_onewire`)

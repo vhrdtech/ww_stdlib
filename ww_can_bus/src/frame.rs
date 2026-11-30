@@ -50,6 +50,7 @@ impl CanId {
     }
 }
 
+// --8<-- [start:frame]
 /// A CAN frame: classic data, remote or CAN FD.
 #[derive_shrink_wrap(
     owned(feature = "std"),
@@ -63,6 +64,7 @@ pub struct Frame<'i> {
     /// frame (a device pads other lengths up to the next one with zeroes).
     pub data: MaxLen<RefVec<'i, u8>, MAX_DATA_LEN>,
 }
+// --8<-- [end:frame]
 
 /// Kind of a [Frame].
 #[derive_shrink_wrap(

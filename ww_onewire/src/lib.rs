@@ -59,6 +59,7 @@ pub const MAX_PINS: usize = 8;
 /// Most discrete IO levels a device lists in [OneWireCapabilities::io_levels].
 pub const MAX_IO_LEVELS: usize = 8;
 
+// --8<-- [start:onewire]
 /// A 1-Wire master: reset the bus, find the devices on it, and run addressed transactions.
 #[ww_trait]
 pub trait OneWire {
@@ -119,6 +120,7 @@ pub trait OneWire {
     #[effect(outbound)]
     fn triplet(direction: bool) -> Result<Triplet, OneWireError>;
 }
+// --8<-- [end:onewire]
 
 /// A 1-Wire ROM id: an 8-bit family code, a 48-bit serial number, and a CRC8 of the other seven bytes
 /// (`bytes[0..7]`), most to least significant as read off the bus.

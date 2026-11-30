@@ -29,25 +29,9 @@ devices with PWM output don't have spare on every channel, so a plain PWM driver
 ### `Pwm`
 
 ```rust
-#[ww_trait]
-pub trait Pwm {
-    ww_impl!(channel[]: PwmChannel);
+--8<-- "ww_pwm/src/lib.rs:pwm"
 
-    #[effect(read)]
-    fn capabilities() -> PwmCapabilities<'i>;
-}
-
-#[ww_trait]
-pub trait PwmChannel {
-    #[effect(actuate)]
-    fn set_output(output: PwmOutput) -> Result<PwmActual, PwmError>;
-    #[effect(actuate)]
-    fn set_duty(duty: Duty16) -> Result<Duty16, PwmError>;
-    #[effect(actuate)]
-    fn stop(idle_high: bool) -> Result<(), PwmError>;
-    #[effect(read)]
-    fn state() -> PwmState;
-}
+--8<-- "ww_pwm/src/lib.rs:pwm_channel"
 ```
 
 * `channel[]` - one PWM output per channel; channel `n` is `channels[n]` of `capabilities()`.
@@ -65,21 +49,9 @@ pub trait PwmChannel {
 ### `PwmCapture`
 
 ```rust
-#[ww_trait]
-pub trait PwmCapture {
-    ww_impl!(channel[]: PwmCaptureChannel);
-}
+--8<-- "ww_pwm/src/lib.rs:pwm_capture"
 
-#[ww_trait]
-pub trait PwmCaptureChannel {
-    #[stream(CaptureValue, counted)]
-    fn capture(config: CaptureConfig) -> Result<CaptureConfig, PwmError>;
-
-    #[effect(edit)]
-    fn set_capture(config: CaptureConfig) -> Result<CaptureConfig, PwmError>;
-    #[effect(read)]
-    fn read_capture() -> Result<CaptureSample, PwmError>;
-}
+--8<-- "ww_pwm/src/lib.rs:pwm_capture_channel"
 ```
 
 * `channel[]` - one capture input per channel; channel `n` is the same index as `Pwm`'s own `channel[]`, see
@@ -125,11 +97,7 @@ A device exposes PWM outputs and, if it can measure, capture inputs as separate 
 `tests/io_pwm_api` crate:
 
 ```rust
-#[ww_api_root]
-pub trait IoPwmTest {
-    ww_impl!(pwm: ww_pwm::Pwm);
-    ww_impl!(pwm_capture: ww_pwm::PwmCapture);
-}
+--8<-- "tests/io_pwm_api/src/lib.rs:root"
 ```
 
 Because `Pwm` and `PwmCapture` both contain their own `channel[]`, resources end up two levels deep:
@@ -145,10 +113,7 @@ counted `capture` stream from the device's event loop, with the `ww_stream::tx::
 channel (`stream_pwm_capture_channel_capture`):
 
 ```rust
-api_impl::stream_data_ser()
-    .pwm_capture()
-    .channel(idx)
-    .capture_send_blocking(&mut self.capture[idx as usize], &value, 1, Some(t), out)?;
+--8<-- "tests/io_pwm/src/lib.rs:send"
 ```
 
 See `tests/io_pwm/src/lib.rs` for the full mock server and client-side test calls (`capabilities`, `set_output` /

@@ -23,6 +23,7 @@ pub mod table;
 
 pub use guard::ImageId;
 
+// --8<-- [start:board_info]
 /// The PCB and its assembly.
 ///
 /// Never fails: what the device doesn't know is an empty string or `None`.
@@ -31,6 +32,7 @@ pub trait BoardInfo {
     /// Everything the device knows about its board, in one value.
     const BOARD: BoardSummary<'i>;
 
+    // --8<-- [start:reworks]
     /// Reworks and patches of this PCB revision (cuts, jumpers, swapped parts) and whether each is applied on this
     /// unit; for bring-up boards, where units of one revision differ. Every rework the firmware knows, in the order
     /// of the board's rework list, then the ones the unit's record has applied and the firmware doesn't know
@@ -39,7 +41,9 @@ pub trait BoardInfo {
     #[optional]
     #[since = "w1.2"]
     const REWORKS: MaxLen<RefVec<'i, Rework<'i>>, MAX_REWORKS>;
+    // --8<-- [end:reworks]
 
+    // --8<-- [start:set_reworks]
     /// Record reworks done on this unit (or undone): every change or none. A number this firmware doesn't know is
     /// refused ([ReworkError::UnknownRework]), never stored. `program` false is a dry run: everything is checked, nothing
     /// written. The board runs on the record from its next boot: [BoardInfo::REWORKS], read once per connection,
@@ -51,7 +55,9 @@ pub trait BoardInfo {
         changes: MaxLen<RefVec<'i, ReworkState>, MAX_REWORKS>,
         program: bool,
     ) -> Result<ReworkChange, ReworkError>;
+    // --8<-- [end:set_reworks]
 }
+// --8<-- [end:board_info]
 
 /// Most reworks a board lists, and most changes one [BoardInfo::set_reworks] carries.
 pub const MAX_REWORKS: usize = 16;

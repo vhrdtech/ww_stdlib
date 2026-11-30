@@ -9,21 +9,9 @@ shorts to GND, to the supply and between pins, external pull resistors, floating
 expander output. It is one generic trait, so one host tool tests any board that implements it.
 
 ```rust
-#[ww_trait]
-pub trait PinDiag {
-    const POINTS: RefVec<'i, Point<'i>>;
-    #[effect(actuate)]
-    fn set(point: Index<TestPoint, u16>, state: PointState) -> Result<(), PinDiagError<'i>>;
-    #[effect(read)]
-    fn read(point: Index<TestPoint, u16>) -> Result<Level, PinDiagError<'i>>;
-    #[effect(actuate)]
-    fn release_all();
-}
+--8<-- "ww_pin_diag/src/lib.rs:pin_diag"
 
-pub enum PointState {
-    Input { pull: Pull },
-    Output { level: Level, drive: Drive }, // Drive::Normal or Drive::Weak
-}
+--8<-- "ww_pin_diag/src/lib.rs:point_state"
 ```
 
 ## Points
@@ -70,10 +58,7 @@ host that can't resolve an id shows `#17`.
 ## ww_interned
 
 ```rust
-pub enum Interned<'i> {
-    Id(Index<InternedStr, UNib32>),  // index into the firmware's string table
-    Text(&'i str),                   // the text itself
-}
+--8<-- "ww_interned/src/lib.rs:interned"
 ```
 
 Text costs flash and bytes on the wire; an id costs a byte or two. The text lives only in the firmware's ELF, and a

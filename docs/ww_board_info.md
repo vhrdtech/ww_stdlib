@@ -8,10 +8,7 @@ level: basic
 It is `no_std` by default and uses [`ww_date_time`](ww_date_time.md) for the build date.
 
 ```rust
-#[ww_trait]
-pub trait BoardInfo {
-    const BOARD: BoardSummary<'i>;
-}
+--8<-- "ww_board_info/src/lib.rs:board_info"
 ```
 
 `BOARD` is a [`const` item](../api/properties.md#const-items), served without a handler and read by a host once per
@@ -46,8 +43,7 @@ Bring-up boards of one revision differ: some have a cut trace, a jumper or a swa
 that keeps the list serves it as an optional const item:
 
 ```rust
-#[optional]
-const REWORKS: MaxLen<RefVec<'i, Rework<'i>>, MAX_REWORKS>; // 16 entries
+--8<-- "ww_board_info/src/lib.rs:reworks"
 ```
 
 | `Rework` field | Meaning |
@@ -79,11 +75,7 @@ would have refused to boot ([below](#the-rework-guard)).
 After a rework on the bench, the unit's record is changed through one optional method:
 
 ```rust
-#[optional]
-fn set_reworks(
-    changes: MaxLen<RefVec<'i, ReworkState>, MAX_REWORKS>, // { id, applied }
-    program: bool,
-) -> Result<ReworkChange, ReworkError>;
+--8<-- "ww_board_info/src/lib.rs:set_reworks"
 ```
 
 * All changes of a call or none: a swap (undo 5, apply 8) is one call, and a call with one bad number stores
@@ -151,17 +143,7 @@ a small table in flash (`ww_board_info::image`) that says, without a round trip 
 It is built from the same consts the firmware uses:
 
 ```rust
-const RECORD: Locator = Locator {
-    flash_base: 0x1000_0000,                            // flash offset 0 in memory (RP2350 XIP)
-    store_start: 0x7c000, store_len: 0x4000,            // the settings store, as the flash driver counts
-    page_size: 4096, word_size: 1,
-    record_key: 1, revision_slot: 0, reworks_slot: 1, reworks_width: 4, // the board's own `board` group
-    allowance_key: 2,                                   // guard::AllowanceGroup
-};
-ww_board_info::image_reworks!(pub static IMAGE_REWORKS = RECORD, [
-    ("B200", "A", REWORKS_B200A),
-    ("B200", "B", NO_REWORKS),
-]);
+--8<-- "examples_mcu/rp2/src/bin/rework_guard.rs:record"
 ```
 
 The firmware's boot check reads its own table through the same bytes (`IMAGE_REWORKS.table()`), so the record a
@@ -209,12 +191,7 @@ even report its reworks. The flasher's check doesn't need them: it reads the rec
 `table` answers both items from the firmware's own table, so every board answers the same way (`no_std`):
 
 ```rust
-use ww_board_info::{ReworkId, table::{ReworkDef, ReworkSet, ReworkTable}};
-
-const REWORKS: ReworkTable = ReworkTable::new(
-    &[ReworkDef::new(1, "analog buffer supply"), ReworkDef::new(5, "SD full swap"), ReworkDef::new(8, "SD short swap")],
-    &[(ReworkId(5), ReworkId(8))], // can't both be applied
-);
+--8<-- "examples_mcu/rp2/src/bin/rework_guard.rs:table"
 ```
 
 * `ReworkSet` is what the record stores, a bit per number (0-63).
@@ -226,14 +203,7 @@ const REWORKS: ReworkTable = ReworkTable::new(
 At boot, the guard decides once (`ww_board_info::guard`), first thing in `main`:
 
 ```rust
-let flash = unsafe { MappedFlash::<1, 4096>::new(0x1000_0000, FLASH_SIZE) }; // ww_settings::mapped: no driver yet
-let own = ImageId::from_build_id(ww_firmware_info::build_id());               // None without the build-id note
-let table = IMAGE_REWORKS.table().unwrap();
-match embassy_futures::block_on(guard::boot_check(&table, flash, "B200", own)) {
-    Ok((Guard::Run | Guard::RunAllowed { .. }, _)) => {}                      // init the board, run
-    Ok((Guard::Refuse { .. }, _)) => refuse(Code::UnknownRework),             // blink, ROM bootloader
-    Err(_) => refuse(Code::RecordUnreadable),
-}
+--8<-- "examples_mcu/rp2/src/bin/rework_guard.rs:guard"
 ```
 
 `boot_check` reads the record where the table's locator says (`guard::read_bench`), with the board's revision picks

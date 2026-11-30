@@ -30,12 +30,7 @@ masters can't sniff. A host finds out what is there through introspection, and w
 [`I2c::i2c_capabilities`](#i2c).
 
 ```rust
-#[ww_api_root]
-trait MyAdapter {
-    ww_impl!(i2c: ww_i2c::I2c);
-    ww_impl!(i2c_watch: ww_i2c::I2cWatch);
-    ww_impl!(i2c_monitor: ww_i2c::I2cMonitor);
-}
+--8<-- "tests/book_api/src/lib.rs:i2c_adapter"
 ```
 
 ### `I2c`
@@ -46,32 +41,7 @@ round trip are a multi-call of the client, not a method here - use `i2c_transact
 several operations without releasing the bus in between (repeated starts).
 
 ```rust
-#[ww_trait]
-pub trait I2c {
-    #[effect(read)]
-    fn i2c_capabilities() -> I2cCapabilities<'i>;
-    #[effect(edit)]
-    fn i2c_configure(config: I2cConfig) -> Result<I2cConfig, I2cError>;
-    #[effect(outbound)]
-    fn i2c_write(addr: I2cAddress, data: MaxLen<RefVec<'i, u8>, MAX_WRITE_LEN>, delay_after: Option<Second>)
-        -> Result<I2cTransactionTimeRange, I2cError>;
-    #[effect(outbound)]
-    fn i2c_read(addr: I2cAddress, kind: I2cReadKind<'i>, len: u16, delay_after: Option<Second>)
-        -> Result<I2cReadEnvelope<'i>, I2cError>;
-    #[effect(outbound)]
-    fn i2c_scan() -> Result<MaxLen<RefVec<'i, u8>, MAX_SCAN>, I2cError>;
-    #[effect(outbound)]
-    fn i2c_transaction(addr: I2cAddress, ops: MaxLen<RefVec<'i, I2cOp<'i>>, MAX_OPS>)
-        -> Result<I2cTransactionResult<'i>, I2cError>;
-    #[effect(read)]
-    fn i2c_lines_state() -> I2cLinesState;
-    #[effect(outbound)]
-    fn i2c_wiggle_clock(count: u8) -> Result<I2cLinesState, I2cError>;
-    #[effect(actuate)]
-    fn i2c_set_pullups(enabled: bool) -> Result<(), I2cError>;
-    #[effect(read)]
-    fn i2c_pullups() -> bool;
-}
+--8<-- "ww_i2c/src/lib.rs:i2c"
 ```
 
 * `i2c_capabilities` - static description of what the adapter supports: modes, frequency range, IO levels, buffer
@@ -133,21 +103,7 @@ device runs a watch read only when no host transaction is waiting, so host calls
 ones and see no more delay than one watch read.
 
 ```rust
-#[ww_trait]
-pub trait I2cWatch {
-    #[counted]
-    stream!(changes: I2cWatchEvent<'i>);
-    #[effect(read)]
-    fn watch_capabilities() -> I2cWatchCapabilities;
-    #[effect(outbound, job)]
-    fn watch_add(watch: I2cWatchConfig<'i>) -> Result<u32, I2cError>;
-    #[effect(outbound, job)]
-    fn watch_modify(slot: u32, watch: I2cWatchConfig<'i>) -> Result<(), I2cError>;
-    #[effect(edit)]
-    fn watch_remove(slot: u32) -> Result<(), I2cError>;
-    #[effect(read)]
-    fn watch_list() -> MaxLen<RefVec<'i, u32>, MAX_WATCHES>;
-}
+--8<-- "ww_i2c/src/watch.rs:i2c_watch"
 ```
 
 * `watch_add` / `watch_modify` / `watch_remove` / `watch_list` - manage watch slots (at most
@@ -178,11 +134,7 @@ function as `I2cMode::MonitorOnly` (or the `monitor` flag of `I2cMode::Master`, 
 too), for devices that only sniff and implement no `I2c`.
 
 ```rust
-#[ww_trait]
-pub trait I2cMonitor {
-    #[stream(I2cRecord<'i>, counted)]
-    fn records(io_level: Option<Volt>) -> Result<(), I2cError>;
-}
+--8<-- "ww_i2c/src/monitor.rs:i2c_monitor"
 ```
 
 `records` is a counted [stream function](../api/streams.md#stream-functions): opening it starts monitoring (at
@@ -196,30 +148,7 @@ A device with the `slave` group of `I2c` ([optional](../api/optional_items.md), 
 `omit = ["i2c.slave"]`) stands in for a chip on another master's bus, at an address of its own:
 
 ```rust
-#[ww_trait]
-pub trait I2c {
-    // ...
-    #[optional(slave)]
-    #[effect(read)]
-    fn slave_capabilities() -> I2cSlaveCapabilities;
-    #[optional(slave)]
-    #[stream(I2cSlaveEvent<'i>, counted)]
-    #[effect(outbound)]
-    fn slave_events(config: I2cSlaveConfig) -> Result<(), I2cError>;
-    #[optional(slave)]
-    #[effect(edit)]
-    fn slave_map_write(offset: u32, data: MaxLen<RefVec<'i, u8>, MAX_WRITE_LEN>) -> Result<(), I2cError>;
-    #[optional(slave)]
-    #[effect(read)]
-    fn slave_map_read(offset: u32, len: u16) -> Result<MaxLen<RefVec<'i, u8>, MAX_READ_LEN>, I2cError>;
-    #[optional(slave)]
-    #[credit]
-    #[effect(outbound)]
-    sink!(slave_answers: MaxLen<RefVec<'i, u8>, MAX_READ_LEN>);
-    #[optional(slave)]
-    #[effect(edit)]
-    fn slave_clear_answers() -> u32;
-}
+--8<-- "ww_i2c/src/lib.rs:i2c_slave"
 ```
 
 Opening `slave_events` with an `I2cSlaveConfig { addr, io_level, answers }` starts it, closing the stream stops it
@@ -366,11 +295,7 @@ Each method lists the variants it returns with `#[errors(..)]`, shown in its rus
 enum is unsized, so a newer device's variant reads as `Unknown(n)` on an older host instead of failing the call.
 
 ```rust
-match dev.i2c().i2c_write(addr, data.clone(), None).call().await {
-    Err(CallError::Device(I2cError::Nack { at: Some(0), .. })) => { /* not there, or busy */ }
-    Err(CallError::Device(e)) if e.common().is_some() => { /* the same handling as for any other crate */ }
-    r => { r?; }
-}
+--8<-- "tests/io_i2c/src/lib.rs:errors"
 ```
 
 ## Composing into a device API, and testing (`tests/io_i2c`)
@@ -378,12 +303,7 @@ match dev.i2c().i2c_write(addr, data.clone(), None).call().await {
 A device exposes the traits it implements on its API root, see `tests/io_i2c_api`:
 
 ```rust
-#[ww_api_root]
-pub trait IoI2cTest {
-    ww_impl!(i2c: ww_i2c::I2c);
-    ww_impl!(i2c_watch: ww_i2c::I2cWatch);
-    ww_impl!(i2c_monitor: ww_i2c::I2cMonitor);
-}
+--8<-- "tests/io_i2c_api/src/lib.rs:root"
 ```
 
 `tests/io_i2c` runs a mock server implementing all three traits on `ww_device::Server` (through

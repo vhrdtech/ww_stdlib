@@ -133,6 +133,7 @@ ww_si::unit! {
     pub struct Watch = "watch" (long "watch" plural "watches"), base;
 }
 
+// --8<-- [start:i2c]
 /// An I2C master: configure the bus, write, read and scan, see the bus lines and free a stuck bus.
 ///
 /// The most common call of a register-based sensor driver is a write-read: `I2c::i2c_read` with
@@ -272,6 +273,7 @@ pub trait I2c {
     #[effect(read)]
     fn i2c_pullups() -> bool;
 
+    // --8<-- [start:i2c_slave]
     /// What slave mode supports: register map size, answer queue depth, clock stretching, address NACK.
     #[optional(slave)]
     #[effect(read)]
@@ -332,7 +334,9 @@ pub trait I2c {
     #[optional(slave)]
     #[effect(edit)]
     fn slave_clear_answers() -> Count<Item, u32>;
+    // --8<-- [end:i2c_slave]
 }
+// --8<-- [end:i2c]
 
 /// A 7-bit or 10-bit I2C address.
 ///

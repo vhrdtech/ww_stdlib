@@ -15,6 +15,7 @@
 use ww_api::prelude::*;
 pub use ww_si::Second;
 
+// --8<-- [start:indication]
 /// Device indication control: a global mode every indicator follows, with optional brightness, identify and
 /// names.
 #[ww_trait]
@@ -42,6 +43,7 @@ pub trait Indication {
     #[optional]
     const NAMES: RefVec<'i, &'i str>;
 }
+// --8<-- [end:indication]
 
 /// Global operation mode, see [Indication::mode].
 ///

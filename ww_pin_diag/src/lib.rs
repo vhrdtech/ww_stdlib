@@ -30,6 +30,7 @@ ww_si::unit! {
     pub struct TestPoint = "point" (long "point"), base;
 }
 
+// --8<-- [start:pin_diag]
 /// Raw access to a board's digital points, see the [crate](crate) documentation.
 #[ww_trait]
 #[claim(exclusive)]
@@ -54,6 +55,7 @@ pub trait PinDiag {
     #[effect(actuate)]
     fn release_all();
 }
+// --8<-- [end:pin_diag]
 
 /// One point a test may touch.
 #[derive_shrink_wrap(
@@ -92,6 +94,7 @@ pub struct PointCaps {
     pub weak_drive: bool,
 }
 
+// --8<-- [start:point_state]
 /// What [PinDiag::set] makes of a point.
 #[derive_shrink_wrap(
     borrowed,
@@ -106,6 +109,7 @@ pub enum PointState {
     /// Output driving a level.
     Output { level: Level, drive: Drive },
 }
+// --8<-- [end:point_state]
 
 /// Drive strength of an output.
 #[derive_shrink_wrap(

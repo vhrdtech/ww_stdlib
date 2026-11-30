@@ -28,19 +28,7 @@ so they compose with the rest of the API using [`ww_impl!`](../api/traits.md) an
 One bank (port) of pins sharing the same IO level:
 
 ```rust
-#[ww_trait]
-trait Bank {
-    ww_impl!(pin[]: Pin);
-
-    #[effect(read)]
-    fn capabilities() -> BankCapabilities<'i>;
-
-    #[effect(actuate)]
-    fn configure(config: BankConfig) -> Result<BankConfig, Error>;
-
-    #[effect(read)]
-    fn name() -> &'i str;
-}
+--8<-- "ww_gpio/src/lib.rs:bank"
 ```
 
 * `pin[]` - array of individual pins in the bank, indexed 0-based; see [`Pin`](#pin) below. Indexing can either
@@ -60,33 +48,7 @@ defined first, to get more compact resource paths since low path indices take fe
 [traits](../api/traits.md)):
 
 ```rust
-#[ww_trait]
-pub trait Pin {
-    #[effect(actuate)]
-    fn set_output_level(level: Level);
-    #[effect(actuate)]
-    fn toggle();
-    #[effect(read)]
-    fn output_level() -> Level;
-    #[effect(read)]
-    fn input_level() -> Level;
-
-    #[stream(IoPinEvent, counted)]
-    fn event(enabled: IoPinEnabledEvents<'i>) -> Result<(), Error>;
-
-    #[effect(actuate)]
-    fn set_mode(mode: Mode, initial: Option<Level>) -> Result<(), Error>;
-    #[effect(read)]
-    fn mode() -> Mode;
-
-    #[effect(actuate)]
-    property!(rw pull: Pull, Error);
-    #[effect(edit)]
-    property!(rw speed: Speed, Error);
-
-    #[effect(read)]
-    fn capabilities() -> PinCapabilities<'i>;
-}
+--8<-- "ww_gpio/src/lib.rs:pin"
 ```
 
 * `set_output_level` / `toggle` / `output_level` - control and read back the pin's output register. If the pin is
@@ -177,11 +139,7 @@ a stock driver gets its reset, chip-select or interrupt line from a remote devic
 * async pins (`Flex`, `Input`, `OpenDrainOutput`): `embedded_hal_async::digital::Wait`.
 
 ```rust
-let irq = Flex::new_ignore_mode(device.port(0).pin(4).attachment())?
-    .urgent()
-    .into_input(Pull::Up)
-    .await?;
-let mut fusb = Fusb302::new(i2c, irq);
+--8<-- "tests/io_gpio/src/lib.rs:irq"
 ```
 
 A wait doesn't miss an edge that comes after the call, nor count one from before it: it opens the pin's `event`

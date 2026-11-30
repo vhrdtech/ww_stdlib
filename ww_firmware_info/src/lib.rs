@@ -74,6 +74,7 @@ pub use last_reset::*;
 /// Longest build id carried on the wire (sha1 is 20 bytes, `--build-id=sha256` 32).
 pub const BUILD_ID_MAX_LEN: usize = 32;
 
+// --8<-- [start:firmware_info]
 /// Which firmware runs: what `--version` prints, and how to find its ELF.
 ///
 /// All items are constant for the life of a firmware image.
@@ -91,7 +92,9 @@ pub trait FirmwareInfo {
     #[optional]
     const BUILD_RECORD: MaxLen<RefVec<'i, u8>, 512>;
 }
+// --8<-- [end:firmware_info]
 
+// --8<-- [start:last_reset]
 /// Why the device last reset and what the firmware saved before it, see [LastReset::last_reset].
 ///
 /// Capturing the record is firmware infrastructure (a fault or panic handler writing into RAM that survives a
@@ -110,6 +113,7 @@ pub trait LastReset {
     #[effect(destructive)]
     fn clear();
 }
+// --8<-- [end:last_reset]
 
 /// What `--version` shows of a firmware, see `FirmwareInfo::FIRMWARE`.
 #[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug, PartialEq, Eq))]

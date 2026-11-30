@@ -35,6 +35,7 @@ pub const MAX_DATA: usize = 4096;
 /// Most steps an [InitReport] lists.
 pub const MAX_INIT_STEPS: usize = 24;
 
+// --8<-- [start:sd_card]
 /// Raw access to an SD card: registers, init, single commands.
 ///
 /// # Errors
@@ -92,6 +93,7 @@ pub trait SdCard {
     #[effect(persist, destructive)]
     fn command(lease: Option<Lease>, cmd: RawCommand<'i>) -> Result<RawResponse<'i>, SdError>;
 }
+// --8<-- [end:sd_card]
 
 /// What the host controller can do, see [SdCard::capabilities].
 #[derive_shrink_wrap(

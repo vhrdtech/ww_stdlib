@@ -1,0 +1,27 @@
+[package]
+name = "book"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Servers of the APIs in book_api: the ww_codegen! calls the crate pages in docs/ show"
+
+[package.metadata.cargo-machete]
+# the code `ww_codegen!` generates names `ww_si`
+ignored = ["ww_si"]
+
+[dependencies]
+book_api.workspace = true
+exact_units.workspace = true
+wire_weaver = { workspace = true, features = ["std"] }
+ww_can_bus = { workspace = true, features = ["std"] }
+ww_client_server.workspace = true
+ww_si = { workspace = true, features = ["std"] }
+ww_spi = { workspace = true, features = ["std"] }
+ww_stream = { workspace = true, features = ["std"] }
+
+[lints]
+workspace = true

@@ -18,20 +18,7 @@ Reading and writing data is [`ww_block`](ww_block.md)'s `BlockDevice`, served fo
 lease that `ww_sd`'s changing commands need.
 
 ```rust
-#[ww_trait]
-pub trait SdCard {
-    #[effect(read)]
-    fn capabilities() -> Capabilities;
-    #[effect(read)]
-    fn state() -> CardState;
-    stream!(detect: bool);
-    #[effect(read)]
-    fn registers() -> Result<SdRegisters<'i>, SdError>;
-    #[effect(edit)]
-    fn reinit(lease: Lease, max_clock: Fixed<Hertz, Kilo, u32>, bus_width: BusWidth) -> Result<InitReport<'i>, SdError>;
-    #[effect(persist, destructive)]
-    fn command(lease: Option<Lease>, cmd: RawCommand<'i>) -> Result<RawResponse<'i>, SdError>;
-}
+--8<-- "ww_sd/src/lib.rs:sd_card"
 ```
 
 `Lease` is `ww_block`'s (the same lease `BlockDevice::claim` hands out), and `max_clock` is a `ww_si` typed number
@@ -118,18 +105,7 @@ says so in `Capabilities::unrestricted`. `ww_sd::check_access(&cmd, lease_ok)` i
 `command` handler.
 
 ```rust
-fn sd_command(
-    &mut self,
-    _cx: &mut Context<'_, impl BlockingEventOut>,
-    lease: Option<ww_block::Lease>,
-    cmd: ww_sd::RawCommand<'_>,
-) -> RpcResult<Result<ww_sd::RawResponse<'_>, ww_sd::SdError>> {
-    let lease_ok = lease.is_some_and(|l| self.lease_ok(l));
-    if let Err(e) = ww_sd::check_access(&cmd, lease_ok) {
-        return Ready(Err(e));
-    }
-    // hand the command to the driver
-}
+--8<-- "tests/block_sd/src/lib.rs:command_access"
 ```
 
 Who may call the lease commands at all is the firmware's choice per link, made where it hands out the lease

@@ -30,6 +30,7 @@ crate follows: typed numbers (never a bare integer with its unit in the name), e
 | `ww_report/`, `ww_pin_probe/` | the device report (`ww report`) and pin probing (`ww pins`) libraries |
 | `ww_std_cli/` | the `ww` commands of these APIs (board, counters, dfu, pins, report, ...); they register themselves |
 | `tests/<name>` + `tests/<name>_api` | one integration-test crate per API with its fixture API crate |
+| `tests/book` + `tests/book_api` | the API roots and `ww_codegen!` calls the crate pages include |
 | `tests/stdlib_evolution` | every crate against its `api_snapshots/`, one test per crate (TOOL-31) |
 | `tests/nucleo_g0b1re_fixture` | a deployed firmware's API on these crates against its frozen old-format snapshots (EVO-70) |
 | `tests/global_ids` | every public trait has an id in the `ww_global` ledger (API-20) |

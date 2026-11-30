@@ -8,6 +8,7 @@ use crate::{I2cAddress, I2cError};
 /// [I2cRecordKind::Truncated].
 pub const MAX_RECORD_LEN: usize = 512;
 
+// --8<-- [start:i2c_monitor]
 /// Watches the bus without taking part: every transaction becomes one [I2cRecord] on the `records` stream.
 ///
 /// The same as [I2cMode::MonitorOnly] (or the `monitor` flag of [I2cMode::Master], to watch the adapter's own
@@ -22,6 +23,7 @@ pub trait I2cMonitor {
     #[stream(I2cRecord<'i>, counted)]
     fn records(io_level: Option<Volt>) -> Result<(), I2cError>;
 }
+// --8<-- [end:i2c_monitor]
 
 /// One transaction seen by `I2cMonitor`: from a start to the stop (or to the next repeated start).
 #[derive_shrink_wrap(
