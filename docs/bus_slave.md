@@ -4,50 +4,60 @@ level: advanced
 
 # Being an I2C or SPI slave
 
-A device that implements the `slave` group of [`ww_i2c`](ww_i2c.md#slave-mode) or
-[`ww_spi`](ww_spi.md#slave-mode) stands in for a chip on another master's bus. What it answers, when
-a host update takes effect, what happens when the host is too slow and what each event says is fixed by the API;
-the `ww_bus_slave` crate does all of it, so a firmware only wires its peripheral's interrupts to it. It is `no_std`,
-sans-IO and needs no allocator.
+A device that implements the `slave` group of [`ww_i2c`](ww_i2c.md#slave-mode) or [`ww_spi`](ww_spi.md#slave-mode)
+stands in for a chip on another master's bus. The API fixes what the device answers and when a **host update**, a write
+of the host into the register map, applies. It also fixes what happens when the host is too slow and what each
+[[slave event]] says. The `ww_bus_slave` crate does all of it, so a firmware only wires its peripheral's interrupts to
+it. The crate is `no_std` and sans-IO, and it needs no allocator.
 
 ```toml
 [dependencies]
 ww_bus_slave = "0.5"
 ```
 
-The examples come from the benchmark firmware `qemu-bus-slave` in `examples_mcu/mcu_qemu`. It runs on a simulated Cortex-M3 and counts the instructions that each hook takes. Run it from a checkout of the `ww_stdlib` repository with the recipes of that directory.
+The examples come from the benchmark firmware `qemu-bus-slave` in `examples_mcu/mcu_qemu`. It runs on a simulated
+Cortex-M3 and counts the instructions that each hook takes. Run it from a checkout of the `ww_stdlib` repository with
+the recipes of that directory.
 
 ## Two sides
 
-`I2cSlave` and `SpiSlave` are plain structs with `&mut self` methods of two kinds:
+`I2cSlave` and `SpiSlave` are plain structs whose `&mut self` functions come in two kinds:
 
-* **Interrupt side**, called per byte from the peripheral's interrupt handler: an address matched, a byte came, a
-  byte is wanted, a stop; CS edges for SPI.
-* **Task side**, called from the API handlers: `configure` when the `slave_events` / `slave_frames` stream opens,
-  `disable` when it closes, `map_write` / `map_read`, `push_answer` for each item of the `slave_answers` sink
-  (`free_answer_slots` is how many credits it may give), `clear_answers`, and `peek_event` / `pop_event` /
-  `take_dropped` to move events into the counted stream.
+* **Interrupt side**: the peripheral's interrupt routine calls these for every byte. They report an address match, a
+  received byte, a byte the master wants and a stop, and for SPI the CS edges.
+* **Task side**: the API [[handlers]] call these.
+    * `configure` when the `slave_events` or `slave_frames` [[stream]] opens, and `disable` when it closes.
+    * `map_write` and `map_read`.
+    * `push_answer` for each item of the `slave_answers` [[sink]]. `free_answer_slots` says how many credits the sink
+      may give.
+    * `clear_answers`.
+    * `peek_event`, `pop_event` and `take_dropped`, which move [[slave events]] into the [[counted stream]].
 
-The firmware decides how the two share the engine, usually a critical-section mutex in a `static`. `new` is a
-`const fn`, so the engine (map, queue and event ring, a few KB) is built in place in that `static` and never
-passes through the stack. The benchmark keeps four engines this way, with the sizes as const parameters:
+The firmware decides how the two sides share the engine, usually through a critical-section mutex in a `static`. `new`
+is a `const fn`. The engine holds the register map, the answer queue and the ring of slave events, a few kilobytes in
+all. It is built in place in that `static` and never passes through the stack. The benchmark keeps four engines this
+way, with the sizes as const parameters:
 
 ```rust
 --8<-- "examples_mcu/mcu_qemu/src/bin/bus_slave.rs:engine"
 ```
 
-A firmware that shares an engine between an interrupt and a task wraps the `static` in a critical-section mutex.
+The const parameters set the sizes:
 
-The const parameters are the sizes: register map bytes, room for staged host updates (each takes 6 bytes more than
-its data), answer slots and their length, events and the bytes kept per event. They are what the device reports in
-`I2cSlaveCapabilities` / `SpiSlaveCapabilities` (`map_len`, `queue_len`), together with what the peripheral can do
-(the stretch limit, `Nack`, 10-bit addresses, the clock).
+- the bytes of the register map;
+- the room for staged host updates, where each update takes 6 bytes more than its data;
+- the number of answer slots and their length;
+- the number of slave events and the bytes kept for each.
 
-Times are `u32` microseconds of the device clock, wrapping, the unit the events carry.
+The device reports these sizes in `I2cSlaveCapabilities` or `SpiSlaveCapabilities` (`map_len`, `queue_len`). The
+capabilities also carry what the peripheral can do: the stretch limit, `Nack`, 10-bit addresses and the clock.
+
+Times are `u32` microseconds of the device clock, and they wrap around. Slave events carry times in the same unit.
 
 ## I2C
 
-The benchmark configures an engine as an EEPROM-like register map at address `0x50`, with a one-byte register pointer, 256 bytes and a page size of 16:
+The benchmark configures an engine as an EEPROM-like register map at address `0x50`, with a one-byte register pointer,
+256 bytes and a page size of 16:
 
 ```rust
 --8<-- "examples_mcu/mcu_qemu/src/bin/bus_slave.rs:configure"
@@ -62,20 +72,22 @@ The benchmark configures an engine as an EEPROM-like register map at address `0x
 | Stop | `stop(now)`, then wake the task |
 | Bus error | `bus_error(now)` |
 
-`write` and `read` see the direction themselves when a peripheral reports no address match (DW_apb_i2c on the
-RP2040/RP2350 reports bytes, `RD_REQ` and `STOP_DET`): a byte of the other direction ends the transfer going on as a
-repeated start.
+`write` and `read` see the direction themselves when a peripheral reports no address match. The DW_apb_i2c of the RP2040
+and RP2350, for example, reports only bytes, `RD_REQ` and `STOP_DET`. A byte of the other direction then ends the
+transfer in progress as a repeated start.
 
-* **Stretching.** With `I2cSlaveUnderrun::Stretch`, `read` answers `Stretch` when no answer is queued and records
-  `I2cSlaveEvent::ReadWaiting` for the task to send at once. The firmware leaves the TX register empty (DW_apb_i2c
-  and STM32 hold SCL low on their own meanwhile), arms a timer for `stretch_deadline()`, and calls `resume(now)` when
-  it fires and after each `push_answer`: it gives the byte to send once the answer is there or the limit passed.
-* **`Nack`.** `acks_address()` says whether the address should be acknowledged now. A peripheral that acknowledges by
-  itself has its slave address enabled by it after `configure`, `push_answer` and `stop`.
-* **A TX FIFO loaded ahead.** Bytes `read` gave that the master didn't clock out (it NACKed earlier) are taken back
-  with `unsent(n)` before `stop`, so the register pointer and the answer stay where the master left them.
-* **Host updates** of the map made during a transaction wait for its stop (`map_write` stages them; `Busy` when the
-  staging room is full: try again once `is_idle()`), so a master never reads half of a multi-byte value.
+* **Stretching.** With `I2cSlaveUnderrun::Stretch`, `read` answers `Stretch` when no answer is queued. It also records
+  `I2cSlaveEvent::ReadWaiting`, which the task sends at once. The firmware leaves the TX register empty and arms a timer
+  for `stretch_deadline()`; the DW_apb_i2c and STM32 peripherals hold SCL low on their own meanwhile. It calls
+  `resume(now)` when the timer fires and after each `push_answer`. `resume` gives the byte to send once the answer is
+  there or the limit has passed.
+* **`Nack`.** `acks_address()` says whether to acknowledge the address now. On a peripheral that acknowledges by itself,
+  the firmware enables the slave address according to it after `configure`, `push_answer` and `stop`.
+* **A TX FIFO loaded ahead.** The master may not clock out all the bytes that `read` gave, because it sent a NACK
+  earlier. The firmware takes them back with `unsent(n)` before `stop`, so the register pointer and the answer stay
+  where the master left them.
+* **Host updates** made during a transaction wait for its stop, so a master never reads half of a multi-byte value.
+  `map_write` stages them. It answers `Busy` when the staging room is full; try again once `is_idle()` is true.
 
 ## SPI
 
@@ -87,23 +99,24 @@ repeated start.
 | RX FIFO overflowed | `overrun()` |
 | CS released | `cs_released(now)`, then wake the task |
 
-SPI has no clock stretching, so a frame's answer has to be in the TX FIFO before the master clocks: the frame picks
-its answer at its first `miso()` call, usually right after the previous CS release. An answer queued after that goes
-to the next frame; a firmware that can empty its TX FIFO calls `rewind()` before CS and loads again, and the new
-answer goes out in this frame.
+SPI has no clock stretching, so the answer of a transfer must be in the TX FIFO before the master clocks. A transfer
+picks its answer at its first `miso()` call, usually right after the previous CS release. An answer queued after that
+goes to the next transfer. A firmware that can empty its TX FIFO calls `rewind()` before CS and loads again; the new
+answer then goes out in this transfer.
 
-With the register map, the address arrives on MOSI while MISO already runs: a byte loaded before the address is
-complete goes out as `idle`, and the master's dummy bytes (`SpiRegisters::dummy_bytes`, before read data only) are
-the time the device has. With a FIFO `d` bytes deep, `dummy_bytes >= d - 1` gives every data byte right; with fewer,
-the first data bytes come out as `idle` and the map data starts that many bytes in (the record shows what was sent).
-Host updates of the map wait for the CS release as on I2C; a `Busy` `map_write` is tried again after the next
-release, which empties the staging room. The engine takes 8-bit words only; `configure` answers `Unsupported` for
-others.
+With the register map, the address arrives on MOSI while MISO already runs. A byte loaded before the address is complete
+goes out as `idle`. The master's dummy bytes (`SpiRegisters::dummy_bytes`, before read data only) are the time the
+device has. With a FIFO `d` bytes deep, `dummy_bytes >= d - 1` gets every data byte right. With fewer, the first data
+bytes come out as `idle`, and the map data starts that many bytes in (the record shows what was sent).
+
+Host updates of the map wait for the CS release, as on I2C. A `Busy` `map_write` is tried again after the next release,
+which empties the staging room. The engine takes 8-bit words only; `configure` answers `Unsupported` for others.
 
 ## Cost per byte
 
-Instructions per hook call on a Cortex-M3 under QEMU (`examples_mcu/mcu_qemu`, bin `qemu-bus-slave`, counted with
-`examples_mcu/qemu_icount`), each including the bench loop and call, about 10 instructions:
+The table gives the instructions per hook call on a Cortex-M3 under QEMU. They are counted with
+`examples_mcu/qemu_icount` on the bin `qemu-bus-slave` of `examples_mcu/mcu_qemu`. Each count includes about 10
+instructions of the bench loop and the call:
 
 | Case | `opt-level = 3` | `opt-level = "z"` |
 |---|---|---|
@@ -115,6 +128,12 @@ Instructions per hook call on a Cortex-M3 under QEMU (`examples_mcu/mcu_qemu`, b
 | SPI answer queue frame, `miso` + `mosi` per byte | 85 | 93 |
 | SPI CS asserted + one byte + CS released | 232 | 240 |
 
-At 150 MHz (RP2350) 100 instructions are under a microsecond: an I2C byte at 1 MHz takes 9 µs, so the engine is
-far from the limit there; for SPI, a FIFO and the dummy bytes are what keep up with a fast clock, not the per-byte
-cost alone. Instructions are not cycles: measure on the target for the exact time.
+At 150 MHz (RP2350), 100 instructions take under a microsecond. An I2C byte at 1 MHz takes 9 µs, so the engine is far
+from the limit there. For SPI, the FIFO and the dummy bytes keep up with a fast clock, not the per-byte cost alone.
+Instructions are not cycles: measure on the target for the exact time.
+
+## Where to go next
+
+- [`ww_i2c`](ww_i2c.md#slave-mode) and [`ww_spi`](ww_spi.md#slave-mode) list the slave traits, their types and errors.
+- [Choosing a device](../advanced/choosing_a_device.md) starts the part on tools: naming the devices of a test rack so
+  that a script reaches the same one every time.

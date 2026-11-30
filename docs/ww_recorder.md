@@ -4,13 +4,13 @@ level: advanced
 
 # Recording on the device
 
-Some data matters most when no computer is connected, such as the moments before a fault on a test drive. A
-[[recorder]] is a device that logs its own streams to a Secure Digital (SD) card or a flash chip. `ww_recorder` is the
-standard API for controlling one. This chapter shows how to ask a recorder about its card, how to format the card, and
-how to label the parts of the log that matter. The next chapter covers tracks, settings and small firmware builds.
+Some data matters most when no computer is connected, such as the moments before a fault on a test drive. A [[recorder]]
+is a device that logs its own [[streams]] to an SD card or a flash chip. `ww_recorder` is the standard API for
+controlling one. This chapter shows how to ask a recorder about its card and how to format the card. It also shows how
+to mark the parts of the log that matter; the next chapter covers [[tracks]], settings and small firmware builds.
 
 The examples come from the tests of the crate `recorder_groups`. A simulated recorder serves the smallest form of the
-API, and a generated client calls it. Run the tests from a checkout of the `ww_stdlib` repository:
+API, and a generated [[client]] calls it. Run the tests from a checkout of the `ww_stdlib` repository:
 
 ```sh
 cargo nextest run -p recorder_groups
@@ -18,10 +18,10 @@ cargo nextest run -p recorder_groups
 
 ## What a recorder logs
 
-A [[track]] is one stream that a trait of your device's API declares, such as `can[1].rx`. The recorder logs the items
-of that stream as they come. The API of the recorder carries control and no data. A host reads the items back through
-the same [stream](../api/streams.md), which the recorder serves from its log. A computer can also decode the card
-directly, because the card stores the API description of the device.
+A [[track]] is one [[stream]] that a trait of your device's API declares, such as `can[1].rx`. The [[recorder]] logs the
+items of that stream as they come. The API of the recorder carries control and no data. A host reads the items back
+through the same [stream](../api/streams.md), which the recorder serves from its log. A computer can also decode the
+card directly, because the card stores the API description of the device.
 
 Nothing in the API is specific to one logging engine. A device with a card, tracks and a ring that overwrites its
 oldest data can serve it, and the [logring](../logring.md) engine is one such design. A computer can also record the
@@ -29,7 +29,7 @@ streams of a device into a [tape](../tapes.md), without this API.
 
 ## What is the recorder doing?
 
-Three calls answer most questions. `status` describes the recorder, `card` describes the medium, and `prepare_format`
+Three calls answer most questions. `status` describes the [[recorder]], `card` describes the card, and `prepare_format`
 is the first half of a format:
 
 ```rust
@@ -48,13 +48,13 @@ The `state` field of the status is the one to show first:
 | `Full`                   | the ring is full and new items are refused and counted                        | a download, then a format                     |
 | `Failed { reason }`      | a write failed or the card was removed, so logging is off                     | a check of the card                           |
 
-A later version of the API can add a state, and an older host still decodes the status. The status also carries the
-session of this boot, the running recording, the device time of the newest record, and how much of the ring holds data.
-A **session** is the span between two boots, numbered for the life of the card.
+A later version of the API can add a state, and an older host still decodes the status. A **session** is the span
+between two boots, numbered for the life of the card. The status carries the session of this boot and the running
+[[recording]]. It also gives the device time of the newest record and how much of the ring holds data.
 
-`card` returns `None` when the slot is empty. Otherwise it returns the kind and capacity of the medium, its product
-name, manufacturer and serial number, and what the card reports about its write units and speed classes. It also says
-what is on the card and holds the result of the last card check.
+`card` returns `None` when the slot is empty. Otherwise it returns the kind, capacity, product name, manufacturer and
+serial number of the card. It adds what the card reports about its write units and speed classes. It also says what is
+on the card and holds the result of the last check that [formatting](#formatting-a-card) ran.
 
 The test asks the minimum recorder for its status and its card, and then tells it to write out its data:
 
@@ -73,14 +73,14 @@ A format erases a card, so it takes two calls, and the second call needs a value
 1. Call `prepare_format` with a `FormatAction`: `Format` erases everything, and `RecreateRing` creates the log file
    again and keeps the other files. This call writes nothing.
 2. Show the user the `FormatOffer` that it returns. The offer names the card and the number of bytes that would be
-   erased. It says whether the card holds logged data or files of its own, and it gives the limits for the region that
+   erased. It says whether the card holds logged data or files of its own. It also gives the limits for the region that
    the user can write files to.
 3. Call `format` with the token of the offer and the size of that region, or `None` for the default size.
 
 The token works once, only for the card that the offer was made for, and only for a limited time. A stale or foreign
 token is refused with `BadToken`. During the format, logging stops and `status` reports `Formatting`.
 
-`format` starts with a **card check**, which overwrites the card. The check finds a fake card, which claims more
+`format` starts with a **card check**, which overwrites the card. The check finds a fake card, which reports more
 capacity than it has. It also measures the sequential write speed and the longest pause of the card, and it finds the
 best write size. The result is in the `check` field of the card facts, with a rating:
 
@@ -92,7 +92,7 @@ best write size. The result is in the `check` field of the card facts, with a ra
 | `Unchecked` | no check has run                                                                    |
 
 A card that fails the check is refused with `CardFailed`, and nothing is formatted. A device without a user interface
-can run the same two steps from a long press of a button.
+can run the same two calls from a long press of a button.
 
 ## Labelling spans of the log
 
@@ -105,32 +105,35 @@ A [[recording]] is a labelled span of the log, with an identifier that counts up
 A call or a button starts a recording, and a call, a button or a time limit stops it. What a recording means depends on
 the recording mode in the settings:
 
-- In `Continuous` mode, the default, the recorder logs all tracks all the time. A recording only labels a span, so
-  `pre_trigger` can move its start back by that long at no cost.
+- In `Continuous` mode, the default, the [[recorder]] logs all [[tracks]] all the time. A recording only marks a
+  span, so `pre_trigger` can move its start back by that long at no cost.
 - In `Triggered` mode, the recorder writes tracks only inside recordings. A pre-trigger then needs a buffer in memory
   for every track, and a device without one answers `Unsupported`.
 
 `recordings` lists the recordings from oldest to newest, eight at a time. Pass the last identifier that you received
-to get the next page, and `0` for the first page. Each entry says what started the recording, when it started, how long
-it ran, why it stopped and how many bytes it covers. A recording whose data the ring has overwritten is not listed. A
-device may continue a recording after a power cut. If it does not, the recording ends with the reason `Reboot`.
+to get the next page, and `0` for the first page.
+
+Each entry says what started the recording, when it started, how long it ran, why it stopped and how many bytes it
+covers. A recording whose data the ring has overwritten is not listed. A device may continue a recording after a power
+cut. If it does not, the recording ends with the reason `Reboot`.
 
 ## Marking a moment
 
-A [[marker]] is a single moment that you want to find again, such as a button press or a note from the operator:
+A [[marker|recorder marker]] is a single moment that you want to find again, such as a button press or a note from the
+operator:
 
 ```rust
 --8<-- "ww_recorder/src/lib.rs:marker"
 ```
 
-The recorder writes a marker into track 0, the system track, at once and does not wait for the next write. A marker has
-a kind, a label of up to 64 bytes and an optional number. The kinds `Api`, `Button` and `Trigger` are fixed, and
-`User { code }` is for your application. [`ww_recorder/src/recording.rs`] defines the byte that the log stores for each
-kind.
+The [[recorder]] writes a marker into [[track]] 0, the system track, at once and does not wait for the next write. A
+marker has a kind, a `label` text of up to 64 bytes and an optional number. The kinds `Api`, `Button` and `Trigger` are
+built in, and `User { code }` is for your application. [`ww_recorder/src/recording.rs`] defines the byte that the log
+stores for each kind.
 
 ## Writing data out before a power cut
 
-The recorder collects data in memory and writes it to the card in larger blocks, because that is faster. A power cut
+The [[recorder]] collects data in memory and writes it to the card in larger blocks, because that is faster. A power cut
 loses what is still in memory. Call `sync` before a planned power-off, or when your supply voltage starts to fall:
 
 ```rust
@@ -142,7 +145,7 @@ The reply arrives when the data is on the card.
 ## Where to go next
 
 - [ww_recorder reference](ww_recorder_reference.md) lists the traits, their types and the error.
-- [Tracks and recorder settings](ww_recorder_tracks.md) covers what each track can be told to do and how to leave parts
-  of the API out of small firmware.
+- [Tracks and recorder settings](ww_recorder_tracks.md) covers what each [[track]] can be told to do and how to leave
+  parts of the API out of small firmware.
 - [Metadata](../api/metadata.md#track-how-a-stream-is-recorded) explains how an API marks the layout of a recorded
-  stream.
+  [[stream]].

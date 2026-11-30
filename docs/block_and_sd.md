@@ -4,9 +4,9 @@ level: advanced
 
 # Block devices and SD cards
 
-A device that holds an SD card, an eMMC chip or a flash chip can let a host read and write its blocks over WireWeaver. Typical uses are loading a file onto the card, checking what a recorder wrote, and bringing up a card that does not initialise. Two traits cover this. `BlockDevice` of the crate `ww_block` reads and writes blocks of any medium. `SdCard` of the crate `ww_sd` adds raw access to the registers and the commands of an SD card.
+A device that holds an SD card, an eMMC chip or a flash chip can let a host read and write its blocks over WireWeaver. Typical uses are loading a file onto the card, checking what a [[recorder]] wrote, and bringing up a card that does not initialise. Two traits cover this. `BlockDevice` of the crate `ww_block` reads and writes blocks of any storage. `SdCard` of the crate `ww_sd` adds raw access to the registers and the commands of an SD card.
 
-The examples come from the tests of the crate `block_sd`. A simulated card with 64 blocks of 512 bytes serves both traits, and a generated client calls them. Run the tests from a checkout of the `ww_stdlib` repository:
+The examples come from the tests of the crate `block_sd`. A simulated card with 64 blocks of 512 bytes serves both traits, and a generated [[client]] calls them. Run the tests from a checkout of the `ww_stdlib` repository:
 
 ```sh
 cargo nextest run -p block_sd
@@ -14,7 +14,12 @@ cargo nextest run -p block_sd
 
 ## Reading blocks
 
-A block is the smallest unit that the medium reads or writes: 512 bytes on SD cards and eMMC. A **logical block address** (LBA) counts blocks from 0. The call `geometry` returns what a host needs to address the medium: the block size, the number of blocks, the most blocks one call carries, the erase unit and the product name.
+A block is the smallest unit that the storage reads or writes: 512 bytes on SD cards and eMMC. A **block address** counts blocks from 0. The call `geometry` returns what a host needs to address the storage:
+
+- the block size and the number of blocks;
+- the most blocks one call carries;
+- the erase unit;
+- the product name.
 
 Reads are free. `read`, `crc` and the bulk reads work at any time, even while the device writes to the card itself, because the device serialises the bus. The call `crc` returns the CRC-32 of a range, computed on the device. A host checks what it wrote without reading it back over a slow link.
 
@@ -28,7 +33,7 @@ A host sizes its calls by `max_blocks` of the geometry. A device with 1 KiB mess
 
 ## Writing under a lease
 
-A write can destroy what the user of the card keeps there. A recorder, for example, logs to the card while the host is connected. Writes therefore need a **lease**. A lease is a token that gives one host the right to write for a limited time, and it stops the user of the card for that time.
+A write can destroy what the user of the card keeps there. A [[recorder]], for example, logs to the card while the host is connected. Writes therefore need a **lease**. A lease is a token that gives one host the right to write for a limited time. It stops the user of the card for that time.
 
 Without a lease the card is read-only. The test tries to write without one:
 
@@ -36,19 +41,19 @@ Without a lease the card is read-only. The test tries to write without one:
 --8<-- "tests/block_sd/src/lib.rs:no_lease"
 ```
 
-Writing takes these steps:
+Writing goes like this:
 
 1. Call `claim` with the time in seconds that you need. The device stops the user of the card first, so the call may take a while. Only one lease exists at a time, and a second `claim` fails with `Busy`.
 2. Call `write` with the lease, the address, the data and the CRC-32 of the data. The device checks the CRC before it writes anything, and answers `BadCrc` otherwise. Call `erase` to erase a range.
-3. Call `release`. The user of the card mounts it again and finds what the host wrote.
+3. Call `release`. The user of the card opens it again and finds what the host wrote.
 
-Every call with the lease renews it. When the time passes without a call, or when the card is removed, the lease lapses and the card returns to its user. A host that crashes mid-job therefore leaves the device working again. The test goes through all steps, including a write with a wrong CRC that changes nothing:
+Every call with the lease renews it. When the time passes without a call, or when the card is removed, the lease lapses and the card returns to its user. A host that crashes mid-job therefore leaves the device working again. The test goes through all three calls, including a write with a wrong CRC that changes nothing:
 
 ```rust
 --8<-- "tests/block_sd/src/lib.rs:lease"
 ```
 
-The firmware decides which links may claim the card. A USB link may be allowed, for example, and a remote UDP link refused with `Refused`. The handler of `claim` knows the link from the [handler context](../api/methods.md#handler-context).
+The firmware decides which links may take a lease. A USB link may be allowed, for example, and a remote UDP link refused with `Refused`. The [[handler]] of `claim` knows the link from the [handler context](../api/methods.md#handler-context).
 
 ## Writing many blocks
 
