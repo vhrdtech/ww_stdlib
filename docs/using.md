@@ -6,11 +6,11 @@ level: basic
 
 Many devices offer the same things: pins to read and drive, a serial port to bridge, a firmware version to report,
 a log to read. The [[standard library]] has a ready-made [[API trait]] for each of them. A device puts such a trait
-into its own API with one line, serves it with [[handlers]] like any trait of its own, and every host tool that knows
-the trait works with the device at once.
+into its own API with one line, and serves it with [[handlers]] like any trait of its own. Every host tool that knows
+the trait then works with the device at once.
 
 This page shows what the standard library holds and how a device API is built from it. The next pages build three
-devices from it, each simulated on your PC first: a [GPIO expander](gpio_expander.md), a
+devices from it, each simulated on your PC first. They are a [GPIO expander](gpio_expander.md), a
 [UART bridge](uart_bridge.md) and a [device that tells about itself](device_info.md).
 
 ## What it holds
@@ -34,7 +34,7 @@ with the host programs you write for it. A standard trait gives you the other si
 [[standard library]] brings three things with it:
 
 - **Hosts that already know it.** The `ww` tool, Python and helper crates such as `ww_gpio_hl` find a standard
-  trait wherever it sits in a device's API, and call it without any code of yours.
+  trait anywhere in a device's API. They call it without any code of yours.
 - **Conventions you don't have to invent.** A bus is configured in one call that answers with what was actually set.
   A number carries its unit. An error says whether the device lacks the feature or is busy.
 - **A smaller device.** A device sends a description of its API to each host that connects, its [[introspection]]

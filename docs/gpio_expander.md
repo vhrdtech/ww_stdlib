@@ -5,8 +5,8 @@ level: basic
 # A GPIO expander
 
 A GPIO expander lets a computer read and drive the pins of a board. This page builds one from the standard trait
-`ww_gpio::Bank`: it serves the trait from a board simulated on your PC, then blinks an LED and reads a button from
-Rust and from Python. The last section runs the same host program against a real board over USB.
+`ww_gpio::Bank` and serves the trait from a board simulated on your PC. It then blinks an LED and reads a button
+from Rust and from Python. The last section runs the same host program against a real board over USB.
 
 The example has three crates. [`examples/all_gpio_api/src/lib.rs`] holds the API, `all_gpio_device` the device code,
 and `all_gpio` the host program and the [[simulated device]]. Start the simulated device in a terminal of its own, and
@@ -67,8 +67,8 @@ calls them:
 
 The options are the ones of [Methods](../api/methods.md) and [Properties](../basic/properties.md). Two more functions
 tell hosts which indices exist: `valid_indices_root_port` gives the banks and `valid_indices_root_port_pin` the pins
-of one bank. The two traits have 13 items and the device 17 handlers, because a property has one handler to read
-and one to write, and a [[stream]] one to open and one to close. All of them are in
+of one bank. The two traits have 13 items and the device 17 handlers. A [[property]] has one handler to read
+and one to write, and a [[stream]] has one to open and one to close. All of them are in
 [`examples/all_gpio_device/src/lib.rs`].
 
 ## From Rust
@@ -81,8 +81,8 @@ first lists the banks, through the indices the device reports:
 ```
 
 `port(port)` and `pin(number)` pick an element of an [[array]], as `port(0).pin(5)` picks pin 5 of the first bank.
-The program then makes PA5 an output and toggles it three times. The LED of the simulated board lights each time
-PA5 drives high:
+The program then makes `PA5` an output and toggles it three times. The LED of the simulated board lights each time
+`PA5` drives high:
 
 ```rust
 --8<-- "examples/all_gpio/examples/blink.rs:blink"
@@ -101,7 +101,7 @@ Run the program in a second terminal, while the [[simulated device]] runs in the
 cargo run -p all_gpio --example all_gpio_blink
 ```
 
-It prints the three banks, `PA5: High`, `PA5: Low` and `PA5: High`, then six levels of PC13. A `Low` among them is a
+It prints the three banks, `PA5: High`, `PA5: Low` and `PA5: High`, then six levels of `PC13`. A `Low` among them is a
 press: the button is pressed for the first second of every three.
 
 ## From Python
@@ -137,7 +137,7 @@ The mode stays `PushPullOutput` after the refused call: the board never left it.
 ## On a real board
 
 The board examples of `examples_mcu/` serve the same API over USB. The Nucleo H743ZI2's firmware implements every
-[[handler]] over the chip's GPIO registers, with all eleven banks from PA to PK. Flash it with its runner, which
+[[handler]] over the chip's GPIO registers, with all eleven banks from `PA` to `PK`. Flash it with its runner, which
 `.cargo/config.toml` of the board example names:
 
 ```sh
@@ -145,7 +145,7 @@ cd examples_mcu/nucleo_h743zi2
 cargo run --release --features streams --bin nucleo-h743zi2-all-gpio
 ```
 
-Then run the same host program over USB. The green LED of this board is on PB0:
+Then run the same host program over USB. The green LED of this board is on `PB0`:
 
 ```sh
 cargo run -p all_gpio --example all_gpio_blink -- --usb --led PB0

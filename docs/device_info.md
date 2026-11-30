@@ -76,8 +76,8 @@ The [[label]] is a [[property]] that a user writes, so it has a read and a write
 --8<-- "examples/node_device/src/lib.rs:label"
 ```
 
-The log is a [[reliable stream]] of `LogRecord`s. **Reliable** means that the device keeps each record in a store until a
-host acknowledges it. A host that connects later still gets what the device logged before, and nothing is lost across
+The log is a [[reliable stream]] of `LogRecord`s: the device keeps each record in a store until a host acknowledges
+it. A host that connects later still gets what the device logged before, and nothing is lost across
 a reconnect. The node logs through one function:
 
 ```rust
@@ -90,8 +90,8 @@ It logs `booted` when it starts and one record per call of `measure()`:
 --8<-- "examples/node_device/src/lib.rs:measure"
 ```
 
-A device leaves out the optional items it doesn't have, here the notes of the label, the reworks of the board and the
-brightness of the LEDs. The host sees them as left out in the [[introspection]] data:
+A device leaves out the optional items it doesn't have. Here they are the notes of the label, the reworks of the
+board and the brightness of the LEDs. The host sees them as left out in the [[introspection]] data:
 
 ```rust
 --8<-- "examples/node_device/src/lib.rs:codegen"
@@ -99,8 +99,8 @@ brightness of the LEDs. The host sees them as left out in the [[introspection]] 
 
 ## From the command line
 
-`ww info` asks any device the contract's questions. It needs nothing of the device's own API: it reads each trait by
-its [[global trait path]] and says so when a device doesn't offer one.
+`ww info` asks any device the contract's questions. It needs nothing of the device's own API. It reads each trait by
+its [[global trait path]], and says so when a device doesn't offer one.
 
 ```ww
 --8<-- "docs/generated/node/info.txt"
@@ -180,8 +180,8 @@ The whole script is [`examples/stdlib_py/node.py`]. With the [[simulated device]
 
 A firmware serves the same contract, with real values for its [[constants]]. The RP2350 board example
 `examples_mcu/rp2` logs through `ww_log::LogDefmt`, the compact form of the log that the firmware's ELF file decodes
-on the host. The [device contract reference](device_contract.md) shows how a firmware reports its [[build id]], how `ww`
-finds the ELF file for it, and what `ww report` collects for a bug report.
+on the host. The [device contract reference](device_contract.md) shows how a firmware reports its [[build id]] and how `ww`
+finds the ELF file for it. It also lists what `ww report` collects for a bug report.
 
 ## Where to go next
 
