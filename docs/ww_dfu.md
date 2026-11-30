@@ -29,7 +29,7 @@ is signed. A step is one of three operations:
 | COPY  | copies a chunk it already has | two chunk numbers, a hash  |
 | WRITE | writes a chunk of new data    | the data and its hash      |
 
-A [[chunk]] is the fixed-size unit of an image that a step reads or writes. A **delta** plan contains COPY steps:
+A chunk is the fixed-size unit of an image that a step reads or writes. A **delta** plan contains COPY steps:
 code that did not change is moved or kept, not sent again. A **full image** is a plan made only of ERASE and WRITE
 steps. A device that does not do deltas serves the same traits and never sees a COPY. A host sends a full image when it
 does not know what the device holds, for example with a development build, or when a delta would not be smaller.
