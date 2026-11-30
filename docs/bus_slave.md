@@ -25,13 +25,13 @@ the recipes of that directory.
 
 * **Interrupt side**: the peripheral's interrupt routine calls these for every byte. They report an address match, a
   received byte, a byte the master wants and a stop, and for SPI the CS edges.
-* **Task side**: the API [[handlers|handler]] call these.
+* **Task side**: the API [[handlers]] call these.
     * `configure` when the `slave_events` or `slave_frames` [[stream]] opens, and `disable` when it closes.
     * `map_write` and `map_read`.
     * `push_answer` for each item of the `slave_answers` [[sink]]. `free_answer_slots` says how many credits the sink
       may give.
     * `clear_answers`.
-    * `peek_event`, `pop_event` and `take_dropped`, which move [[slave events|slave event]] into the [[counted stream]].
+    * `peek_event`, `pop_event` and `take_dropped`, which move [[slave events]] into the [[counted stream]].
 
 The firmware decides how the two sides share the engine, usually through a critical-section mutex in a `static`. `new`
 is a `const fn`. The engine holds the register map, the answer queue and the ring of slave events, a few kilobytes in

@@ -124,7 +124,7 @@ The test finds the ELF file by the [[build id]], checks it against `INFO` and re
 
 `CounterBuffer` can never gain a variant, because `cnt` has exactly these two buffers. `CountersInfo`, `BufferInfo` and
 `CounterChanges` are [[evolvable]] structs, so a later version can append fields. The calls fail only with
-[[common errors|common error]]. A new layout of the `cnt` buffers raises `cnt::SIGNATURE_VERSION`, which `INFO.format`
+[[common errors]]. A new layout of the `cnt` buffers raises `cnt::SIGNATURE_VERSION`, which `INFO.format`
 carries, and the host refuses a format that it cannot read.
 
 ## Where to go next

@@ -5,9 +5,9 @@ level: advanced
 # Recording on the device
 
 Some data matters most when no computer is connected, such as the moments before a fault on a test drive. A [[recorder]]
-is a device that logs its own [[streams|stream]] to an SD card or a flash chip. `ww_recorder` is the standard API for
+is a device that logs its own [[streams]] to an SD card or a flash chip. `ww_recorder` is the standard API for
 controlling one. This chapter shows how to ask a recorder about its card and how to format the card. It also shows how
-to mark the parts of the log that matter; the next chapter covers [[tracks|track]], settings and small firmware builds.
+to mark the parts of the log that matter; the next chapter covers [[tracks]], settings and small firmware builds.
 
 The examples come from the tests of the crate `recorder_groups`. A simulated recorder serves the smallest form of the
 API, and a generated [[client]] calls it. Run the tests from a checkout of the `ww_stdlib` repository:
@@ -105,7 +105,7 @@ A [[recording]] is a labelled span of the log, with an identifier that counts up
 A call or a button starts a recording, and a call, a button or a time limit stops it. What a recording means depends on
 the recording mode in the settings:
 
-- In `Continuous` mode, the default, the [[recorder]] logs all [[tracks|track]] all the time. A recording only marks a
+- In `Continuous` mode, the default, the [[recorder]] logs all [[tracks]] all the time. A recording only marks a
   span, so `pre_trigger` can move its start back by that long at no cost.
 - In `Triggered` mode, the recorder writes tracks only inside recordings. A pre-trigger then needs a buffer in memory
   for every track, and a device without one answers `Unsupported`.

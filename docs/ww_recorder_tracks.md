@@ -37,9 +37,9 @@ The test reads the settings, changes the flush size, and then works with a [[tra
 
 ## Working with a track
 
-`track[]` is an [[array]] of the [[tracks|track]] of the current session. The index is the track number. Track 0 is the
-system track, which holds [[markers|recorder marker]], [[recordings|recording]], lost data and card problems. The data
-tracks follow from 1. The set of valid indices changes only when the device boots. Each track serves this trait:
+`track[]` is an [[array]] of the [[tracks]] of the current session. The index is the track number, and track 0 is
+the system track, which holds [[markers|recorder marker]], [[recordings]], lost data and card problems. The
+data tracks follow from 1. The set of valid indices changes only when the device boots. Each track serves this trait:
 
 ```rust
 --8<-- "ww_recorder/src/track.rs:trait"
@@ -50,7 +50,7 @@ tracks follow from 1. The set of valid indices changes only when the device boot
 identifier and the nominal rate. The device holds no names. A host turns the numbers into names such as `can[1].rx` with
 the API description of the device.
 
-The three [[properties|property]] of a track decide what happens to its items:
+The three [[properties]] of a track decide what happens to its items:
 
 - `enabled` turns the track off without removing it. The items of a disabled track are counted as lost. The system
   track cannot be disabled, and the test shows that the device answers with an error.
@@ -70,17 +70,17 @@ The three [[properties|property]] of a track decide what happens to its items:
 The `counters` call of the [[recorder]] reports the totals. A status screen shows them, and they show whether a card is
 good enough. They include the bytes written and how often the ring has overwritten a segment. They also count the torn
 blocks found when the card was opened, lost items, slow writes, write errors and sessions. A card that falls behind
-appears as counted losses and as entries in [[track]] 0. It never loses data silently.
+never loses data silently: it appears as counted losses and as entries in [[track]] 0.
 
 ## Showing the log over USB
 
-Some [[recorders|recorder]] present their log as a USB drive that the computer can browse. The drive shows the log as
+Some [[recorders]] present their log as a USB drive that the computer can browse. The drive shows the log as
 it was when the computer opened the drive. Call `refresh_usb` to make the computer open it again and see newer data.
 A device without such a drive leaves the call out.
 
 ## Leaving parts out of small firmware
 
-A small device may not need to format cards, keep [[recordings|recording]] or count everything. The API therefore groups
+A small device may not need to format cards, keep [[recordings]] or count everything. The API therefore groups
 its [optional items](../api/optional_items.md), and a device leaves out a whole group with one entry:
 
 | Group            | Leaves out                               | A device without it                                     |

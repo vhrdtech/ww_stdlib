@@ -19,7 +19,7 @@ $ cargo nextest run -p dfu_scenarios swap_shuttle_2c_app_step
 
 ## What an update carries
 
-An update is an [[update plan]]: a header and a list of [[plan steps|plan step]]. The plan steps turn what the device
+An update is an [[update plan]]: a header and a list of [[plan steps]]. The plan steps turn what the device
 holds into the new [[firmware image]]. The header names the image that the plan produces and the flash layout that it
 was made for, and it is signed. A plan step is one of three operations:
 

@@ -108,7 +108,7 @@ In both arrangements, the device checks the following:
 - the hash of every `COPY` source and of every `WRITE` chunk;
 - the finished image against its descriptor.
 
-A `1S` device checks the `COPY` and `WRITE` hashes twice: as the [[plan steps|plan step]] arrive and again in `finish`,
+A `1S` device checks the `COPY` and `WRITE` hashes twice: as the [[plan steps]] arrive and again in `finish`,
 before it applies anything.
 
 ## 1S-APP-STEP: Parcel Shuttle
@@ -116,7 +116,9 @@ before it applies anything.
 This scenario stores the plan and makes one call per [[plan step]], over simulated USB with 64-byte packets. The host
 does not know the [[manifest]] and reads it with `layout` and `chunks`. It stores a plan of ten plan steps, one of which
 copies from a block that is not erased yet. It reboots, and the power fails while the bootloader applies plan step 5.
-The journal resumes, and version 2 boots. The test is `parcel_shuttle_1s_app_step`.
+The journal resumes, and version 2 boots.
+
+The test is `parcel_shuttle_1s_app_step`.
 
 ??? example "The recorded exchange"
 
