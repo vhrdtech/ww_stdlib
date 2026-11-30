@@ -1,0 +1,42 @@
+Every point live, laid out per connector from a board preset: drive, pull, read, release
+
+The points of PinDiag, or the pins of the device's ww_gpio banks when it has no PinDiag (or with --gpio):
+then each pin's mode and pull are saved when it is first set and put back on release.
+
+Reads all points every --interval-ms and shows each on its pad: ● high, ○ low, × refused; what was set
+next to it: ▲ ▼ driving high or low, ↑ ↓ pull-up or pull-down, → input. Keys: arrows or hjkl move, Tab the
+next connector, 1 / 0 drive high / low, t toggle, u / d / n input with pull-up / pull-down / none, w weak
+drive, r read now, x release all, p pause reading, q quit. Every point is released on quit, Ctrl-C and errors.
+The preset is a boardmap board description (with its geometry JSON) or a small preset for ww alone, see the
+`ww pins` page of the book (docs/cli_pins.md). Without one, a panel per group. Examples:
+
+  ww pins tui --board docs/board/nucleo_g0b1re.toml   in a nucleo_g0b1re_template checkout
+  ww pins tui                                         a panel per group of points
+
+Usage: ww pins tui [OPTIONS]
+
+Options:
+      --board <BOARD>
+          Board preset: a boardmap board description (`[[view.connector]]`, `[aliases]`, `[pins]`, its geometry JSON)
+
+      --at <AT>
+          Where PinDiag is in the device's API (`diag.pins`), when it has more than one
+
+      --interval-ms <INTERVAL_MS>
+          How often all points are read, ms
+
+          [default: 250]
+
+      --gpio
+          The pins of the device's ww_gpio banks, also when it serves PinDiag (without PinDiag they are used anyway)
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

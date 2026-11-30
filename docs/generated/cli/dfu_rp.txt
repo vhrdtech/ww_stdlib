@@ -1,0 +1,24 @@
+RP2040 / RP2350 boot ROM in BOOTSEL mode: list, flash over PICOBOOT, reboot
+
+--serial selects the device, as for other commands (the RP2350 boot ROM reports the chip id).
+
+Usage: ww dfu rp [OPTIONS] <COMMAND>
+
+Commands:
+  list    List RP2040 / RP2350 boot ROMs in BOOTSEL mode
+  info    Show the chip id of a BOOTSEL device (RP2350)
+  flash   Write a UF2 file, an ELF file or a binary into flash, verify it and reboot
+  reboot  Reboot a BOOTSEL device (RP2350)
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

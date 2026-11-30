@@ -40,7 +40,7 @@ its [`SPEC.md`](https://github.com/romixlab/chunky_mcu_updater/blob/main/SPEC.md
 [`chunky_format`](https://github.com/romixlab/chunky_mcu_updater/blob/main/chunky_format/src/lib.rs). `ww_dfu` only
 carries these records, as raw bytes. The same repository has the code of a real application and host, which
 [The other side: chunky](ww_dfu_chunky.md) describes.
-[`ww dfu flash`](../cli_reference.md#ww-dfu-flash) updates such a device in one command.
+[`ww dfu flash`](cli_dfu.md#ww-dfu-flash) updates such a device in one command.
 
 ## Where the new image goes
 

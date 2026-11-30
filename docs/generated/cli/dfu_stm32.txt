@@ -1,0 +1,26 @@
+STM32 system bootloader in DFU mode (ROM DFU, DfuSe): list, show the memory layout, flash
+
+--serial selects the device, as for other commands (the bootloader reports a serial number made from the chip's unique
+id, see 'ww dfu stm32 list').
+
+Usage: ww dfu stm32 [OPTIONS] <COMMAND>
+
+Commands:
+  list   List STM32 system bootloaders in DFU mode (0483:df11)
+  info   Show the memory layout of the alternate settings of a device in DFU mode
+  flash  Write an ELF file or a binary into flash, verify it and jump to flash
+  read   Read memory: a hexdump to the terminal, or raw bytes into a file with -o
+  erase  Erase the flash sector containing ADDR, or sectors by index (see 'ww dfu stm32 info' for the layout)
+  help   Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

@@ -303,7 +303,7 @@ and what is planned, for humans and AI agents alike.
   first device is usb_io_fw PLAT-17. Tested on B200A 027 (3 Nov 2026, firmware 0.10.29, `ww` feb97a85): `set` /
   `clear` with and without `--dry-run`, `set 9` refused with the known numbers, nothing stored.
 - 🧪 **TOOL-21 `ww pins tui`** · `v0.5.x` — every point live, laid out per connector of a board preset
-  (`docs/cli_reference.md#ww-pins-tui`): level and what was set on each pad, keys to drive, toggle, pull, weak
+  (`docs/cli_pins.md#ww-pins-tui`): level and what was set on each pad, keys to drive, toggle, pull, weak
   drive, read all, release, pause; every point released on quit, signals and errors. The preset is boardmap's board
   description read as it is (`[[view.connector]]`, `[aliases]`, `[pins]` roles, pads from its geometry JSON, nets
   joined across fitted solder bridges), no dependency on embedded_bedrock; a preset for ww alone lists nets per
@@ -324,7 +324,7 @@ and what is planned, for humans and AI agents alike.
   without a terminal every question is refused. An STM32 whose bootloader can't read its flash (readout
   protection) is written only with `--yes`. The check as a library: `ww_report::rework_check` (`RomFlash`,
   `ImageReworks`, `scan_installed`, `read_board`, `verdict`, `set_allowance`).
-  `docs/cli_reference.md#checking-the-boards-reworks`. Tests: `ww_report` `rework_check::tests` (the whole check on
+  `docs/cli_dfu.md#checking-the-boards-reworks`. Tests: `ww_report` `rework_check::tests` (the whole check on
   a chip in RAM), `wire_weaver_cli` `cmd::rework_check::tests`. `ww dfu flash` (the `ww-chunky` plugin, a running
   app, no ROM at hand) compares with the app's `REWORKS` and refuses a lacking image. Hardware
   check open: an RP2350 or STM32 board with a guarding firmware (usb_io_fw PLAT-18).

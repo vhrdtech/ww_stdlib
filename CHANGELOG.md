@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- Book: command reference pages for `ww dfu`, `counters`, `report`, `board` and `pins`, help text from `ww_std_cli`; see `docs/cli_*.md`.
 - `ww_std_cli`'s tap test moved to vhrdtech/ww_tools with the tap decoder (TR-14).
 - Docs name the Portwright repo `portwright` (was `typec_dongle`, renamed).
 - Book: firmware update pages rewritten as chapters, with a flash layout figure and code from the scenario tests.

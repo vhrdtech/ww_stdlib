@@ -54,8 +54,8 @@ pub(crate) enum PinsCommand {
     /// next to it: ▲ ▼ driving high or low, ↑ ↓ pull-up or pull-down, → input. Keys: arrows or hjkl move, Tab the
     /// next connector, 1 / 0 drive high / low, t toggle, u / d / n input with pull-up / pull-down / none, w weak
     /// drive, r read now, x release all, p pause reading, q quit. Every point is released on quit, Ctrl-C and errors.
-    /// The preset is a boardmap board description (with its geometry JSON) or a small preset for ww alone, see
-    /// docs/cli_reference.md#ww-pins-tui. Without one, a panel per group. Examples:
+    /// The preset is a boardmap board description (with its geometry JSON) or a small preset for ww alone, see the
+    /// `ww pins` page of the book (docs/cli_pins.md). Without one, a panel per group. Examples:
     ///
     ///   ww pins tui --board docs/board/nucleo_g0b1re.toml   in a nucleo_g0b1re_template checkout
     ///   ww pins tui                                         a panel per group of points

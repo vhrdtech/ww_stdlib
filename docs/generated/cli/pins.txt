@@ -1,0 +1,25 @@
+Pin tests on any device serving ww_pin_diag::PinDiag: shorts to GND, the supply and each other, pulls (TOOL-15)
+
+Works wherever the device's API has PinDiag, found through its introspection data. `ww pins list` shows the points, `ww
+pins test` tests them, with a plan file for expectations and rules, `ww pins tui` shows them live per connector of a
+board preset (TOOL-21).
+
+Usage: ww pins [OPTIONS] <COMMAND>
+
+Commands:
+  list  The device's points: id, name, group and what each can do
+  test  Shorts to GND, to the supply and between points, and pulls, on the listed points
+  tui   Every point live, laid out per connector from a board preset: drive, pull, read, release
+  help  Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

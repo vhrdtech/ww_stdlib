@@ -1,0 +1,23 @@
+Record reworks done on the bench (STD-98), or allow/disallow unknown ones on a board in its boot ROM (STD-101, TOOL-30)
+
+Usage: ww board rework [OPTIONS] <COMMAND>
+
+Commands:
+  set       Mark reworks applied on this unit
+  clear     Mark reworks undone (not applied) on this unit
+  allow     On a board in its boot ROM (BOOTSEL / the STM32 bootloader): let the installed image run with these unknown
+            reworks (STD-101)
+  disallow  On a board in its boot ROM: clear a stored allowance (STD-101)
+  help      Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

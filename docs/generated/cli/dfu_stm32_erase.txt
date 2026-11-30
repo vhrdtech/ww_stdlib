@@ -1,0 +1,25 @@
+Erase the flash sector containing ADDR, or sectors by index (see 'ww dfu stm32 info' for the layout)
+
+Sector indices count from the start of the first memory region; A..B is A up to but not including B, A..=B includes B.
+Example: ww dfu stm32 erase --sectors 3..=5 -s 3A0B
+
+Usage: ww dfu stm32 erase [OPTIONS] [ADDR]
+
+Arguments:
+  [ADDR]
+          Erase the sector containing this address
+
+Options:
+      --sectors <A..B>
+          Sector indices A..B or A..=B
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

@@ -1,0 +1,18 @@
+Reboot a BOOTSEL device (RP2350)
+
+Usage: ww dfu rp reboot [OPTIONS]
+
+Options:
+      --bootsel
+          Into BOOTSEL again instead of the image in flash
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

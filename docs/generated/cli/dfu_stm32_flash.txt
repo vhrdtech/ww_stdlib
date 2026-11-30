@@ -1,0 +1,62 @@
+Write an ELF file or a binary into flash, verify it and jump to flash
+
+The device is chosen with --serial (part of it is enough when only one matches), or the only one connected. Given the
+serial of a running WireWeaver device (part of it is enough), the board's reworks are checked against the image first,
+then the device is rebooted into the bootloader (ww_dfu BootControl::reboot(Updater)) and waited for (--wait, 10 s by
+default); --follow waits for the firmware to come back. When the image lacks a rework applied on the board, it is
+written only if you agree (or --allow-unknown-reworks names those numbers): the allowance is stored for the image first.
+A device already in the bootloader can't be checked: give its full serial number with --wait to wait for it. Only the
+sectors the image touches are erased.
+
+Example: ww dfu stm32 flash target/thumbv7em-none-eabihf/release/bootloader --wait 10 --follow -s 3A0B1C2D4E5F
+
+Usage: ww dfu stm32 flash [OPTIONS] <FILE>
+
+Arguments:
+  <FILE>
+          ELF file (detected by its magic bytes, any extension, taken by the physical address of its load segments), or
+          a raw binary (any other extension) written at --addr
+
+Options:
+      --addr <ADDR>
+          Address of a raw binary
+
+          [default: 0x08000000]
+
+      --leave-addr <LEAVE_ADDR>
+          Jump to this address when leaving DFU (default: the start of flash, where the bootloader lives)
+
+      --wait <SECONDS>
+          Wait this many seconds for the bootloader with the --serial to appear (10 after rebooting a running device)
+
+      --follow
+          After leaving DFU, wait for a WireWeaver device with the same serial number and show it
+
+      --no-leave
+          Stay in DFU mode after writing
+
+      --no-verify
+          Do not read the memory back to compare
+
+      --allow-unknown-reworks <N,..>
+          Let the image run the board with exactly these reworks it doesn't know (`7` or `7,9`), without asking
+
+          The allowance is stored on the board for this image's build id, through the boot ROM, before the image is
+          written. The numbers must be the ones the check finds lacking, no more, no fewer.
+
+      --yes
+          Write an image for another board, from before the rework guard, or that refuses to boot, without asking
+
+      --board <NAME>
+          The board's name (`B200`), when neither the image in flash nor the new one names exactly one
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

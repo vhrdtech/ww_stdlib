@@ -110,7 +110,7 @@ Each point is tested only with what its caps allow; what can't be checked says *
 *refused* with the device's reason, and neither stops the run. `release_all` ends every run, also on Ctrl-C and
 errors. A plan file adds expectations per point (`expect = "pull_up"`), narrower `allow` lists, and the points that
 are one net on the board; `--save` writes what a good board shows into it. The options, the selection syntax and the
-plan format: [command reference](../cli_reference.md#ww-pins).
+plan format: [`ww pins`](cli_pins.md).
 
 The tests are a library, `ww_pin_probe`, so a test bench uses them without the CLI: `probe::run` over anything
 implementing its `Pins` trait (`device::DevicePins` for a connected device, `mock::MockBoard` for tests), with

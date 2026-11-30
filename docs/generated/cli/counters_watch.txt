@@ -1,0 +1,35 @@
+Print counters whose value changed, until q or Ctrl+C: all of them first, then changes (`reset` when all non-zero
+counters of a buffer went down, `decrease` when only some did)
+
+Usage: ww counters watch [OPTIONS]
+
+Options:
+      --interval <INTERVAL>
+          Time between reads, in milliseconds
+
+          [default: 100]
+
+      --force
+          Use the ELF although the device runs other firmware (its build id differs), or the newest one under target/
+          when none matches
+
+      --format <FORMAT>
+          Output format of `read`, `watch` (text or jsonl) and `reset`. JSON goes to stdout, diagnostics to stderr
+
+          Possible values:
+          - text:  Human readable, coloured if the terminal supports it
+          - json:  A single JSON document
+          - jsonl: One JSON object per counter and line
+
+          [default: text]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

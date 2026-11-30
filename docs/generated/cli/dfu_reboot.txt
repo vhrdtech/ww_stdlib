@@ -1,0 +1,29 @@
+Reboot the device into its updater (default) or its app, through `ww_dfu::BootControl`
+
+Works with any device implementing `ww_dfu::BootControl` anywhere in its API, whatever the API and its version: the call
+carries a global trait path the device resolves itself. An A/B device whose app takes updates itself (Profile::AB) has
+no updater of its own: it reboots into the chip's boot ROM (STM32 ROM DFU, RP2350 BOOTSEL), which `ww dfu stm32 flash`
+or `ww dfu rp flash` write.
+
+Usage: ww dfu reboot [OPTIONS]
+
+Options:
+      --into <INTO>
+          What to reboot into
+
+          Possible values:
+          - updater: The updater (bootloader with a transport or recovery app), to receive an update there
+          - app:     The app, the normal reset: switches to a staged image or applies a stored plan if there is one
+
+          [default: updater]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

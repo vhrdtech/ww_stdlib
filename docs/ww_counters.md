@@ -79,7 +79,7 @@ The `const_model` argument of the macro selects the function, and `omit` leaves 
 
 ## On the host
 
-The command [`ww counters`](../cli_reference.md#ww-counters) works with any device that serves `Counters` anywhere in
+The command [`ww counters`](cli_counters.md) works with any device that serves `Counters` anywhere in
 its API, through a [global trait path](../nomicon/addressing_paths.md). It reads `INFO`, finds the ELF file and shows the
 counters with the views of `cnt`. The terminal view of the test device looks like this:
 
@@ -130,4 +130,4 @@ refuses a format that it cannot read.
 ## Where to go next
 
 - [Device time and clock sync](ww_timebase.md) is the next chapter.
-- [`ww counters`](../cli_reference.md#ww-counters) lists every option of the command.
+- [`ww counters`](cli_counters.md) lists every option of the command.

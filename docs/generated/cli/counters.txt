@@ -1,0 +1,41 @@
+The device's cnt counters (ww_counters), decoded with the firmware's ELF found by its build id
+
+Works with any device implementing `ww_counters::Counters` anywhere in its API. Read once (default), watch changes, the
+TUI, reset; the same views as `cnt` shows over a debug probe.
+
+Usage: ww counters [OPTIONS] [COMMAND]
+
+Commands:
+  read   Read all counters once (default)
+  watch  Print counters whose value changed, until q or Ctrl+C: all of them first, then changes (`reset` when all
+         non-zero counters of a buffer went down, `decrease` when only some did)
+  tui    Terminal UI: a table per buffer, values highlighted as they change, r / R reset RAM / backup counters
+  reset  Reset counters to zero
+  info   The device's buffers, cnt format and build id, and the ELF that matches it
+  help   Print this message or the help of the given subcommand(s)
+
+Options:
+      --force
+          Use the ELF although the device runs other firmware (its build id differs), or the newest one under target/
+          when none matches
+
+      --format <FORMAT>
+          Output format of `read`, `watch` (text or jsonl) and `reset`. JSON goes to stdout, diagnostics to stderr
+
+          Possible values:
+          - text:  Human readable, coloured if the terminal supports it
+          - json:  A single JSON document
+          - jsonl: One JSON object per counter and line
+
+          [default: text]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

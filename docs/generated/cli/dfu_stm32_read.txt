@@ -1,0 +1,27 @@
+Read memory: a hexdump to the terminal, or raw bytes into a file with -o
+
+Example: ww dfu stm32 read 0x08060000 0x80 -s 3A0B
+
+Usage: ww dfu stm32 read [OPTIONS] <ADDR> <LEN>
+
+Arguments:
+  <ADDR>
+          Start address
+
+  <LEN>
+          Number of bytes
+
+Options:
+  -o, --output <OUTPUT>
+          Write the raw bytes into this file instead of printing a hexdump
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

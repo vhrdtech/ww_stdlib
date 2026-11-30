@@ -1,0 +1,22 @@
+Tools around `ww_board_info::BoardInfo` (TOOL-28)
+
+Works with any device implementing `BoardInfo` anywhere in its API, whatever its API and version.
+
+Usage: ww board [OPTIONS] <COMMAND>
+
+Commands:
+  rework  Record reworks done on the bench (STD-98), or allow/disallow unknown ones on a board in its boot ROM (STD-101,
+          TOOL-30)
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

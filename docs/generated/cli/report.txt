@@ -1,0 +1,33 @@
+A bug report of the device in one file: info, counters, the stored log and last reset, decoded with its ELF
+
+The ELF is found by the build id the device reports (see `ww elf add`); parts that need an ELF that can't be found say
+so, the rest is still there.
+
+Usage: ww report [OPTIONS]
+
+Options:
+      --force
+          Use the ELF although the device runs other firmware (its build id differs)
+
+      --format <FORMAT>
+          Output format
+
+          Possible values:
+          - text: For people
+          - json: For scripts
+
+          [default: text]
+
+  -o, --output <OUTPUT>
+          Write the report to this file instead of stdout
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

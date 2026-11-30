@@ -1,0 +1,46 @@
+Shorts to GND, to the supply and between points, and pulls, on the listed points
+
+Per point, from what it can do: pulls (read with the pull-up, then the pull-down, driving the opposite level
+first: external pull-up, pull-down, floating or held), short to GND (drive high weakly, read back), short to
+the supply (drive low, read back); then shorts between the points (each driven low alone with the others on
+pull-up, then high alone with the others on pull-down). What a point can't do is shown as not checked, a
+refusal of the firmware as refused. Every point is given back at the end, also on Ctrl-C and errors. Exit
+code 0 when nothing is shorted (and, with --plan, every expectation is met). Examples:
+
+  ww pins test GPIO0,GPIO5,P8           names and point ids
+  ww pins test GPIO2..=GPIO7 'chain.*'  a range of names, all points of a group
+  ww pins test --plan b200a.toml        expectations and rules from a plan
+  ww pins test GPIO0..=GPIO9 --save b200a.toml   write what this board shows into the plan
+
+Usage: ww pins test [OPTIONS] [POINTS]...
+
+Arguments:
+  [POINTS]...
+          Points: names, ids (P8), ranges (GPIO2..=GPIO7), globs on names and groups ('chain.*'), comma separated.
+          Without any: the points the plan names (also with --watch), without a plan all points (with --watch alone:
+          none, the watched points are only read)
+
+Options:
+      --watch <WATCH>
+          Points only read, never set: their level, and whether they follow the tested points
+
+      --plan <PLAN>
+          Plan file: expectations per point, narrower allow lists, which points are one net
+
+      --save <SAVE>
+          Write the pull class each tested point shows into `expect` of this plan file (created if missing), so the next
+          run with --plan is a pass/fail test
+
+      --at <AT>
+          Where PinDiag is in the device's API (`diag.pins`), when it has more than one; default: the plan's target
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

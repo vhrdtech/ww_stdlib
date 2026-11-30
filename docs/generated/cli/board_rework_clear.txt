@@ -1,0 +1,24 @@
+Mark reworks undone (not applied) on this unit
+
+Undoing a number the firmware doesn't know is refused too: it can't judge it.
+
+Usage: ww board rework clear [OPTIONS] <IDS>...
+
+Arguments:
+  <IDS>...
+          Rework numbers, comma separated (`7` or `1,3,5`), as listed by `ww info`
+
+Options:
+      --dry-run
+          Check without writing: every number is checked, nothing is stored
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.

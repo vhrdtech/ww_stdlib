@@ -1,0 +1,25 @@
+Firmware updates: ww_dfu steps on any device whatever its API version, and the RP and STM32 boot ROMs
+
+Usage: ww dfu [OPTIONS] <COMMAND>
+
+Commands:
+  reboot   Reboot the device into its updater (default) or its app, through `ww_dfu::BootControl`
+  flash    Update a chunky device (`chunky_ww`): send what changed, reboot into the trial, wait for its confirm
+  status   Show what the device reports about updates: firmware, version, boot state, last update
+  confirm  Keep the trial image (what the firmware normally does itself after its self-test)
+  revert   Give up the trial image (the old one runs after the next reset), or withdraw a staged one
+  rp       RP2040 / RP2350 boot ROM in BOOTSEL mode: list, flash over PICOBOOT, reboot
+  stm32    STM32 system bootloader in DFU mode (ROM DFU, DfuSe): list, show the memory layout, flash
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Device selection (flags > env variables > ww.toml): -s/--serial, -l/--label, -p/--product, --manufacturer, --api,
+--vid-pid, --usb-path, --rtt, --websocket, --probe, --elf, --probe-speed-khz, --timeout-ms, --link-setup-timeout-ms,
+--config, --no-config
+Global flags: `-h` shows them with their help, `ww --help` in full.
