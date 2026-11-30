@@ -14,7 +14,7 @@ pub trait BoardInfo {
 }
 ```
 
-`BOARD` is a [`const` item](../api/properties.md#const-items), served without a handler and read by a host once per
+`BOARD` is a [`const` item](../api/properties.md#const-items), served without a [[handler]] and read by a host once per
 connection. A board read from OTP or straps at boot provides it as a `fn` (`const_model = "BOARD=fn"`,
 `fn board_board(&self) -> BoardSummary<'_>` for `board: BoardInfo`), a firmware for one fixed board as a Rust const.
 It never fails; what a device does not know is an empty string or `None`.
@@ -36,9 +36,9 @@ It never fails; what a device does not know is an empty string or `None`.
   show what was measured.
 * `Assumed` - neither exists: the firmware assumes the revision it was built for. A unit on an assumed revision is a
   different case from one that read its record.
-* `Provisional` - a provisional record a bench or developer wrote in editable storage (flash), standing in for the
-  production record until it is written; not a production record. Added later as an appended variant: older hosts
-  read it as their `future_version` variant.
+* `Provisional` - a provisional record that a bench or a developer wrote in editable storage (flash). It stands in for
+  the production record until that is written, and it is not a production record. It is an appended variant, so older
+  hosts read it as their `future_version` variant.
 
 ## Reworks
 
@@ -57,12 +57,12 @@ const REWORKS: MaxLen<RefVec<'i, Rework<'i>>, MAX_REWORKS>; // 16 entries
 | `applied` | Whether this unit has it |
 
 The list has every rework the firmware knows, in the order of the board's rework list, then the applied ones it
-doesn't know. Numbers are per board revision. The id is a number, not text or an `Interned` (STD-48) index: the
-unit's record keeps a bit per number, so any firmware and any support case reads the same fact from any unit, and
-the titles stay in the firmware, out of the record.
+doesn't know. Numbers are per board revision. The id is a number, not text or an `Interned` (STD-48) index, because
+the unit's record keeps a bit per number. Any firmware and any support case then read the same fact from any unit,
+and the titles stay in the firmware, out of the record.
 
 A device that keeps no list leaves it out (`omit = ["board.REWORKS"]` in `ww_codegen!`, see [optional
-items](../api/optional_items.md)): the client answers `NotImplementedByDevice` without asking. `ww info` and
+items](../api/optional_items.md)): the [[client]] answers `NotImplementedByDevice` without asking. `ww info` and
 `ww report` print the list when it is served:
 
 ```text
@@ -71,12 +71,12 @@ Reworks    rework 1: analog buffer supply (applied)
            rework 9 (unknown to this firmware): applied, allowed for this image
 ```
 
-A running firmware lists a rework it doesn't know only when an allowance for its image covers it: without one it
+A running firmware lists a rework it doesn't know only when the user allowed that rework for its image. Otherwise it
 would have refused to boot ([below](#the-rework-guard)).
 
 ### Recording a rework
 
-After a rework on the bench, the unit's record is changed through one optional method:
+After a rework on the bench, the unit's record is changed through one optional [[method]]:
 
 ```rust
 #[optional]
@@ -106,26 +106,30 @@ first`.
 
 ## The rework guard
 
-A record written by a newer firmware can hold a rework number the running one doesn't know (flashed back to an older
-build, or a rework recorded by a newer `ww board rework`). The firmware can't know what that rework changed: it can
-remove, reroute or short a path, so even the plain init sequence (the default pin setup, a peripheral clock, a chain's
-reset state) can damage the board. So the rule for every board is: **a firmware never runs a board with a rework it
-doesn't know** (STD-101). It refuses to boot:
+A record written by a newer firmware can hold a rework number the running one doesn't know. This happens when a board
+is flashed back to an older build, or when a newer `ww board rework` recorded the rework. The firmware can't know what
+that rework changed: it can remove, reroute or short a path. Even the plain init sequence can then damage the board:
+the default pin setup, a peripheral clock, a chain's reset state. The rule for every board is therefore: **a firmware
+never runs a board with a rework it doesn't know** (STD-101).
+
+An **allowance** is the user's agreement that one image may run the board with named reworks it doesn't know.
+Without one, the firmware refuses to boot:
 
 1. First thing in `main`, before any board init (no HAL, no pin, no peripheral clock), it reads the record and the
    allowance straight from flash.
-2. If a rework applied is unknown and no allowance for this very image covers it, it blinks the shared [blink
-   code](https://github.com/vhrdtech/embedded_bedrock) 1 on the status LED for about 10 s (`bedrock_led::code`: one
-   long flash, one short, a pause).
+2. If no allowance for this very image covers an unknown applied rework, the firmware signals it on the status LED.
+   For about 10 s it blinks the shared [blink code](https://github.com/vhrdtech/embedded_bedrock) 1
+   (`bedrock_led::code`): one long flash, one short, and a pause.
 3. Then it reboots into the chip's ROM bootloader (RP2350 BOOTSEL, STM32 system DFU). A reset repeats it.
 
-There the flasher can act: flash a firmware that knows the rework, or store an **allowance**, the user's agreement that
-one image may run the board with named reworks it doesn't know. The allowance is written only through the ROM
-bootloader, by `ww`; the firmware only reads it.
+There the flasher can act. It flashes a firmware that knows the rework, or it stores an allowance for the image. Only
+`ww` writes the allowance, through the ROM bootloader; the firmware only reads it.
+
+### An allowance can't get stuck
 
 The allowance is built so it can't get stuck:
 
-* It is bound to one image by its `ImageId`, the first 8 bytes of the GNU build id. Any other image ignores it,
+* It is bound to one image by its `ImageId`, the first 8 bytes of the GNU [[build id]]. Any other image ignores it,
   whichever tool flashed that image (probe-rs, picotool, a UF2 copy).
 * It names the numbers it covers. A further unknown rework recorded later isn't covered.
 * `ww` clears it with the next flashing that needs none.
@@ -144,8 +148,9 @@ never runs an unknown rework.
 A board that refuses to boot sits in its ROM bootloader, where no firmware answers. So every guarding image carries
 a small table in flash (`ww_board_info::image`) that says, without a round trip to any firmware:
 
-* where the board's bench record and the allowance are: a `Locator` naming the `ww_settings` store's flash range,
-  word and page size, the record's key and the slots of its revision and reworks, and the allowance's key;
+* where the board's bench record and the allowance are. A `Locator` names the `ww_settings` store's flash range and
+  its word and page size. It also names the record's key, the slots of its revision and reworks, and the allowance's
+  key;
 * per board and revision, the reworks the image knows.
 
 It is built from the same consts the firmware uses:
@@ -164,24 +169,26 @@ ww_board_info::image_reworks!(pub static IMAGE_REWORKS = RECORD, [
 ]);
 ```
 
-The firmware's boot check reads its own table through the same bytes (`IMAGE_REWORKS.table()`), so the record a
-flasher reads and the one the firmware decides on are the same, and the linker can't drop it. The layout (magic
-`WWREWORK`, CRC-32, a 48-byte header with the locator, 48-byte entries) is in the `image` module's docs.
+The firmware's boot check reads its own table through the same bytes (`IMAGE_REWORKS.table()`). The record a flasher
+reads and the one the firmware decides on are therefore the same, and the linker can't drop the table. The `image`
+module's docs describe the layout: magic `WWREWORK`, CRC-32, a 48-byte header with the locator, and 48-byte
+entries.
 
 ### Flashing: checked in the ROM bootloader
 
 A flasher compares before it writes, with the chip in its ROM bootloader (a running board is rebooted there first):
 
-1. It reads the reworks the new image knows, its locator and its build id from the image file.
-2. It finds the table of the image in flash (read through the ROM from the start of flash until the table or erased
-   flash): the board's name when that image names one board.
-3. It reads the store's range through the ROM (PICOBOOT read on the RP2350, DfuSe upload on an STM32) and decodes the
+1. It reads the reworks the new image knows, its locator and its [[build id]] from the image file.
+2. It finds the table of the image in flash, reading through the ROM from the start of flash until the table or
+   erased flash. When that image names one board, the table gives the board's name.
+3. It reads the store's range through the ROM: PICOBOOT read on the RP2350, DfuSe upload on an STM32. It decodes the
    bench record and the allowance with the real `ww_settings` store (`ww_board_info::record`, feature `host`).
 4. If the image lacks an applied rework, the user sees the list and must agree. Only then is the allowance stored for
    the new image's `ImageId`, else a stored one is cleared; then the image is written.
 
-Writing the allowance runs the real store over the bytes read, and replays its own flash operations (page erase, word
-program) through the ROM in the same order: a cut USB cable leaves what a power cut on the device would.
+Writing the allowance runs the real store over the bytes read. It replays its own flash operations, page erases and
+word programs, through the ROM in the same order. A cut USB cable therefore leaves what a power cut on the device
+would.
 
 `ww dfu rp flash` and `ww dfu stm32 flash` do this ([checking the board's
 reworks](cli_dfu.md#checking-the-boards-reworks), TOOL-29). `ww_report::rework_check` is the same check as a
@@ -218,7 +225,7 @@ const REWORKS: ReworkTable = ReworkTable::new(
 ```
 
 * `ReworkSet` is what the record stores, a bit per number (0-63).
-* `REWORKS.apply(stored, changes)` checks a request and returns the new set or the `ReworkError`.
+* `REWORKS.apply(stored, changes)` checks the changes of a `set_reworks` call and returns the new set or the `ReworkError`.
 * `REWORKS.list(stored)` gives the `REWORKS` entries, unknown numbers last.
 * `REWORKS.unknown(stored)` is non-empty when the board must refuse to boot (without an allowance).
 * `REWORKS.known_ids()` prints `1, 5, 8` for messages.
@@ -239,36 +246,37 @@ match embassy_futures::block_on(guard::boot_check(&table, flash, "B200", own)) {
 `boot_check` reads the record where the table's locator says (`guard::read_bench`), with the board's revision picks
 the reworks the image knows, and calls `guard::decide(known, applied, allowance, own)`. The allowance is
 `guard::AllowanceGroup`, two `u64` in the board's settings store: `ImageId` as a little-endian `u64` (0: none) and a
-`ReworkSet`. A board that guards links the GNU build-id note (`ww_firmware_info` docs); without it no allowance can be
-its own, so the board refuses until a firmware that knows the rework is flashed.
+`ReworkSet`. A board that guards links the GNU build-id note (see the `ww_firmware_info` docs). Without the note no
+allowance can name its image, so the board refuses until a firmware that knows the rework is flashed.
 
-`tests/board_info` has a complete server; `ww_board_info`'s `record` tests run the boot check on a store as a device
+`tests/board_info` has a complete [[server]]; `ww_board_info`'s `record` tests run the boot check on a store as a device
 left it.
 
 Device-specific capability flags (a load switch present, a rail powered) stay in the device's own API: they mean
 nothing on other boards.
 
-### `ww info` and `ww board rework allow|disallow` in the boot ROM
+### Reading and allowing reworks in the boot ROM
 
-A board that refuses to boot has no running firmware to ask, so `ww info` and `ww board rework allow`/`disallow`
-read and write the bench record and the allowance the same way the flashers do: through the ROM bootloader
-(PICOBOOT read on the RP2350, DfuSe upload on an STM32), not through `BoardInfo` (TOOL-30).
+A board that refuses to boot has no running firmware to ask. `ww info` and `ww board rework allow`/`disallow`
+therefore read and write the bench record and the allowance the way the flashers do. They go through the ROM
+bootloader (PICOBOOT read on the RP2350, DfuSe upload on an STM32), not through `BoardInfo` (TOOL-30).
 
-* `ww info` on a board in BOOTSEL / the STM32 bootloader finds the installed image's own table (build id, the
-  boards it lists), reads the bench record through the same `Locator`, and prints the verdict a reboot would reach
-  right now: `guard::decide` run on what it read (`Guard::Run`/`RunAllowed`/`Refuse`, the same decision `boot_check`
-  makes). On a running board nothing changes: `REWORKS` is as before, an entry with `title: None` meaning the
-  allowance already covers it.
-* `ww board rework allow N...` stores the allowance for the installed image's `ImageId` (refused without a build-id
-  note); the numbers must cover every rework the verdict calls unknown (covering more is fine, the allowance's own
-  rule). `disallow` clears it. Both refuse when the installed image names no bench record: nothing to check.
+* `ww info` on a board in BOOTSEL or the STM32 bootloader finds the installed image's own table: its [[build id]] and
+  the boards it lists. It reads the bench record through the same `Locator` and prints the verdict a reboot would
+  reach right now. That verdict is `guard::decide` run on what it read: `Guard::Run`, `RunAllowed` or `Refuse`, the
+  same decision `boot_check` makes. On a running board nothing changes: `REWORKS` is as before, and an entry with
+  `title: None` means the allowance already covers it.
+* `ww board rework allow N...` stores the allowance for the installed image's `ImageId`, and refuses without a
+  build-id note. The numbers must cover every rework the verdict calls unknown; covering more is fine, as the
+  allowance's own rule says. `disallow` clears the allowance. Both commands refuse when the installed image names no
+  bench record, since there is nothing to check.
 * The guard runs once, at boot: `ww info` only shows the new verdict after the board reboots into the image.
 
 `ww_report::rework_check` has this as a library (`scan_installed_image`, `read_board`, `board_guard`,
 `rom_info_text`, `set_allowance`), the same one [TOOL-29's flasher
-check](cli_dfu.md#checking-the-boards-reworks) uses; `ww_std_cli`'s `rom` module holds the `RomFlash`
-adapters (`PicobootRom`, `DfuseRom`) every ROM command shares. `ww dfu rp flash --follow` / `ww dfu stm32 flash
---follow` tell an image that refused to boot (back in the ROM within about 12 s instead of as WireWeaver) from one
-that runs, and point at `ww info`.
+check](cli_dfu.md#checking-the-boards-reworks) uses. `ww_std_cli`'s `rom` module holds the `RomFlash` adapters
+(`PicobootRom`, `DfuseRom`) that every ROM command shares. `ww dfu rp flash --follow` / `ww dfu stm32 flash --follow`
+tell an image that refused to boot from one that runs, and point at `ww info`. An image that refused is back in the
+ROM within about 12 s instead of showing up as WireWeaver.
 
 `BoardSummary` has no `defmt::Format` (its `DateTime` has none).
