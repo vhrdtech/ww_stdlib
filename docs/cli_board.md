@@ -5,7 +5,7 @@ level: advanced
 # `ww board` { #ww-board }
 
 `ww board` works with [`ww_board_info::BoardInfo`](ww_board_info.md) wherever it is in the API of the device, through a
-global trait attachment, so it works whatever the API and its version, as `ww info` does. `ww board rework set` and
+global trait [[attachment]]. Like `ww info`, it works whatever the API and its version. `ww board rework set` and
 `clear` [record a rework](ww_board_info.md#recording-a-rework) that was done on the bench:
 
 ```ww
@@ -21,7 +21,7 @@ $ ww board rework clear 5,8 --dry-run
 
 The numbers are comma separated (`7` or `1,3,5`), and the command stores all of them or none, as `set_reworks` does.
 `--dry-run` checks every number without storing anything. `ww info` shows the record that `set` and `clear` leave, as
-the board boots on it; it is read once for each connection.
+the board boots on it. `ww info` reads it once for each [[connection]].
 
 ```text title="ww board --help"
 --8<-- "docs/generated/cli/board.txt"
@@ -41,7 +41,7 @@ the board boots on it; it is read once for each connection.
 
 ## `ww board rework allow` and `disallow` { #ww-board-rework-allow-disallow }
 
-On a board that is already in its boot ROM (BOOTSEL or the STM32 bootloader), `allow` stores the allowance that lets the
+On a board that is already in its boot ROM (BOOTSEL or the STM32 bootloader), `allow` stores an allowance. It lets the
 installed image run with reworks that it does not know (STD-101), and `disallow` clears it. It is the fallback, after a
 flash, to the [`--allow-unknown-reworks`](cli_dfu.md#checking-the-boards-reworks) of the flashers.
 
@@ -57,12 +57,13 @@ $ ww board rework disallow -s E661
 ✔ the stored allowance is cleared
 ```
 
-The numbers of `allow` must cover every rework that `ww info` lists as unknown there; covering more is fine, and giving
-fewer is refused, with what is left out named. The allowance is bound to the build id of the installed image, read from
-its GNU build id note (an image without one is refused). A different image that is flashed later ignores it, and the
-next flashing by `ww` that needs no allowance clears it. `ww info` shows the new verdict only after a reboot into the
-image (`ww dfu rp reboot -s SERIAL` on an RP2350, a power cycle or reset on an STM32), because the guard is decided
-once, at boot.
+The numbers of `allow` must cover every rework that `ww info` lists as unknown there. Covering more is fine; the
+command refuses fewer and names what is left out. The allowance holds the [[build id]] of the installed image, read
+from its `.note.gnu.build-id` section, and the command refuses an image without one. A different image flashed later
+ignores the allowance, and the next flashing by `ww` that needs no allowance clears it.
+
+The device decides the guard once, at boot. `ww info` therefore shows the new verdict only after a reboot into the
+image: `ww dfu rp reboot -s SERIAL` on an RP2350, a power cycle or reset on an STM32.
 
 ```text title="ww board rework allow --help"
 --8<-- "docs/generated/cli/board_rework_allow.txt"
@@ -74,9 +75,9 @@ once, at boot.
 
 ## `ww info` in the boot ROM { #ww-info-in-the-boot-rom }
 
-On a board that sits in BOOTSEL or in the STM32 bootloader, because it refused to boot on a rework that it does not know
-(STD-101), [`ww info`](../reference/cli/info.md) reads the image in flash and the bench record through the ROM instead,
-the same way as [the rework check](cli_dfu.md#checking-the-boards-reworks) of the flashers:
+A board may sit in BOOTSEL or in the STM32 bootloader because it refused to boot on a rework that it does not know
+(STD-101). There, [`ww info`](../reference/cli/info.md) reads the image in flash and the bench record through the ROM
+instead. It reads them the same way as [the rework check](cli_dfu.md#checking-the-boards-reworks) of the flashers:
 
 ```ww
 $ ww info -s E661

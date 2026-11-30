@@ -5,7 +5,7 @@ level: basic
 # ww_firmware_info
 
 `ww_firmware_info` answers two questions about any device: **which firmware is this** (`FirmwareInfo`) and **why did
-it last reset** (`LastReset`). It is `no_std` by default; `std` adds the owned types and every architecture's fault
+it last reset** (`LastReset`). It is `no_std` by default; `std` adds the [[owned]] types and every architecture's fault
 record.
 
 ```toml
@@ -24,15 +24,16 @@ ww_firmware_info = { version = "0.1", features = ["build"] }
 
 * `FIRMWARE` - name, `ww_version::Version`, git commit (20 bytes) and dirty flag, build time and profile. A host
   prints `b200_usb_io 0.5.0 (a1b2c3d-dirty, built 3 Oct 2026 18:20)` from it, as our CLIs print `--version`.
-* `BUILD_ID` - the **GNU build id** of the image. It is the firmware's identity: the linker hashes the linked output,
-  so it changes with every byte of code, unlike a git commit (dirty builds, two profiles of one commit) or a version.
+* `BUILD_ID` - the **GNU [[build id]]** of the image, which is the firmware's identity. The linker hashes the linked
+  output, so the build id changes with every byte of code. A git commit or a version does not: dirty builds and two
+  profiles of one commit share them.
   A host finds the firmware's ELF by it, which defmt logs, `cnt` counters and crash records need. Empty when the
   firmware did not keep the note.
 * `BUILD_RECORD` - the `bedrock_build_info` compact record as stored in flash (crate features, dependencies,
   compiler, target); the full one is in the ELF only. Optional: leave it out with `omit = ["firmware.BUILD_RECORD"]`.
 
-All three are [`const` items](../api/properties.md#const-items): they do not change while the firmware runs, a server
-provides them without handlers and a host reads each once per connection. `FIRMWARE` and `BUILD_RECORD` are Rust
+All three are [`const` items](../api/properties.md#const-items): they do not change while the firmware runs. A
+[[server]] provides them without [[handlers]], and a host reads each once per [[connection]]. `FIRMWARE` and `BUILD_RECORD` are Rust
 consts, `BUILD_ID` is known at link time only, so it is a `fn` (`const_model = "BUILD_ID=fn"`); `ww api scaffold`
 prints the impl with the exact names.
 
@@ -71,8 +72,8 @@ SECTIONS {
 } INSERT AFTER .rodata;
 ```
 
-With the `build-id` feature, `ww_firmware_info::build_id()` returns the bytes of the note between the two symbols
-(`parse_build_id_note` does the parsing and is available everywhere, for hosts reading an ELF's section).
+With the `build-id` feature, `ww_firmware_info::build_id()` returns the bytes of the note between the two symbols.
+`parse_build_id_note` does the parsing and is available everywhere, for hosts that read an ELF's section.
 
 ## `LastReset`
 
@@ -80,22 +81,29 @@ With the `build-id` feature, `ww_firmware_info::build_id()` returns the bytes of
 --8<-- "ww_firmware_info/src/lib.rs:last_reset"
 ```
 
-`ResetRecord` has the `cause` (`PowerOn`, `Brownout`, `Pin`, `Watchdog`, `Software`, `Lockup`, `Fault`, `Panic`,
-`Updated`, `Undetermined`), the `build_id` of the firmware that crashed (the record may be older than an update),
-`uptime` at the crash, the architecture's `fault` registers, up to 32 words of `stack` (at a fault the raw words
-from the stack pointer; at a panic of `bedrock_crash` firmware the return addresses found on the stack, innermost
-first, which `ww report` [turns into `file:line`](device_contract.md#crash-call-chain)), a `message` of up to 128
-bytes and `boots_since_crash` (0: the last reset was the crash; a crash kept across later normal resets shows a
-`cause` other than `Fault` / `Panic` and a count above 0). `boot_count` with the cause tells a reset loop from a single crash; `clear` forgets both once the host saved
-them. Capturing the record (a fault or panic handler writing into RAM that survives a reset) is firmware
-infrastructure; this trait only reports it.
+`ResetRecord` holds:
+
+* `cause`: `PowerOn`, `Brownout`, `Pin`, `Watchdog`, `Software`, `Lockup`, `Fault`, `Panic`, `Updated` or
+  `Undetermined`;
+* the `build_id` of the firmware that crashed, since the record may be older than an update;
+* the `uptime` at the crash and the architecture's `fault` registers;
+* up to 32 words of `stack`. At a fault these are the raw words from the stack pointer. At a panic of `bedrock_crash`
+  firmware they are the return addresses found on the stack, innermost first, which `ww report`
+  [turns into `file:line`](device_contract.md#crash-call-chain);
+* a `message` of up to 128 bytes;
+* `boots_since_crash`: 0 when the last reset was the crash.
+
+A crash kept across later normal resets shows a `cause` other than `Fault` / `Panic` and a `boots_since_crash` above
+0. `boot_count` together with the cause tells a reset loop from a single crash, and `clear` forgets both once the host
+saved them. Capturing the record is firmware infrastructure: a fault or panic handler writes it into RAM that
+survives a reset. This trait only reports it.
 
 `Fault` has one variant per architecture behind a cargo feature: `CortexM(CortexMFault)` (`cortex-m`) and
 `RiscV(RiscVFault)` (`riscv`); `std` enables all. A variant keeps its number whether it is compiled in or not
-(see [`#[cfg]` on enum variants](../serdes/derive_reference.md#cfg-on-enum-variants)), so firmware enables the one it needs and a
-host all of them. At least one must be enabled for `ResetRecord` to be usable.
+(see [`#[cfg]` on enum variants](../serdes/derive_reference.md#cfg-on-enum-variants)). Firmware therefore enables the
+one it needs, and a host enables all of them. At least one must be enabled for `ResetRecord` to be usable.
 
 ## Evolution
 
-Everything is evolvable: `FirmwareSummary`, `ResetRecord` and the enums can grow with `#[default]` fields and new
+Everything is [[evolvable]]: `FirmwareSummary`, `ResetRecord` and the enums can grow with `#[default]` fields and new
 variants. Hosts print `Unknown` causes as numbers.

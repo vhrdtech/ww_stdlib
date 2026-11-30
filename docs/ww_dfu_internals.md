@@ -32,7 +32,7 @@ The device runs as a task next to the host on one single-threaded runtime, as fi
 
 A reset restarts the device task on the same link endpoint, running the bootloader logic first. The host reconnects as it would to a real device.
 
-The firmwares are generated `ww_dfu` servers: `tests/dfu_app_api`, `tests/dfu_lean_app_api` and `tests/dfu_updater_api`.
+The firmwares are generated `ww_dfu` [[servers]]: `tests/dfu_app_api`, `tests/dfu_lean_app_api` and `tests/dfu_updater_api`.
 
 ## Power cuts
 
@@ -54,9 +54,9 @@ The links are the real ones from `ww_device` up, and simulated below that by `wi
 | UDP | the UDP framing and `ww_device::udp` | the kernel |
 | WebSocket | the `ws` client and `ww_device::ws` over an in-memory pipe | TCP |
 
-With nothing in a kernel, every scenario runs on tokio's paused clock. The packing of messages into packets and datagrams and the order of both ends' frames are then the same on every run.
+With nothing in a kernel, every scenario runs on tokio's paused clock. The packing of messages into packets and [[datagrams]] and the order of both ends' frames are then the same on every run.
 
-Two tests run a scenario over real sockets on localhost and check its outcome only: `parcel_freight_1s_app_bulk_over_udp_sockets` and `pit_stop_freight_1l_upd_bulk_over_tcp`. RTT is not used: with a debug probe attached a device is flashed directly, without a bootloader.
+Two tests run a scenario over real sockets on localhost and check its outcome only: `parcel_freight_1s_app_bulk_over_udp_sockets` and `pit_stop_freight_1l_upd_bulk_over_tcp`. RTT is not used: with a [[debug probe]] attached a device is flashed directly, without a bootloader.
 
 Changing a scenario's link is one line:
 

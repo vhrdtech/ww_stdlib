@@ -43,10 +43,13 @@ Every item beyond the six required ones is optional; a simple node leaves them a
 --8<-- "tests/io_can/src/lib.rs:send_receive"
 ```
 
-`rx` is a counted stream: every event head carries the frame's position, the frames the device lost right before
-it (a full receive FIFO, a full link buffer) and the time it was received. `tx` is a credit sink in bytes of
-serialized frames; a frame the controller can't send as configured (FD with FD off, anything in a mode that doesn't
-send) is dropped and reported as `TxOutcome::Rejected` on `tx_events`.
+`rx` is a [[counted stream]]. The [[stream head]] of every [[event]] carries the frame's position and the time it
+was received. It also carries the number of frames the device lost right before it, to a full receive FIFO or a full
+link buffer.
+
+`tx` is a [[credit sink]] in bytes of serialized frames. The controller drops a frame it can't send as configured,
+such as an FD frame while FD is off. In a mode that doesn't send, it drops every frame. `tx_events` reports it as
+`TxOutcome::Rejected`.
 
 ## Configuration
 
@@ -56,15 +59,20 @@ send) is dropped and reported as `TxOutcome::Rejected` on `tx_events`.
 --8<-- "ww_can_bus/src/config.rs:timing"
 ```
 
-A host asks for a bit rate and sample point, or for exact segments; `configure` always answers with segments, so the
-host sees what the controller runs at. `BitTiming` counts like SocketCAN and the M_CAN `NBTP` register: a bit is
-`1 + seg1 + seg2` quanta of `prescaler` clock periods, sampled after `1 + seg1`, so
-`BitTiming::bit_rate(clock)` and `BitTiming::sample_point()` follow from the answer and
-`Capabilities::clock`. The numbers are typed (exact_units through `ww_si`): segments are
-`Fixed<units::TimeQuantum, One, _>`, the prescaler a `Prescaler` (clock cycles per time quantum), TDC offsets and
-the measured delay `Fixed<units::Cycle, One, u8>` (clock periods), a sample point or bus load a `Share` (‰, bounded
-to 0-1000), each the same bytes as its number. `Capabilities::nominal` / `data` give the segment limits (as SocketCAN's
-`can_bittiming_const`), for a host that computes timings itself.
+A host asks for a bit rate and sample point, or for exact segments. `configure` always answers with segments, so the
+host sees what the controller runs at. `BitTiming` counts like SocketCAN and the M_CAN `NBTP` register. A bit is
+`1 + seg1 + seg2` quanta of `prescaler` clock periods, sampled after `1 + seg1`. `BitTiming::bit_rate(clock)` and
+`BitTiming::sample_point()` therefore follow from the answer and `Capabilities::clock`.
+
+The numbers are typed through `ww_si`, and each takes the same bytes as its plain number:
+
+* segments are `Fixed<units::TimeQuantum, One, _>`;
+* the prescaler is a `Prescaler`, in clock cycles per time quantum;
+* TDC offsets and the measured delay are `Fixed<units::Cycle, One, u8>`, in clock periods;
+* a sample point or a bus load is a `Share`, in ‰ and bounded to 0-1000.
+
+`Capabilities::nominal` / `data` give the segment limits, as SocketCAN's `can_bittiming_const` does, for a host that
+computes timings itself.
 
 `Tdc::Auto` leaves the transceiver delay compensation to the device (offset at the data sample point), and the answer
 says the offset it set. A setting the controller doesn't have is `CommonError::Unsupported`, a bit rate it can't reach
@@ -85,49 +93,65 @@ queued for sending stay queued) and ends in `CanConfig::mode`.
 `FrameKind::DataLongDlc` is a classic frame with 8 bytes and a DLC of 9-15 on the wire, for bus debuggers.
 
 A received frame is an `RxFrame { frame, filter }`, `filter` being the `FilterIndex` of the filter element that
-accepted it (`None` without filters or for non-matching frames). A frame to send is a `TxFrame { frame, marker }`:
-the `TxMarker`
-comes back in the frame's `TxEvent`, so a host matches events to what it sent (M_CAN's message marker, MCP2518FD's
-sequence number, gs_usb's echo ID). On the wire a classic standard frame with 8 bytes takes 12 bytes as an
+accepted it (`None` without filters or for non-matching frames). A frame to send is a `TxFrame { frame, marker }`.
+Its `TxMarker` comes back in the frame's `TxEvent`, so a host matches TX events to what it sent. The marker maps to
+M_CAN's message marker, MCP2518FD's sequence number and gs_usb's echo ID. On the wire a classic standard frame with 8 bytes takes 12 bytes as an
 `RxFrame` or `TxFrame`, a 64-byte FD frame with a marker 69.
 
 A device with CAN XL carries those frames on a trait of its own, see [CAN XL](ww_can_bus_reference.md#can-xl).
 
 ## Time
 
-Received frames, TX events and bus errors carry their time in the event head: a `Second` of the device's one clock
-(`ww_timebase::Clock`), in the prefix and number type the device picks (usually a `u32` of µs, which wraps every
-71.6 minutes; the host unwraps it around `Clock::now()`). `Capabilities::timestamps` says how fine it is and where in
-the frame it was taken: start of frame (M_CAN, bxCAN in TTCM, MCP2518FD), end of frame (gs_usb), or by software when
-the frame was read out (no hardware timestamps); `None`, and heads without a time, on devices without a clock.
+Received frames, TX events and bus errors carry their time in the [[stream head]] of their [[event]]. The time is a
+`Second` of the device's one clock (`ww_timebase::Clock`), in the [[prefix]] and number type the device picks. That
+is usually a `u32` of µs, which wraps every 71.6 minutes, and the host unwraps it around `Clock::now()`.
+
+`Capabilities::timestamps` says how fine the time is and where in the frame the device took it:
+
+* at the start of frame: M_CAN, bxCAN in TTCM, MCP2518FD;
+* at the end of frame: gs_usb;
+* by software, when the frame was read out: controllers without hardware timestamps.
+
+On a device without a clock, `Capabilities::timestamps` is `None` and the heads carry no time.
 
 ## Status and errors
 
 `status` is an observable read-only [property](../api/properties.md): `Status { state, tec, rec, last_error,
 last_data_error }`, `state` being `Stopped`, `Active`, `Warning`, `Passive`, `BusOff` or `Sleeping`. The device
-sends it to observers when the state changes:
+sends it to [[observers]] when the state changes:
 
 ```rust
 --8<-- "tests/io_can/src/lib.rs:status"
 ```
 
-Methods return `CanError` beside the [common errors](../api/errors.md#common-errors) (unsupported, invalid
-argument, in use, wrong state, ...), plus `OutOfFilters { max }` (fall back to fewer or wider filters),
-`OutOfMemory { available }` (a smaller layout or schedule) and `BusOff` (recover first). Each method lists what it
+[[Methods]] return `CanError`: the [common errors](../api/errors.md#common-errors) (unsupported, invalid argument,
+in use, wrong state, ...) and three of its own:
+
+* `OutOfFilters { max }`: fall back to fewer or wider filters;
+* `OutOfMemory { available }`: use a smaller layout or schedule;
+* `BusOff`: recover first.
+
+Each method lists what it
 returns with `#[errors(..)]`. Errors on the bus are not errors of a call: they are counted in `Status` and reported
 one by one on `bus_errors`.
 
 ## Tests
 
-`tests/io_can` runs two mock nodes end to end through the real host event loop: a full node with every optional
-item (internal loopback through the filters, TX events with markers and queue times, bus-off and recovery, explicit
-modes and configuration steps, raw protocol status, timing detection, bus load, sleep and wake-up, transceiver,
-buffers, terminator, test pins) and a minimal node with all of them left out. `tests/io_can_group` runs a group of
-two controllers (clock selection, enable / disable, independent interfaces), time-triggered operation and CAN XL
-frames.
+`tests/io_can` runs two mock nodes end to end through the real host event loop. A minimal node leaves every optional
+item out. A full node has every optional item, and the test covers:
+
+* internal loopback through the filters;
+* TX events with markers and queue times;
+* bus-off and recovery;
+* explicit modes and configuration steps;
+* raw protocol status, timing detection and bus load;
+* sleep and wake-up, the transceiver, buffers, the terminator and test pins.
+
+`tests/io_can_group` runs a group of two controllers: clock selection, enable / disable and independent interfaces.
+It also covers time-triggered operation and CAN XL frames.
 
 ## More
 
-The [ww_can_bus reference](ww_can_bus_reference.md) has every item of `Can` and which controllers have what,
-controller groups (`CanGroup`), CAN XL, the debugger items, what the device measures, sleep and the transceiver,
-filters and message memory, and time-triggered CAN.
+The [ww_can_bus reference](ww_can_bus_reference.md) has every item of `Can` and which controllers have what.
+It also covers controller groups (`CanGroup`), CAN XL, the debugger items and what the device measures. Sleep and the
+transceiver, filters and message memory, and time-triggered CAN are there too.

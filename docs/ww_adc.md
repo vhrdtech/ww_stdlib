@@ -4,11 +4,15 @@ level: advanced
 
 # ww_adc
 
-Part of the [IO trait family](io_family.md). `ww_adc` is a global WireWeaver trait family for analog inputs: a single calibrated reading, continuous sampling
-streamed to the host, and lossless triggered block capture into device RAM. It is `no_std` by default and depends
-only on `wire_weaver`, `ww_numeric` and `ww_si` (for `Volt`/`Hertz`/`Second` and `NumericValue`).
+`ww_adc` is the analog input of the [IO trait family](io_family.md). It offers three ways to read an ADC:
 
-Add it to a device API crate with:
+* a single calibrated reading;
+* continuous sampling, streamed to the host;
+* a lossless block capture into device RAM after a trigger.
+
+The crate is `no_std` by default. It depends only on `wire_weaver`, `ww_numeric` and `ww_si` (for `Volt`, `Hertz`, `Second` and `NumericValue`).
+
+Add it to the dependencies of an [[API crate]]:
 
 ```toml
 [dependencies]
@@ -17,46 +21,35 @@ ww_adc = "0.1"
 
 ## Traits
 
-A thermometer or a battery monitor implements `Adc` only; a data logger adds `AdcStream`; a device that samples
-faster than its link (e.g. 500 kS/s over USB full speed) adds `AdcCapture`. A trait a device doesn't put into its
-API tree costs it nothing.
+A thermometer or a battery monitor implements `Adc` only, and a data logger adds `AdcStream`. A device that samples faster than its link carries adds `AdcCapture`, for example 500 kS/s over USB full speed. A trait that a device leaves out of its API tree costs it nothing.
 
 ### `Adc`
 
-The channels, their units and ranges, and one calibrated reading on demand:
+`Adc` lists the channels with their units and ranges, and takes one calibrated reading on demand:
 
 ```rust
 --8<-- "ww_adc/src/lib.rs:adc"
 ```
 
-* `read` - one calibrated reading of `channel`, in the channel's unit (`NoSuchChannel`,
-  `CommonError::Busy` if a stream or capture can't be interrupted, `CommonError::NoPower`, `CommonError::Timeout`).
-* `capabilities` - the channels, their units, ranges and calibration, see `AdcCapabilities` under
-  [Types](#types) below.
+* `read` - one calibrated reading of `channel`, in the channel's unit. It answers `NoSuchChannel`, `CommonError::Busy` when a [[stream]] or a capture can't be interrupted, `CommonError::NoPower` or `CommonError::Timeout`.
+* `capabilities` - the channels, their units, ranges and calibration; see `AdcCapabilities` under [Types](#types) below.
 
-Channels are numbered `0..n` in the order `AdcCapabilities::channels` lists them; every other method addresses a
-channel by that same index. Several `Adc::read`s, even in one multi-call, are taken one after the other — a
-capture of one sample set (`AdcCapture::capture` with `sets: 1`, `Trigger::Now`) is how several channels are read
-at the same instant, if `CaptureCapabilities::simultaneous` says the hardware supports it.
+Channels are numbered `0..n` in the order that `AdcCapabilities::channels` lists them, and every other [[method]] addresses a channel by that index. The device takes several `Adc::read` calls one after the other, even in one multi-call. To read several channels at the same instant, capture one **sample set**: one sample of every configured channel. That is `AdcCapture::capture` with `sets: 1` and `Trigger::Now`, and it needs `CaptureCapabilities::simultaneous` to say that the hardware supports it.
 
 ### `AdcStream`
 
-Continuous sampling of chosen channels, streamed while the link keeps up:
+`AdcStream` samples the chosen channels continuously, and sends the samples while the link keeps up:
 
 ```rust
 --8<-- "ww_adc/src/lib.rs:adc_stream"
 ```
 
-* `samples` - a counted [stream function](../api/streams.md#stream-functions): the host opens it with the channels,
-  rate and format to sample and gets back what was actually set (the nearest rate the hardware can do), or an
-  `AdcError`. Each `SampleBlock` holds whole sample sets interleaved in the order of `StreamConfig::channels`,
-  packed as `StreamConfig::format`. Closing the stream stops sampling (blocks already sampled are still sent);
-  opening it again restarts it with the new configuration. Only one stream runs at a time.
-* `stream_capabilities` - rates, channel counts and formats the stream supports.
+* `samples` - a counted [stream function](../api/streams.md#stream-functions). The host opens it with the channels, rate and format to sample. It gets back what the device set, the nearest rate the hardware can do, or an `AdcError`. Each `SampleBlock` holds whole sample sets, interleaved in the order of `StreamConfig::channels` and packed as `StreamConfig::format`.
+* `stream_capabilities` - the rates, channel counts and formats that the [[stream]] supports.
 
-The stream's unit is a **sample set** (one sample of every configured channel). Positions, sets the device dropped
-and the device time of a block's first set travel in the event head the framework adds
-([stream delivery](../nomicon/stream_loss.md)), so a block is pure sample data:
+Closing the stream stops sampling, and the device still sends the blocks it already sampled. Opening the stream again restarts it with the new configuration. Only one stream runs at a time.
+
+The [[stream unit]] is a sample set. The framework adds a [[stream head]] to each [[event]] ([stream delivery](../nomicon/stream_loss.md)). The head holds the position, the sets the device dropped, and the device time of a block's first set. A block therefore holds only sample data:
 
 ```rust
 --8<-- "tests/io_adc/src/lib.rs:samples"
@@ -66,64 +59,41 @@ and the device time of a block's first set travel in the event head the framewor
 
 ### `AdcCapture`
 
-Lossless capture: samples go into device RAM at any rate the hardware can do, the host reads them out after:
+`AdcCapture` is the lossless capture. Samples go into device RAM at any rate that the hardware can do, and the host reads them out afterwards:
 
 ```rust
 --8<-- "ww_adc/src/lib.rs:adc_capture"
 ```
 
-* `capture_capabilities` - rates, memory depth, which triggers work, and formats.
-* `capture` - arms a capture. With `Trigger::Now` it starts at once; otherwise it samples `pre_trigger` sets
-  continuously and keeps them, waits for the trigger, then takes the rest. Replaces a previous capture and its
-  data.
-* `capture_status` - where the capture stands: `Idle`, `Armed`, `Triggered { t }`, or `Done { t_first, t_trigger,
-  sets }` once the data is ready — a host polls this until `Done`.
-* `capture_read` - reads `len` bytes of the captured data from `offset`; raw samples, interleaved in the order of
-  `CaptureConfig::channels`, `CaptureActual::bytes` long, with the first `pre_trigger` sets before the trigger
-  (`CommonError::WrongState` before a capture is done, `CommonError::InvalidArgument` outside the data).
+* `capture_capabilities` - the rates, the memory depth, which triggers work, and the formats.
+* `capture` - arms a capture, replacing a previous capture and its data. With `Trigger::Now` it starts at once. Otherwise it samples `pre_trigger` sets continuously, waits for the trigger, then takes the rest.
+* `capture_status` - where the capture stands: `Idle`, `Armed`, `Triggered { t }`, or `Done { t_first, t_trigger, sets }` once the data is ready. A host polls it until `Done`.
+* `capture_read` - reads `len` bytes of the captured data from `offset`. The data is raw samples, interleaved in the order of `CaptureConfig::channels` and `CaptureActual::bytes` long. The first `pre_trigger` sets come before the trigger. It answers `CommonError::WrongState` before a capture is done, and `CommonError::InvalidArgument` outside the data.
 * `capture_abort` - stops an armed or running capture and drops its data.
 
 ## Types
 
-* `Reading` - `value: NumericValue` (in the channel's unit/prefix), `raw: u32` (the converter's raw code, for
-  checking calibration), `t: Second`.
+* `Reading` - `value: NumericValue` (in the channel's unit and prefix), `raw: u32` (the converter's raw code, for checking the calibration), `t: Second`.
 * `AdcCapabilities<'i>` - `channels: MaxLen<RefVec<'i, ChannelInfo<'i>>, MAX_CHANNELS>`.
-* `ChannelInfo<'i>` - `name`, `unit: SIExpr<'i>` (a unit of ww_si or the device's own, in full or by reference to one the API lists, see [run-time units](runtime_units.md)), `prefix: Prefix`, `min` / `max: NumericValue`, `bits`
-  (converter resolution), `calibrated: bool`, `raw_to_value: Option<Linear>` (how raw stream/capture samples turn
-  into values; `None` if they don't linearly).
+* `ChannelInfo<'i>` - `name`, `unit: SIExpr<'i>`, `prefix: Prefix`, `min` / `max: NumericValue`, `bits` (the converter's resolution), `calibrated: bool`, `raw_to_value: Option<Linear>`. The unit is one of `ww_si` or the device's own, in full or by reference to one that the API lists; see [run-time units](runtime_units.md). `raw_to_value` says how raw samples of a [[stream]] or a capture turn into values, and is `None` when they don't do so linearly.
 * `Linear` - `scale: f32`, `offset: f32`; `value = raw * scale + offset`.
-* `SampleFormat` - `U8`, `U16`, `Packed12` (two 12-bit samples in three bytes), `I16`, `I24`; `sized`
-  (`unib32` discriminant).
-* `StreamCapabilities<'i>` - `max_total_rate: Hertz` (all channels together), `max_channels: u8`,
-  `formats: MaxLen<RefVec<'i, SampleFormat>, MAX_FORMATS>`.
-* `StreamConfig<'i>` - `channels: MaxLen<RefVec<'i, u8>, MAX_CHANNELS>` (interleave order), `rate: Hertz`,
-  `format: SampleFormat`, `flush_interval: Option<Second>` (send a partial block at least this often; `None` lets
-  the device choose, around 10 ms).
+* `SampleFormat` - `U8`, `U16`, `Packed12` (two 12-bit samples in three bytes), `I16`, `I24`; `sized`, with a `unib32` [[discriminant]].
+* `StreamCapabilities<'i>` - `max_total_rate: Hertz` (all channels together), `max_channels: u8`, `formats: MaxLen<RefVec<'i, SampleFormat>, MAX_FORMATS>`.
+* `StreamConfig<'i>` - `channels: MaxLen<RefVec<'i, u8>, MAX_CHANNELS>` (the interleave order), `rate: Hertz`, `format: SampleFormat`, `flush_interval: Option<Second>`. The device sends a partial block at least once per `flush_interval`. `None` lets the device choose, around 10 ms.
 * `StreamActual` - `rate: Hertz`, what opening `samples` actually set.
-* `SampleBlock<'i>` - `data: MaxLen<RefVec<'i, u8>, MAX_BLOCK_LEN>`, the stream's raw bytes.
-* `CaptureCapabilities<'i>` - `max_total_rate: Hertz`, `max_bytes: u32`, `simultaneous: bool` (channels of one
-  sample set taken at the same instant), `level_trigger` / `external_trigger: bool`,
-  `formats: MaxLen<RefVec<'i, SampleFormat>, MAX_FORMATS>`.
-* `CaptureConfig<'i>` - `channels`, `rate: Hertz`, `sets: u32` (total, `pre_trigger` included), `pre_trigger: u32`,
-  `trigger: Trigger`, `format: SampleFormat`.
-* `Trigger` - `Now`, `Rising { channel, level: NumericValue }`, `Falling { channel, level }`, `External`; `sized`
-  (`unib32` discriminant).
-* `CaptureActual` - `rate: Hertz`, `bytes: u32` (size of the data once done).
-* `CaptureStatus` - `Idle`, `Armed`, `Triggered { t: Second }`, `Done { t_first: Second, t_trigger:
-  Option<Second>, sets: u32 }`; `sized` (`unib32` discriminant).
-* `AdcError` - the [common errors](../api/errors.md#common-errors) beside its own `NoSuchChannel`; unsized
-  (`unib32` discriminant), evolvable, shared by every trait in the crate.
+* `SampleBlock<'i>` - `data: MaxLen<RefVec<'i, u8>, MAX_BLOCK_LEN>`, the raw bytes of the stream.
+* `CaptureCapabilities<'i>` - `max_total_rate: Hertz`, `max_bytes: u32`, `simultaneous: bool` (the channels of one sample set are taken at the same instant), `level_trigger` / `external_trigger: bool`, `formats: MaxLen<RefVec<'i, SampleFormat>, MAX_FORMATS>`.
+* `CaptureConfig<'i>` - `channels`, `rate: Hertz`, `sets: u32` (the total, `pre_trigger` included), `pre_trigger: u32`, `trigger: Trigger`, `format: SampleFormat`.
+* `Trigger` - `Now`, `Rising { channel, level: NumericValue }`, `Falling { channel, level }`, `External`; `sized`, with a `unib32` discriminant.
+* `CaptureActual` - `rate: Hertz`, `bytes: u32` (the size of the data once done).
+* `CaptureStatus` - `Idle`, `Armed`, `Triggered { t: Second }`, `Done { t_first: Second, t_trigger: Option<Second>, sets: u32 }`; `sized`, with a `unib32` discriminant.
+* `AdcError` - its own `NoSuchChannel`, beside the [common errors](../api/errors.md#common-errors). It is unsized and [[evolvable]], with a `unib32` discriminant, and every trait in the crate shares it.
 
-All enums and structs are behind `#[derive_shrink_wrap]` with `owned(feature = "std")` and
-`cfg_attr_borrowed(feature = "defmt", derive(defmt::Format))`, so owned (`*Owned`) variants (`ChannelInfoOwned`,
-`AdcCapabilitiesOwned`, `StreamConfigOwned`, `CaptureConfigOwned`, ...) and `defmt::Format` are
-available by enabling the crate's `std` / `defmt` features. Types without a lifetime (`Reading`, `Hertz`, `Second`,
-`StreamActual`, `CaptureActual`, `CaptureStatus`, `AdcError`, ...) are used as is on both sides.
+Every enum and struct derives `#[derive_shrink_wrap]` with `owned(feature = "std")` and `cfg_attr_borrowed(feature = "defmt", derive(defmt::Format))`. The crate's `std` feature therefore turns on the [[owned]] `*Owned` variants (`ChannelInfoOwned`, `AdcCapabilitiesOwned`, `StreamConfigOwned`, `CaptureConfigOwned`, ...), and its `defmt` feature turns on `defmt::Format`. Both sides use the types without a lifetime as they are: `Reading`, `Hertz`, `Second`, `StreamActual`, `CaptureActual`, `CaptureStatus`, `AdcError` and so on.
 
 ## Composing into a device API
 
-A device exposes whichever traits it supports directly on its API root (or nested under a group), see
-`tests/io_adc_api`:
+A device puts the traits it supports on its API root, or nests them under a group, as `tests/io_adc_api` does:
 
 ```rust
 --8<-- "tests/io_adc_api/src/lib.rs:root"
@@ -131,19 +101,9 @@ A device exposes whichever traits it supports directly on its API root (or neste
 
 ## Worked example (`tests/io_adc`)
 
-`tests/io_adc` runs a mock server implementing all three traits against the real host event loop, through
-`tests_common::start_device` (an in-process `ww_device::Server` and a generated client, see `tests/credit_sink` for
-another worked example of the pattern). It is a convenient reference for wiring the traits up on the server side:
+`tests/io_adc` runs a mock [[server]] that implements all three traits. `tests_common::start_device` runs it on an in-process `ww_device::Server`, against a generated [[client]] and the real host [[event]] loop. `tests/credit_sink` is another worked example of the pattern. The tests are a convenient reference for wiring the traits up on the server side:
 
-* `capabilities_and_read` - queries `Adc::capabilities`, reads a calibrated and an uncalibrated channel, and
-  checks `AdcError::NoSuchChannel` for an out-of-range index.
-* `stream_open_receive_close` - opens `AdcStream::samples` with an unsupported format (`AdcError::Unsupported`,
-  nothing opened), then with a good configuration (the mock caps the requested rate at 500 kHz, like real hardware
-  would), receives a block with its position, set count and time, and closes it; `Adc::read` answers
-  `AdcError::Busy` while the stream runs.
-* `capture_now_trigger_and_read` - `AdcCapture::capture` with `Trigger::Now` completes immediately
-  (`CaptureStatus::Done`), `capture_read` returns the data with bounds checking
-  (`CommonError::InvalidArgument` past the end), and `capture_abort` drops it (`CommonError::WrongState` after).
-* `capture_polled_trigger_progresses_to_done` - a non-`Now` trigger (`Trigger::Rising`) arms the capture; the mock
-  advances `Armed` -> `Triggered` -> `Done` one step per `capture_status` poll, standing in for the real wait on
-  the trigger, the same way a host would poll a real device.
+* `capabilities_and_read` - queries `Adc::capabilities` and reads a calibrated and an uncalibrated channel. It checks `AdcError::NoSuchChannel` for an index out of range.
+* `stream_open_receive_close` - opens `AdcStream::samples` with an unsupported format, which answers `AdcError::Unsupported` and opens nothing. Then it opens the [[stream]] with a good configuration, where the mock caps the rate at 500 kHz as real hardware would. It receives a block with its position, set count and time, and closes the stream. `Adc::read` answers `AdcError::Busy` while the stream runs.
+* `capture_now_trigger_and_read` - `AdcCapture::capture` with `Trigger::Now` completes at once (`CaptureStatus::Done`). `capture_read` returns the data and checks the range it reads, with `CommonError::InvalidArgument` past the end. `capture_abort` drops the data, and `CommonError::WrongState` follows.
+* `capture_polled_trigger_progresses_to_done` - a trigger other than `Now` (`Trigger::Rising`) arms the capture. The mock advances `Armed` -> `Triggered` -> `Done` by one state per `capture_status` poll. This stands in for the real wait on the trigger, and the host polls as it would poll a real device.
