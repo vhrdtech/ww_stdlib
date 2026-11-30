@@ -171,7 +171,7 @@ or what the device sent, the register pointer, how many bytes were fill and how 
 a register address) is the previous event, so a host answering live reads the request, computes the answer and sends
 it on `slave_answers`.
 
-#### Clock stretching and a host that is too slow
+#### When the host is too slow
 
 `I2cSlaveUnderrun` (`empty` above) says what the device does when the master reads and no answer is there:
 
@@ -217,11 +217,16 @@ up with the device's other data.
 
 ## Types
 
+### Configuration
+
 * `I2cConfig` - `mode: I2cMode`, `io_level: Option<Volt>`; the argument and the answer of `i2c_configure`.
 * `I2cMode` - `Disabled` (pins released), `Master { speed: Hertz, monitor, stretch_timeout: Option<Second> }`,
   `MonitorOnly`. The stretch timeout is the longest a slave may hold SCL low at once before the transfer is aborted
   with `ClockStretch`; a device always enforces one (a stuck SCL never hangs it), so its answer is always `Some`.
   Slave mode is `slave_events`, not a mode.
+
+### Slave types
+
 * `I2cSlaveConfig` - `addr: I2cAddress`, `io_level: Option<Volt>`, `answers: I2cSlaveAnswers`.
 * `I2cSlaveAnswers` - `Registers { pointer_bytes: u8, len: u32, page: Option<u16>, read_only: bool }` or
   `Queue { empty: I2cSlaveUnderrun }`, see [slave mode](#slave-mode).
@@ -231,6 +236,9 @@ up with the device's other data.
   (bounded by `MAX_RECORD_LEN`), `filled: u16`, `stretched: Option<Second>`.
 * `I2cSlaveCapabilities` - `map_len`, `max_pointer_bytes`, `queue_len`, `max_stretch: Option<Second>`,
   `nack_when_empty`, `ten_bit_addresses`, `max_freq: Hertz`.
+
+### Transfers
+
 * `I2cReadKind<'i>` - `Plain` (start, address+read, `len` bytes, stop) or `RepeatedStart { write }` (start,
   address+write, `write`, repeated start, address+read, `len` bytes, stop), bounded by `MAX_WRITE_READ_LEN`.
 * `I2cOp<'i>` - `Write(MaxLen<RefVec<'i, u8>, MAX_WRITE_LEN>)` or `Read(u16)`, one operation of `i2c_transaction`
@@ -240,6 +248,9 @@ up with the device's other data.
 * `I2cTransactionResult<'i>` - `duration`, `read` (every `I2cOp::Read`'s bytes, concatenated in order).
 * `I2cLinesState` - `is_scl_high` / `is_sda_high: bool`, `scl` / `sda: Option<Volt>` (measured level, where the
   adapter can).
+
+### Capabilities
+
 * `I2cCapabilities<'i>` - grouped by topic:
     * what it is: `driver_name` (bounded by `MAX_NAME_LEN`), `master_supported`, `monitor_supported`;
     * IO level: `io_levels`, `io_level_min` / `io_level_max`, `pullups`;
@@ -253,6 +264,9 @@ up with the device's other data.
       decode;
     * features: `ten_bit_addresses`, `zero_length_write`, `bus_recovery`.
   Slave mode is in the device's introspection (the `slave` group) and `I2cSlaveCapabilities`.
+
+### Watches
+
 * `I2cWatchCapabilities` - `max_watches: Count<Watch, u16, Range<1, 512>>` (`MAX_WATCHES`), `max_len: Bytes<u8,
   Range<1, 32>>` (`MAX_WATCH_LEN`), `min_period`.
 * `I2cWatchConfig<'i>` - `addr`, `kind: I2cReadKind<'i>`, `len: Bytes<u8, Range<1, 32>>`, `period: Second`, `report:
@@ -260,6 +274,8 @@ up with the device's other data.
 * `I2cWatchReport<'i>` - `Always`, `Changed { mask }`, `Matches { bytes }`, see [`I2cWatch`](#i2cwatch) above.
 * `I2cMatchByte` - `mask`, `value: u8`, one byte of a `Matches` rule; `sized`, two bytes.
 * `I2cWatchEvent<'i>` - `slot`, `result: Result<MaxLen<RefVec<'i, u8>, MAX_WATCH_LEN>, I2cError>`.
+### Records and errors
+
 * `I2cRecord<'i>` - `end: Second` (stop or repeated start; the start condition is the head's time), `addr`, `read: bool`, `kind: I2cRecordKind`, `nack_at: Option<u16>`
   (the first byte not acknowledged: `Some(0)` the address, `Some(n)` `bytes[n - 1]`), `bytes` (without the address).
 * `I2cRecordKind` - `Complete`, `RepeatedStart` (the next record continues the transaction), `Truncated` (more than
@@ -298,7 +314,7 @@ enum is unsized, so a newer device's variant reads as `Unknown(n)` on an older h
 --8<-- "tests/io_i2c/src/lib.rs:errors"
 ```
 
-## Composing into a device API, and testing (`tests/io_i2c`)
+## Composing into a device API and testing it
 
 A device exposes the traits it implements on its API root, see `tests/io_i2c_api`:
 

@@ -91,7 +91,7 @@ an input-only pin, two interlocked shift register outputs and a pin held by a fu
 `ww pins test` does all of the above on any device serving `PinDiag`. It finds the trait through the device's
 [[introspection]] data, wherever the API has it. A board therefore needs no test code of its own on the host:
 
-```
+```console
 $ ww pins list
 $ ww pins test GPIO0,GPIO5,P8,GPIO2..=GPIO7,'chain.*'
 $ ww pins test --plan b200a.toml
