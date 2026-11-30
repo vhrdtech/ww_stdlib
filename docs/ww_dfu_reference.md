@@ -16,7 +16,7 @@ learns from its offers what the node can do.
 |---------------|----------------------------------------------------------------------|
 | `UpdateNode`  | Says who the node is and what it offers. Every node implements it.   |
 | `BootControl` | Reads the boot state, confirms, reverts and reboots.                 |
-| `Inventory`   | Lists what the node holds now, chunk by chunk.                       |
+| `Inventory`   | Lists the [[image chunks]] that the node holds now.                  |
 | `Stage`       | Receives a plan step by step, and applies or stores it.              |
 | `StageBulk`   | Receives a whole plan as one stream, for slow and remote links.      |
 
@@ -82,7 +82,7 @@ learns from its offers what the node can do.
 
 ## Errors
 
-Every refused request returns one `Error`. A common error covers an item that the node does not have.
+Every refused [[request]] returns one `Error`. A [[common error]] covers an item that the node does not have.
 
 ```rust
 --8<-- "ww_dfu/src/error.rs:error"

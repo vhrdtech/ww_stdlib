@@ -12,8 +12,8 @@ show how to use them.
 
 ### `Recorder`
 
-`Recorder` reads the status and the card, formats the card, starts and stops recordings, and sets how the recorder
-writes.
+`Recorder` reads the status and the card, formats the card, starts and stops recordings, and sets how the
+[[recorder]] writes.
 
 ```rust
 --8<-- "ww_recorder/src/lib.rs:recorder"
@@ -21,7 +21,7 @@ writes.
 
 ### `Track`
 
-`Track` is one element of the recorder's array of tracks, with its settings and counters.
+`Track` is one element of the [[recorder]]'s array of tracks, with its settings and counters.
 
 ```rust
 --8<-- "ww_recorder/src/track.rs:trait"
