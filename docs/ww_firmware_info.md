@@ -33,7 +33,7 @@ ww_firmware_info = { version = "0.1", features = ["build"] }
   compiler, target); the full one is in the ELF only. Optional: leave it out with `omit = ["firmware.BUILD_RECORD"]`.
 
 All three are [`const` items](../api/properties.md#const-items): they do not change while the firmware runs. A
-[[server]] provides them without [[handlers]], and a host reads each once per connection. `FIRMWARE` and `BUILD_RECORD` are Rust
+[[server]] provides them without [[handlers]], and a host reads each once per [[connection]]. `FIRMWARE` and `BUILD_RECORD` are Rust
 consts, `BUILD_ID` is known at link time only, so it is a `fn` (`const_model = "BUILD_ID=fn"`); `ww api scaffold`
 prints the impl with the exact names.
 

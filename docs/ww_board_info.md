@@ -12,7 +12,7 @@ It is `no_std` by default and uses [`ww_date_time`](ww_date_time.md) for the bui
 ```
 
 `BOARD` is a [`const` item](../api/properties.md#const-items), served without a [[handler]] and read by a host once per
-connection. A board read from OTP or straps at boot provides it as a `fn` (`const_model = "BOARD=fn"`,
+[[connection]]. A board read from OTP or straps at boot provides it as a `fn` (`const_model = "BOARD=fn"`,
 `fn board_board(&self) -> BoardSummary<'_>` for `board: BoardInfo`), a firmware for one fixed board as a Rust const.
 It never fails; what a device does not know is an empty string or `None`.
 
@@ -82,7 +82,7 @@ After a rework on the bench, the unit's record is changed through one optional [
   nothing.
 * `program` false is a dry run: everything is checked, nothing written (`ReworkChange::WouldWrite`).
 * `Unchanged` when the record already says this, `Written` otherwise: the board runs on it from its next boot.
-  `REWORKS`, read once per connection, shows the board as it booted.
+  `REWORKS`, read once per [[connection]], shows the board as it booted.
 * A device that serves `set_reworks` serves `REWORKS` too, so a host can name what the firmware knows.
 
 | `ReworkError` | When |

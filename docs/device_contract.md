@@ -34,7 +34,7 @@ one flashed years ago.
 
 `ww info` reports a trait that a device doesn't implement, or implements in an incompatible version, as such for that
 part, and still shows the rest. Every item of the first four crates is a `const`, served from a value without a
-[[handler]] ([const items](../api/properties.md#const-items)). A host reads each such item once per connection.
+[[handler]] ([const items](../api/properties.md#const-items)). A host reads each such item once per [[connection]].
 
 ## Finding the ELF by build id
 
@@ -132,7 +132,7 @@ Last reset Panic, boot 3 since cleared, ran 2.5 s
 `--format json` gives the same data as JSON, where each part is
 `{"status": "value" | "not_implemented" | "error", ...}`. It needs no ELF and no user API. The crate version after
 `API` is for display only; [link setup and `#[since]`](ww_version.md) decide on `wire w2.3`. `Hello` lists the
-per-layer [[generations]] this connection agreed on ([the frozen hello](../advanced/link_sessions.md#the-hello)).
+per-layer [[generations]] this [[connection]] agreed on ([the frozen hello](../advanced/link_sessions.md#the-hello)).
 
 ## `ww report`
 
