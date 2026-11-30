@@ -19,15 +19,17 @@ pub trait UserInfo {
 ```
 
 `CAPABILITIES` (`name_max: Bytes<u8, Range<0, 32>>`, `notes_max: Bytes<u16, Range<0, 256>>`, `persistent`) says
-what this device keeps: a device may keep less than the bounds of 32 and 256 bytes (`MAX_NAME_LEN`,
-`MAX_NOTES_LEN`), and a device without room for notes leaves them out with `omit = ["user.notes"]` (`notes_max` is
-then 0). It is a [`const` item](../api/properties.md#const-items), usually a Rust const in the server's consts impl.
+what this device keeps. A device may keep less than the limits of 32 and 256 bytes (`MAX_NAME_LEN`,
+`MAX_NOTES_LEN`). A device without room for notes leaves them out with `omit = ["user.notes"]`. Its `notes_max` is
+then 0. `CAPABILITIES` is a [`const` item](../api/properties.md#const-items), usually a Rust const in the consts impl
+of the [[server]].
 
 ## Errors
 
-A write returns `UserInfoError::TooLong { max }` with what the device keeps, or a [common error](ww_error.md):
-`CommonError::Busy` means storage can't be touched right now, `CommonError::Fault` that saving failed. The
-property syntax has no per-property `#[errors]` list yet, so the doc comment names the variants a device returns.
+A write returns `UserInfoError::TooLong { max }` with what the device keeps, or a [common error](ww_error.md).
+`CommonError::Busy` means that the storage can't be touched right now, and `CommonError::Fault` that saving failed.
+The [[property]] syntax has no `#[errors]` list per property yet, so the doc comment names the variants that a device
+returns.
 
 ## Persistence
 

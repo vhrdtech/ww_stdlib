@@ -117,7 +117,7 @@ device may continue a recording after a power cut. If it does not, the recording
 
 ## Marking a moment
 
-A [[marker]] is a single moment that you want to find again, such as a button press or a note from the operator:
+A [[recorder marker]] is a single moment that you want to find again, such as a button press or a note from the operator:
 
 ```rust
 --8<-- "ww_recorder/src/lib.rs:marker"
