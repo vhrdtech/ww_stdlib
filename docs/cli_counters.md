@@ -5,8 +5,8 @@ level: advanced
 # `ww counters` { #ww-counters }
 
 `ww counters` reads the `cnt` counters of any device that implements [`ww_counters::Counters`](ww_counters.md) anywhere
-in its API (a global trait, as for `ww dfu`). It decodes them with the ELF file of the firmware, found by the build id
-that the device reports, and shows them with the same views as `cnt` over a debug probe.
+in its API (a global trait, as for `ww dfu`). It decodes them with the ELF file of the firmware, which it finds by the
+[[build id]] that the device reports. It shows them with the same views as `cnt` over a [[debug probe]].
 
 ```ww
 $ ww counters --serial 4B333720
@@ -23,8 +23,8 @@ backup counters. `reset` zeroes the RAM counters, and with `--bkp` the backup on
 
 Without `--elf`, the ELF comes from `WW_ELF_PATH`, the ELF directory `~/.cache/ww/elf` (filled by
 [`ww elf add`](../reference/cli/files.md#ww-elf) or `cnt elf add`), or `target/` of the Cargo project in the current
-directory. `--elf PATH` names it, and is refused when its build id differs from the one of the device, unless you add
-`--force`. [ww_counters](ww_counters.md#on-the-host) explains the search.
+directory. `--elf PATH` names it. The command refuses that file when its build id differs from the one of the device, unless you
+add `--force`. [ww_counters](ww_counters.md#on-the-host) explains the search.
 
 ```text title="ww counters --help"
 --8<-- "docs/generated/cli/counters.txt"
