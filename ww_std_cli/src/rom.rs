@@ -4,12 +4,11 @@
 //! allow|disallow`), and finding and opening the one boot ROM device that matches a [Selection] (TOOL-30).
 
 use anyhow::{Result, bail};
-use wire_weaver_client::follow::Found;
-use wire_weaver_client::follow::{Timeouts, open_retrying};
-use wire_weaver_client::ww_picoboot::Picoboot;
-use wire_weaver_client::ww_picoboot::usb::NusbIo as PicobootNusbIo;
-use wire_weaver_client::ww_stm32_dfu::Dfuse;
-use wire_weaver_client::ww_stm32_dfu::usb::{self as stm32_usb, NusbIo as DfuseNusbIo};
+use ww_boot_rom::ww_picoboot::Picoboot;
+use ww_boot_rom::ww_picoboot::usb::NusbIo as PicobootNusbIo;
+use ww_boot_rom::ww_stm32_dfu::Dfuse;
+use ww_boot_rom::ww_stm32_dfu::usb::{self as stm32_usb, NusbIo as DfuseNusbIo};
+use ww_boot_rom::{Kind, Timeouts, open_retrying};
 use ww_report::rework_check::{FlashOp, RomFlash};
 
 use wire_weaver_cli::device::Selection;
@@ -106,24 +105,21 @@ pub(crate) enum RomTarget {
 /// device, or nothing at all, isn't an error here: the caller falls back to its own path).
 pub(crate) async fn find_rom(selection: &Selection) -> Result<Option<RomTarget>> {
     let config = selection.client_config();
-    let devices: Vec<Found> = wire_weaver_client::list_all_usb_devices()
+    let devices = wire_weaver_client::list_all_usb_devices()
         .await
-        .unwrap_or_default()
-        .into_iter()
-        .map(Found::classify)
-        .collect();
-    let matching: Vec<&Found> = devices
+        .unwrap_or_default();
+    let matching: Vec<_> = devices
         .iter()
-        .filter(|f| matches!(f, Found::RpBootsel(_) | Found::Stm32Dfu(_)))
-        .filter(|f| config.matches(f.info()))
+        .filter(|i| matches!(Kind::of(i), Kind::RpBootsel | Kind::Stm32Dfu))
+        .filter(|i| config.matches(i))
         .collect();
     match matching.as_slice() {
         [] => Ok(None),
         [one] => {
-            let serial = one.info().serials.first().cloned().unwrap_or_default();
-            Ok(Some(match one {
-                Found::RpBootsel(_) => RomTarget::Rp { serial },
-                Found::Stm32Dfu(_) => RomTarget::Stm32 { serial },
+            let serial = one.serials.first().cloned().unwrap_or_default();
+            Ok(Some(match Kind::of(one) {
+                Kind::RpBootsel => RomTarget::Rp { serial },
+                Kind::Stm32Dfu => RomTarget::Stm32 { serial },
                 _ => unreachable!("filtered to RpBootsel/Stm32Dfu above"),
             }))
         }
@@ -131,7 +127,7 @@ pub(crate) async fn find_rom(selection: &Selection) -> Result<Option<RomTarget>>
             "{} boot ROM devices match, choose one with --serial: {}",
             many.len(),
             many.iter()
-                .map(|f| escape(f.info().serials.first().map_or("?", String::as_str)))
+                .map(|i| escape(i.serials.first().map_or("?", String::as_str)))
                 .collect::<Vec<_>>()
                 .join(", ")
         ),
@@ -140,7 +136,7 @@ pub(crate) async fn find_rom(selection: &Selection) -> Result<Option<RomTarget>>
 
 /// Open PICOBOOT by the exact serial [find_rom] gave.
 pub(crate) async fn open_rp(serial: &str) -> Result<Picoboot<PicobootNusbIo>> {
-    let devices = wire_weaver_client::ww_picoboot::usb::list().await?;
+    let devices = ww_boot_rom::ww_picoboot::usb::list().await?;
     let info = devices
         .into_iter()
         .find(|d| {

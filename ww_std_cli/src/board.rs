@@ -124,7 +124,7 @@ async fn rom_allowance(selection: &Selection, ids: Option<&[u16]>, dry_run: bool
             pb.exit_xip().await?;
             let r = in_rom(
                 &mut PicobootRom(&mut pb),
-                wire_weaver_client::ww_picoboot::proto::FLASH_BASE,
+                ww_boot_rom::ww_picoboot::proto::FLASH_BASE,
                 RP_SCAN,
                 ids,
                 dry_run,

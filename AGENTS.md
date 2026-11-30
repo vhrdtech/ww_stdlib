@@ -8,7 +8,7 @@ ww_stdlib is the standard library of [WireWeaver](https://github.com/vhrdtech/wi
 types (GPIO, UART, I2C, SPI, CAN, 1-Wire, ADC, PWM, logic analyzer, memory, block devices, SD cards, firmware info,
 board info, unique ids, logs, counters, indication, firmware update, recorder control) that a device puts into its
 own API, with their device helpers (`ww_bus_slave`, `ww_defmt_logger`), host helpers (`ww_gpio_hl`, `ww_i2c_hl`,
-`ww_report`, `ww_pin_probe`) and the `ww` commands of these APIs (`ww_std_cli`). It stands on WireWeaver's framework
+`ww_report`, `ww_pin_probe`, `ww_boot_rom`) and the `ww` commands of these APIs (`ww_std_cli`). It stands on WireWeaver's framework
 (`wire_weaver`, `ww_api`, the client), the base crates of `ww_base` (`ww_si`, `ww_numeric`, `ww_version`, `ww_global`,
 `ww_error`, `ww_date_time`, `ww_crc`), `exact_units` and `shrink_wrap`, all taken by git. The `ww` binary that ships
 compiles these crates in and lives above this repository.
@@ -28,6 +28,7 @@ crate follows: typed numbers (never a bare integer with its unit in the name), e
 | `ww_bus_slave/` | device side of the I2C and SPI slave data paths (register maps, queues, interrupt hooks) |
 | `ww_defmt_logger/` | a defmt global logger feeding `ww_log` streams |
 | `ww_report/`, `ww_pin_probe/` | the device report (`ww report`) and pin probing (`ww pins`) libraries |
+| `ww_boot_rom/` | updates through a chip's boot ROM (PICOBOOT, STM32 DfuSe), following the device there and back (`ww dfu rp`, `ww dfu stm32`) |
 | `ww_std_cli/` | the `ww` commands of these APIs (board, counters, dfu, pins, report, ...); they register themselves |
 | `tests/<name>` + `tests/<name>_api` | one integration-test crate per API with its fixture API crate |
 | `tests/book` + `tests/book_api` | the API roots and `ww_codegen!` calls the crate pages include |

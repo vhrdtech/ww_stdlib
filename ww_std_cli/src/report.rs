@@ -71,7 +71,7 @@ async fn rom_section(target: &rom::RomTarget) -> Result<Section> {
             pb.exit_xip().await?;
             let r = read_rom(
                 &mut PicobootRom(&mut pb),
-                wire_weaver_client::ww_picoboot::proto::FLASH_BASE,
+                ww_boot_rom::ww_picoboot::proto::FLASH_BASE,
                 RP_SCAN,
             )
             .await;

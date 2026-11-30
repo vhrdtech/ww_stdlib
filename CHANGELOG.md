@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- New crate `ww_boot_rom`: updates through the RP2040/RP2350 and STM32 boot ROMs, moved from `wire_weaver_client::follow` (CLT-21); `ww_std_cli` uses it.
 - Book: the crate pages include their code from compiled and tested sources; several examples that did not compile are fixed.
 - Book: the Basic chapters' pages mark glossary terms, keep sentences short and name the next page (DOC-17).
 - Book: reference pages for `ww_counters`, `ww_dfu` and `ww_recorder` with their traits, types and errors from the sources.

@@ -10,11 +10,12 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use wire_weaver_cli::device::Selection;
 use wire_weaver_cli::untrusted::escape;
-use wire_weaver_client::follow::{Follow, Found, Timeouts, UsbBus, open_retrying};
-use wire_weaver_client::ww_stm32_dfu::layout::MemoryLayout;
-use wire_weaver_client::ww_stm32_dfu::proto::ROM_ID_ADDR;
-use wire_weaver_client::ww_stm32_dfu::usb::{self, NusbIo};
-use wire_weaver_client::ww_stm32_dfu::{Dfuse, FlashOptions, Image, Stage};
+use wire_weaver_client::follow::{Follow, UsbBus};
+use ww_boot_rom::ww_stm32_dfu::layout::MemoryLayout;
+use ww_boot_rom::ww_stm32_dfu::proto::ROM_ID_ADDR;
+use ww_boot_rom::ww_stm32_dfu::usb::{self, NusbIo};
+use ww_boot_rom::ww_stm32_dfu::{Dfuse, FlashOptions, Image, Stage};
+use ww_boot_rom::{Kind, Timeouts, back_in_stm32_dfu, open_retrying};
 
 use crate::rom::{DfuseRom, STM32_FLASH, STM32_SCAN};
 
@@ -387,9 +388,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
                 "waiting for {} in the STM32 bootloader",
                 follow.serial
             ));
-            let found = follow
-                .back_in_stm32_dfu(&mut UsbBus, Duration::from_secs(secs))
-                .await;
+            let found = back_in_stm32_dfu(follow, &mut UsbBus, Duration::from_secs(secs)).await;
             spinner.finish_and_clear();
             let found = found?;
             eprintln!("{} {}", style("found").bold(), escape(&found.to_string()));
@@ -478,16 +477,17 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         // it may come back as WireWeaver, or, if it refuses to boot on an unknown rework (STD-101), blink the error
         // code and land back in the bootloader instead (TOOL-30)
         let found = follow
-            .back(&mut UsbBus, Duration::from_secs(secs), "no device", |f| {
-                matches!(f, Found::WireWeaver(_) | Found::Stm32Dfu(_))
+            .back(&mut UsbBus, Duration::from_secs(secs), "no device", |i| {
+                matches!(Kind::of(i), Kind::WireWeaver | Kind::Stm32Dfu)
             })
             .await;
         spinner.finish_and_clear();
-        match found.map_err(|e| anyhow!(e))? {
-            Found::WireWeaver(info) => {
+        let info = found.map_err(|e| anyhow!(e))?;
+        match Kind::of(&info) {
+            Kind::WireWeaver => {
                 eprintln!("{} {}", style("back").bold(), escape(&info.to_string()))
             }
-            Found::Stm32Dfu(_) => eprintln!(
+            Kind::Stm32Dfu => eprintln!(
                 "{} it refused to boot (blink code 1: an applied rework this image doesn't know) and is back in \
                  the bootloader; `ww info -s {}` shows it, `ww board rework allow` fixes it",
                 style("note").yellow().bold(),

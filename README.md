@@ -63,6 +63,7 @@ Every device implements these, so one host tool asks the same questions of any o
 | `ww_defmt_logger` | a defmt global logger feeding `ww_log` |
 | `ww_gpio_hl`, `ww_i2c_hl` | typed host drivers over the GPIO and I2C traits (embedded-hal for I2C) |
 | `ww_report`, `ww_pin_probe` | the device report and pin probing libraries |
+| `ww_boot_rom` | firmware updates through a chip's boot ROM (RP2040/RP2350 BOOTSEL, STM32 system bootloader), following the device there and back |
 | `ww_std_cli` | the `ww` commands of these APIs: board, counters, dfu, pins, report, ... |
 
 The base types these APIs use (`ww_si` with `exact_units`, `ww_numeric`, `ww_version`, `ww_date_time`, `ww_error`)

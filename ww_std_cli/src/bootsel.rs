@@ -10,11 +10,12 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use wire_weaver_cli::device::Selection;
 use wire_weaver_cli::untrusted::escape;
-use wire_weaver_client::follow::{Follow, Found, UsbBus};
-use wire_weaver_client::ww_picoboot::image::family;
-use wire_weaver_client::ww_picoboot::proto::{FLASH_BASE, REBOOT_DELAY, Reboot2};
-use wire_weaver_client::ww_picoboot::usb::{self, NusbIo};
-use wire_weaver_client::ww_picoboot::{Image, Picoboot, Stage};
+use wire_weaver_client::follow::{Follow, UsbBus};
+use ww_boot_rom::ww_picoboot::image::family;
+use ww_boot_rom::ww_picoboot::proto::{FLASH_BASE, REBOOT_DELAY, Reboot2};
+use ww_boot_rom::ww_picoboot::usb::{self, NusbIo};
+use ww_boot_rom::ww_picoboot::{Image, Picoboot, Stage};
+use ww_boot_rom::{Kind, back_in_bootsel, is_rp_bootsel};
 
 use crate::rom::{PicobootRom, RP_SCAN};
 
@@ -249,9 +250,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
     let info = match (&follow, wait) {
         (Some(follow), Some(secs)) => {
             let spinner = spinner(format!("waiting for {} in BOOTSEL", follow.serial));
-            let found = follow
-                .back_in_bootsel(&mut UsbBus, Duration::from_secs(secs))
-                .await;
+            let found = back_in_bootsel(follow, &mut UsbBus, Duration::from_secs(secs)).await;
             spinner.finish_and_clear();
             let found = found?;
             eprintln!("{} {}", style("found").bold(), escape(&found.to_string()));
@@ -310,21 +309,20 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         // the boot ROM stays on the bus for the reboot delay: judge only after BOOTSEL went away (bounded, a board
         // that was never seen leaving is judged by what is there)
         follow
-            .left(&mut UsbBus, Duration::from_secs(5), |f| {
-                matches!(f, Found::RpBootsel(_))
-            })
+            .left(&mut UsbBus, Duration::from_secs(5), is_rp_bootsel)
             .await?;
         let found = follow
-            .back(&mut UsbBus, Duration::from_secs(12), "no device", |f| {
-                matches!(f, Found::WireWeaver(_) | Found::RpBootsel(_))
+            .back(&mut UsbBus, Duration::from_secs(12), "no device", |i| {
+                matches!(Kind::of(i), Kind::WireWeaver | Kind::RpBootsel)
             })
             .await;
         spinner.finish_and_clear();
-        match found? {
-            Found::WireWeaver(info) => {
+        let info = found?;
+        match Kind::of(&info) {
+            Kind::WireWeaver => {
                 eprintln!("{} {}", style("back").bold(), escape(&info.to_string()))
             }
-            Found::RpBootsel(_) => eprintln!(
+            Kind::RpBootsel => eprintln!(
                 "{} it refused to boot (blink code 1: an applied rework this image doesn't know) and is back in \
                  BOOTSEL; `ww info -s {}` shows it, `ww board rework allow` fixes it",
                 style("note").yellow().bold(),

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- `ww dfu rp` and `ww dfu stm32` flash through `ww_boot_rom`; `-s` completes boot ROM serials through `SerialSource` (CLT-21).
 - The tap test of global trait naming moved to vhrdtech/ww_tools with the tap decoder (TR-14); `ww monitor`, `stats`, `capture` are gone.
 
 ### 🚀 Features

@@ -20,6 +20,7 @@ fn generic_and_standard_library_commands_are_registered() {
         "usb-loopback",
         "api",
         "introspect",
+        "call",
         "explain",
         "observe",
         "stream",
