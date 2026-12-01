@@ -16,5 +16,6 @@
 
 ### Fixes
 
+- `ww dfu stm32 flash --follow` no longer reports a refused boot when the ROM is still on the bus after the jump (TOOL-29).
 - `ww info` prints its API and hello lines once; they were printed twice.
 - `ww board`, `counters`, `dfu`, `pins` and `report` follow `wire_weaver_cli` dropping `GlobalFlags::DeviceAndTap` with the link tap: they declare `GlobalFlags::Device`.

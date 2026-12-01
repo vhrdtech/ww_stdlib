@@ -15,7 +15,7 @@ use ww_boot_rom::ww_stm32_dfu::layout::MemoryLayout;
 use ww_boot_rom::ww_stm32_dfu::proto::ROM_ID_ADDR;
 use ww_boot_rom::ww_stm32_dfu::usb::{self, NusbIo};
 use ww_boot_rom::ww_stm32_dfu::{Dfuse, FlashOptions, Image, Stage};
-use ww_boot_rom::{Kind, Timeouts, back_in_stm32_dfu, open_retrying};
+use ww_boot_rom::{Kind, Timeouts, back_in_stm32_dfu, is_stm32_dfu, open_retrying};
 
 use crate::rom::{DfuseRom, STM32_FLASH, STM32_SCAN};
 
@@ -476,6 +476,11 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         let spinner = spinner(format!("{msg} {} to come back", follow.serial));
         // it may come back as WireWeaver, or, if it refuses to boot on an unknown rework (STD-101), blink the error
         // code and land back in the bootloader instead (TOOL-30)
+        // the ROM stays on the bus for a moment after the jump: judge only after it went away (bounded, a board
+        // that was never seen leaving is judged by what is there)
+        follow
+            .left(&mut UsbBus, Duration::from_secs(5), is_stm32_dfu)
+            .await?;
         let found = follow
             .back(&mut UsbBus, Duration::from_secs(secs), "no device", |i| {
                 matches!(Kind::of(i), Kind::WireWeaver | Kind::Stm32Dfu)

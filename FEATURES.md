@@ -328,6 +328,10 @@ and what is planned, for humans and AI agents alike.
   a chip in RAM), `wire_weaver_cli` `cmd::rework_check::tests`. `ww dfu flash` (the `ww-chunky` plugin, a running
   app, no ROM at hand) compares with the app's `REWORKS` and refuses a lacking image. Hardware
   check open: an RP2350 or STM32 board with a guarding firmware (usb_io_fw PLAT-18).
+  Fixed 1 Dec 2026: `ww dfu stm32 flash --follow` took the ROM, still on the bus right after the jump, for a
+  refused boot (seen on Portwright B153A, its FW-69); it now waits for the ROM to leave first, as the RP path does.
+  Open: `ww dfu stm32 flash -s SERIAL` right after `ww dfu reboot` can still find the WireWeaver device, ask it to
+  reboot again and fail with `Client(Disconnected)` (B153A, 1 Dec 2026); run again, it finds the ROM.
 - 📋 **TOOL-8 `ww` inspect / read / write all GPIOs on any device** · `v0.5.x`.
 
 ## Evolution, versioning and compatibility (`EVO`)
