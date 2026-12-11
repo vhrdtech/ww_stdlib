@@ -12,4 +12,4 @@ trait UartBridge uart_api@0.1.0
 
 9 resources, 1 traits, 29 types, 22577 bytes full, 146 bytes sent
 crates: uart_api@0.1.0, ww_uart@0.1.0, ww_si@0.5.0, exact_units@0.1.1, ww_numeric@0.3.0
-api hash: c51e3ca58286e857
+api hash: 234e885cc7e28c4a
