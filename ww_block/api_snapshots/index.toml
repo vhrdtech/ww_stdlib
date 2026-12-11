@@ -1,0 +1,18 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_block_0_1_0-trait-BlockDevice-1eecea9aa735c4cf.ww" = "1eecea9aa735c4cf85a33a2b9d1650fb696e1c48a2a71fb8d9ce70b9646c5e7f"
+"superseded/ww_block_0_1_0-trait-BlockDevice-321eac2d989e316a.ww" = "321eac2d989e316a6aa202e3bee976385970190bd6bdb540efeebfda4c90d2e2"
+"superseded/ww_block_0_1_0-trait-BlockDevice-82b3b96ac469b492.ww" = "82b3b96ac469b492a37c391a3089a70af4983fe096b4719288fed5217af34066"
+"superseded/ww_block_0_1_0-trait-BlockDevice-dadaf9a577c81267.ww" = "dadaf9a577c81267f07b0ea4951b3ef9f73070fa96d77900c45f6c5d1096579c"
+"superseded/ww_block_0_1_0-trait-BlockDevice-ee679fb8bdcde44e.ww" = "ee679fb8bdcde44e529a273ab6378c70d0e761b441e5686bb52e4985959dec8f"
+"superseded/ww_block_0_1_0-type-BlockError-121df29d0581137d.ww" = "121df29d0581137de6df78c23d89e82590d285897eaaf6e14187e7ac8b5057fd"
+"superseded/ww_block_0_1_0-type-BlockError-d01026c7298552c7.ww" = "d01026c7298552c78b237d87ca74ee25452f882f852798993e9ed0337a240529"
+"superseded/ww_block_0_1_0-type-Geometry-e400e016975e4324.ww" = "e400e016975e4324ffd47278f065abfab19d2be6def6fa31eaeb979b0cc00025"
+"superseded/ww_block_0_1_0-type-ReadRun-5c57545893ebd02b.ww" = "5c57545893ebd02b0710335950d2de80ce3ecc68ab263310c327f8d559af59bd"
+"superseded/ww_block_0_1_0-type-RunAck-567cbc34f50bc863.ww" = "567cbc34f50bc863ff59d0e8b6fca72020dc336542ae3ce69097ee39598f09f5"
+"superseded/ww_block_0_1_0-type-WriteRun-20473e9395bbb5e6.ww" = "20473e9395bbb5e63f180ef56b38cf86cd984e40bf11d3f6445922580cb2db9e"
+"ww_block_0_1_0.ron" = "0ddeac213c8cde6143e76c85a13a4a02bbd922325f1bb97ba1db7a5df8de6edb"

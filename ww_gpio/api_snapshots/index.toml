@@ -1,0 +1,27 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_gpio_0_1_0-trait-Bank-8a313dde71fd50d7.ww" = "8a313dde71fd50d79d1b509e7076dff3570da33bf3ed2deb1c7d446a1efbc6e8"
+"superseded/ww_gpio_0_1_0-trait-Bank-9ae76dd665c2b5cf.ww" = "9ae76dd665c2b5cfd2037053c8ce9520bf35da37b2e57af623bf3f01913d9763"
+"superseded/ww_gpio_0_1_0-trait-Bank-b78d5589ce410fca.ww" = "b78d5589ce410fcac06a94af751f9b9bd6045ffe5a2ca55758134261674c2bf3"
+"superseded/ww_gpio_0_1_0-trait-Bank-c46ad8133bf1ab83.ww" = "c46ad8133bf1ab83fe1127a591302398afe8e3c5e34d83428480cb22c3f54c72"
+"superseded/ww_gpio_0_1_0-trait-Bank-f3fa94bb673a90cc.ww" = "f3fa94bb673a90cc8bcc9d45839af1520acff1d364433dbe86c33cbd2dfe5074"
+"superseded/ww_gpio_0_1_0-trait-Pin-175fa8621585761c.ww" = "175fa8621585761c2487f037258acbb23216831ed4a0e4ee02ee73844fe91cb4"
+"superseded/ww_gpio_0_1_0-trait-Pin-552db4911d66bfc5.ww" = "552db4911d66bfc5bf09d6cdfc6575fa3ca6d86c27858a080d1add6f5339e1cd"
+"superseded/ww_gpio_0_1_0-trait-Pin-85f87105178701a8.ww" = "85f87105178701a8e58ae59f1d0b66e917643f95ca258d78ff604f22221850a7"
+"superseded/ww_gpio_0_1_0-trait-Pin-86a55a28779a3b4a.ww" = "86a55a28779a3b4ad850a76135b5b6f607173b002d9989a9965d495b68a792f5"
+"superseded/ww_gpio_0_1_0-trait-Pin-938079e2cb4021e0.ww" = "938079e2cb4021e020b2019a7dfedd2ec03cdff2208d1d34d3abd529bdf974e9"
+"superseded/ww_gpio_0_1_0-type-BankCapabilities-1c9b21d3bb970747.ww" = "1c9b21d3bb970747f7a3e6bb83036420f2e03c7839c929bf54beebef8a9f6617"
+"superseded/ww_gpio_0_1_0-type-BankConfig-47d19e7d4b52addb.ww" = "47d19e7d4b52addb0f2e1d885ea00333dc34f49e9491c243cd34c37039ee2a3f"
+"superseded/ww_gpio_0_1_0-type-GpioError-7927107fef521a55.ww" = "7927107fef521a552fb22fa9c3690571fcf1ccd45dad64e79c739c54642860c4"
+"superseded/ww_gpio_0_1_0-type-GpioError-a93d82df3a390d00.ww" = "a93d82df3a390d00645c75d45bea594d978c68d35504eaf86eda8120b41626dc"
+"superseded/ww_gpio_0_1_0-type-IoPinEnabledEvents-77bb568cdda4e662.ww" = "77bb568cdda4e662e1dbf57b17e313c7d85bb5a0c6933dec8efeccc49029abb2"
+"superseded/ww_gpio_0_1_0-type-IoPinEvent-33e0ad4f28f5f210.ww" = "33e0ad4f28f5f21019e0c6cdc6c1531f91286ad4584065baeff082d606620b03"
+"superseded/ww_gpio_0_1_0-type-Mode-0a2c10371e444fab.ww" = "0a2c10371e444fab1bfbe52ac0c97d31398f104c6872609ce0318a7343f9c099"
+"superseded/ww_gpio_0_1_0-type-PinCapabilities-689f39c51fc8452f.ww" = "689f39c51fc8452f9a7b6a675863bd5a90c2f024ec2cad7e2077d4ed4a69950a"
+"superseded/ww_gpio_0_1_0-type-Pull-ee2d417119883bf8.ww" = "ee2d417119883bf83f8e9a6bb86ef83017458acbe055df6e3600d724016e1ad3"
+"superseded/ww_gpio_0_1_0-type-Speed-38f7e41a526fb630.ww" = "38f7e41a526fb6301973bfc5643c98fa84d5c0d11f8a82e91c248a2beceda51f"
+"ww_gpio_0_1_0.ron" = "6a5eaffd634ad78551803f9548fa9c77d497cfbefe31c098659f745fd2ebba16"

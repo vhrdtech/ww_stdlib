@@ -1,0 +1,12 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_firmware_info_0_1_0-trait-FirmwareInfo-c2ae53e2f9f1dbaa.ww" = "c2ae53e2f9f1dbaa18a3bc26db09b9ec8c623ab081a7b87a0babb36d214750e4"
+"superseded/ww_firmware_info_0_1_0-trait-LastReset-4cb75c2a5f873543.ww" = "4cb75c2a5f8735436b0af4de268a792994e35c111cda1f12a115a4e52d3a6ff5"
+"superseded/ww_firmware_info_0_1_0-trait-LastReset-e32ce1288f09cc52.ww" = "e32ce1288f09cc52007ef9ebfdf4da8c3d089287aa5923040d3b3294524425eb"
+"superseded/ww_firmware_info_0_1_0-type-FirmwareSummary-3e0c40d8bd55685e.ww" = "3e0c40d8bd55685e7eac5413281e97febe0a44a2722eadb8f69a5f29fd426240"
+"superseded/ww_firmware_info_0_1_0-type-ResetRecord-0591f43ccc200dea.ww" = "0591f43ccc200deab33f74ef94b877f210d9894403fa60c05b86b9c17f83aa23"
+"ww_firmware_info_0_1_0.ron" = "907ad30cc10951e2372e3e86be3349a965ba90ce0ef4243748f9f4e96871f6c1"

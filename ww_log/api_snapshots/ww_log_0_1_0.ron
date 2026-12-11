@@ -1,7 +1,7 @@
 // ww_log 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 3a98f6049e14a0d3177ac0f2acb54ab23b5318b678da424cac2a45075eb53095
-(magic: 2837124336, ww_self_version: (major: 0, minor: 5, patch: 0), root: (docs: [
+// shrink_wrap sha256: 0d3447e6ba495224a7e7d6082614ace3c6f4e2a8f5f29d4ba1b8a644fd82ceda
+(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
     "Logs of bare metal firmware over WireWeaver: defmt frames decoded on the host with the firmware\'s ELF, or text",
     "records for firmware without defmt.",
     "",
@@ -149,10 +149,10 @@
         ]), batched: None), multiplicity: Flat, since: None, ident: "level", docs: [
             "Records less severe than this level are not produced (filters compiled into the firmware still apply).",
             "Writing it fails with `Unsupported` when the level is fixed at compile time.",
-        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2))), identity: None),
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
     ], compact_id: Some(1073741824), meta: None), crate_idx: 0),
 ], ext_crates: [
     (crate_id: "ww_log", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
 ], root_omitted: None, wire: Some((line: 2, revision: 0)), ext_wire: Some([
     Some((line: 2, revision: 0)),
-]))
+]), settings: None, moved_types: None)

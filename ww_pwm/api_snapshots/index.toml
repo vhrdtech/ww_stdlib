@@ -1,0 +1,36 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_pwm_0_1_0-trait-Pwm-09aab883ff10c7d9.ww" = "09aab883ff10c7d9b30c560e85a35ab3c59d0637fd6d46895bde572c91a2545c"
+"superseded/ww_pwm_0_1_0-trait-Pwm-0b5665991c07b009.ww" = "0b5665991c07b009dbdf0c66abad48804a14be0eba7b9a6f3d5087b44591287e"
+"superseded/ww_pwm_0_1_0-trait-Pwm-126a94dcbbb66180.ww" = "126a94dcbbb66180f98bb94d8d5d6441fde584b531a4b26f133fa31985f237de"
+"superseded/ww_pwm_0_1_0-trait-Pwm-b9b525e55081dc29.ww" = "b9b525e55081dc29ec550c986dc2d50b74fed3140ca0f1761ce734536fdb83a8"
+"superseded/ww_pwm_0_1_0-trait-Pwm-c209633525a38e06.ww" = "c209633525a38e06546b9131b6c8f8fc35f6d1254798b48512ad77a8c530ad4c"
+"superseded/ww_pwm_0_1_0-trait-PwmCapture-167d3be101bb54ab.ww" = "167d3be101bb54abe4e4da2217b5d8c3115971105dd7ec0a3808c815bc531aca"
+"superseded/ww_pwm_0_1_0-trait-PwmCapture-363d61ebefd6d9b6.ww" = "363d61ebefd6d9b678387e2a6c6b6735c505d102a65af71ed51704c4b39be602"
+"superseded/ww_pwm_0_1_0-trait-PwmCapture-6d8449d763cf6314.ww" = "6d8449d763cf6314535c77b1b5f1ec7a9440048092b1adc7d02484773cd17cff"
+"superseded/ww_pwm_0_1_0-trait-PwmCapture-af4315efa58e3d3a.ww" = "af4315efa58e3d3ae41c558c33a772f89103a346186249572b7ae11b82664f39"
+"superseded/ww_pwm_0_1_0-trait-PwmCapture-f08ccdffd09255aa.ww" = "f08ccdffd09255aa8780fe24032e9fd8b802679cb065243900138fdc51a42a86"
+"superseded/ww_pwm_0_1_0-trait-PwmCaptureChannel-477c8f8e5a5d59ac.ww" = "477c8f8e5a5d59ac6971a4f58715a296871a7555a941536688c5a0c1dbc2d949"
+"superseded/ww_pwm_0_1_0-trait-PwmCaptureChannel-81f96670a1c65cf4.ww" = "81f96670a1c65cf4350899aecf53a1fe12a67da697a0f5018ca86f80cf7b4701"
+"superseded/ww_pwm_0_1_0-trait-PwmCaptureChannel-b110bbf1ef695955.ww" = "b110bbf1ef69595593e5a53a92ab14b80e6154e8faa2fb8b2868757e9a1e3f21"
+"superseded/ww_pwm_0_1_0-trait-PwmCaptureChannel-c67c7b50dd28df4c.ww" = "c67c7b50dd28df4ced7a617887d3c1dec8bb65f6cc7816fb345c1f077fdc6834"
+"superseded/ww_pwm_0_1_0-trait-PwmCaptureChannel-d876ccc20387c6eb.ww" = "d876ccc20387c6eb9710b2b2de23e22b4d4a040bdd4252be57798246c3bd6ae6"
+"superseded/ww_pwm_0_1_0-trait-PwmChannel-0de4bdd8aed1d495.ww" = "0de4bdd8aed1d495fb2c727ae8539546d31136b261f5dfd0b626f2e43b0b767b"
+"superseded/ww_pwm_0_1_0-trait-PwmChannel-2742da71d97395e9.ww" = "2742da71d97395e92234049ddbce1ba475dccc11b2b7720c2d9e501e8cf8f93f"
+"superseded/ww_pwm_0_1_0-trait-PwmChannel-67c125ecf7fc212d.ww" = "67c125ecf7fc212d6ea6802f40015982bcc576dcd7c2c64cac73c0f33c9b7f6a"
+"superseded/ww_pwm_0_1_0-trait-PwmChannel-e25ba0e5ec2398ef.ww" = "e25ba0e5ec2398ef148460f0b35a9ad40d0422a66e55778cbfa984c405488412"
+"superseded/ww_pwm_0_1_0-trait-PwmChannel-f0a12c644517e416.ww" = "f0a12c644517e416fa846065c690bf0899d7e4b3f68273264f7d6bb1241b8f1b"
+"superseded/ww_pwm_0_1_0-type-CaptureConfig-7bcbf6ccb7886097.ww" = "7bcbf6ccb78860973e0b84ae1fa6c54c83506495cd02e2a4d84a7c4c91b5d9af"
+"superseded/ww_pwm_0_1_0-type-CaptureSample-90efae5ea3ab07bf.ww" = "90efae5ea3ab07bf8231f3a9bec8bb316e5e98317fcc748300cdff9869353efe"
+"superseded/ww_pwm_0_1_0-type-CaptureValue-2cdbfa487d8894d7.ww" = "2cdbfa487d8894d737c51af69f05dd2bc858afa94d3c1f1ea16f386ead02c4df"
+"superseded/ww_pwm_0_1_0-type-PwmActual-17746ab21b0c46fe.ww" = "17746ab21b0c46fe2e4bec5f023c0d0c7633a4325b7408bfa60e21c4367bbe00"
+"superseded/ww_pwm_0_1_0-type-PwmCapabilities-1f1e3501eb965f23.ww" = "1f1e3501eb965f23fa93e1fa0c9e71db9803489d608c69f3468551d976c29db6"
+"superseded/ww_pwm_0_1_0-type-PwmError-51272a0b2f07513d.ww" = "51272a0b2f07513d75a1fc3d96c40f515ef7e8a1fecf2d42892ccd32022cb968"
+"superseded/ww_pwm_0_1_0-type-PwmError-c919ffa33257dd40.ww" = "c919ffa33257dd40915d247732332b633218861910c344f45cdf359b8886144d"
+"superseded/ww_pwm_0_1_0-type-PwmOutput-3566a14d4a082f8c.ww" = "3566a14d4a082f8c706cc8f5f12e42547885d19318960b98efbd463099cfa19b"
+"superseded/ww_pwm_0_1_0-type-PwmState-def39b09dd3400c8.ww" = "def39b09dd3400c8804181264082457e0fb975f2046ad63f6597e1cedd2990fa"
+"ww_pwm_0_1_0.ron" = "44c0ccbc6b43c0baded27bccc93af245811849fe941ff2fd47a2f517a4a85fc6"

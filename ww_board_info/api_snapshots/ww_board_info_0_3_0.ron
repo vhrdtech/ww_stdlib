@@ -1,7 +1,7 @@
 // ww_board_info 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 9237f93e9f336a42187ea1a68114be8e940b7f8f750b186574f8bf144b56c439
-(magic: 2837124336, ww_self_version: (major: 0, minor: 5, patch: 0), root: (docs: [
+// shrink_wrap sha256: aa2975e214a75b2b4b495e4c4a4f1954e1962fe25fd82f5d2bcdad5e16b3dbfe
+(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
     "PCB and PCBA information (STD-24).",
     "",
     "One const item, [BoardInfo::BOARD], answers everything a host or a support case asks about the board: its name,",
@@ -124,22 +124,22 @@
         ], ident: "Provisional", fields: Unit, discriminant: 3, since: Some((line: 1, revision: 1))),
     ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
     SkippedFullVersion(crate_idx: 1, type_name: "DateTime", signature: [
-        103,
-        186,
-        90,
-        124,
-        167,
-        109,
-        186,
-        104,
-        109,
-        29,
+        5,
+        66,
+        253,
         162,
-        113,
-        146,
-        250,
-        119,
-        91,
+        108,
+        0,
+        4,
+        149,
+        25,
+        89,
+        221,
+        135,
+        111,
+        148,
+        171,
+        235,
     ]),
     InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
         "Number of a rework in the board revision\'s rework list, `7` for \"rework 7\". Numbers are per board revision.",
@@ -170,7 +170,7 @@
             "refused ([ReworkError::UnknownRework]), never stored. `program` false is a dry run: everything is checked, nothing",
             "written. The board runs on the record from its next boot: [BoardInfo::REWORKS], read once per connection,",
             "shows the board as it booted. A device that serves this serves [BoardInfo::REWORKS] too.",
-        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4))), identity: None),
+        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None)), identity: None),
     ], compact_id: Some(10), meta: None), crate_idx: 0),
 ], ext_crates: [
     (crate_id: "ww_board_info", version: (major: 0, minor: 3, patch: 0, pre: None, build: None)),
@@ -178,4 +178,21 @@
 ], root_omitted: None, wire: Some((line: 3, revision: 0)), ext_wire: Some([
     Some((line: 3, revision: 0)),
     Some((line: 2, revision: 0)),
-]))
+]), settings: Some([
+    (def: (size: Unsized, crate_idx: 0, docs: [
+        "The allowance as a `ww_settings` group in the board\'s settings store, under the key the image\'s [Locator] names",
+        "(`allowance_key`). All defaults: none.",
+    ], ident: "AllowanceGroup", generics: [], fields: Named([
+        (ident: Some("image"), default: None, since: None, ty: NumericAny(Base(U64)), docs: [
+            "[StoredAllowance::image]",
+        ], slot: Some(0), series_opaque: false),
+        (ident: Some("reworks"), default: None, since: None, ty: NumericAny(Base(U64)), docs: [
+            "[StoredAllowance::reworks], bit n = rework n",
+        ], slot: Some(1), series_opaque: false),
+    ]), sparse: false, path: Some([
+        "guard",
+    ]), instance_of: None, extra: None), retired: [], defaults: [
+        "0",
+        "0",
+    ]),
+]), moved_types: None)

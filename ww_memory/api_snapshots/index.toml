@@ -1,0 +1,15 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_memory_0_1_0-trait-Memory32-0356a3b926997444.ww" = "0356a3b926997444c7b7da92bc80df2961044ed1052294b8229f133f916fa543"
+"superseded/ww_memory_0_1_0-trait-Memory32-8aba887c9dc8219c.ww" = "8aba887c9dc8219cddf015dcfb90f27a1d17b68562ce68a7c6889adce84089fd"
+"superseded/ww_memory_0_1_0-trait-Memory32-8b3e73010a1d1651.ww" = "8b3e73010a1d1651e0aa0717d7d56f850a62b30f8281815f178b3d36da22e910"
+"superseded/ww_memory_0_1_0-trait-Memory8-638cdca9adbd5dc5.ww" = "638cdca9adbd5dc59b5bd91dcc7ee46f97cb1144076945b1897a9f52f1ec519a"
+"superseded/ww_memory_0_1_0-trait-Memory8-641811c514bb7f30.ww" = "641811c514bb7f3017c162c0de19dd1de9ac0f9334f18dc937463e0702abe7eb"
+"superseded/ww_memory_0_1_0-trait-Memory8-81d8e1413a702f64.ww" = "81d8e1413a702f64de98b98bd5727652c1c85475e96aadccc5d7544d1a050644"
+"superseded/ww_memory_0_1_0-type-MemoryError-0ad99c4da7ef3467.ww" = "0ad99c4da7ef34677b3b07d30fee969c5214c2ff78979aaa45c35a9c62f7710d"
+"superseded/ww_memory_0_1_0-type-MemoryError-3014b64f682c0be0.ww" = "3014b64f682c0be051bd28741dfe004c5d76efec53fc27b0b9eb597c7aa76739"
+"ww_memory_0_1_0.ron" = "b0a6af1bb0e58f12f9246130c451a53f795f5362e61dc681453cbe9485c22299"

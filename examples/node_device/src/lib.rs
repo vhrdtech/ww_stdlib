@@ -12,8 +12,8 @@ use core::pin::pin;
 use core::time::Duration;
 
 use embassy_futures::select::{Either, select};
+use wire_weaver::WireWeaverAsyncApiBackend;
 use wire_weaver::prelude::*;
-use wire_weaver::{MessageSink, WireWeaverAsyncApiBackend};
 use ww_board_info::{BoardSummary, RevisionSource};
 use ww_device::{Clock, Instant, LinkConfig, MessageRx, MessageTx, Server};
 use ww_firmware_info::{BuildProfile, FirmwareSummary, Version};
@@ -310,10 +310,11 @@ mod api_impl {
 
 impl WireWeaverAsyncApiBackend for Node {
     type Medium = ();
+    type Lock = wire_weaver::CriticalSectionRawMutex;
 
     async fn process_bytes<'a>(
         &mut self,
-        out: &mut EventWriter<'_, impl MessageSink>,
+        out: &mut wire_weaver::EventQueue<'_, Self::Lock>,
         medium: (),
         data: &[u8],
         scratch: &'a mut [u8],

@@ -1,0 +1,18 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_pin_diag_0_1_0-trait-PinDiag-351c86e8459719d4.ww" = "351c86e8459719d412f64c346e279cf634478dcfe7d278f925690209bcbd0f46"
+"superseded/ww_pin_diag_0_1_0-trait-PinDiag-5805e781373089d0.ww" = "5805e781373089d07765ccff8142f656b78a7b74aab1ea08273231605555d982"
+"superseded/ww_pin_diag_0_1_0-trait-PinDiag-6d1213167635934e.ww" = "6d1213167635934e805f1629c64810708173b4fb61fb500580e7c6288c750a38"
+"superseded/ww_pin_diag_0_1_0-trait-PinDiag-93c96b47c90ffecb.ww" = "93c96b47c90ffecb254a2e8f18b59581f42843464ec2004067de27488584e6d2"
+"superseded/ww_pin_diag_0_1_0-trait-PinDiag-d606bb4eef76f9f9.ww" = "d606bb4eef76f9f9355ee69d6b5533509f692ae8038ca9b92ee968bf6219d629"
+"superseded/ww_pin_diag_0_1_0-type-PinDiagError-63ad26718c3d0d3c.ww" = "63ad26718c3d0d3cd3123f543f936774cb7e63b7fd287c906ab38ec9323ad1c1"
+"superseded/ww_pin_diag_0_1_0-type-PinDiagError-f0e0e3b69a651c7f.ww" = "f0e0e3b69a651c7f6c220e21f9ba274a12f438b4265b77b65246ed53b2d52496"
+"superseded/ww_pin_diag_0_1_0-type-PinDiagError-fdbcf63c47158da2.ww" = "fdbcf63c47158da200e9f8e331d72b375875fc948ee4099b931d1edffc8eed79"
+"superseded/ww_pin_diag_0_1_0-type-Point-23647ea4d35c8888.ww" = "23647ea4d35c8888a1a8cb23af33091ce8c4f34bef182c362173fccf4842a806"
+"superseded/ww_pin_diag_0_1_0-type-Point-dbe50cd550a84588.ww" = "dbe50cd550a8458865dd2af733d6d317c9096686952149b0a558463a9b3ea7be"
+"superseded/ww_pin_diag_0_1_0-type-PointState-8b21ef102e5099f7.ww" = "8b21ef102e5099f7b4b11cd880786951ba71c15faa68bcfdd65bd474a76c76df"
+"ww_pin_diag_0_1_0.ron" = "7ca32cbc37150c7cbe8d909f3e0096be57ae59f1fd212d5fc67e32f47418118e"

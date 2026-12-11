@@ -1,0 +1,16 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_board_info_0_3_0-trait-BoardInfo-6fcd08a4abd61c1f.ww" = "6fcd08a4abd61c1fcfa82428ddfe810fc6e86b7ae33ac7f4960826ca90ec8217"
+"superseded/ww_board_info_0_3_0-trait-BoardInfo-97480f68b18de73c.ww" = "97480f68b18de73c2c85f59f17bc29f1f6754ce29770a6ea14837dd9ff74d6ef"
+"superseded/ww_board_info_0_3_0-trait-BoardInfo-ed318d3311a6fd55.ww" = "ed318d3311a6fd55d9f68747bbd4c776714c99cb80e43e075071f1769f250fb2"
+"superseded/ww_board_info_0_3_0-trait-BoardInfo-f2fb793bcf66edc9.ww" = "f2fb793bcf66edc96576f9c7f7c4f98a295cb49dba70db05763f3defa874f63b"
+"superseded/ww_board_info_0_3_0-type-BoardSummary-25ad0073d9bdaa8b.ww" = "25ad0073d9bdaa8b8dc4374cc7c52d6a6963a807d399fc0ede226bc43a7e0aaf"
+"superseded/ww_board_info_0_3_0-type-ReworkError-4dccce771aed4807.ww" = "4dccce771aed48077f1f45131af48ba9d43722af9d113d989ddeb7641f1f37e7"
+"superseded/ww_board_info_0_3_0-type-ReworkError-b3605fc0c47baf8f.ww" = "b3605fc0c47baf8f76f440af0837029a9f19e0c320ebe9754a7ab2d4aac1003c"
+"ww_board_info_0_1_0.ron" = "27140de6f7a5b7c2e82764f42a2300f0dee4badf74d9e0ff0b8fdac37dbe9f20"
+"ww_board_info_0_2_0.ron" = "17e2504edbb1939cb29c4a6117b33c486642d66ffbed421d997197fd34fdc243"
+"ww_board_info_0_3_0.ron" = "3f51b0bab4ed26957aa8e800469dfbe963cf75755b189cd2c9fe7c87b88378bb"
