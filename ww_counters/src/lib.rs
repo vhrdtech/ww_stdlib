@@ -238,7 +238,12 @@ mod tests {
         let page = read_words::<core::convert::Infallible>(&buf, 70, 64, &mut scratch).unwrap();
         let got: Vec<u32> = page.iter().map(|w| w.unwrap().0).collect();
         assert_eq!(got, [64, 65, 66, 67, 68, 69]);
-        assert_eq!(read_words::<core::convert::Infallible>(&buf, 70, 70, &mut scratch).unwrap().len(), 0);
+        assert_eq!(
+            read_words::<core::convert::Infallible>(&buf, 70, 70, &mut scratch)
+                .unwrap()
+                .len(),
+            0
+        );
         assert!(read_words::<core::convert::Infallible>(&buf, 70, 71, &mut scratch).is_err());
     }
 
