@@ -30,7 +30,7 @@ mod tests {
     fn invalid(arg: u8, reason: &'static str) -> wire_weaver::Error<'static, I2cError> {
         CommonError::InvalidArgument {
             arg: Index::new(arg),
-            reason: MaxLen::new_unchecked(reason),
+            reason: Detail::text(reason),
         }
         .into()
     }
@@ -1467,7 +1467,7 @@ mod tests {
 
         fn wrong_state() -> wire_weaver::Error<'static, I2cError> {
             CommonError::WrongState {
-                reason: MaxLen::new_unchecked("slave-only mock"),
+                reason: Detail::text("slave-only mock"),
             }
             .into()
         }

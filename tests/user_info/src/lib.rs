@@ -294,7 +294,7 @@ mod tests {
             .write()
             .await;
         assert!(
-            matches!(r, Err(CallError::Common(CommonErrorOwned::Busy))),
+            matches!(&r, Err(CallError::Common(c)) if matches!(c.common(), CommonErrorOwned::Busy)),
             "{r:?}"
         );
         storage.lock().unwrap().busy = false;
@@ -307,8 +307,8 @@ mod tests {
             .await;
         assert!(
             matches!(
-                r,
-                Err(CallError::Common(CommonErrorOwned::Fault { code: 7 }))
+                &r,
+                Err(CallError::Common(c)) if matches!(c.common(), CommonErrorOwned::Fault { code: 7 })
             ),
             "{r:?}"
         );

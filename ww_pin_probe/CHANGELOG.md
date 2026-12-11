@@ -4,6 +4,7 @@
 
 ### ⚠️ Breaking
 
+- `Refusal::Common` holds `wire_weaver_client::CommonReply` and `Refusal` is no longer `Eq` (STD-139): a typed detail of the device shows through the reply's `Display`.
 - `PinError::Refused` holds a `Refusal` (STD-16): `Refusal::Common(CommonErrorOwned)` for a held point, `Refusal::PinDiag(PinDiagErrorOwned)` for the API's own.
 
 ### 🚀 Features

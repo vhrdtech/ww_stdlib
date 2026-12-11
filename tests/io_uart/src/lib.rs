@@ -258,7 +258,7 @@ mod tests {
                 let mut m = self.m.lock().unwrap();
                 if !matches!(m.config.mode, Mode::Test) {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked("not in Mode::Test"),
+                        reason: Detail::text("not in Mode::Test"),
                     }));
                 }
                 m.pin_levels.push((pin, is_high));

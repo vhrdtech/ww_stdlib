@@ -256,7 +256,7 @@ impl UartBridge {
         _is_high: bool,
     ) -> RpcResult<Result<(), CommonError<'_>>> {
         Ready(Err(CommonError::WrongState {
-            reason: MaxLen::new_unchecked("no test mode on this board"),
+            reason: Detail::text("no test mode on this board"),
         }))
     }
 
@@ -267,7 +267,7 @@ impl UartBridge {
         _duration: Second,
     ) -> RpcResult<Result<(), CommonError<'_>>> {
         Ready(Err(CommonError::Refused {
-            reason: MaxLen::new_unchecked("no break on this board"),
+            reason: Detail::text("no break on this board"),
         }))
     }
 

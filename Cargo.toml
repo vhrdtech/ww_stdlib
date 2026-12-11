@@ -162,6 +162,7 @@ dfu_app_api = { version = "0.1.0", path = "./tests/dfu_app_api" }
 dfu_lean_app_api = { version = "0.1.0", path = "./tests/dfu_lean_app_api" }
 dfu_updater_api = { version = "0.1.0", path = "./tests/dfu_updater_api" }
 firmware_info_api = { version = "0.1.0", path = "./tests/firmware_info_api" }
+gpio_detail_api = { version = "0.1.0", path = "./tests/gpio_detail_api" }
 indication_api = { version = "0.1.0", path = "./tests/indication_api" }
 io_adc_api = { version = "0.1.0", path = "./tests/io_adc_api" }
 io_can_api = { version = "0.1.0", path = "./tests/io_can_api" }

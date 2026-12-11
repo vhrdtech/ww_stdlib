@@ -4,6 +4,7 @@
 
 ### ⚠️ Breaking
 
+- `From<ConfigError>` and `From<MapError>` are for `wire_weaver::Error<'static, E, D>` with any common-error detail type `D` (STD-139).
 - `From<ConfigError>` and `From<MapError>` are for `wire_weaver::Error<'static, ww_i2c::I2cError>` / `ww_spi::SpiError` (STD-16): `Busy` and `Unsupported` map to the common error, `BufferTooBig` to the API's.
 
 ### 🐛 Fixes

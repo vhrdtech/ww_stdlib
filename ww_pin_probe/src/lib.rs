@@ -20,6 +20,7 @@
 
 use std::fmt::{Display, Formatter};
 use wire_weaver::prelude::CommonErrorOwned;
+use wire_weaver_client::CommonReply;
 pub use ww_pin_diag::{Drive, Level, PinDiagErrorOwned, PointCaps, PointState, Pull};
 
 pub mod bank;
@@ -43,14 +44,14 @@ pub struct Point {
 
 /// What the device refused a `set` or `read` with: one of the common errors (a function holds the point, STD-16)
 /// or `PinDiag`'s own.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Refusal {
-    Common(CommonErrorOwned),
+    Common(CommonReply),
     PinDiag(PinDiagErrorOwned),
 }
 
-impl From<CommonErrorOwned> for Refusal {
-    fn from(c: CommonErrorOwned) -> Self {
+impl From<CommonReply> for Refusal {
+    fn from(c: CommonReply) -> Self {
         Refusal::Common(c)
     }
 }
@@ -62,7 +63,7 @@ impl From<PinDiagErrorOwned> for Refusal {
 }
 
 /// Why a `set` or `read` didn't happen.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum PinError {
     /// The device said no: the point can't do it, a function holds it, or the board's rules forbid it now. Shown,
     /// and the tests go on.
@@ -89,8 +90,13 @@ pub fn refusal(e: &Refusal) -> String {
         Refusal::PinDiag(PinDiagErrorOwned::NotCapable) => "not capable".into(),
         Refusal::PinDiag(PinDiagErrorOwned::Refused { rule }) => format!("refused: {rule}"),
         Refusal::PinDiag(other) => other.to_string(),
-        Refusal::Common(CommonErrorOwned::InUse { by }) => format!("in use by {}", by.as_str()),
-        Refusal::Common(other) => other.to_string(),
+        Refusal::Common(c) => match c.common() {
+            CommonErrorOwned::InUse { by } => match by.as_text() {
+                Some(by) => format!("in use by {by}"),
+                None => c.to_string(),
+            },
+            _ => c.to_string(),
+        },
     }
 }
 

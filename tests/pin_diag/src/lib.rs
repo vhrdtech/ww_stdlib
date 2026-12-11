@@ -158,7 +158,7 @@ mod tests {
                 }
                 if point == LED {
                     return Ready(Err(CommonError::InUse {
-                        by: MaxLen::new_unchecked("indication"),
+                        by: Detail::text("indication"),
                     }
                     .into()));
                 }

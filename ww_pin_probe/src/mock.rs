@@ -5,6 +5,8 @@ use crate::{
     Drive, Level, PinDiagErrorOwned, PinError, Pins, Point, PointCaps, PointState, Pull, Refusal,
 };
 use wire_weaver::prelude::CommonErrorOwned;
+use wire_weaver_client::CommonReply;
+use wire_weaver_client::ww_error::DetailOwned;
 
 /// What the board puts on a net besides the points.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -191,9 +193,9 @@ impl Pins for MockBoard {
             return refused(PinDiagErrorOwned::NotCapable);
         }
         if let Some(by) = &p.held_by {
-            return refused(CommonErrorOwned::InUse {
-                by: wire_weaver::prelude::MaxLen::new_unchecked(by.clone()),
-            });
+            return refused(CommonReply::from(CommonErrorOwned::InUse {
+                by: DetailOwned::text(by),
+            }));
         }
         if matches!(
             state,

@@ -186,7 +186,7 @@ mod tests {
                 if channels.len() as u8 > self.channels.len() as u8 {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 }
@@ -303,7 +303,7 @@ mod tests {
                 if bytes > 4096 {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 }
@@ -364,7 +364,7 @@ mod tests {
             > {
                 if !matches!(self.capture.status, CaptureStatus::Done { .. }) {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 }
@@ -373,7 +373,7 @@ mod tests {
                 let Some(slice) = self.capture.data.get(start..end) else {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 };

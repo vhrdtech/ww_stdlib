@@ -191,7 +191,7 @@ mod tests {
                 if count > 1 {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(1),
-                        reason: MaxLen::new_unchecked("over max_blocks"),
+                        reason: Detail::text("over max_blocks"),
                     }
                     .into()));
                 }
@@ -267,7 +267,7 @@ mod tests {
                     RunStatus::BadCrc => Err(BlockError::BadCrc.into()),
                     _ => Err(CommonError::InvalidArgument {
                         arg: Index::new(2),
-                        reason: MaxLen::new_unchecked("not whole blocks"),
+                        reason: Detail::text("not whole blocks"),
                     }
                     .into()),
                 })
@@ -596,7 +596,7 @@ mod tests {
     /// The common error of a refused call (STD-16).
     fn common_error(
         r: Result<impl std::fmt::Debug, wire_weaver_client::CallError<BlockErrorOwned>>,
-    ) -> CommonErrorOwned {
+    ) -> wire_weaver_client::ww_error::RawCommonErrorOwned {
         r.unwrap_err().common().cloned().expect("a common error")
     }
 

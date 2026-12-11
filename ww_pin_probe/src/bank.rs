@@ -215,7 +215,7 @@ fn is_bank(res: &DynResource) -> bool {
 /// by that rule.
 fn refused(e: CallError<GpioError>) -> PinError {
     match e {
-        CallError::Common(CommonErrorOwned::Unsupported) => {
+        CallError::Common(c) if matches!(c.common(), CommonErrorOwned::Unsupported) => {
             PinError::Refused(PinDiagErrorOwned::NotCapable.into())
         }
         CallError::Common(c) => PinError::Refused(Refusal::Common(c)),

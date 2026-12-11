@@ -4,6 +4,7 @@
 
 ### ⚠️ Breaking
 
+- `Error::Common` holds `wire_weaver_client::CommonReply`, which keeps a typed detail of the device (STD-139): `reply.common()` is the error as sent, `reply.typed::<D>()` decodes the detail.
 - `Error::I2c` holds `ww_i2c::I2cError` (STD-16): the enum lost its lifetime, `I2cErrorOwned` is gone; a common error comes as `CallError::Common` and maps to `Error::Common`.
 
 ### 🚀 Features

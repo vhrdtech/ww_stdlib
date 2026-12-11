@@ -30,7 +30,7 @@ mod tests {
 
     fn wrong_state() -> wire_weaver::Error<'static, SpiError> {
         CommonError::WrongState {
-            reason: MaxLen::new_unchecked("not a master"),
+            reason: Detail::text("not a master"),
         }
         .into()
     }
@@ -196,7 +196,7 @@ mod tests {
                 if config.word.get() != 8 {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked("word"),
+                        reason: Detail::text("word"),
                     }
                     .into()));
                 }
@@ -586,7 +586,7 @@ mod tests {
 
         fn wrong_state() -> wire_weaver::Error<'static, SpiError> {
             CommonError::WrongState {
-                reason: MaxLen::new_unchecked("slave-only mock"),
+                reason: Detail::text("slave-only mock"),
             }
             .into()
         }

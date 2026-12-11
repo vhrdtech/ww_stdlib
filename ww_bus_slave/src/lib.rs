@@ -47,8 +47,7 @@ pub use map::MapError;
 pub use queue::QueueError;
 pub use spi::SpiSlave;
 
-use wire_weaver::shrink_wrap::MaxLen;
-use ww_error::CommonError;
+use ww_error::{CommonError, Detail};
 use ww_si::Index;
 
 /// Why a slave config was refused, convertible into the API's `I2cError` / `SpiError`.
@@ -65,20 +64,20 @@ pub enum ConfigError {
 }
 
 impl ConfigError {
-    fn common(self) -> Option<CommonError<'static>> {
+    fn common<D>(self) -> Option<CommonError<'static, D>> {
         match self {
             ConfigError::Unsupported => Some(CommonError::Unsupported),
             ConfigError::BufferTooBig => None,
             ConfigError::InvalidArgument(reason) => Some(CommonError::InvalidArgument {
                 arg: Index::new(0),
-                reason: MaxLen::new_unchecked(reason),
+                reason: Detail::text(reason),
             }),
         }
     }
 }
 
 // The handler's error (STD-16): the common part as `Error::Common`, the rest as the API's own error.
-impl From<ConfigError> for wire_weaver::Error<'static, ww_i2c::I2cError> {
+impl<D> From<ConfigError> for wire_weaver::Error<'static, ww_i2c::I2cError, D> {
     fn from(e: ConfigError) -> Self {
         match e.common() {
             Some(c) => wire_weaver::Error::Common(c),
@@ -87,7 +86,7 @@ impl From<ConfigError> for wire_weaver::Error<'static, ww_i2c::I2cError> {
     }
 }
 
-impl From<ConfigError> for wire_weaver::Error<'static, ww_spi::SpiError> {
+impl<D> From<ConfigError> for wire_weaver::Error<'static, ww_spi::SpiError, D> {
     fn from(e: ConfigError) -> Self {
         match e.common() {
             Some(c) => wire_weaver::Error::Common(c),
@@ -96,7 +95,7 @@ impl From<ConfigError> for wire_weaver::Error<'static, ww_spi::SpiError> {
     }
 }
 
-impl From<MapError> for wire_weaver::Error<'static, ww_i2c::I2cError> {
+impl<D> From<MapError> for wire_weaver::Error<'static, ww_i2c::I2cError, D> {
     fn from(e: MapError) -> Self {
         match e {
             MapError::OutOfRange => wire_weaver::Error::Api(ww_i2c::I2cError::BufferTooBig),
@@ -105,7 +104,7 @@ impl From<MapError> for wire_weaver::Error<'static, ww_i2c::I2cError> {
     }
 }
 
-impl From<MapError> for wire_weaver::Error<'static, ww_spi::SpiError> {
+impl<D> From<MapError> for wire_weaver::Error<'static, ww_spi::SpiError, D> {
     fn from(e: MapError) -> Self {
         match e {
             MapError::OutOfRange => wire_weaver::Error::Api(ww_spi::SpiError::BufferTooBig),
