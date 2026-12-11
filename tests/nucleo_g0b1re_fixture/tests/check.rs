@@ -173,7 +173,7 @@ fn old_format_snapshot_passes_against_unchanged_source() {
     has_all(
         &outcome.to_string(),
         &[
-            "not compared: ApiBundle::ext_wire, ApiBundle::moved_types, ApiBundle::settings, ApiBundle::wire, ApiItem::identity, ItemEnum::future_version, ItemStruct::extra, Meta::effects, Meta::track, \
+            "not compared: ApiBundle::detail, ApiBundle::ext_wire, ApiBundle::moved_types, ApiBundle::settings, ApiBundle::wire, ApiItem::identity, ItemEnum::future_version, ItemStruct::extra, Meta::effects, Meta::track, \
             which a snapshot saved by an older wire_weaver",
         ],
     );
