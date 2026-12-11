@@ -117,7 +117,7 @@ mod tests {
                 if samples == 0 || samples > MEMORY_SAMPLES || pre > samples {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked("depth out of range"),
+                        reason: Detail::text("depth out of range"),
                     }
                     .into()));
                 }
@@ -173,7 +173,7 @@ mod tests {
                 _cx: &mut Context<'_, impl BlockingEventOut>,
             ) -> RpcResult<Result<CaptureActual, wire_weaver::Error<'_, LaError>>> {
                 Ready(Err(CommonError::WrongState {
-                    reason: MaxLen::new_unchecked("nothing was configured"),
+                    reason: Detail::text("nothing was configured"),
                 }
                 .into()))
             }
@@ -193,7 +193,7 @@ mod tests {
             ) -> RpcResult<Result<RawChunk<'_>, wire_weaver::Error<'_, LaError>>> {
                 if !matches!(self.status, CaptureStatus::Done { .. }) {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked("no finished capture"),
+                        reason: Detail::text("no finished capture"),
                     }
                     .into()));
                 }
@@ -201,7 +201,7 @@ mod tests {
                 if first >= self.samples.len() {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked("outside the capture"),
+                        reason: Detail::text("outside the capture"),
                     }
                     .into()));
                 }
@@ -229,7 +229,7 @@ mod tests {
             {
                 if !matches!(self.status, CaptureStatus::Done { .. }) {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked("no finished capture"),
+                        reason: Detail::text("no finished capture"),
                     }
                     .into()));
                 }
@@ -241,7 +241,7 @@ mod tests {
                 if from >= self.samples.len() {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(1),
-                        reason: MaxLen::new_unchecked("outside the capture"),
+                        reason: Detail::text("outside the capture"),
                     }
                     .into()));
                 }

@@ -99,6 +99,38 @@ Only what a caller acts on specifically stays crate-specific: `Nack` and `Arbitr
 1-Wire, `NoSuchChannel`, `SharedTimer`. Host code handles the common part of any of them the same way (`e.common()`).
 Each [[method]] lists the variants it can return with `#[errors(..)]`.
 
+### Typed details of common errors
+
+The common errors `InUse`, `InvalidArgument`, `WrongState`, `NoPower`, and `Refused` carry a detail that tells the host
+why. A standard crate cannot know the holders and rules of your board, so the detail is a type that your device names
+once, at the root of its API. The traits keep their signatures: `ww_gpio::Bank` is the same trait on every device, and the
+device refuses a pin with its own detail.
+
+Name the type with `detail` on the API root. It is an enum with one doc line per variant, and the line is the text
+a host prints.
+
+```rust
+--8<-- "tests/gpio_detail_api/src/lib.rs:root"
+```
+
+A handler returns `wire_weaver::Error<'_, GpioError, PinDetail>`, or `CommonError<'_, PinDetail>` for an item without an error
+type. The detail is `Detail::Typed(..)` for a variant of your enum. `Detail::text(..)` is for library code that has no
+detail type, such as the helpers in `ww_counters` and `ww_bus_slave`, which accept any detail type.
+
+```rust
+--8<-- "tests/gpio_detail/src/lib.rs:claim"
+```
+
+The device sends the variant as a few bytes and no text, which saves flash on small microcontrollers. The generated client decodes the
+detail with `typed::<PinDetail>()`, and prints the variant's doc line when it shows the error.
+
+```rust
+--8<-- "tests/gpio_detail/src/lib.rs:client"
+```
+
+The host helpers `ww_gpio_hl`, `ww_i2c_hl`, and `ww_pin_probe` keep the reply as the device sent it (`CommonReply`), so
+a typed detail reaches the caller unchanged.
+
 ### Typed values through `ww_si`
 
 Voltages, frequencies, baud rates and durations are `ww_si` quantities (`Volt`, `Hertz`, `Baud`, `Second`), never a

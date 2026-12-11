@@ -152,7 +152,7 @@ mod tests {
                         Ready(Ok(duty))
                     }
                     None => Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into())),
                 }
@@ -195,7 +195,7 @@ mod tests {
                 if config.mode == CaptureMode::Off {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 }
@@ -240,7 +240,7 @@ mod tests {
                 match self.m.lock().unwrap().capture_sample[idx] {
                     Some(sample) => Ready(Ok(sample)),
                     None => Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into())),
                 }

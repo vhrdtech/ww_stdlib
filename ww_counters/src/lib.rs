@@ -58,7 +58,7 @@ pub mod host;
 
 use core::sync::atomic::{AtomicU32, Ordering};
 use ww_api::prelude::*;
-use ww_error::CommonError;
+use ww_error::{CommonError, Detail};
 pub use ww_si::Second;
 pub use ww_si::{Count, Index, units::Word};
 
@@ -189,18 +189,18 @@ impl BufferInfo {
 
 /// The answer of [Counters::read] from a `cnt` buffer: copies its words from `offset` (at most [MAX_WORDS], not past
 /// `used`) into `scratch` at once and returns them. `InvalidArgument` for an offset past `used`.
-pub fn read_words<'s>(
+pub fn read_words<'s, D>(
     buffer: &[AtomicU32],
     used: usize,
     offset: u16,
     scratch: &'s mut [UVlq32; MAX_WORDS],
-) -> Result<MaxLen<RefVec<'s, UVlq32>, MAX_WORDS>, CommonError<'static>> {
+) -> Result<MaxLen<RefVec<'s, UVlq32>, MAX_WORDS>, CommonError<'static, D>> {
     let used = used.min(buffer.len());
     let offset = offset as usize;
     if offset > used {
         return Err(CommonError::InvalidArgument {
             arg: Index::new(1),
-            reason: MaxLen::new_unchecked("offset past the used words"),
+            reason: Detail::text("offset past the used words"),
         });
     }
     let n = (used - offset).min(MAX_WORDS);
@@ -233,20 +233,20 @@ mod tests {
         let words: Vec<u32> = (0..100).collect();
         let buf = buffer(&words);
         let mut scratch = [UVlq32(0); MAX_WORDS];
-        let page = read_words(&buf, 70, 0, &mut scratch).unwrap();
+        let page = read_words::<core::convert::Infallible>(&buf, 70, 0, &mut scratch).unwrap();
         assert_eq!(page.len(), 64);
-        let page = read_words(&buf, 70, 64, &mut scratch).unwrap();
+        let page = read_words::<core::convert::Infallible>(&buf, 70, 64, &mut scratch).unwrap();
         let got: Vec<u32> = page.iter().map(|w| w.unwrap().0).collect();
         assert_eq!(got, [64, 65, 66, 67, 68, 69]);
-        assert_eq!(read_words(&buf, 70, 70, &mut scratch).unwrap().len(), 0);
-        assert!(read_words(&buf, 70, 71, &mut scratch).is_err());
+        assert_eq!(read_words::<core::convert::Infallible>(&buf, 70, 70, &mut scratch).unwrap().len(), 0);
+        assert!(read_words::<core::convert::Infallible>(&buf, 70, 71, &mut scratch).is_err());
     }
 
     #[test]
     fn small_counters_take_a_byte() {
         let buf = buffer(&[0, 1, 5, 0, 300]);
         let mut scratch = [UVlq32(0); MAX_WORDS];
-        let page = read_words(&buf, 5, 0, &mut scratch).unwrap();
+        let page = read_words::<core::convert::Infallible>(&buf, 5, 0, &mut scratch).unwrap();
         let mut bytes = [0u8; 32];
         let ser = page.to_ww_bytes(&mut bytes).unwrap();
         // length + 4 one-byte words + one two-byte word

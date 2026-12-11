@@ -104,7 +104,7 @@ pub enum Error {
     I2c(I2cError),
     /// The device answered with a common error (STD-16): `Busy`, `InUse`, `Unsupported`, ...
     #[error(transparent)]
-    Common(wire_weaver_client::ww_error::CommonErrorOwned),
+    Common(wire_weaver_client::CommonReply),
     #[error("'{resource}' is not implemented by the device")]
     Unimplemented { resource: String },
     #[error("client error: '{0:?}'")]

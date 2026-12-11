@@ -2,6 +2,7 @@
 
 ### ⚠️ Breaking
 
+- `Error::Common` holds `wire_weaver_client::CommonReply`, which keeps a typed detail of the device (STD-139): `reply.common()` is the error as sent, `reply.typed::<D>()` decodes the detail.
 - `Error::Gpio` holds `ww_gpio::GpioError` (STD-16): the enum lost its lifetime, `GpioErrorOwned` is gone; a common error comes as `CallError::Common` and maps to `Error::Common`.
 - `Flex::index` / `FlexBlocking::index`, `Bank::pin` / `pin_get_mode` (blocking and async) and `BankPromise::pin` /
   `pin_ref` / `pin_indices` take or return `PinIndex` (`ww_si::Index<ww_si::units::Pin, u32>`, new alias) instead of

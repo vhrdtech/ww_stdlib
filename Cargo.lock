@@ -1846,6 +1846,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "gpio_detail"
+version = "0.1.0"
+dependencies = [
+ "gpio_detail_api",
+ "tests_common",
+ "tokio",
+ "wire_weaver",
+ "wire_weaver_client",
+ "ww_client_server",
+ "ww_gpio",
+ "ww_stream",
+]
+
+[[package]]
+name = "gpio_detail_api"
+version = "0.1.0"
+dependencies = [
+ "ww_api",
+ "ww_gpio",
+]
+
+[[package]]
 name = "hash32"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

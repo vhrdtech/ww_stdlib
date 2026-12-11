@@ -153,7 +153,7 @@ mod tests {
                 if write.len() + read_len > ww_onewire::OW_MAX {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 }
@@ -249,7 +249,7 @@ mod tests {
                 if config.pin.get() > 1 {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 }
@@ -275,13 +275,13 @@ mod tests {
                 } = &mut *bus;
                 let Some(session) = triplet_session.as_mut() else {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 };
                 if session.bit_index >= 64 {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 }

@@ -126,14 +126,14 @@ mod tests {
     fn invalid(reason: &'static str) -> wire_weaver::Error<'static, CanError> {
         CommonError::InvalidArgument {
             arg: Index::new(0),
-            reason: MaxLen::new_unchecked(reason),
+            reason: Detail::text(reason),
         }
         .into()
     }
 
     fn wrong_state(reason: &'static str) -> wire_weaver::Error<'static, CanError> {
         CommonError::WrongState {
-            reason: MaxLen::new_unchecked(reason),
+            reason: Detail::text(reason),
         }
         .into()
     }

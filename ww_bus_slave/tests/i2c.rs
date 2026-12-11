@@ -511,7 +511,7 @@ fn off_and_config_errors() {
     }));
     assert_eq!(no_queue, Err(ConfigError::Unsupported));
     assert_eq!(
-        wire_weaver::Error::from(ConfigError::BufferTooBig),
+        wire_weaver::Error::<ww_i2c::I2cError>::from(ConfigError::BufferTooBig),
         wire_weaver::Error::Api(ww_i2c::I2cError::BufferTooBig)
     );
     assert_eq!(

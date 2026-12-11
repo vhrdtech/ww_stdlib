@@ -354,7 +354,7 @@ mod tests {
                 .map(Timing::Segments)
                 .ok_or(wire_weaver::Error::Common(CommonError::InvalidArgument {
                     arg: Index::new(0),
-                    reason: MaxLen::new_unchecked("bit rate not reachable"),
+                    reason: Detail::text("bit rate not reachable"),
                 })),
             t => Ok(t),
         };
@@ -671,7 +671,7 @@ mod tests {
                 if candidates.is_empty() {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked("no candidates"),
+                        reason: Detail::text("no candidates"),
                     }
                     .into()));
                 }
@@ -709,14 +709,14 @@ mod tests {
                 let mut m = self.m.lock().unwrap();
                 if !m.queued.is_empty() {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked("frames queued"),
+                        reason: Detail::text("frames queued"),
                     }
                     .into()));
                 }
                 if ![8, 12, 16, 20, 24, 32, 48, 64].contains(&layout.element_data.get()) {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked("element_data"),
+                        reason: Detail::text("element_data"),
                     }
                     .into()));
                 }
@@ -760,7 +760,7 @@ mod tests {
                 let mut m = self.m.lock().unwrap();
                 if m.status.state != ErrorState::BusOff {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked("not bus-off"),
+                        reason: Detail::text("not bus-off"),
                     }
                     .into()));
                 }
@@ -827,7 +827,7 @@ mod tests {
                     if bad {
                         return Ready(Err(CommonError::InvalidArgument {
                             arg: Index::new(0),
-                            reason: MaxLen::new_unchecked("no such FIFO or buffer"),
+                            reason: Detail::text("no such FIFO or buffer"),
                         }
                         .into()));
                     }
@@ -852,7 +852,7 @@ mod tests {
                 let Some(slot) = m.rx_buffers.get_mut(index.get() as usize) else {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 };
@@ -882,7 +882,7 @@ mod tests {
                 if index.get() >= capabilities(true).tx_buffers.get() {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
-                        reason: MaxLen::new_unchecked("no such buffer"),
+                        reason: Detail::text("no such buffer"),
                     }
                     .into()));
                 }
@@ -891,7 +891,7 @@ mod tests {
                 }
                 if matches!(m.config.mode, Mode::Off | Mode::ListenOnly) {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked(""),
+                        reason: Detail::text(""),
                     }
                     .into()));
                 }
@@ -936,7 +936,7 @@ mod tests {
             ) -> RpcResult<Result<BusLevel, wire_weaver::Error<'_, CanError>>> {
                 if self.m.lock().unwrap().config.mode != Mode::Test {
                     return Ready(Err(CommonError::WrongState {
-                        reason: MaxLen::new_unchecked("not in Mode::Test"),
+                        reason: Detail::text("not in Mode::Test"),
                     }
                     .into()));
                 }
