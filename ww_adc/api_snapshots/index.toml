@@ -1,0 +1,37 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_adc_0_3_0-trait-Adc-2cc81bee16fb5511.ww" = "2cc81bee16fb551135de9a3557c7dc7e2be41824ad044ea7c461d39d17d90c3d"
+"superseded/ww_adc_0_3_0-trait-Adc-9b14fd315c6e3859.ww" = "9b14fd315c6e38599f707ad7d0f58c7fd262557e0fa4b28ff3b2763d372a0b54"
+"superseded/ww_adc_0_3_0-trait-Adc-a2e54cc243479dc9.ww" = "a2e54cc243479dc91728d43aa20514b7f96cd09f3b8f078b5904af4c6920ded3"
+"superseded/ww_adc_0_3_0-trait-Adc-a8d3d16c35bd6fd3.ww" = "a8d3d16c35bd6fd3f11f93b66aa415dbce1f12f4caae87d5073b79ede0e95021"
+"superseded/ww_adc_0_3_0-trait-Adc-c96a5d059edb8835.ww" = "c96a5d059edb8835e99920fc3d98c1d7d7238e7d2d19539c3cbfd4ece724cfd1"
+"superseded/ww_adc_0_3_0-trait-AdcCapture-378531d99e8c7312.ww" = "378531d99e8c7312b31fea6c902265b73b550d4721385781a95e137fd4717946"
+"superseded/ww_adc_0_3_0-trait-AdcCapture-64eb2b9a9238ade7.ww" = "64eb2b9a9238ade7e13261d7371584a5d3cf311ac5d707cdb043a995d36bd4c8"
+"superseded/ww_adc_0_3_0-trait-AdcCapture-b1c87084a18ec6ae.ww" = "b1c87084a18ec6ae15a1c46f06f2cb88e2b8a8e543b43ba68f965463315e6e27"
+"superseded/ww_adc_0_3_0-trait-AdcCapture-d71e576524640fe7.ww" = "d71e576524640fe787b1a13391413d91d122f4fe0cd5d4c5e1488e58ff00791d"
+"superseded/ww_adc_0_3_0-trait-AdcCapture-edaf6ea689a221b3.ww" = "edaf6ea689a221b39b25bb4af4245a07c593bae839024bfffedd4b0045ae1739"
+"superseded/ww_adc_0_3_0-trait-AdcStream-0511372a1d510807.ww" = "0511372a1d5108079e6ab3bd34c4f3b43e7219a14c81a080f8a101b7a8540d61"
+"superseded/ww_adc_0_3_0-trait-AdcStream-3d171488b6e10dbb.ww" = "3d171488b6e10dbb2b3f60658fa1d961fd9521e9179895f467559ca1db3df5b4"
+"superseded/ww_adc_0_3_0-trait-AdcStream-bc9e83b046ad5c40.ww" = "bc9e83b046ad5c40d9904bb000bd317b51ad479680de085cd298b87343d646a2"
+"superseded/ww_adc_0_3_0-trait-AdcStream-c50c4138c36dcd4a.ww" = "c50c4138c36dcd4adcd976ae35ac32024a5ebc9ecdd70484213da6127af5bdec"
+"superseded/ww_adc_0_3_0-trait-AdcStream-c532ce9a5bc58516.ww" = "c532ce9a5bc585167f35a096031986a4e479e4df138459b6e164a6698614ba02"
+"superseded/ww_adc_0_3_0-type-AdcCapabilities-c637a98f38402968.ww" = "c637a98f38402968a976c43905a96949cbf416e1e0ff2a9db0fd18b77b594188"
+"superseded/ww_adc_0_3_0-type-AdcError-1dc2a205ee8a17d8.ww" = "1dc2a205ee8a17d8b443ebcc2cf558530cd0eb744b0706e87c7f0295e27123a5"
+"superseded/ww_adc_0_3_0-type-AdcError-5d101d8bf13404bf.ww" = "5d101d8bf13404bf8bceec3046b2575e6f3dd2cc5aa0293d6be38d077690e091"
+"superseded/ww_adc_0_3_0-type-CaptureActual-af704155ac9f7e37.ww" = "af704155ac9f7e37564bab196bdfe25435bdafcbd659a9f1e513a2ea109ec100"
+"superseded/ww_adc_0_3_0-type-CaptureCapabilities-dd8c63497d8d3b13.ww" = "dd8c63497d8d3b13e58e6011ee258d7d40cdc59995bec90b7e0317becf6161be"
+"superseded/ww_adc_0_3_0-type-CaptureConfig-ab832f0fe691edc2.ww" = "ab832f0fe691edc2b018c8acf3b2517650e86d872d9e722a26a9e13622d8bfca"
+"superseded/ww_adc_0_3_0-type-CaptureStatus-2884a0c6569b8f95.ww" = "2884a0c6569b8f95ea8f69ef71756059748cb4b6395992dfc76c568d39e9ddbd"
+"superseded/ww_adc_0_3_0-type-ChannelInfo-efe26f22ae30b1fb.ww" = "efe26f22ae30b1fb5e46fb1a51dfa763b276039b9cbd6565b8c2d56a5cf54cad"
+"superseded/ww_adc_0_3_0-type-Reading-4b6a8afea7be44a5.ww" = "4b6a8afea7be44a5a650e5acf6523c0559053760c0d84c7e726151bd47e3bb49"
+"superseded/ww_adc_0_3_0-type-StreamActual-af2c6c95b87b5a62.ww" = "af2c6c95b87b5a62236787b510da4cb191d32e5aa95a6b66ed2eb5cb82c7cc9c"
+"superseded/ww_adc_0_3_0-type-StreamCapabilities-1206d7cecb312091.ww" = "1206d7cecb312091595b8b57ec37d60eadb2cfeb8b5d9ec931467b4f52fc037c"
+"superseded/ww_adc_0_3_0-type-StreamConfig-098d050ee7a0dd7a.ww" = "098d050ee7a0dd7ad186becf8020b449bad4e7090b46a33f1f6c06d722cd9393"
+"superseded/ww_adc_0_3_0-type-Trigger-dc5da4978bb77434.ww" = "dc5da4978bb7743455e4af4b2644fcdfe878b8db0706278c6367c26a4642e0a5"
+"ww_adc_0_1_0.ron" = "1a99987b4677d3923ccab5c99333bde8130bc7953eb753b021fe18b3e372e3c7"
+"ww_adc_0_2_0.ron" = "788149f709450e517f7c967290fabede2718799ce506dd9e8210dade230692d2"
+"ww_adc_0_3_0.ron" = "75abe669afe5edb52527198cc367d6da491b92b813e08ad377e4c39de3a9a779"

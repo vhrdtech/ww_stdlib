@@ -1,0 +1,29 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_recorder_0_1_0-trait-Recorder-0ef8ef5a9519905f.ww" = "0ef8ef5a9519905fd7c8be736814b422c83ef896acafe1776db6df9d32e1a645"
+"superseded/ww_recorder_0_1_0-trait-Recorder-13b0a0b26105e430.ww" = "13b0a0b26105e430bc8259ea8f95dd6b15c901eeb62d5a5b71417f9c81ab4c73"
+"superseded/ww_recorder_0_1_0-trait-Recorder-1955e30639d8646d.ww" = "1955e30639d8646d1365ea33dcefb84f398b3f6d6cf0d1b3b635c4117560e7e4"
+"superseded/ww_recorder_0_1_0-trait-Recorder-7788fb282d6f8895.ww" = "7788fb282d6f88958ac8dfea315576fd0fee50de00df67a2e551bebe95890d6b"
+"superseded/ww_recorder_0_1_0-trait-Recorder-cd72d5703aedaba4.ww" = "cd72d5703aedaba4edc64f60b1a1eed58831655504d4ef6445de3c66a174b5a1"
+"superseded/ww_recorder_0_1_0-trait-Track-01e0d423fb408309.ww" = "01e0d423fb408309c8d492410a39ab54774c7be6b6408bce3a61bbe6c0a26ce2"
+"superseded/ww_recorder_0_1_0-trait-Track-16d65ca8a4fc3d9f.ww" = "16d65ca8a4fc3d9f99e682ff5f58f356a5ed117da9655cacb70b27c4cf761cda"
+"superseded/ww_recorder_0_1_0-trait-Track-baaf203484c7bedd.ww" = "baaf203484c7beddda7313d122f8387aa966a261aca2bd7a949fc64f1e93a4c7"
+"superseded/ww_recorder_0_1_0-trait-Track-c723211c4e45b98d.ww" = "c723211c4e45b98d5b08c2d3359e49ceb06ff0fa6cdddb14423221bc09f4b89b"
+"superseded/ww_recorder_0_1_0-trait-Track-dafa10ebdea1460b.ww" = "dafa10ebdea1460bfd9c720e58f3ce5caeffc4e77c947612abcca93a7687503c"
+"superseded/ww_recorder_0_1_0-type-CardCheck-755afc837aada329.ww" = "755afc837aada3291057acb6931ab82a17d2efbdfec73b41564d1eee816e4863"
+"superseded/ww_recorder_0_1_0-type-CardFacts-93976f97c55dc188.ww" = "93976f97c55dc18848c0de7ca0a1e5f4bbcf71a3fe3e816058642b0588b0f43d"
+"superseded/ww_recorder_0_1_0-type-FormatOffer-e8d7f5544dde6568.ww" = "e8d7f5544dde65684413923aed15756e6235d4f7601358930f2f81c068652ceb"
+"superseded/ww_recorder_0_1_0-type-RecorderCounters-4734f1e6126bfd35.ww" = "4734f1e6126bfd35179d38128ce6fc496940fd600ffca98431d25b5cd247e036"
+"superseded/ww_recorder_0_1_0-type-RecorderError-2b8b994e6aeb3f55.ww" = "2b8b994e6aeb3f55a7ccc8a0dbea9069cc52a8141e9a56688b7e3590d6f8902d"
+"superseded/ww_recorder_0_1_0-type-RecorderError-8862e49079be1a9b.ww" = "8862e49079be1a9b0f3f00e5087edad6a670f41c089d9fb3229932c8bb46891c"
+"superseded/ww_recorder_0_1_0-type-RecordingInfo-db866ac4d751f89f.ww" = "db866ac4d751f89f4b50d134b1581e4037e238d236119906eead33316875f958"
+"superseded/ww_recorder_0_1_0-type-Settings-fb21979b4c5fed92.ww" = "fb21979b4c5fed927926a10905c839fbdda24c2babfb816f10e418098570d11f"
+"superseded/ww_recorder_0_1_0-type-State-06ee2a69e9a94525.ww" = "06ee2a69e9a94525071ffe8b42d355c4d9c18fbc14323d10be616c531a161b48"
+"superseded/ww_recorder_0_1_0-type-Status-5c7e48a8feda0a01.ww" = "5c7e48a8feda0a01e063db1a39b15878fa1aceb9da7d782a9d4f094e7d95badf"
+"superseded/ww_recorder_0_1_0-type-TrackCounters-4a69d7eddbda484a.ww" = "4a69d7eddbda484ae8bc11320cfedacc27c97dc2cacb4be5e442e34f2fef2bfe"
+"superseded/ww_recorder_0_1_0-type-TrackInfo-943cc127f1a81d77.ww" = "943cc127f1a81d770085052e3933137fbe7e05f9ce7a36b9f2328084ae5d7de6"
+"ww_recorder_0_1_0.ron" = "b22e7bc7b7824131fd4ddf204ee97c73a7bd5b5379dd8c307630697ddebca73b"

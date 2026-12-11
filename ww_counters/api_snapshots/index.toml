@@ -1,0 +1,18 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_counters_0_1_0-trait-Counters-15853fcc76bd970e.ww" = "15853fcc76bd970ef2c0cf2ab31c27320b403c458ba338342e5dc163f174e18a"
+"superseded/ww_counters_0_1_0-trait-Counters-4e7d65b91291afb4.ww" = "4e7d65b91291afb474d0d058db8fd52afce0639167fc588c6145afd94d294be8"
+"superseded/ww_counters_0_1_0-trait-Counters-84fd6e28668a4289.ww" = "84fd6e28668a4289a630c140a4d2de2ec48ed3000c9694ff0806ceaa80541da1"
+"superseded/ww_counters_0_1_0-trait-Counters-94d49fa1430b72a1.ww" = "94d49fa1430b72a175516ae74e2ed0e60662bade8f97f1c22eafd01e0873990e"
+"superseded/ww_counters_0_1_0-trait-Counters-b6c6a8c958da8e26.ww" = "b6c6a8c958da8e2680f33e9f879ba2815ff54ead7d22fea4a9758de4595e9e45"
+"superseded/ww_counters_0_1_0-type-BufferInfo-a29a6bed4e255367.ww" = "a29a6bed4e255367de9b26a82b786f1fdbaf566e582b0d4968903374779b162f"
+"superseded/ww_counters_0_1_0-type-CounterChanges-6e387e19e86a984b.ww" = "6e387e19e86a984b9f30646974d45d0bbfec07d3e13d3ffb799ebedeedda685d"
+"superseded/ww_counters_0_1_0-type-CountersError-a29c5797a2599229.ww" = "a29c5797a25992299082cd5afcc571648ae95e8191fcc0ac2dd0b7f534a723c0"
+"superseded/ww_counters_0_1_0-type-CountersError-e4da55f99e0cad96.ww" = "e4da55f99e0cad966247c0e2af1fa02b93dc60be93488a1eeddc65ab1f7591ee"
+"superseded/ww_counters_0_1_0-type-CountersInfo-1479cc6e0879dc62.ww" = "1479cc6e0879dc62774f4008feb7d5fc668d7ec61bbff1d3faee353d47dec5a8"
+"superseded/ww_counters_0_1_0-type-WordChange-1008577e102f2569.ww" = "1008577e102f25691f33883452af937e02ebd275fb556d4112d87e26e10cdeee"
+"ww_counters_0_1_0.ron" = "da2fcfff7602d0617cb0fb654789f8a03b2ceaacb9f70d489dadf0241f95fd45"

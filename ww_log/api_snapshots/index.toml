@@ -1,0 +1,14 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_log_0_1_0-trait-LogDefmt-811b06ac97dd662d.ww" = "811b06ac97dd662d304d38a758c7b521d338fe43c7736cc09ee4004c245e41e9"
+"superseded/ww_log_0_1_0-trait-LogDefmt-dcf216a712d2b068.ww" = "dcf216a712d2b0680180729cbff4477c2108e5f6b7fb54d191d44cedf5f03978"
+"superseded/ww_log_0_1_0-trait-LogText-061a04d2d3e99e2c.ww" = "061a04d2d3e99e2cac5318eef7bd9cc329a5fc44b73d7fad82844c6b379c4829"
+"superseded/ww_log_0_1_0-trait-LogText-7ecbd4bda77276a2.ww" = "7ecbd4bda77276a2bc67aa79bb4db066f38c78e48980272328e6dfc3f490551d"
+"superseded/ww_log_0_1_0-trait-LogText-cc6bbc5573750b02.ww" = "cc6bbc5573750b0222df37ef4029b324f04bd11a9ed683b22c98f4c248283769"
+"superseded/ww_log_0_1_0-type-LogError-0688e70c9762e1e9.ww" = "0688e70c9762e1e953d6f0cc0bf9075f5ba178d2ef5d17980f026cbcf3b20f88"
+"superseded/ww_log_0_1_0-type-LogError-0713cc3004205990.ww" = "0713cc30042059909ce9f61a5e7946cd6d5eb696709f89c9320335897ef93994"
+"ww_log_0_1_0.ron" = "98dd9196f9b55dc97e7252b5ead73896298c09a46eaa83f4c6df1fd31e71d99d"

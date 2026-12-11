@@ -14,8 +14,8 @@ use std::sync::{Arc, Mutex};
 
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
 use tokio::sync::mpsc;
+use wire_weaver::WireWeaverAsyncApiBackend;
 use wire_weaver::prelude::*;
-use wire_weaver::{EventWriter, MessageSink, WireWeaverAsyncApiBackend};
 use wire_weaver_client::in_process::{self, TokioClock};
 use ww_device::{DisconnectReason, LinkConfig};
 use ww_dfu::{BootTarget, Offers, Role};
@@ -405,10 +405,11 @@ struct Backend<F>(F);
 
 impl<F: Firmware> WireWeaverAsyncApiBackend for Backend<F> {
     type Medium = ();
+    type Lock = wire_weaver::CriticalSectionRawMutex;
 
     async fn process_bytes<'a>(
         &mut self,
-        out: &mut EventWriter<'_, impl MessageSink>,
+        out: &mut wire_weaver::EventQueue<'_, Self::Lock>,
         _medium: (),
         data: &[u8],
         scratch: &'a mut [u8],
@@ -416,10 +417,8 @@ impl<F: Firmware> WireWeaverAsyncApiBackend for Backend<F> {
         if self.0.node().power_cut {
             return Ok(&[]);
         }
-        // sync server: events sent by handlers are queued and sent out after it returns
-        let r = out
-            .queued(|queue| self.0.process(data, scratch, queue))
-            .await;
+        // sync server: events sent by handlers go to the request's queue
+        let r = self.0.process(data, scratch, out);
         if self.0.node().power_cut {
             // no reply: the power is gone
             return Ok(&[]);

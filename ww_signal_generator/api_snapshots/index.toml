@@ -1,0 +1,34 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_signal_generator_0_1_0-trait-PatternGenerator-03cc366ae9218ca0.ww" = "03cc366ae9218ca004a6a70d5dff031697ec005c05a520d2be31de3be178a00a"
+"superseded/ww_signal_generator_0_1_0-trait-PatternGenerator-85157d975dd250e4.ww" = "85157d975dd250e4ee72a10f64c01eba4095513a6dc3a251c3e2023abe394e9f"
+"superseded/ww_signal_generator_0_1_0-trait-PatternGenerator-ca172458a482225d.ww" = "ca172458a482225d92b72a663a4c81af95bf767e6f57e957bb89c0be9c60e3f3"
+"superseded/ww_signal_generator_0_1_0-trait-PatternGenerator-e7b01f02716272c2.ww" = "e7b01f02716272c2aec3c2388a9deda2367223c5cf63ccb314905b9e75641707"
+"superseded/ww_signal_generator_0_1_0-trait-PatternGenerator-fb1cfa1bdc70935e.ww" = "fb1cfa1bdc70935ed5cac06f7dd88bbc5fafe8735ca03aab23d6fd9cbf9767c8"
+"superseded/ww_signal_generator_0_1_0-trait-WaveformChannel-12ca8a88bd397498.ww" = "12ca8a88bd3974981b7ed5ecdd09cbd3e22fb4a76979cc9d3f7b0b423b1b5374"
+"superseded/ww_signal_generator_0_1_0-trait-WaveformChannel-201f9ad6454019d9.ww" = "201f9ad6454019d9bd6547432d1ec168043119e0ea45eb7faaba873d4f7ae7f3"
+"superseded/ww_signal_generator_0_1_0-trait-WaveformChannel-698ed3b683895731.ww" = "698ed3b6838957317859b2737ceee53d33636bbdc401eaa1d14b168d7d40dc32"
+"superseded/ww_signal_generator_0_1_0-trait-WaveformChannel-e16ad62ef4db3694.ww" = "e16ad62ef4db3694e631359005308afa71faa6eeba1081240917a75d8c7b96cd"
+"superseded/ww_signal_generator_0_1_0-trait-WaveformGenerator-541554ac883798e3.ww" = "541554ac883798e35a0e0d36a1904ea4577f72fee4e40dc6a02d8af7e8654e32"
+"superseded/ww_signal_generator_0_1_0-trait-WaveformGenerator-b3be05ebbfb2c785.ww" = "b3be05ebbfb2c785165ea408615fcd7800f4a1079551ca300f847a905badb722"
+"superseded/ww_signal_generator_0_1_0-trait-WaveformGenerator-b95d37656d78d108.ww" = "b95d37656d78d1085a800a032e82098568c83327f6398703e116fe5d41afb44f"
+"superseded/ww_signal_generator_0_1_0-trait-WaveformGenerator-f71538363da33cae.ww" = "f71538363da33cae8ccaf3af473105447dcc9cbc01697105adea565388865a84"
+"superseded/ww_signal_generator_0_1_0-type-PgActual-215e991e2950075f.ww" = "215e991e2950075fe8f1820f58c46581a8e5545526218fcb55089fb93bffbf28"
+"superseded/ww_signal_generator_0_1_0-type-PgCapabilities-4f920b19cc154421.ww" = "4f920b19cc154421aceeb88d87b183169551c6c6d382304931fac1b695ee3d48"
+"superseded/ww_signal_generator_0_1_0-type-PgCapabilities-aa3573e4b9aec758.ww" = "aa3573e4b9aec7582701fa41b803096c8115573f9847be07f41b321937afd92b"
+"superseded/ww_signal_generator_0_1_0-type-PgConfig-5238537346d7d0db.ww" = "5238537346d7d0db881d19ef5e08bec086b1eec355de8fdbf7b611db5d09284b"
+"superseded/ww_signal_generator_0_1_0-type-PgError-b23f1fb4cd1b9e1a.ww" = "b23f1fb4cd1b9e1ac1bb07ef39ca0a254f061705878b3234ab91bfb51120bb9d"
+"superseded/ww_signal_generator_0_1_0-type-PgError-f052fa47846ad9f4.ww" = "f052fa47846ad9f4fa4f0af5e0ccc4c0944976ff94db3609e6af8a46180c1a34"
+"superseded/ww_signal_generator_0_1_0-type-PgStatus-dc2f563242f3e087.ww" = "dc2f563242f3e0873dc830390a05bc42270ec90c262d95c8357ade74cce244c0"
+"superseded/ww_signal_generator_0_1_0-type-Waveform-7998459255f97afa.ww" = "7998459255f97afa3fbd36286545b25e7008b425af2904bbf8cb1f66ac09b655"
+"superseded/ww_signal_generator_0_1_0-type-WaveformActual-7378e9bb0ae4b3d3.ww" = "7378e9bb0ae4b3d3092440980ea21c4861564eabac322ca2470a45678255c864"
+"superseded/ww_signal_generator_0_1_0-type-WaveformState-a8aeb319d52017e9.ww" = "a8aeb319d52017e948796ecb035540cdaf272752977c0ca9c693b699d2a86139"
+"superseded/ww_signal_generator_0_1_0-type-WgCapabilities-eef512f4ce2953d6.ww" = "eef512f4ce2953d64d92afcb324683d3df3bc5181ff62fcee3c9b177a4aab7a3"
+"superseded/ww_signal_generator_0_1_0-type-WgChannelInfo-56e52cb2b8cabe30.ww" = "56e52cb2b8cabe30a55d0fc16d23a7efce30b6be4a85f1cc9599b6456df4f6a4"
+"superseded/ww_signal_generator_0_1_0-type-WgError-a74cc87f1903c4a9.ww" = "a74cc87f1903c4a9d80fc238d6a4281601a2c3aafb9e24ea6177d06540124f81"
+"superseded/ww_signal_generator_0_1_0-type-WgError-c1dfd25ff7b65f1a.ww" = "c1dfd25ff7b65f1ab34c8953ff697dfaecac30206a2482ea196fa5eb8d437866"
+"ww_signal_generator_0_1_0.ron" = "213b895bae9c49337e72cd547489631de5323711a33ec1ffae20ab38e643e028"

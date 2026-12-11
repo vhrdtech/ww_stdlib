@@ -1,0 +1,23 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_sd_0_1_0-trait-SdCard-2f60af12f5840071.ww" = "2f60af12f58400718e2c7714bab89f6812419499bb294c6a11d55049234dcf9f"
+"superseded/ww_sd_0_1_0-trait-SdCard-3c3aabfac34510c7.ww" = "3c3aabfac34510c7013331a21312553c05f98ce5d73131397a53b15d644d1773"
+"superseded/ww_sd_0_1_0-trait-SdCard-6e7f81b18ee192b7.ww" = "6e7f81b18ee192b79f83a399ee9ab471f598142bc40cf92408c5f6aeeccf51d9"
+"superseded/ww_sd_0_1_0-trait-SdCard-91421047ddfd3787.ww" = "91421047ddfd3787a75b7584c363a5b6564f5b586551d75d5750f13b310ebfc8"
+"superseded/ww_sd_0_1_0-trait-SdCard-e6d9711bb4e179e2.ww" = "e6d9711bb4e179e21ca89865013cfbda4a4e8c4de20be431d76dd2161e4e486a"
+"superseded/ww_sd_0_1_0-type-BusState-004a3e62e5274c90.ww" = "004a3e62e5274c907a0cd4b348520ba1995456f4cd8aee18490ac7cab2d2f935"
+"superseded/ww_sd_0_1_0-type-Capabilities-e7990d5f841dcfaa.ww" = "e7990d5f841dcfaa77a3de63611696449949ec7bd663420a5802ba73c3652093"
+"superseded/ww_sd_0_1_0-type-CardState-83f7d75e6e1c0415.ww" = "83f7d75e6e1c0415c93dafe39113d1ec7c2e39b129fbb617dc219079b6abbe29"
+"superseded/ww_sd_0_1_0-type-DataPhase-21feb7b1245f6220.ww" = "21feb7b1245f6220c551ab04b529792951c17fbf46162f330621600f4e9c1a29"
+"superseded/ww_sd_0_1_0-type-InitReport-e1870470368590b7.ww" = "e1870470368590b7dfdda2a7ed2f83ccce732bbcaa01cb6acae1a5c3cac4d06b"
+"superseded/ww_sd_0_1_0-type-InitStep-9526544f25be7db5.ww" = "9526544f25be7db5701b3ee8eaa5c82156ae14eb5c7eebd7ed3afcf51b16ea73"
+"superseded/ww_sd_0_1_0-type-RawCommand-7eb82b6a56173d0a.ww" = "7eb82b6a56173d0a41ae9b623e284c8981f1e38ed0c298841e4a69c1309a323d"
+"superseded/ww_sd_0_1_0-type-RawResponse-fb5d9d162acd666f.ww" = "fb5d9d162acd666f1aa7019488dd95b133d24f61eb7d7202f1e47c06524f21c5"
+"superseded/ww_sd_0_1_0-type-SdError-494bf13afaea8b78.ww" = "494bf13afaea8b78928ad3b123603756db1fe14264478ae2b1df100a76f9fa6f"
+"superseded/ww_sd_0_1_0-type-SdError-b2565a9655d95703.ww" = "b2565a9655d95703c44d248cb8fe67218253466f8152e0f598a3ae8cc8cb0995"
+"superseded/ww_sd_0_1_0-type-Timing-0198cb62ab12ec0e.ww" = "0198cb62ab12ec0e26f07fae01379bcb0a59a15fff3f42bb62194672f457b137"
+"ww_sd_0_1_0.ron" = "79ecb5a2d04c159c0f2b8a895139495bfde7b5585b67a267da0a245d7af57048"

@@ -1,0 +1,19 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_uart_0_1_0-trait-Uart-2f25fbb77dcaf8c7.ww" = "2f25fbb77dcaf8c7ee2eed297d43e34a7e4c2683a48d0008fe65069a2de73f91"
+"superseded/ww_uart_0_1_0-trait-Uart-7bed1f54604a4462.ww" = "7bed1f54604a4462ad5876e17d89be4655b4f010479ea80b15c0610ee9eb89b7"
+"superseded/ww_uart_0_1_0-trait-Uart-89340dd6618ab788.ww" = "89340dd6618ab7885f8628fbaeae52f570bf245e270eab29aba14ace45f640f6"
+"superseded/ww_uart_0_1_0-trait-Uart-94e99e83a1e83e1d.ww" = "94e99e83a1e83e1d9e1264767299ae7fe29215842e95197d2196cca22272e2aa"
+"superseded/ww_uart_0_1_0-trait-Uart-b537db4c1e9a4ef7.ww" = "b537db4c1e9a4ef75767798b4d1aea9cb466ececcf6ad6c04f9d366837d1d057"
+"superseded/ww_uart_0_1_0-type-Capabilities-97b80e08167b87f3.ww" = "97b80e08167b87f37965badc86ddbe2f651065c2aa3442eaace855344fba66cf"
+"superseded/ww_uart_0_1_0-type-MonitorChunk-247e8bfb878ed42c.ww" = "247e8bfb878ed42c359caeb5f5517c040109f5d9326db3580c8bc32f6ac1d6cf"
+"superseded/ww_uart_0_1_0-type-MonitorConfig-20e09b9e630a73a8.ww" = "20e09b9e630a73a88b3011d29a910f9d75e4f7b02a7c7ba67ccecbf496a9f127"
+"superseded/ww_uart_0_1_0-type-RxChunk-7446bac1473021e1.ww" = "7446bac1473021e1d6862d0936c26b8387ac618311868db023ed6de4bc26fc4b"
+"superseded/ww_uart_0_1_0-type-UartConfig-5b06d8208ffd13b7.ww" = "5b06d8208ffd13b7db1d0ac5aa82ef4b64e8f918c81e162168f4997001fc3729"
+"superseded/ww_uart_0_1_0-type-UartError-69429d79c5fa659b.ww" = "69429d79c5fa659b3e29db8c61b9a656026741a2214052782455e6c4e3a76c2e"
+"superseded/ww_uart_0_1_0-type-UartError-8f315d3d8d67b289.ww" = "8f315d3d8d67b2899428f282c661c14f67c9de37acf049f4dd7eb2d0aac24c9c"
+"ww_uart_0_1_0.ron" = "0dfe5484cf65feec1acb2d5761ed864d6d5aa208ad7741adf2ef733585a0dc5d"

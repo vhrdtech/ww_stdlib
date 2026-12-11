@@ -1,0 +1,37 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_spi_0_1_0-trait-Spi-2b94b9394676630d.ww" = "2b94b9394676630d57fe96e235b8c16c2259816c9f657f6919a1bd943577d96f"
+"superseded/ww_spi_0_1_0-trait-Spi-2e28713250445460.ww" = "2e28713250445460a9255ef8112b4c426c9d98c51caf86fac15fbf868b5c44fd"
+"superseded/ww_spi_0_1_0-trait-Spi-6e8dc800c401d858.ww" = "6e8dc800c401d85874446383ebae1d0e65e432176fd1e3c58e3c7bf6cba023fc"
+"superseded/ww_spi_0_1_0-trait-Spi-7ac7793b72242d02.ww" = "7ac7793b72242d022c49b6d5768767b7604ffa43a137aba2ac548202b391ba13"
+"superseded/ww_spi_0_1_0-trait-Spi-ae7553ba6731da30.ww" = "ae7553ba6731da303605d971b3acc7f01983e044e69808a4de257c075aca48dc"
+"superseded/ww_spi_0_1_0-trait-Spi-fb897737d3851a28.ww" = "fb897737d3851a28d04df4edb756ddcc35297817771b35aa8b07aad2ea36c8aa"
+"superseded/ww_spi_0_1_0-type-SpiCapabilities-2cf2b875b1661a73.ww" = "2cf2b875b1661a734279224e09048152dfb990860730cc77cf7bc2a6a32b9f94"
+"superseded/ww_spi_0_1_0-type-SpiCapabilities-857994aba5104023.ww" = "857994aba5104023aab334ed2a653269e898303c32ddbc758d3e20f5f0fece2c"
+"superseded/ww_spi_0_1_0-type-SpiCapabilities-fbfe5989be0d7095.ww" = "fbfe5989be0d7095894fd71114da4287d79636de2a3656a0f0cfa99f51a49660"
+"superseded/ww_spi_0_1_0-type-SpiConfig-966362ed218e28a7.ww" = "966362ed218e28a706dceef66e7eff0ea731e628c137bb21a5f459a728d33caf"
+"superseded/ww_spi_0_1_0-type-SpiConfig-ff1943eab29084d1.ww" = "ff1943eab29084d1f51b5ace644ee2b21fcd0260c077d86bb550cb2e81258c2c"
+"superseded/ww_spi_0_1_0-type-SpiError-4de34274f58b8a1d.ww" = "4de34274f58b8a1d14207a7ba36c46705d51b844737ffd4edd427c30bede5211"
+"superseded/ww_spi_0_1_0-type-SpiError-5c618eb2a8f15cf8.ww" = "5c618eb2a8f15cf8daad8c8f536cfd1947a7b22499228d2b6126c35dd7065afc"
+"superseded/ww_spi_0_1_0-type-SpiFrame-bc686a623f4846a7.ww" = "bc686a623f4846a7848b7d2065ef46200f5494fc263892011c1ea7b182376f56"
+"superseded/ww_spi_0_1_0-type-SpiMonitorConfig-57676387ea2f5817.ww" = "57676387ea2f58171cfd60252a4572993420fd57bc5363fb56701a14b8208282"
+"superseded/ww_spi_0_1_0-type-SpiMonitorConfig-b25b943bbb058a7b.ww" = "b25b943bbb058a7befd89db8978d7bac5b814b5c1eadc3315617f95e60fbb001"
+"superseded/ww_spi_0_1_0-type-SpiOp-354414585ebc0ac5.ww" = "354414585ebc0ac5645e3990c82e242c80e7b45005f7ab99acda50f6e4471759"
+"superseded/ww_spi_0_1_0-type-SpiOp-4c0830c8e032f79d.ww" = "4c0830c8e032f79db112f4a9d1de4c3fea5782c773d145924fe9dd6f00240c54"
+"superseded/ww_spi_0_1_0-type-SpiRegisters-52bd6142206fe7f0.ww" = "52bd6142206fe7f0f2089401ed3908e691652ee20c99b399b9f37cf421f83639"
+"superseded/ww_spi_0_1_0-type-SpiRegisters-8a4aa40ef62fcf36.ww" = "8a4aa40ef62fcf36de8b3d6a8bf36ab7d6f92074dd5f14001c428589748f5dc2"
+"superseded/ww_spi_0_1_0-type-SpiRwBit-ad0e4a5de13d8531.ww" = "ad0e4a5de13d853141bb646fda2a929756a5d87c32265a30be8fa398863e120f"
+"superseded/ww_spi_0_1_0-type-SpiRwBit-c6eebfdb6397fb5c.ww" = "c6eebfdb6397fb5c3745d07b700c0b6a0add403dcc4181ad032a6afb2162be43"
+"superseded/ww_spi_0_1_0-type-SpiSlaveAnswers-0dfd1db59d896ddf.ww" = "0dfd1db59d896ddf7fef352ae40f793a4696502f0507d9fc355aaa488de61458"
+"superseded/ww_spi_0_1_0-type-SpiSlaveAnswers-7ed19653435d8f08.ww" = "7ed19653435d8f08a3686fbf6491b06460daeaaa939d72c7d1e2f065f0578da6"
+"superseded/ww_spi_0_1_0-type-SpiSlaveCapabilities-956a9d11b14414c1.ww" = "956a9d11b14414c142fd346a5b47b0dc654cb80bb1f73a8a3368b01d5be8a03b"
+"superseded/ww_spi_0_1_0-type-SpiSlaveCapabilities-ed39cb2b4cdedfec.ww" = "ed39cb2b4cdedfeca6146918593a0c1b8e5699419b1b83f4bc0032cc1d197ec2"
+"superseded/ww_spi_0_1_0-type-SpiSlaveConfig-46c5564b2653c99a.ww" = "46c5564b2653c99a405c4df9bd5a83c168b1737dd381e2276316839fe1381545"
+"superseded/ww_spi_0_1_0-type-SpiSlaveConfig-b0ae6d64abbf8dda.ww" = "b0ae6d64abbf8ddacb201ef277bc1814a787df305c2dfcd529c633f25ce85b7f"
+"superseded/ww_spi_0_1_0-type-SpiSlaveFrame-69716b77c92883ce.ww" = "69716b77c92883ce08441d2498ea7fbb96a9af44dd528192c4c041bef49a35f8"
+"superseded/ww_spi_0_1_0-type-SpiSlaveFrame-ff227618935e6335.ww" = "ff227618935e633515f7a765db05fa3ed9ff07d2649d9120d59f266e7c8a9c9e"
+"ww_spi_0_1_0.ron" = "6bd643fd9cca006cfd00e598b2619aef1f15672e128e94f504132405c05fc67e"

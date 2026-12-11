@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- Requires wire_weaver 0.7.0 and its siblings; examples and the DFU scenarios follow SRV-66 (`process_bytes` takes an `EventQueue`, `type Lock`).
 - New crate `ww_boot_rom`: updates through the RP2040/RP2350 and STM32 boot ROMs, moved from `wire_weaver_client::follow` (CLT-21); `ww_std_cli` uses it.
 - Book: the crate pages include their code from compiled and tested sources; several examples that did not compile are fixed.
 - Book: the Basic chapters' pages mark glossary terms, keep sentences short and name the next page (DOC-17).

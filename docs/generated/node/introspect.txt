@@ -26,5 +26,5 @@ trait Node node_api@0.1.0
 └─ 1 #[effect(actuate)] fn measure()
 
 24 resources, 7 traits, 56 types, 40220 bytes full, 574 bytes sent
-crates: node_api@0.1.0, ww_firmware_info@0.1.0, ww_board_info@0.3.0, ww_uid@0.1.0, ww_user_info@0.1.0, ww_log@0.1.0, ww_indication@0.1.0, ww_si@0.5.0, exact_units@0.1.0, ww_version@0.2.0, ww_date_time@0.1.0, ww_numeric@0.3.0
-api hash: c12a1fa123a8b694
+crates: node_api@0.1.0, ww_firmware_info@0.1.0, ww_board_info@0.3.0, ww_uid@0.1.0, ww_user_info@0.1.0, ww_log@0.1.0, ww_indication@0.1.0, ww_si@0.5.0, exact_units@0.1.1, ww_version@0.2.0, ww_date_time@0.1.0, ww_numeric@0.3.0
+api hash: 1fbb46bce4db28a8

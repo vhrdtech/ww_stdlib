@@ -51,6 +51,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "byteorder"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
+
+[[package]]
 name = "cargo_toml"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -215,6 +221,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "embassy-sync"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7bbd85cf5a5ae56bdf26f618364af642d1d0a4e245cdd75cd9aabda382f65a81"
+dependencies = [
+ "cfg-if",
+ "critical-section",
+ "embedded-io-async",
+ "futures-core",
+ "futures-sink",
+ "heapless",
+]
+
+[[package]]
 name = "embedded-hal"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -231,6 +251,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "361a90feb7004eca4019fb28352a9465666b24f840f5c3cddf0ff13920590b89"
 
 [[package]]
+name = "embedded-io"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9eb1aa714776b75c7e67e1da744b81a129b3ff919c8712b5e1b32252c1f07cc7"
+
+[[package]]
+name = "embedded-io-async"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2564b9f813c544241430e147d8bc454815ef9ac998878d30cc3055449f7fd4c0"
+dependencies = [
+ "embedded-io",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -238,8 +273,8 @@ checksum = "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f"
 
 [[package]]
 name = "exact_units"
-version = "0.1.0"
-source = "git+https://github.com/romixlab/exact_units#59fe9c7604097b5825718c9b32f41f14b12aa31f"
+version = "0.1.1"
+source = "git+https://github.com/romixlab/exact_units#cf60c926ebec7c6c5358a04e8da05a19546667f5"
 dependencies = [
  "libm",
  "serde",
@@ -247,10 +282,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "futures-core"
+version = "0.3.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e"
+
+[[package]]
+name = "futures-sink"
+version = "0.3.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d"
+
+[[package]]
+name = "hash32"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "47d60b12902ba28e2730cd37e95b8c9223af2808df9e902d4df49588d1470606"
+dependencies = [
+ "byteorder",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
+
+[[package]]
+name = "heapless"
+version = "0.9.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "411fdef4df93751117bd9ef8caa0e7f99c65dafec5bd84313eb8e2fdd75e32f2"
+dependencies = [
+ "hash32",
+ "stable_deref_trait",
+]
 
 [[package]]
 name = "hex"
@@ -556,7 +622,7 @@ dependencies = [
 [[package]]
 name = "shrink_wrap"
 version = "0.2.0"
-source = "git+https://github.com/romixlab/shrink_wrap#2c989d35cf85367ad4bcbfad320b4965217e4c61"
+source = "git+https://github.com/romixlab/shrink_wrap#1e8468913abf2a2b5d5db18aa31eb1d13ebfa35a"
 dependencies = [
  "either",
  "pastey",
@@ -567,7 +633,7 @@ dependencies = [
 [[package]]
 name = "shrink_wrap_derive"
 version = "0.2.0"
-source = "git+https://github.com/romixlab/shrink_wrap#2c989d35cf85367ad4bcbfad320b4965217e4c61"
+source = "git+https://github.com/romixlab/shrink_wrap#1e8468913abf2a2b5d5db18aa31eb1d13ebfa35a"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -767,9 +833,11 @@ dependencies = [
 
 [[package]]
 name = "wire_weaver"
-version = "0.6.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#e3188501b5a382c1f405cae805478de4200abc5e"
+version = "0.7.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#9bc8b79629dba33400dabf5fa90eca851fe92b7c"
 dependencies = [
+ "critical-section",
+ "embassy-sync",
  "exact_units",
  "shrink_wrap",
  "ww_api",
@@ -779,14 +847,13 @@ dependencies = [
 
 [[package]]
 name = "wire_weaver_core"
-version = "0.6.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#e3188501b5a382c1f405cae805478de4200abc5e"
+version = "0.7.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#9bc8b79629dba33400dabf5fa90eca851fe92b7c"
 dependencies = [
  "anyhow",
  "cargo_toml",
  "convert_case",
  "exact_units",
- "hex",
  "proc-macro2",
  "quote",
  "regex",
@@ -803,26 +870,27 @@ dependencies = [
 
 [[package]]
 name = "wire_weaver_derive"
-version = "0.6.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#e3188501b5a382c1f405cae805478de4200abc5e"
+version = "0.7.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#9bc8b79629dba33400dabf5fa90eca851fe92b7c"
 dependencies = [
  "anyhow",
+ "cargo_toml",
  "convert_case",
  "darling",
  "pathsearch",
- "proc-macro-crate",
  "proc-macro2",
  "quote",
  "subprocess",
  "syn 3.0.3",
  "wire_weaver_core",
  "ww_global",
+ "ww_snapshots",
 ]
 
 [[package]]
 name = "ww_api"
-version = "0.6.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#e3188501b5a382c1f405cae805478de4200abc5e"
+version = "0.7.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#9bc8b79629dba33400dabf5fa90eca851fe92b7c"
 dependencies = [
  "exact_units",
  "shrink_wrap",
@@ -845,7 +913,7 @@ dependencies = [
 [[package]]
 name = "ww_error"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/ww_base#f2ff6adf4f05f71995f46becb44a60b73087c170"
+source = "git+https://github.com/vhrdtech/ww_base#4270be99c60087a1b452f8bf7e4055354a42c404"
 dependencies = [
  "shrink_wrap",
  "ww_si",
@@ -854,7 +922,7 @@ dependencies = [
 [[package]]
 name = "ww_global"
 version = "0.2.0"
-source = "git+https://github.com/vhrdtech/ww_base#f2ff6adf4f05f71995f46becb44a60b73087c170"
+source = "git+https://github.com/vhrdtech/ww_base#4270be99c60087a1b452f8bf7e4055354a42c404"
 dependencies = [
  "convert_case",
  "serde_json",
@@ -872,7 +940,7 @@ dependencies = [
 [[package]]
 name = "ww_lz4"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#e3188501b5a382c1f405cae805478de4200abc5e"
+source = "git+https://github.com/vhrdtech/wire_weaver#9bc8b79629dba33400dabf5fa90eca851fe92b7c"
 dependencies = [
  "lz4_flex",
 ]
@@ -880,7 +948,7 @@ dependencies = [
 [[package]]
 name = "ww_numeric"
 version = "0.3.0"
-source = "git+https://github.com/vhrdtech/ww_base#f2ff6adf4f05f71995f46becb44a60b73087c170"
+source = "git+https://github.com/vhrdtech/ww_base#4270be99c60087a1b452f8bf7e4055354a42c404"
 dependencies = [
  "serde",
  "shrink_wrap",
@@ -889,7 +957,7 @@ dependencies = [
 [[package]]
 name = "ww_self"
 version = "0.3.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#e3188501b5a382c1f405cae805478de4200abc5e"
+source = "git+https://github.com/vhrdtech/wire_weaver#9bc8b79629dba33400dabf5fa90eca851fe92b7c"
 dependencies = [
  "anyhow",
  "exact_units",
@@ -905,7 +973,7 @@ dependencies = [
 [[package]]
 name = "ww_si"
 version = "0.5.0"
-source = "git+https://github.com/vhrdtech/ww_base#f2ff6adf4f05f71995f46becb44a60b73087c170"
+source = "git+https://github.com/vhrdtech/ww_base#4270be99c60087a1b452f8bf7e4055354a42c404"
 dependencies = [
  "exact_units",
  "shrink_wrap",
@@ -914,11 +982,12 @@ dependencies = [
 
 [[package]]
 name = "ww_snapshots"
-version = "0.6.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#e3188501b5a382c1f405cae805478de4200abc5e"
+version = "0.7.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#9bc8b79629dba33400dabf5fa90eca851fe92b7c"
 dependencies = [
  "anyhow",
  "elsa",
+ "hex",
  "ron",
  "rustc-stable-hash",
  "semver 1.0.28",
@@ -940,7 +1009,7 @@ dependencies = [
 [[package]]
 name = "ww_trace_context"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#e3188501b5a382c1f405cae805478de4200abc5e"
+source = "git+https://github.com/vhrdtech/wire_weaver#9bc8b79629dba33400dabf5fa90eca851fe92b7c"
 dependencies = [
  "shrink_wrap",
 ]
@@ -948,7 +1017,7 @@ dependencies = [
 [[package]]
 name = "ww_version"
 version = "0.2.0"
-source = "git+https://github.com/vhrdtech/ww_base#f2ff6adf4f05f71995f46becb44a60b73087c170"
+source = "git+https://github.com/vhrdtech/ww_base#4270be99c60087a1b452f8bf7e4055354a42c404"
 dependencies = [
  "hex",
  "semver 1.0.28",

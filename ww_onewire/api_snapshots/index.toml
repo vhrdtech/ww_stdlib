@@ -1,0 +1,19 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"superseded/ww_onewire_0_1_0-trait-OneWire-50c5a006a8d00c13.ww" = "50c5a006a8d00c13197f51917649317ce55ab0bf248c6158cfb916f59643d618"
+"superseded/ww_onewire_0_1_0-trait-OneWire-53b58ae17069a248.ww" = "53b58ae17069a248cdcd4432cf7411a7be54ffe2f03dfa8bf8bee7845639db43"
+"superseded/ww_onewire_0_1_0-trait-OneWire-57684d4089977700.ww" = "57684d408997770005ef3789d5ec66d0dff908a368058018250a31a4e2317947"
+"superseded/ww_onewire_0_1_0-trait-OneWire-712ce649d5694857.ww" = "712ce649d56948572973d169076bc4acbf37860191dd7823a80339b79c39ad83"
+"superseded/ww_onewire_0_1_0-trait-OneWire-7f99d3768fe4b690.ww" = "7f99d3768fe4b6902b458003ccd521d4b90f73d623e1ee84a3de60b5a6db4944"
+"superseded/ww_onewire_0_1_0-type-OneWireCapabilities-d8925f19168ab2fc.ww" = "d8925f19168ab2fc0727e37254456c00f893ec3b680706b72c2ac4ecba721f5c"
+"superseded/ww_onewire_0_1_0-type-OneWireConfig-f404ea9c39c85883.ww" = "f404ea9c39c85883064068a5ad293325e4534ed67dfd94bd130ca4dd0b7f1d47"
+"superseded/ww_onewire_0_1_0-type-OneWireError-4f45f3c053164046.ww" = "4f45f3c053164046aca866791fd9a7d0e7996449d3f4184e51b2f789141da6d2"
+"superseded/ww_onewire_0_1_0-type-OneWireError-9c1e58f07710f69a.ww" = "9c1e58f07710f69a3c74f0975c74b329e9aa1469a16e434f5aa8844c922534a8"
+"superseded/ww_onewire_0_1_0-type-OneWireTransaction-b7c3128f893563a1.ww" = "b7c3128f893563a1689bcafb17f5b0516e69c53ab6f726765c9f7b36350e7bf9"
+"superseded/ww_onewire_0_1_0-type-SearchPage-35bbec6ed2c910a8.ww" = "35bbec6ed2c910a829eb3023dec9af3862f9f1055ad1963cdc4f4f69e91844fb"
+"superseded/ww_onewire_0_1_0-type-SearchState-7ea2e73f52f84091.ww" = "7ea2e73f52f84091bd39470869b2d49526882c6f50d8e075fea207b59242a781"
+"ww_onewire_0_1_0.ron" = "d9884ba9341e1909ec54ea2baa2b190cb215edad7aef6ab5bf0dd4a0686ffecf"
