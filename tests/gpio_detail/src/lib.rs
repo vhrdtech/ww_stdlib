@@ -23,15 +23,17 @@ pub mod server {
         sessions: u32,
     }
 
-    impl Server {
-        pub fn new() -> Self {
+    impl Default for Server {
+        fn default() -> Self {
             Server {
                 modes: [Mode::Input; 6],
                 event: Counted::default(),
                 sessions: 0,
             }
         }
+    }
 
+    impl Server {
         // --8<-- [start:claim]
         /// The device's pin claim rule: who holds a pin, or why it is not for the host to drive.
         fn claim(pin: usize) -> Result<(), CommonError<'static, PinDetail>> {
@@ -269,7 +271,7 @@ pub mod server {
     pub fn start(path: &str) -> tests_common::TestDevice {
         tests_common::start_device(
             path,
-            Server::new(),
+            Server::default(),
             gpio_detail_api::GPIO_DETAIL_TEST_FULL_GID,
             gpio_detail_api::GPIO_DETAIL_TEST_WIRE_VERSION,
             tests_common::api!(api_impl),
