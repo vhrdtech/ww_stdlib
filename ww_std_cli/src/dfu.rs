@@ -346,7 +346,7 @@ fn run_command(run: Run<'_>) -> BoxFuture<'_, Result<Ran>> {
         match cmd {
             DfuCommand::Rp(rp_cmd) => crate::bootsel::bootsel(rp_cmd, run.selection()).await?,
             DfuCommand::Stm32(stm32_cmd) => {
-                crate::stm32dfu::stm32dfu(stm32_cmd, run.selection()).await?
+                crate::stm32dfu::stm32dfu(stm32_cmd, run.selection()).await?;
             }
             DfuCommand::Device(DeviceDfu::Flash { args }) => {
                 return wire_weaver_cli::registry::forward(run, &FLASH, &args, || {

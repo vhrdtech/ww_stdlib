@@ -320,7 +320,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         let info = found?;
         match Kind::of(&info) {
             Kind::WireWeaver => {
-                eprintln!("{} {}", style("back").bold(), escape(&info.to_string()))
+                eprintln!("{} {}", style("back").bold(), escape(&info.to_string()));
             }
             Kind::RpBootsel => eprintln!(
                 "{} it refused to boot (blink code 1: an applied rework this image doesn't know) and is back in \

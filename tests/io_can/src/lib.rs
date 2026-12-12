@@ -193,7 +193,7 @@ mod tests {
             match hit {
                 Some(i) => match filters[i].action {
                     FilterAction::Fifo { .. } => {
-                        self.pending.push(Pending::Rx(frame, Some(i as u32)))
+                        self.pending.push(Pending::Rx(frame, Some(i as u32)));
                     }
                     FilterAction::Buffer(b) => self.rx_buffers[b.get() as usize] = Some(frame),
                     _ => {}

@@ -402,7 +402,7 @@ mod tests {
                 match step {
                     Step::Erase { block } => {
                         let b = block as usize * ERASE;
-                        slot[b..b + ERASE].fill(0xFF)
+                        slot[b..b + ERASE].fill(0xFF);
                     }
                     Step::Copy { dst, src, hash } => {
                         let src: Vec<u8> = old[src as usize * CHUNK..][..CHUNK].to_vec();
@@ -410,7 +410,7 @@ mod tests {
                         slot[dst as usize * CHUNK..][..CHUNK].copy_from_slice(&src);
                     }
                     Step::Write { dst, data, .. } => {
-                        slot[dst as usize * CHUNK..][..CHUNK].copy_from_slice(&data)
+                        slot[dst as usize * CHUNK..][..CHUNK].copy_from_slice(&data);
                     }
                 }
             }

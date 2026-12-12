@@ -271,7 +271,7 @@ mod tests {
                 events.rising = enabled.rising;
                 events.falling = enabled.falling;
                 self.with_pin_mut(index_chain, |pin| {
-                    pin.events = (enabled.rising, enabled.falling)
+                    pin.events = (enabled.rising, enabled.falling);
                 });
                 Ready(Ok(()))
             }
@@ -710,7 +710,7 @@ mod tests {
         pin: (usize, usize),
         events: (bool, bool),
     ) {
-        until_pin(banks, pin, "events", |p| p.events == events).await
+        until_pin(banks, pin, "events", |p| p.events == events).await;
     }
 
     /// Polls the mock until a wait set up its stream and read the level after `reads` reads before it.
@@ -723,7 +723,7 @@ mod tests {
         until_pin(banks, pin, "waiting", |p| {
             p.events == events && p.input_reads > reads
         })
-        .await
+        .await;
     }
 
     fn input_reads(banks: &Arc<Mutex<Vec<BankModel>>>, pin: (usize, usize)) -> u32 {

@@ -540,7 +540,7 @@ mod tests {
                             if let Some(dev) = m.pointer_devices.get_mut(&key) {
                                 dev.write(data.as_slice());
                             }
-                            reg = data.as_slice().to_vec()
+                            reg = data.as_slice().to_vec();
                         }
                         I2cOp::Read(len) if len.get() == 0 => {
                             return Ready(Err(invalid(1, "read of 0 bytes")));

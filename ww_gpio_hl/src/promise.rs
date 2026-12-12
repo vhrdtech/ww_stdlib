@@ -294,7 +294,7 @@ impl FlexPromise {
             .bank
             .pin(self.pin_idx)
             .write_pull(pull)
-            .write_promise("")
+            .write_promise("");
     }
 
     pub fn request_pull(&mut self) {

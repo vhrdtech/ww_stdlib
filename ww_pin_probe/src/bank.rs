@@ -177,7 +177,7 @@ async fn collect_banks(
         }
         match child.kind() {
             Ok(DynResourceKind::Level(_)) => {
-                Box::pin(collect_banks(cmd, child, out, depth + 1)).await?
+                Box::pin(collect_banks(cmd, child, out, depth + 1)).await?;
             }
             Ok(DynResourceKind::Array(item))
                 if matches!(

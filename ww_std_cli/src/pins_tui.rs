@@ -482,7 +482,7 @@ impl App {
                 parts.push(caps(p.caps));
             }
             None if slot.pad.as_ref().is_some_and(|p| p.net.is_some()) => {
-                parts.push("no point of the device".into())
+                parts.push("no point of the device".into());
             }
             None => {}
         }

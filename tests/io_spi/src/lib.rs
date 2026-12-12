@@ -140,10 +140,10 @@ mod tests {
                         SpiOp::Write(_) => {}
                         // the mock peripheral has nothing to say: reads come back as 0xA5
                         SpiOp::Read(len) => {
-                            read_bytes.extend(std::iter::repeat_n(0xA5u8, len.get() as usize))
+                            read_bytes.extend(std::iter::repeat_n(0xA5u8, len.get() as usize));
                         }
                         SpiOp::Transfer(data) => {
-                            read_bytes.extend_from_slice(data.into_inner().as_slice())
+                            read_bytes.extend_from_slice(data.into_inner().as_slice());
                         }
                         SpiOp::Delay(_) => {}
                         // an op of a newer API version

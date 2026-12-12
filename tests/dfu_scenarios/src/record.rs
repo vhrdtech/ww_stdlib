@@ -323,7 +323,7 @@ impl Decoder {
             names.push(item.ident.clone());
             match &item.kind {
                 ApiItemKindOwned::Trait { trait_idx, .. } => {
-                    level = b.get_trait(trait_idx.0).ok()?
+                    level = b.get_trait(trait_idx.0).ok()?;
                 }
                 kind if i + 1 == path.len() => {
                     return Some(Resource {
@@ -616,7 +616,7 @@ impl<T: ww_device::MessageTx> ww_device::MessageTx for TapTx<T> {
     }
 
     fn reset(&mut self) {
-        self.inner.reset()
+        self.inner.reset();
     }
 }
 
@@ -651,16 +651,16 @@ impl<R: ww_device::MessageRx> ww_device::MessageRx for TapRx<R> {
 
     fn consume(&mut self) {
         self.recorded = false;
-        self.inner.consume()
+        self.inner.consume();
     }
 
     async fn wait_connected(&mut self) {
-        self.inner.wait_connected().await
+        self.inner.wait_connected().await;
     }
 
     fn reset(&mut self) {
         self.recorded = false;
-        self.inner.reset()
+        self.inner.reset();
     }
 
     fn max_message_len(&self) -> usize {
@@ -699,7 +699,7 @@ impl<P: ww_device::PacketSource> ww_device::PacketSource for TapPackets<P> {
     }
 
     async fn wait_connected(&mut self) {
-        self.inner.wait_connected().await
+        self.inner.wait_connected().await;
     }
 }
 

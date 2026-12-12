@@ -249,7 +249,7 @@ impl<const N: usize> DefmtLogger<N> {
         critical_section::with(|_| {
             // SAFETY: no log call runs inside this critical section, so nobody holds the channel
             unsafe { (*self.rtt.get()).channel = Some(channel) }
-        })
+        });
     }
 
     /// Frames the RTT tee skipped since boot because the channel had no room for them (the probe reads slower than
@@ -518,7 +518,7 @@ impl<const N: usize> DefmtLogger<N> {
                 self.copy_out(
                     read.wrapping_add(FRAME_OVERHEAD),
                     &mut consumer.pack[packed..packed + len],
-                )
+                );
             };
             packed += len;
             frames += 1;
