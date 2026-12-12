@@ -280,9 +280,10 @@ impl<const N: usize> DefmtLogger<N> {
     pub fn acquire(&self) {
         // SAFETY: paired with the release in `release`
         let restore = unsafe { critical_section::acquire() };
-        if self.taken.load(Ordering::Relaxed) {
-            panic!("defmt logger taken reentrantly")
-        }
+        assert!(
+            !self.taken.load(Ordering::Relaxed),
+            "defmt logger taken reentrantly"
+        );
         self.taken.store(true, Ordering::Relaxed);
         // SAFETY: inside the critical section and `taken`, nobody else touches the producer state
         unsafe {
@@ -320,9 +321,10 @@ impl<const N: usize> DefmtLogger<N> {
     ///
     /// Only once after each [acquire](Self::acquire).
     pub unsafe fn release(&self) {
-        if !self.taken.load(Ordering::Relaxed) {
-            panic!("defmt release out of context")
-        }
+        assert!(
+            self.taken.load(Ordering::Relaxed),
+            "defmt release out of context"
+        );
         // SAFETY: the caller holds the logger
         unsafe {
             (*self.encoder.get()).end_frame(|b| self.stage(b));
@@ -556,7 +558,7 @@ impl<const N: usize> DefmtLogger<N> {
         };
         // a match, not `expect`: that would link the error's `Debug` (core::fmt) into the firmware
         let Ok(bytes) = item.to_ww_bytes(&mut consumer.ser) else {
-            panic!("SER_LEN holds MAX_FRAMES_LEN bytes of frames")
+            unreachable!("SER_LEN holds MAX_FRAMES_LEN bytes of frames")
         };
         let result = stream.push(bytes, frames, None).await;
         self.read.store(read, Ordering::Release);
