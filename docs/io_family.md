@@ -102,9 +102,9 @@ Each [[method]] lists the variants it can return with `#[errors(..)]`.
 ### Typed details of common errors
 
 The common errors `InUse`, `InvalidArgument`, `WrongState`, `NoPower`, and `Refused` carry a detail that tells the host
-why. A standard crate cannot know the holders and rules of your board, so the detail is a type that your device names
-once, at the root of its API. The traits keep their signatures: `ww_gpio::Bank` is the same trait on every device, and the
-device refuses a pin with its own detail.
+why. A standard crate cannot know the holders and rules of your board. The detail is therefore a type that your device
+names once, at the root of its API. The traits keep their signatures: `ww_gpio::Bank` is the same trait on every
+device, and the device refuses a pin with its own detail.
 
 Name the type with `detail` on the API root. It is an enum with one doc line per variant, and the line is the text
 a host prints.
