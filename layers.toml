@@ -110,6 +110,8 @@ allow = [
 ]
 licence = "MIT"
 
+# No crate is `stable` yet: semver-checks-breaking compares a stable crate with its last release, and this repository
+# publishes through git without release tags so far.
 [crates]
 # the API crates; `contract`: their api_snapshots/ hold every published version's API
 ww_adc = { layer = "api", no_std = true, contract = true }
