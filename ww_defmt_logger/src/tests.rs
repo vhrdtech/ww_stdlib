@@ -195,7 +195,7 @@ fn loss_reported_in_place() {
     assert_eq!(events[1].1, encoded(&[5; 10]));
     assert_eq!(events[2].1, encoded(&[7; 10]));
     assert_eq!(logger.dropped_frames(), 3);
-    assert_eq!(logger.pending_bytes(), 0);
+    assert_eq!(logger.pending().get(), 0);
 }
 
 #[test]
@@ -357,7 +357,7 @@ fn stress_concurrent_producers() {
     let logged = THREADS as u64 * PER_THREAD as u64 + BURST as u64 + 1;
     assert_eq!(received + lost, logged);
     assert_eq!(lost, LOGGER.dropped_frames() as u64);
-    assert_eq!(LOGGER.pending_bytes(), 0, "drained");
+    assert_eq!(LOGGER.pending().get(), 0, "drained");
     println!(
         "logged {logged}, received {received}, lost {lost}, events {}",
         events.len()

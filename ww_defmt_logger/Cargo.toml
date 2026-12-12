@@ -19,6 +19,7 @@ defmt.workspace = true
 rtt-target = { workspace = true, optional = true }
 wire_weaver.workspace = true
 ww_log.workspace = true
+ww_si = { workspace = true, features = ["information"] }
 # logs go out on a reliable stream (`ww_stream::tx::Reliable`)
 ww_stream = { workspace = true, features = ["streams"] }
 

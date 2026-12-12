@@ -54,6 +54,7 @@ use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use critical_section::RestoreState;
 use wire_weaver::shrink_wrap::{MaxLen, RefVec, SerializeShrinkWrap};
 use ww_log::{DefmtEncoding, DefmtFrames, MAX_FRAMES_LEN};
+use ww_si::Bytes;
 use ww_stream::store::StreamStore;
 use ww_stream::tx::Reliable;
 
@@ -265,11 +266,14 @@ impl<const N: usize> DefmtLogger<N> {
         self.dropped.load(Ordering::Relaxed)
     }
 
-    /// Bytes of committed frames in the ring, headers included: what the next [pump](Self::pump) takes.
-    pub fn pending_bytes(&self) -> usize {
-        self.write
+    /// Committed frames in the ring, headers included: what the next [pump](Self::pump) takes.
+    pub fn pending(&self) -> Bytes<u32> {
+        let pending = self
+            .write
             .load(Ordering::Acquire)
-            .wrapping_sub(self.read.load(Ordering::Relaxed))
+            .wrapping_sub(self.read.load(Ordering::Relaxed));
+        // at most N, which `new` holds to 2^30
+        Bytes::new(pending as u32)
     }
 
     /// Starts a frame: `defmt::Logger::acquire`. Takes a critical section until [release](Self::release).

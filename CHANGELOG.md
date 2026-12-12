@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- `ww_defmt_logger::DefmtLogger::pending` returns `Bytes<u32>` (was `pending_bytes() -> usize`).
 - `ww_signal_generator` types its resolution, square duty and pattern memory with units; the wire is unchanged.
 - `ww_board_info::image::Locator` holds its store, page and word sizes as `Bytes`.
 - `ww_firmware_info::build::format_utc` and `ww_report`'s `LastReset::uptime` take typed times; JSON unchanged.

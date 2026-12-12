@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking
+
+- `DefmtLogger::pending_bytes() -> usize` is `pending() -> Bytes<u32>`.
+
 ### Fixes
 
 - A failed frame serialization in the pump panics through a plain `panic!` instead of `expect`. `expect` linked the
