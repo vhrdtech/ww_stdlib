@@ -1,7 +1,9 @@
 //! `ww info`: what a device is, from the global info traits it implements, wherever in its API and in whatever
 //! version of it.
 
-use crate::clients::*;
+use crate::clients::{
+    BoardInfoClient, Contract, FirmwareInfoClient, LastResetClient, UidClient, UserInfoClient,
+};
 use serde::Serialize;
 use wire_weaver_client::Error;
 use wire_weaver_client::ww_client_server::ErrorKindOwned;
@@ -19,23 +21,23 @@ pub enum Part<T> {
 impl<T> Part<T> {
     pub fn value(&self) -> Option<&T> {
         match self {
-            Part::Value(v) => Some(v),
+            Self::Value(v) => Some(v),
             _ => None,
         }
     }
 
     pub(crate) fn from_result<E: Into<Error>>(r: Result<T, E>) -> Self {
         match r {
-            Ok(v) => Part::Value(v),
-            Err(e) => Part::from_error(e.into()),
+            Ok(v) => Self::Value(v),
+            Err(e) => Self::from_error(&e.into()),
         }
     }
 
-    pub(crate) fn from_error(e: Error) -> Self {
-        if not_implemented(&e) {
-            Part::NotImplemented
+    pub(crate) fn from_error(e: &Error) -> Self {
+        if not_implemented(e) {
+            Self::NotImplemented
         } else {
-            Part::Error(e.to_string())
+            Self::Error(e.to_string())
         }
     }
 }
@@ -114,7 +116,7 @@ pub struct Label {
     pub persistent: bool,
 }
 
-/// `ww_firmware_info::LastReset`, ready to print. The stack and fault registers are raw: [crate::report] symbolizes
+/// `ww_firmware_info::LastReset`, ready to print. The stack and fault registers are raw: [`crate::report`] symbolizes
 /// them with the ELF.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct LastReset {
@@ -166,9 +168,7 @@ pub async fn collect_info(contract: &Contract) -> DeviceInfo {
     }
 }
 
-pub fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
-}
+pub use cnt_core::elf::hex;
 
 async fn firmware(client: &FirmwareInfoClient) -> Part<Firmware> {
     let summary = match Part::from_result(client.read_FIRMWARE().read().await) {
@@ -202,10 +202,10 @@ async fn firmware(client: &FirmwareInfoClient) -> Part<Firmware> {
         format!("{short}{}", if g.dirty { "-dirty" } else { "" })
     });
     let profile = match &summary.profile {
-        ww_firmware_info::BuildProfileOwned::Release => "release".to_string(),
-        ww_firmware_info::BuildProfileOwned::Debug => "debug".to_string(),
+        ww_firmware_info::BuildProfileOwned::Release => "release".to_owned(),
+        ww_firmware_info::BuildProfileOwned::Debug => "debug".to_owned(),
         ww_firmware_info::BuildProfileOwned::Other(name) => name.to_string(),
-        other => format!("{other:?}"),
+        other @ ww_firmware_info::BuildProfileOwned::Unknown(_) => format!("{other:?}"),
     };
     Part::Value(Firmware {
         name: summary.name.to_string(),
@@ -245,17 +245,17 @@ async fn board(client: &BoardInfoClient) -> Part<Board> {
                         })
                         .collect(),
                 ),
-                Err(e) => Part::from_error(e),
+                Err(e) => Part::from_error(&e),
             };
             Part::Value(Board {
                 name: b.name.to_string(),
                 revision: b.revision.to_string(),
                 revision_source: match b.revision_source {
-                    Source::Record => "record".to_string(),
+                    Source::Record => "record".to_owned(),
                     Source::Strap { value } => format!("strap {value}"),
-                    Source::Assumed => "assumed".to_string(),
-                    Source::Provisional => "provisional record".to_string(),
-                    other => format!("{other:?}"),
+                    Source::Assumed => "assumed".to_owned(),
+                    Source::Provisional => "provisional record".to_owned(),
+                    other @ Source::Unknown(_) => format!("{other:?}"),
                 },
                 variant: b.variant.to_string(),
                 bom_variant: b.bom_variant.to_string(),
@@ -276,20 +276,20 @@ async fn ids(client: &UidClient) -> Part<Vec<UnitId>> {
             ids.iter()
                 .map(|id| UnitId {
                     kind: match &id.kind {
-                        Kind::ChipUnique => "chip".to_string(),
-                        Kind::Mac48 => "mac48".to_string(),
-                        Kind::Eui64 => "eui64".to_string(),
-                        Kind::Uuid => "uuid".to_string(),
+                        Kind::ChipUnique => "chip".to_owned(),
+                        Kind::Mac48 => "mac48".to_owned(),
+                        Kind::Eui64 => "eui64".to_owned(),
+                        Kind::Uuid => "uuid".to_owned(),
                         Kind::Other(name) => name.to_string(),
-                        other => format!("{other:?}"),
+                        other @ Kind::Unknown(_) => format!("{other:?}"),
                     },
                     source: match &id.source {
-                        Source::InternalIc => "internal".to_string(),
-                        Source::ExternalIc => "external".to_string(),
-                        Source::Firmware => "firmware".to_string(),
-                        Source::HardwareStraps => "straps".to_string(),
+                        Source::InternalIc => "internal".to_owned(),
+                        Source::ExternalIc => "external".to_owned(),
+                        Source::Firmware => "firmware".to_owned(),
+                        Source::HardwareStraps => "straps".to_owned(),
                         Source::Other(name) => name.to_string(),
-                        other => format!("{other:?}"),
+                        other @ Source::Unknown(_) => format!("{other:?}"),
                     },
                     value: hex(id.value.as_slice()),
                 })

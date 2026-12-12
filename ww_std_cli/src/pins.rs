@@ -47,7 +47,7 @@ pub(crate) enum PinsCommand {
 
     /// Every point live, laid out per connector from a board preset: drive, pull, read, release
     ///
-    /// The points of PinDiag, or the pins of the device's ww_gpio banks when it has no PinDiag (or with --gpio):
+    /// The points of `PinDiag`, or the pins of the device's `ww_gpio` banks when it has no `PinDiag` (or with --gpio):
     /// then each pin's mode and pull are saved when it is first set and put back on release.
     ///
     /// Reads all points every --interval-ms and shows each on its pad: ● high, ○ low, × refused; what was set
@@ -55,11 +55,15 @@ pub(crate) enum PinsCommand {
     /// next connector, 1 / 0 drive high / low, t toggle, u / d / n input with pull-up / pull-down / none, w weak
     /// drive, r read now, x release all, p pause reading, q quit. Every point is released on quit, Ctrl-C and errors.
     /// The preset is a boardmap board description (with its geometry JSON) or a small preset for ww alone, see the
-    /// `ww pins` page of the book (docs/cli_pins.md). Without one, a panel per group. Examples:
+    /// `ww pins` page of the book (`docs/cli_pins.md`). Without one, a panel per group. Examples:
     ///
     ///   ww pins tui --board docs/board/nucleo_g0b1re.toml   in a nucleo_g0b1re_template checkout
     ///   ww pins tui                                         a panel per group of points
     #[command(verbatim_doc_comment)]
+    #[expect(
+        clippy::doc_markdown,
+        reason = "clap prints this comment as the help; an example command line takes no backticks"
+    )]
     Tui(TuiArgs),
 }
 
@@ -69,7 +73,7 @@ pub(crate) struct TuiArgs {
     #[arg(long, value_hint = ValueHint::FilePath)]
     board: Option<PathBuf>,
 
-    /// Where PinDiag is in the device's API (`diag.pins`), when it has more than one
+    /// Where `PinDiag` is in the device's API (`diag.pins`), when it has more than one
     #[arg(long)]
     at: Option<String>,
 
@@ -77,14 +81,14 @@ pub(crate) struct TuiArgs {
     #[arg(long, default_value_t = 250)]
     interval_ms: u64,
 
-    /// The pins of the device's ww_gpio banks, also when it serves PinDiag (without PinDiag they are used anyway)
+    /// The pins of the device's `ww_gpio` banks, also when it serves `PinDiag` (without `PinDiag` they are used anyway)
     #[arg(long, conflicts_with = "at")]
     gpio: bool,
 }
 
 #[derive(Args)]
 pub(crate) struct ListArgs {
-    /// Where PinDiag is in the device's API (`diag.pins`), when it has more than one
+    /// Where `PinDiag` is in the device's API (`diag.pins`), when it has more than one
     #[arg(long)]
     at: Option<String>,
 
@@ -123,7 +127,7 @@ pub(crate) struct TestArgs {
     #[arg(long, value_hint = ValueHint::FilePath)]
     save: Option<PathBuf>,
 
-    /// Where PinDiag is in the device's API (`diag.pins`), when it has more than one; default: the plan's target
+    /// Where `PinDiag` is in the device's API (`diag.pins`), when it has more than one; default: the plan's target
     #[arg(long)]
     at: Option<String>,
 }
@@ -224,9 +228,9 @@ fn caps_list(c: PointCaps) -> Vec<&'static str> {
 fn list_table(points: &[Point]) -> String {
     let yes = |b: bool| {
         if b {
-            style("✓".to_string()).green().to_string()
+            style("✓".to_owned()).green().to_string()
         } else {
-            style("·".to_string()).dim().to_string()
+            style("·".to_owned()).dim().to_string()
         }
     };
     let rows = points
@@ -336,17 +340,17 @@ fn name(points: &[Point], id: u16) -> String {
 }
 
 fn not_checked() -> String {
-    style("not checked".to_string()).dim().to_string()
+    style("not checked".to_owned()).dim().to_string()
 }
 
 fn refused() -> String {
-    style("refused".to_string()).yellow().to_string()
+    style("refused".to_owned()).yellow().to_string()
 }
 
 fn rail(c: &Check<bool>) -> String {
     match c {
-        Check::Done(false) => style("ok".to_string()).green().to_string(),
-        Check::Done(true) => style("SHORT".to_string()).red().bold().to_string(),
+        Check::Done(false) => style("ok".to_owned()).green().to_string(),
+        Check::Done(true) => style("SHORT".to_owned()).red().bold().to_string(),
         Check::NotChecked(_) => not_checked(),
         Check::Refused(_) => refused(),
     }
@@ -366,20 +370,19 @@ fn test_table(points: &[Point], report: &Report) -> String {
         let id = t.point.id;
         let pulls = match (&p.level, &p.pulls) {
             (Some(Check::Done(l)), _) => format!("watch: {}", level(*l)),
-            (Some(_), _) => refused(),
             (None, Check::Done(class)) => match t.expect {
                 Some(e) if e == *class => style(format!("{class} ✓")).green().to_string(),
                 Some(e) => style(format!("{class} ✗ want {e}")).red().to_string(),
                 None => class.to_string(),
             },
             (None, Check::NotChecked(_)) if t.expect.is_some() => {
-                style("not checked ✗".to_string()).red().to_string()
+                style("not checked ✗".to_owned()).red().to_string()
             }
             (None, Check::Refused(_)) if t.expect.is_some() => {
-                style("refused ✗".to_string()).red().to_string()
+                style("refused ✗".to_owned()).red().to_string()
             }
             (None, Check::NotChecked(_)) => not_checked(),
-            (None, Check::Refused(_)) => refused(),
+            (Some(_), _) | (None, Check::Refused(_)) => refused(),
         };
         let partners: Vec<String> = report
             .connections
@@ -401,7 +404,7 @@ fn test_table(points: &[Point], report: &Report) -> String {
             })
             .collect();
         let between = match &p.between {
-            Check::Done(()) if partners.is_empty() => style("ok".to_string()).green().to_string(),
+            Check::Done(()) if partners.is_empty() => style("ok".to_owned()).green().to_string(),
             Check::Done(()) => partners.join(" "),
             Check::NotChecked(_) => not_checked(),
             Check::Refused(_) => refused(),
@@ -463,12 +466,11 @@ fn notes(items: &[&str]) -> String {
             Some((step, why)) if STEPS.contains(&step) => (Some(step), why),
             _ => (None, *item),
         };
-        let at = match by_why.iter().position(|(w, _)| *w == why) {
-            Some(at) => at,
-            None => {
-                by_why.push((why, vec![]));
-                by_why.len() - 1
-            }
+        let at = if let Some(at) = by_why.iter().position(|(w, _)| *w == why) {
+            at
+        } else {
+            by_why.push((why, vec![]));
+            by_why.len() - 1
         };
         if let Some(step) = step
             && !by_why[at].1.contains(&step)
@@ -509,15 +511,14 @@ fn reason<T>(c: &Check<T>) -> Option<&str> {
 fn summary(points: &[Point], report: &Report) -> String {
     let mut out = String::new();
     for &(a, b) in &report.missing {
-        out += &format!(
-            "{}\n",
-            style(format!(
-                "{} and {} are one net in the plan, but not connected",
-                name(points, a),
-                name(points, b)
-            ))
-            .red()
-        );
+        let line = style(format!(
+            "{} and {} are one net in the plan, but not connected",
+            name(points, a),
+            name(points, b)
+        ))
+        .red();
+        out.push_str(&line.to_string());
+        out.push('\n');
     }
     let rails: usize = report
         .points
@@ -547,7 +548,8 @@ fn summary(points: &[Point], report: &Report) -> String {
             .red()
             .bold()
     };
-    out += &format!("{line}\n");
+    out.push_str(&line.to_string());
+    out.push('\n');
     out
 }
 

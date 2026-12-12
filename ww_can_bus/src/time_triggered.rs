@@ -17,7 +17,7 @@ pub const MAX_TRIGGERS: usize = 64;
 #[claim(exclusive)]
 pub trait CanTimeTriggered {
     /// Configures time-triggered operation (`None` switches it off, back to event-driven CAN) and answers what was
-    /// set. The controller must be in [Mode::Config] or [Mode::Off] (`WrongState`).
+    /// set. The controller must be in [`Mode::Config`] or [`Mode::Off`] (`WrongState`).
     #[errors(CommonError(Unsupported, InvalidArgument, WrongState))]
     #[effect(edit)]
     fn configure_tt(config: Option<TtConfig>) -> Result<Option<TtConfig>, CanError>;

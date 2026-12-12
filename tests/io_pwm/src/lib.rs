@@ -62,9 +62,13 @@ mod tests {
             pub stream_sessions: u32,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             pub fn new(m: Arc<Mutex<Model>>) -> Self {
-                Server {
+                Self {
                     m,
                     capture: [Counted::new()],
                     stream_sessions: 0,
@@ -72,6 +76,10 @@ mod tests {
             }
 
             /// The event loop's producer: measurements of open `capture` streams.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let measured = std::mem::take(&mut self.m.lock().unwrap().measured);
                 for (idx, sample) in measured {
@@ -301,7 +309,7 @@ mod tests {
     use client::Client;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Model::default()));
         let server = sync_server::Server::new(m.clone());
         let device = tests_common::start_device(

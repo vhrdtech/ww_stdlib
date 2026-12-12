@@ -66,9 +66,17 @@ mod tests {
             lba.checked_add(count).is_some_and(|end| end <= BLOCKS)
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             /// The mock's card: it answers CMD13 and CMD17, and times out on anything else.
-            fn run_command(&mut self, cmd: ww_sd::RawCommand<'_>) -> ww_sd::RawResponse<'_> {
+            fn run_command(&mut self, cmd: &ww_sd::RawCommand<'_>) -> ww_sd::RawResponse<'_> {
                 self.m.lock().unwrap().commands.push((cmd.app, cmd.index));
                 let tran = CardStatus {
                     bits: (4 << 9) | CardStatus::READY_FOR_DATA,
@@ -304,6 +312,10 @@ mod tests {
                 None
             }
 
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn write_card_write_runs(
                 &mut self,
                 cx: &mut Context<'_, impl BlockingEventOut>,
@@ -457,7 +469,7 @@ mod tests {
                     return Ready(Err(e.into()));
                 }
                 // hand the command to the driver
-                Ready(Ok(self.run_command(cmd)))
+                Ready(Ok(self.run_command(&cmd)))
             }
             // --8<-- [end:command_access]
         }
@@ -542,7 +554,7 @@ mod tests {
     use client::StdClient;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Shared>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Shared {
             user_running: true,
             ..Default::default()
@@ -787,7 +799,7 @@ mod tests {
         }
 
         // read 3 blocks back as runs on the stream, one block each
-        let (_, mut read) = client
+        let ((), mut read) = client
             .card()
             .read_runs(Index::new(20), Count::new(3))
             .call()
@@ -954,6 +966,10 @@ mod lean {
             pub card: [u8; 512],
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             fn card_geometry(
                 &mut self,

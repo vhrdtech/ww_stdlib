@@ -1,3 +1,8 @@
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
+
 use uart::UartBridge;
 
 fn main() -> anyhow::Result<()> {

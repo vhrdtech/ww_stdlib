@@ -15,6 +15,10 @@
 //! 08000098 <core::panicking::panic_bounds_check>: 800009c bl panic_fmt    80000a0
 //! 080000a0 <core::option::unwrap_failed>:         80000a4 bl panic        80000a8
 //! ```
+#![expect(
+    clippy::unwrap_used,
+    reason = "helpers of a test unwrap as the test does: a failure is the finding"
+)]
 
 use std::path::{Path, PathBuf};
 use ww_report::crash::{CrashAddresses, CrashFrames, FrameKind, Source, Symbolizer};
@@ -37,7 +41,7 @@ fn panic(stack: &[u32]) -> CrashFrames {
     })
 }
 
-/// (function, file:line) of every frame, innermost first
+/// (function, <file:line>) of every frame, innermost first
 fn chain(frames: &CrashFrames) -> Vec<(String, String)> {
     frames
         .sites
@@ -94,7 +98,7 @@ fn unwrap_panic_names_its_line() {
             ("crash_fw::ratio", "src/main.rs:12"),
             ("Reset", "src/main.rs:38"),
         ]
-        .map(|(f, l)| (f.to_string(), l.to_string()))
+        .map(|(f, l)| (f.to_owned(), l.to_owned()))
     );
     assert_eq!(frames.dropped, [0x2000_1ff0, 0x0800_0083, 0x0800_0026]);
     assert_eq!(
@@ -147,7 +151,7 @@ fn inlined_panic() {
             ("crash_fw::scaled", "src/main.rs:31"),
             ("Reset", "src/main.rs:40"),
         ]
-        .map(|(f, l)| (f.to_string(), l.to_string()))
+        .map(|(f, l)| (f.to_owned(), l.to_owned()))
     );
     assert_eq!(frames.panic_site, Some((0, 0)));
     let text = frames.render();
@@ -200,8 +204,8 @@ fn fault() {
     assert_eq!(
         chain(&frames)[1..],
         [
-            ("Reset".to_string(), "src/main.rs:39".to_string()),
-            ("Reset".to_string(), "src/main.rs:39".to_string()),
+            ("Reset".to_owned(), "src/main.rs:39".to_owned()),
+            ("Reset".to_owned(), "src/main.rs:39".to_owned()),
         ]
     );
     assert_eq!(frames.dropped, [0x0000_0003, 0x2000_1fe8, 0xffff_fff9]);
@@ -234,7 +238,7 @@ fn no_debug_info() {
             ("core::option::unwrap_failed", "?:0"),
             ("crash_fw::ratio", "?:0"),
         ]
-        .map(|(f, l)| (f.to_string(), l.to_string()))
+        .map(|(f, l)| (f.to_owned(), l.to_owned()))
     );
     assert_eq!(
         frames.panic_frame().and_then(|f| f.function.as_deref()),

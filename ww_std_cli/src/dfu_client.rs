@@ -18,6 +18,13 @@ pub struct Stage {
     cmd: Commander,
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod update_node_client {
     use super::*;
     wire_weaver::ww_codegen!(
@@ -28,6 +35,13 @@ mod update_node_client {
     );
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod boot_control_client {
     use super::*;
     wire_weaver::ww_codegen!(
@@ -38,6 +52,13 @@ mod boot_control_client {
     );
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod stage_client {
     use super::*;
     wire_weaver::ww_codegen!(

@@ -18,16 +18,16 @@
 //!
 //! # Replaying a capture
 //!
-//! Patterns are loaded in the encodings of `ww_logic_analyzer`: [StreamChunk] (re-exported here), raw words or
+//! Patterns are loaded in the encodings of `ww_logic_analyzer`: [`StreamChunk`] (re-exported here), raw words or
 //! per-channel transitions. A host reads a capture in an encoding the generator accepts
-//! ([PgCapabilities::raw], [PgCapabilities::transitions]) and sends the chunks to the `pattern` sink as they are.
+//! ([`PgCapabilities::raw`], [`PgCapabilities::transitions`]) and sends the chunks to the `pattern` sink as they are.
 //!
 //! A square wave from a timer pin is `ww_pwm`; `WaveformGenerator` is for DACs. See
 //! `docs/std_library/ww_signal_generator.md` for a full writeup.
 //!
 //! # Errors
 //!
-//! `PatternGenerator` returns [PgError], `WaveformGenerator` [WgError]: the framework's `CommonError` as their
+//! `PatternGenerator` returns [`PgError`], `WaveformGenerator` [`WgError`]: the framework's `CommonError` as their
 //! `Common` variant, plus `NoSuchChannel`. Each method lists the variants it returns (`#[errors]`).
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -42,7 +42,7 @@ pub const MAX_CHANNELS: usize = 32;
 /// Longest channel name.
 pub const MAX_NAME_LEN: usize = 32;
 
-/// Most entries of [PgCapabilities::rates].
+/// Most entries of [`PgCapabilities::rates`].
 pub const MAX_RATE_LIMITS: usize = 8;
 
 /// Most sample formats a DAC channel lists.
@@ -77,8 +77,8 @@ pub trait PatternGenerator {
     #[effect(edit)]
     sink!(pattern: StreamChunk<'i>);
 
-    /// Starts output now, or waits for [PgConfig::start]. Started before the pattern is complete, it plays what it
-    /// has while the sink keeps filling, and stops with [PgStatus::Underrun] if the host falls behind.
+    /// Starts output now, or waits for [`PgConfig::start`]. Started before the pattern is complete, it plays what it
+    /// has while the sink keeps filling, and stops with [`PgStatus::Underrun`] if the host falls behind.
     /// `WrongState`: not configured, or nothing loaded.
     #[errors(CommonError(WrongState, Refused))]
     #[effect(actuate)]
@@ -133,7 +133,7 @@ pub trait WaveformChannel {
     #[effect(read)]
     fn state() -> WaveformState;
 
-    /// Table of an [Shape::Arbitrary] waveform, raw codes appended in order; `Open` starts a new table, `Close`
+    /// Table of an [`Shape::Arbitrary`] waveform, raw codes appended in order; `Open` starts a new table, `Close`
     /// completes it. The credit is the free table memory.
     #[credit]
     #[effect(edit)]

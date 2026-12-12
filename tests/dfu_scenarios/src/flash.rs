@@ -1,6 +1,7 @@
-//! What survives a reset or a power cut: the flash of the simulated device (two banks, NOR semantics), its boot
-//! record, the plan area with its apply journal and the live session record of the updater. The bootloader runs on it
-//! between two firmware runs.
+//! What survives a reset or a power cut: the flash of the simulated device (two banks, NOR semantics), its boot record,
+//! the plan area with its apply journal and the live session record of the updater.
+//!
+//! The bootloader runs on it between two firmware runs.
 
 use ww_dfu::{
     BootState, Error, ImageVersion, LastResult, Outcome, Profile, SecurityCounter, SlotSwitch,
@@ -23,9 +24,8 @@ pub enum Firmware {
 impl Firmware {
     pub fn name(self) -> &'static str {
         match self {
-            Firmware::App => "app",
-            Firmware::LeanApp => "app",
-            Firmware::Updater => "updater",
+            Self::App | Self::LeanApp => "app",
+            Self::Updater => "updater",
         }
     }
 }
@@ -45,7 +45,7 @@ pub enum Cut {
 }
 // --8<-- [end:cut]
 
-/// The stored plan (in place, [ww_dfu::Target::Stored]).
+/// The stored plan (in place, [`ww_dfu::Target::Stored`]).
 #[derive(Clone, Debug, Default)]
 pub struct PlanArea {
     pub header: Vec<u8>,
@@ -94,10 +94,10 @@ pub struct Flash {
 
 impl Flash {
     /// A device with `image` confirmed in its app slot.
-    pub fn new(profile: Profile, image: &[u8], plan_area_size: u32) -> Flash {
+    pub fn new(profile: Profile, image: &[u8], plan_area_size: u32) -> Self {
         let mut banks = [vec![0xFF; SLOT], vec![0xFF; SLOT]];
         banks[0].copy_from_slice(image);
-        Flash {
+        Self {
             profile,
             banks,
             run_bank: 0,
@@ -212,6 +212,10 @@ impl Flash {
 
     /// Parse and check a stored plan before anything is touched: well formed, as many steps and bytes as the header
     /// says, every COPY source still has its hash, every WRITE's data has its hash.
+    #[expect(
+        clippy::map_err_ignore,
+        reason = "the device answers with a wire error code, which has no room for the cause"
+    )]
     pub fn check_stored_plan(&self) -> Result<(), Error> {
         let header = Header::parse(&self.plan_area.header).map_err(|_| Error::BadHeader)?;
         if self.plan_area.body.len() != header.body_len as usize {

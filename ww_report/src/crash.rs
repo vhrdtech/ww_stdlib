@@ -1,7 +1,7 @@
 //! The call chain of a crash record as `file:line` frames (CLT-59), from the firmware's ELF and its DWARF.
 //!
 //! Firmware built with `-Zlocation-detail=none` keeps no `file:line` in its panic messages, so the addresses a
-//! crash record holds are the only way back to the panic site. [Symbolizer] turns them into [CrashFrames]:
+//! crash record holds are the only way back to the panic site. [Symbolizer] turns them into [`CrashFrames`]:
 //!
 //! * the program counter of a fault is looked up as it is, its link register and the stack words as return
 //!   addresses, at the call instruction before them (a `BL` that ends a function returns past its end);
@@ -10,9 +10,9 @@
 //!   the ELF's code. A record of newer firmware holds only such words for a panic; a fault's raw words and older
 //!   firmware's records are filtered here;
 //! * each address gives its inlined frames too, innermost first, with demangled names and shortened paths
-//!   ([short_path]);
+//!   ([`short_path`]);
 //! * frames of the panic machinery (`core::panicking`, `unwrap_failed`, the panic handler, `bedrock_crash`) are
-//!   marked [FrameKind::Panic], so the first frame past them, the panic site, stands out ([CrashFrames::panic_site]).
+//!   marked [`FrameKind::Panic`], so the first frame past them, the panic site, stands out ([`CrashFrames::panic_site`]).
 //!
 //! A stack scan without frame pointers is a heuristic: a stale return address left in unused stack space passes
 //! the filter as well, so the chain is a likely one, not an exact one.
@@ -29,7 +29,6 @@ use anyhow::{Context as _, Result};
 use object::{Object, ObjectSection, ObjectSymbol, SectionKind};
 use serde::Serialize;
 use std::borrow::Cow;
-use std::fmt::Write;
 use std::path::Path;
 use ww_firmware_info::{Fault, ResetRecordOwned};
 
@@ -94,7 +93,7 @@ pub struct Frame {
     pub function: Option<String>,
     /// As the DWARF has it (`/rustc/<hash>/library/core/src/panicking.rs`, `src/main.rs`)
     pub file: Option<String>,
-    /// `file` shortened for display ([short_path]): `core/src/panicking.rs`, `embassy-usb-0.6.0/src/lib.rs`
+    /// `file` shortened for display ([`short_path`]): `core/src/panicking.rs`, `embassy-usb-0.6.0/src/lib.rs`
     pub short_file: Option<String>,
     pub line: Option<u32>,
     pub column: Option<u32>,
@@ -141,7 +140,7 @@ impl CrashAddresses {
         }
     }
 
-    /// The addresses of a record as [crate::info::collect_info] has it.
+    /// The addresses of a record as [`crate::info::collect_info`] has it.
     pub fn from_last_reset(reset: &LastReset) -> Self {
         Self {
             pc: reset.fault_addresses.first().copied(),
@@ -195,17 +194,16 @@ impl Symbolizer {
                 .find(|s| s.name() == Ok(name))
                 .map(|s| s.address() as u32)
         };
-        let text = match (symbol("__stext"), symbol("__etext")) {
-            (Some(start), Some(end)) => start..end,
-            _ => {
-                let start = code.iter().map(|(a, _)| *a).min().unwrap_or(0);
-                let end = code
-                    .iter()
-                    .map(|(a, b)| a + b.len() as u32)
-                    .max()
-                    .unwrap_or(0);
-                start..end
-            }
+        let text = if let (Some(start), Some(end)) = (symbol("__stext"), symbol("__etext")) {
+            start..end
+        } else {
+            let start = code.iter().map(|(a, _)| *a).min().unwrap_or(0);
+            let end = code
+                .iter()
+                .map(|(a, b)| a + b.len() as u32)
+                .max()
+                .unwrap_or(0);
+            start..end
         };
         Ok(Self {
             dwarf,
@@ -269,7 +267,7 @@ impl Symbolizer {
                 frames.push(Frame {
                     kind: kind_of(function.as_deref()),
                     function,
-                    short_file: file.as_deref().map(|f| short_path(f).to_string()),
+                    short_file: file.as_deref().map(|f| short_path(f).to_owned()),
                     file,
                     line,
                     column,
@@ -280,7 +278,10 @@ impl Symbolizer {
         if frames.iter().all(|f| f.function.is_none()) {
             // no DWARF for this address: the symbol table still names the function
             let function = self.symbols.locate(lookup).function;
-            if frames.is_empty() {
+            if let Some(last) = frames.last_mut() {
+                last.kind = kind_of(function.as_deref());
+                last.function = function;
+            } else {
                 frames.push(Frame {
                     kind: kind_of(function.as_deref()),
                     function,
@@ -290,10 +291,6 @@ impl Symbolizer {
                     column: None,
                     inlined: false,
                 });
-            } else {
-                let last = frames.last_mut().expect("not empty");
-                last.kind = kind_of(function.as_deref());
-                last.function = function;
             }
         }
         if let Some(last) = frames.last_mut() {
@@ -392,17 +389,11 @@ impl CrashFrames {
             _ => "Panic site",
         };
         let function = f.function.as_deref().map(short_function);
-        let mut line = format!("{what}: {}", function.as_deref().unwrap_or("??"));
-        if let Some(file) = &f.short_file {
-            let _ = write!(line, " at {file}");
-            if let Some(l) = f.line {
-                let _ = write!(line, ":{l}");
-                if let Some(c) = f.column {
-                    let _ = write!(line, ":{c}");
-                }
-            }
-        }
-        Some(line)
+        Some(format!(
+            "{what}: {}{}",
+            function.as_deref().unwrap_or("??"),
+            location(f)
+        ))
     }
 
     /// One line per frame, innermost first, the panic site marked with `<-`:
@@ -421,7 +412,7 @@ impl CrashFrames {
             };
             if site.stale && !sites_stale {
                 sites_stale = true;
-                lines.push("(possibly stale, past the entry point:)".to_string());
+                lines.push("(possibly stale, past the entry point:)".to_owned());
             }
             for (fi, f) in site.frames.iter().enumerate() {
                 let mut line = if fi == 0 {
@@ -434,15 +425,7 @@ impl CrashFrames {
                     Some(function) => line.push_str(&short_function(function)),
                     None => line.push_str("??"),
                 }
-                if let Some(file) = &f.short_file {
-                    let _ = write!(line, " at {file}");
-                    if let Some(l) = f.line {
-                        let _ = write!(line, ":{l}");
-                        if let Some(c) = f.column {
-                            let _ = write!(line, ":{c}");
-                        }
-                    }
-                }
+                line.push_str(&location(f));
                 if f.inlined {
                     line.push_str(" (inlined)");
                 }
@@ -459,12 +442,12 @@ impl CrashFrames {
             ));
         }
         if self.no_debug_info {
-            lines.push("(the ELF has no debug info: functions only, no files)".to_string());
+            lines.push("(the ELF has no debug info: functions only, no files)".to_owned());
         }
         lines
     }
 
-    /// [Self::render_lines] as one text.
+    /// [`Self::render_lines`] as one text.
     pub fn render(&self) -> String {
         let mut out = String::new();
         for l in self.render_lines() {
@@ -472,6 +455,18 @@ impl CrashFrames {
             out.push('\n');
         }
         out
+    }
+}
+
+/// A frame's source location for display, ` at src/main.rs:12:22`, or nothing without a file.
+fn location(f: &Frame) -> String {
+    let Some(file) = &f.short_file else {
+        return String::new();
+    };
+    match (f.line, f.column) {
+        (Some(l), Some(c)) => format!(" at {file}:{l}:{c}"),
+        (Some(l), None) => format!(" at {file}:{l}"),
+        (None, _) => format!(" at {file}"),
     }
 }
 
@@ -516,7 +511,7 @@ pub fn short_function(name: &str) -> String {
 
 /// `<a::B>::c` as `a::B::c`: angle brackets around a path without `as` are only there for generic types.
 fn unwrap_plain_paths(name: &str) -> String {
-    let mut out = name.to_string();
+    let mut out = name.to_owned();
     while let Some(start) = out.find('<') {
         let Some(len) = out[start + 1..].find(['<', '>']) else {
             break;

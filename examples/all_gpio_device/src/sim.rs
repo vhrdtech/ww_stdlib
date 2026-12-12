@@ -29,7 +29,7 @@ struct PinState {
 
 impl PinState {
     /// As after reset: an input without a pull, its output register low.
-    const RESET: PinState = PinState {
+    const RESET: Self = Self {
         mode: Mode::Input,
         pull: Pull::None,
         output: Level::Low,
@@ -37,9 +37,11 @@ impl PinState {
 }
 
 // --8<-- [start:sim]
-/// A board with three banks of 16 pins, PA, PB and PC. An LED sits on PA5 and lights while the pin drives high. A
-/// button on PC13 has a pull-up on the board and pulls the pin low while it is pressed: for the first second of
-/// every three, the same at every run. Every other pin is left open and reads its pull resistor, low without one.
+/// A board with three banks of 16 pins, PA, PB and PC.
+///
+/// An LED sits on PA5 and lights while the pin drives high. A button on PC13 has a pull-up on the board and pulls the
+/// pin low while it is pressed: for the first second of every three, the same at every run. Every other pin is left
+/// open and reads its pull resistor, low without one.
 // --8<-- [end:sim]
 #[derive(Debug, Clone)]
 pub struct SimBoard {
@@ -48,7 +50,7 @@ pub struct SimBoard {
 
 impl Default for SimBoard {
     fn default() -> Self {
-        SimBoard {
+        Self {
             pins: [[PinState::RESET; PINS as usize]; BANKS.len()],
         }
     }

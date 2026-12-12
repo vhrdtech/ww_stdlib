@@ -7,7 +7,7 @@ use ww_picoboot::{Image, PicobootIo, Progress};
 
 use crate::{Timeouts, UpdateError, back_in_bootsel};
 
-/// [rp2_update_with] on real USB devices.
+/// [`rp2_update_with`] on real USB devices.
 pub async fn rp2_update(
     serial: &str,
     image: &Image,
@@ -27,8 +27,9 @@ pub async fn rp2_update(
     .await
 }
 
-/// The second half of an update in the RP2040 / RP2350 boot ROM, after the firmware was asked to reboot into BOOTSEL:
-/// wait for the boot ROM with the same serial number, `open` its PICOBOOT interface, write `image` into flash and
+/// The second half of an update in the RP2040 / RP2350 boot ROM, after the firmware was asked to reboot into BOOTSEL.
+///
+/// Wait for the boot ROM with the same serial number, `open` its PICOBOOT interface, write `image` into flash and
 /// verify it, reboot, wait for the firmware to come back. Returns the device as it came back, connect to it by its
 /// serial number.
 pub async fn rp2_update_with<I: PicobootIo>(

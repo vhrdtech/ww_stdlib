@@ -1,7 +1,7 @@
 // ww_can_bus 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 8603bc538a3719274f7b6c248f6b5eec9d206003b71af2051a9a062ce196988a
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 135b56464c2b247807ac08d95529e5b3997d5603ef01793ed9a0f8fb6ae7340d
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "CAN bus over WireWeaver: a device (a USB-CAN adapter, a gateway, a node with a CAN port, a bus analyzer or",
     "debugger) lets a host send and receive frames on its CAN buses, configure them and watch their state.",
     "",
@@ -10,33 +10,33 @@
     "| Trait | What it is | Who implements it |",
     "|---|---|---|",
     "| [Can] | One controller with its transceiver: configure, receive, send, error state; optional items for everything only some controllers have | Every device |",
-    "| [CanGroup] | Controllers that share clock, power and message RAM (all FDCAN instances of an STM32): `interface[]` of [Can], group enable / disable, clock source and frequency, group-wide performance | Devices whose controllers can\'t be clocked or powered alone |",
-    "| [CanTimeTriggered] | Time-triggered CAN (ISO 11898-4) of one controller: schedule, reference message, cycle state | Controllers with TTCAN (FDCAN1 of an STM32H7) |",
+    "| [`CanGroup`] | Controllers that share clock, power and message RAM (all FDCAN instances of an STM32): `interface[]` of [Can], group enable / disable, clock source and frequency, group-wide performance | Devices whose controllers can\'t be clocked or powered alone |",
+    "| [`CanTimeTriggered`] | Time-triggered CAN (ISO 11898-4) of one controller: schedule, reference message, cycle state | Controllers with TTCAN (FDCAN1 of an STM32H7) |",
     "| `CanXl` | CAN XL frames of one controller, behind the `xl` cargo feature | Controllers with CAN XL |",
     "",
     "A simple bridge puts its controllers straight into its API, `ww_impl!(can[]: ww_can_bus::Can)`, and implements",
-    "the six required items of [Can]. A device that mirrors its hardware puts a [CanGroup] there instead,",
-    "`ww_impl!(can: ww_can_bus::CanGroup)`, the controllers being `can.interface[i]`. [CanTimeTriggered] and `CanXl`",
+    "the six required items of [Can]. A device that mirrors its hardware puts a [`CanGroup`] there instead,",
+    "`ww_impl!(can: ww_can_bus::CanGroup)`, the controllers being `can.interface[i]`. [`CanTimeTriggered`] and `CanXl`",
     "go next to them as arrays indexed like the controllers (`ww_impl!(can_xl[]: ww_can_bus::CanXl)`, element `i`",
     "being controller `i`), on devices that have them.",
     "",
     "Everything only some controllers have is an [optional item](https://vhrdtech.github.io/wire_weaver/api/optional_items/)",
     "of [Can] the device leaves out (`omit = [\"can.filters\", \"can.transceiver\", ..]`). A host finds out what is there",
-    "through introspection, and what the present items support through [Can::capabilities].",
+    "through introspection, and what the present items support through [`Can::capabilities`].",
     "",
     "# Debuggers",
     "",
     "`Can::configure` takes the controller off the bus and back as its hardware needs, so a node is set up in one call.",
-    "A bus debugger keeps every step in hand: `Can::set_mode` switches modes on their own ([Mode::Config] to stay off",
-    "the bus for configuration-only steps, [Mode::Restricted], [Mode::ListenOnly], the loopbacks, [Mode::Test],",
-    "[Mode::Sleep]), items that need configuration mode stay in it when called there, `Can::protocol_status` reads the",
+    "A bus debugger keeps every step in hand: `Can::set_mode` switches modes on their own ([`Mode::Config`] to stay off",
+    "the bus for configuration-only steps, [`Mode::Restricted`], [`Mode::ListenOnly`], the loopbacks, [`Mode::Test`],",
+    "[`Mode::Sleep`]), items that need configuration mode stay in it when called there, `Can::protocol_status` reads the",
     "controller\'s raw protocol state, `bus_errors` reports every error, and `Can::test_pins` drives the pins.",
     "",
     "# Measured on the device",
     "",
     "What the device sees better than the host is measured there: receive and send times (in the stream heads), the",
-    "time a frame waited in the transmit queue ([TxEvent::queued]), bus load (`Can::bus_load`), the transceiver loop",
-    "delay ([ProtocolStatus::tdc_value]) and the bit timing of an unknown bus (`Can::detect_timing`).",
+    "time a frame waited in the transmit queue ([`TxEvent::queued`]), bus load (`Can::bus_load`), the transceiver loop",
+    "delay ([`ProtocolStatus::tdc_value`]) and the bit timing of an unknown bus (`Can::detect_timing`).",
     "",
     "# Time",
     "",
@@ -44,11 +44,11 @@
     "head: a [Second] of the device\'s one clock (`ww_timebase::Clock`) that timestamps everything else the device",
     "captures, in the prefix and number type the device picks (usually a `u32` of microseconds, which wraps every 71.6",
     "minutes; the host unwraps it around `Clock::now()`). Where in the frame the time was taken (start of frame, end of",
-    "frame or by software on reception) and how fine it is: [Capabilities::timestamps].",
+    "frame or by software on reception) and how fine it is: [`Capabilities::timestamps`].",
     "",
     "# Errors",
     "",
-    "Every method returns [CanError], what is specific to CAN (`OutOfFilters`, `OutOfMemory`, `BusOff`); the common",
+    "Every method returns [`CanError`], what is specific to CAN (`OutOfFilters`, `OutOfMemory`, `BusOff`); the common",
     "errors (unsupported, in use, wrong state, ...: `ww_error::CommonError`) come beside it, as every item\'s do. Each",
     "method lists the errors it returns (`#[errors]`). Errors on the bus are not errors of a call: they are counted in [Status] and",
     "reported one by one on the optional `bus_errors` stream.",
@@ -1851,11 +1851,11 @@
             "Configures the controller in one step and returns what was actually set: the bit timing as segments (also",
             "when a bit rate was asked for), the transceiver delay compensation in effect, the options as the controller",
             "applies them. The device takes the controller off the bus and back as it needs to (frames queued for sending",
-            "stay queued) and ends in [CanConfig::mode].",
+            "stay queued) and ends in [`CanConfig::mode`].",
             "",
             "A mode, option or FD setting this controller doesn\'t have is `Unsupported`, bit timing outside",
-            "[Capabilities::nominal] / [Capabilities::data] or a bit rate it can\'t reach exactly `InvalidArgument`,",
-            "`InUse` when another controller sharing the clock keeps it from changing, `WrongState` while its [CanGroup]",
+            "[`Capabilities::nominal`] / [`Capabilities::data`] or a bit rate it can\'t reach exactly `InvalidArgument`,",
+            "`InUse` when another controller sharing the clock keeps it from changing, `WrongState` while its [`CanGroup`]",
             "is disabled.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 2, kind: Method(args: [], return_ty: Some(OutOfLine(type_idx: 1)), errors: None), multiplicity: Flat, since: None, ident: "config", docs: [
@@ -1868,14 +1868,14 @@
         ], optional: None, meta: None, identity: None),
         (id: 4, kind: StreamFn(ty: OutOfLine(type_idx: 4), delivery: Counted, args: [], return_ty: None, errors: None, batched: None, batch_item_ty: None), multiplicity: Flat, since: None, ident: "rx", docs: [
             "Received frames, in the order they were received. A counted stream, unit: frame; the head\'s time is when",
-            "the frame was received (see [Capabilities::timestamps]), and the head counts the frames the device lost (a",
+            "the frame was received (see [`Capabilities::timestamps`]), and the head counts the frames the device lost (a",
             "full receive FIFO, a full link buffer).",
         ], optional: None, meta: None, identity: None),
         (id: 5, kind: FlowSink(ty: OutOfLine(type_idx: 5), flow: Credit), multiplicity: Flat, since: None, ident: "tx", docs: [
-            "Frames to send, in order, or by ID priority with [TxOrder::Priority]. Credit-based (API-28): the host never",
+            "Frames to send, in order, or by ID priority with [`TxOrder::Priority`]. Credit-based (API-28): the host never",
             "sends more than the device\'s transmit queue holds. A frame the controller can\'t send as configured (an FD",
-            "frame with FD off, any frame in [Mode::ListenOnly]) is dropped, and reported on `tx_events` as",
-            "[TxOutcome::Rejected] where present.",
+            "frame with FD off, any frame in [`Mode::ListenOnly`]) is dropped, and reported on `tx_events` as",
+            "[`TxOutcome::Rejected`] where present.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (32), track: None)), identity: None),
         (id: 6, kind: Method(args: [
             (ident: "mode", ty: OutOfLine(type_idx: 6), default: None, flatten: false),
@@ -1886,8 +1886,8 @@
             ])),
         ])), multiplicity: Flat, since: None, ident: "set_mode", docs: [
             "Switches the mode alone, keeping the bit timing, options, filters and memory layout, and answers the mode",
-            "now in effect: [Mode::Config] to stay off the bus for configuration-only steps, back to [Mode::Normal], into",
-            "[Mode::Restricted], [Mode::ListenOnly], a loopback, [Mode::Test] or [Mode::Sleep]. `Unsupported` for a mode",
+            "now in effect: [`Mode::Config`] to stay off the bus for configuration-only steps, back to [`Mode::Normal`], into",
+            "[`Mode::Restricted`], [`Mode::ListenOnly`], a loopback, [`Mode::Test`] or [`Mode::Sleep`]. `Unsupported` for a mode",
             "this controller doesn\'t have.",
         ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 7, kind: Method(args: [], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 2))), errors: Some([
@@ -1896,7 +1896,7 @@
             ])),
         ])), multiplicity: Flat, since: None, ident: "recover", docs: [
             "Starts the bus-off recovery now (128 occurrences of 11 recessive bits, then error active). Left out by a",
-            "device that only recovers automatically ([CanConfig::bus_off_recovery]). `WrongState` when not bus-off.",
+            "device that only recovers automatically ([`CanConfig::bus_off_recovery`]). `WrongState` when not bus-off.",
         ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 8, kind: Method(args: [], return_ty: Some(Instance(type_idx: 7, args: [
             Type(OutOfLine(type_idx: 8)),
@@ -1905,11 +1905,11 @@
             Type(OutOfLine(type_idx: 10)),
         ])), errors: None), multiplicity: Flat, since: None, ident: "tx_abort", docs: [
             "Drops every frame queued for sending, including those already handed to the controller and not yet on the",
-            "bus; answers how many were dropped. Each one is reported on `tx_events` as [TxOutcome::Aborted].",
+            "bus; answers how many were dropped. Each one is reported on `tx_events` as [`TxOutcome::Aborted`].",
         ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 9, kind: StreamFn(ty: OutOfLine(type_idx: 11), delivery: Counted, args: [], return_ty: None, errors: None, batched: None, batch_item_ty: None), multiplicity: Flat, since: None, ident: "tx_events", docs: [
             "When each sent frame went on the bus, or why it didn\'t: one event per frame of `tx` (and of `tx_buffer`),",
-            "with its [TxFrame::marker] and the time it waited in the queue. A counted stream, unit: frame; the head\'s",
+            "with its [`TxFrame::marker`] and the time it waited in the queue. A counted stream, unit: frame; the head\'s",
             "time is when the frame was sent.",
         ], optional: Some((group: None)), meta: None, identity: None),
         (id: 10, kind: StreamFn(ty: OutOfLine(type_idx: 12), delivery: Counted, args: [], return_ty: None, errors: None, batched: None, batch_item_ty: None), multiplicity: Flat, since: None, ident: "bus_errors", docs: [
@@ -1923,7 +1923,7 @@
             "Reading resets what the controller resets on a read (last error codes, error logging counter).",
         ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 12, kind: Property(ty: OutOfLine(type_idx: 14), access: ReadOnly(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "bus_load", docs: [
-            "Bus load the device measures over [BusLoad::window], sent to observers once per window.",
+            "Bus load the device measures over [`BusLoad::window`], sent to observers once per window.",
         ], optional: Some((group: None)), meta: None, identity: None),
         (id: 13, kind: Method(args: [
             (ident: "candidates", ty: MaxLen(max_len: Fixed(16), ty: Vec(OutOfLine(type_idx: 15))), default: None, flatten: false),
@@ -1938,7 +1938,7 @@
                 "InUse",
             ])),
         ])), multiplicity: Flat, since: None, ident: "detect_timing", docs: [
-            "Finds the bit timing of a running bus: listens without acknowledging ([Mode::ListenOnly]) at each of",
+            "Finds the bit timing of a running bus: listens without acknowledging ([`Mode::ListenOnly`]) at each of",
             "`candidates` in turn for up to `per_candidate`, and answers the first one a frame was received at without",
             "errors (the controller then stays configured with it, in listen-only), or `None` (the configuration is left",
             "as it was). `InvalidArgument` for an empty list or a timing outside the limits.",
@@ -1968,9 +1968,9 @@
             ])),
             (ident: "OutOfMemory", nested: None),
         ])), multiplicity: Flat, since: None, ident: "set_layout", docs: [
-            "Divides the controller\'s message memory (M_CAN message RAM, MCP2518FD FIFO RAM) between filters, FIFOs,",
+            "Divides the controller\'s message memory (`M_CAN` message RAM, MCP2518FD FIFO RAM) between filters, FIFOs,",
             "buffers and the TX event FIFO, and answers the layout in effect. Only on controllers with a configurable",
-            "layout ([Capabilities::memory]). `OutOfMemory` when it doesn\'t fit (also next to the other controllers of its",
+            "layout ([`Capabilities::memory`]). `OutOfMemory` when it doesn\'t fit (also next to the other controllers of its",
             "group sharing the memory), `WrongState` while frames are queued.",
         ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 16, kind: Method(args: [
@@ -1984,9 +1984,9 @@
                 "InvalidArgument",
             ])),
         ])), multiplicity: Flat, since: None, ident: "rx_buffer", docs: [
-            "The last frame a filter routed into dedicated receive buffer `index` ([FilterAction::Buffer]), and when it",
+            "The last frame a filter routed into dedicated receive buffer `index` ([`FilterAction::Buffer`]), and when it",
             "came; `None` when none came since the buffer was last read. For \"the latest value of this ID\" without",
-            "streaming every frame. `InvalidArgument` for an index past [Capabilities::rx_buffers].",
+            "streaming every frame. `InvalidArgument` for an index past [`Capabilities::rx_buffers`].",
         ], optional: Some((group: Some("rx_buffers"))), meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 17, kind: Method(args: [
             (ident: "index", ty: Instance(type_idx: 20, args: [
@@ -2012,7 +2012,7 @@
             "aborts a pending one). Its frames go out ahead of or behind the `tx` queue by ID priority, and are reported",
             "on `tx_events` with their marker.",
             "",
-            "`InvalidArgument` for an index past [Capabilities::tx_buffers], `Unsupported` for a period on a device",
+            "`InvalidArgument` for an index past [`Capabilities::tx_buffers`], `Unsupported` for a period on a device",
             "without cyclic sending, `WrongState` in a mode that doesn\'t send, `BusOff` while bus-off.",
         ], optional: Some((group: Some("tx_buffers"))), meta: Some((claim: None, shares: [], labels: [], effects: (32), track: None)), identity: None),
         (id: 18, kind: Method(args: [
@@ -2024,7 +2024,7 @@
             ])),
         ])), multiplicity: Flat, since: None, ident: "set_transceiver", docs: [
             "Switches the transceiver (standby pin, silent pin, sleep) and answers the mode in effect. `Unsupported` for",
-            "a mode it doesn\'t have ([Capabilities::transceiver_modes]).",
+            "a mode it doesn\'t have ([`Capabilities::transceiver_modes`]).",
         ], optional: Some((group: Some("transceiver"))), meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 19, kind: Property(ty: OutOfLine(type_idx: 24), access: ReadOnly(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "transceiver_state", docs: [
             "Transceiver mode and the bus wiring faults it detects; sent to observers when a fault appears or clears.",
@@ -2038,7 +2038,7 @@
             ])),
         ])), multiplicity: Flat, since: None, ident: "set_termination", docs: [
             "Switches the terminator and answers the one in effect. `Unsupported` for a value not in",
-            "[Capabilities::termination].",
+            "[`Capabilities::termination`].",
         ], optional: Some((group: Some("terminator"))), meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None)), identity: None),
         (id: 21, kind: Property(ty: OutOfLine(type_idx: 25), access: ReadOnly(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "termination", docs: [
             "The terminator in effect.",
@@ -2050,7 +2050,7 @@
                 "WrongState",
             ])),
         ])), multiplicity: Flat, since: None, ident: "test_pins", docs: [
-            "In [Mode::Test]: drives the TX pin as `tx` says and answers the level on the RX pin. `WrongState` in any",
+            "In [`Mode::Test`]: drives the TX pin as `tx` says and answers the level on the RX pin. `WrongState` in any",
             "other mode.",
         ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (96), track: None)), identity: None),
     ], compact_id: Some(42), meta: Some((claim: Some(Exclusive), shares: [], labels: [], effects: (0), track: None))), crate_idx: 0),
@@ -2072,14 +2072,14 @@
             ])),
         ])), multiplicity: Flat, since: None, ident: "enable", docs: [
             "Enables the group\'s clock (the source and frequency set last, or the device\'s default) and answers the clock",
-            "in effect. Every controller is then in [Mode::Off] until configured. `WrongState` when already enabled.",
+            "in effect. Every controller is then in [`Mode::Off`] until configured. `WrongState` when already enabled.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 3, kind: Method(args: [], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 2))), errors: Some([
             (ident: "CommonError", nested: Some([
                 "WrongState",
             ])),
         ])), multiplicity: Flat, since: None, ident: "disable", docs: [
-            "Disables the group\'s clock, its lowest power state. Every controller must be in [Mode::Off] first",
+            "Disables the group\'s clock, its lowest power state. Every controller must be in [`Mode::Off`] first",
             "(`WrongState` names the one that isn\'t).",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 4, kind: Property(ty: OutOfLine(type_idx: 30), access: ReadOnly(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "group_state", docs: [
@@ -2117,7 +2117,7 @@
             ])),
         ])), multiplicity: Flat, since: None, ident: "configure_tt", docs: [
             "Configures time-triggered operation (`None` switches it off, back to event-driven CAN) and answers what was",
-            "set. The controller must be in [Mode::Config] or [Mode::Off] (`WrongState`).",
+            "set. The controller must be in [`Mode::Config`] or [`Mode::Off`] (`WrongState`).",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
         (id: 1, kind: Method(args: [
             (ident: "triggers", ty: MaxLen(max_len: Fixed(64), ty: Vec(OutOfLine(type_idx: 33))), default: Some("Default::default()"), flatten: false),
@@ -2168,4 +2168,4 @@
     Some((line: 3, revision: 0)),
     None,
     Some((line: 5, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

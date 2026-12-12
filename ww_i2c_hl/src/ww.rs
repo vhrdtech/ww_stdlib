@@ -6,6 +6,13 @@ pub(crate) struct I2cClient {
     pub(crate) cmd: Commander,
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod i2c_client {
     use super::*;
     ww_impl!(

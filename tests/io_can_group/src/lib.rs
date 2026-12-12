@@ -53,7 +53,7 @@ mod tests {
 
     impl Default for Model {
         fn default() -> Self {
-            Model {
+            Self {
                 clock: GroupClock {
                     source: Index::new(0),
                     frequency: Hertz::mega(80u8),
@@ -159,7 +159,19 @@ mod tests {
             chain[0].get().0 as usize
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let (pending, state) = {
                     let mut m = self.m.lock().unwrap();
@@ -728,7 +740,7 @@ mod tests {
     }
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Model::default()));
         let credit = || ww_stream::sink::SinkCredit::new(32 * 72);
         let server = server::Server {
@@ -898,7 +910,10 @@ mod tests {
         client.can().interface(0).config().call().await.unwrap();
         let got = rx1.recv().await.unwrap();
         assert_eq!(got.frame.id, CanId::standard(0x55).unwrap());
-        assert!(m.lock().unwrap().controllers[0].sent.is_empty());
+        assert_eq!(
+            m.lock().unwrap().controllers[0].sent,
+            [] as [(ww_can_bus::CanId, std::vec::Vec<u8>); 0]
+        );
         // nothing on controller 0
         assert!(
             tokio::time::timeout(Duration::from_millis(50), rx0.recv())

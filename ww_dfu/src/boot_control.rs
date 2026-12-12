@@ -5,7 +5,7 @@ use crate::Error;
 // --8<-- [start:trait]
 /// Boot state and the switch between images.
 ///
-/// Implemented by the app (the minimum is `BootControl::reboot` with [BootTarget::Updater], for a node that
+/// Implemented by the app (the minimum is `BootControl::reboot` with [`BootTarget::Updater`], for a node that
 /// receives updates elsewhere) and by an updater (bootloader with a transport, recovery app), where it at least
 /// reboots back into the app.
 #[ww_trait]
@@ -17,7 +17,7 @@ pub trait BootControl {
 
     /// The running image works: keep it.
     ///
-    /// Only meaningful in [BootState::Trial]; in any other state it does nothing and returns `Ok`. An image that
+    /// Only meaningful in [`BootState::Trial`]; in any other state it does nothing and returns `Ok`. An image that
     /// never confirms is reverted at the next reset, so the app should confirm only after it has checked what
     /// matters to it (its peripherals, its link to the host, its config).
     #[effect(persist)]
@@ -25,8 +25,8 @@ pub trait BootControl {
 
     /// Give up the running trial image now, or un-stage a staged one: the previous image runs after the next reset.
     ///
-    /// [Error::Unsupported] on profiles without a previous image ([Profile::InPlace]), [Error::WrongState] outside
-    /// [BootState::Trial] and [BootState::Staged].
+    /// [`Error::Unsupported`] on profiles without a previous image ([`Profile::InPlace`]), [`Error::WrongState`] outside
+    /// [`BootState::Trial`] and [`BootState::Staged`].
     #[errors(Unsupported, WrongState)]
     #[effect(persist)]
     fn revert() -> Result<(), Error>;
@@ -38,10 +38,10 @@ pub trait BootControl {
     /// reconnects to the same device by serial number; what answers may be a different firmware with a different API
     /// (an updater after [BootTarget::Updater]).
     ///
-    /// [BootTarget::App] after a successful `Stage::finish` is what starts the update: the bootloader switches to the
+    /// [`BootTarget::App`] after a successful `Stage::finish` is what starts the update: the bootloader switches to the
     /// staged image (A/B) or applies the stored plan (in place).
     ///
-    /// [Error::Unsupported] into [BootTarget::Updater] on an A/B node (there is no separate updater to reboot into).
+    /// [`Error::Unsupported`] into [BootTarget::Updater] on an A/B node (there is no separate updater to reboot into).
     #[errors(Unsupported)]
     #[effect(reset)]
     fn reboot(into: BootTarget) -> Result<(), Error>;
@@ -78,10 +78,7 @@ impl BootState {
     /// True when a new update may be started: not while the inactive slot holds the image to switch to or to revert
     /// to, and not while a stored plan waits to be applied.
     pub fn may_stage(self) -> bool {
-        matches!(
-            self,
-            BootState::Confirmed | BootState::Reverted | BootState::Updating
-        )
+        matches!(self, Self::Confirmed | Self::Reverted | Self::Updating)
     }
 }
 

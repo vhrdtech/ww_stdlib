@@ -77,7 +77,7 @@ mod tests {
                     p("EX1", "chain", DRIVE_ONLY),
                     p("LED", "mcu", ALL),
                 ];
-                Server {
+                Self {
                     states: vec![None; points.len()],
                     points,
                 }
@@ -143,15 +143,14 @@ mod tests {
                     PointState::Input { pull: Pull::None } => p.caps.read,
                     PointState::Input { pull: Pull::Up } => p.caps.pull_up,
                     PointState::Input { pull: Pull::Down } => p.caps.pull_down,
-                    PointState::Input { .. } => false,
+                    // a pull or a state from a newer version of the trait
+                    PointState::Input { .. } | PointState::Unknown(_) => false,
                     PointState::Output {
                         level: Level::Low, ..
                     } => p.caps.drive_low,
                     PointState::Output {
                         level: Level::High, ..
                     } => p.caps.drive_high,
-                    // a state from a newer version of the trait
-                    PointState::Unknown(_) => false,
                 };
                 if !capable {
                     return Ready(Err(PinDiagError::NotCapable.into()));
@@ -259,7 +258,7 @@ mod tests {
     use std_client::StdClient;
 
     async fn start(path: &str) -> (TestDevice, StdClient) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let device = tests_common::start_device(
             path,
             server::Server::new(),
@@ -408,7 +407,7 @@ mod tests {
             .unwrap();
     }
 
-    /// What `ww pins test` does: PinDiag found at `pins` by introspection, every test through the dynamic client.
+    /// What `ww pins test` does: `PinDiag` found at `pins` by introspection, every test through the dynamic client.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn probe_through_introspection() {
         use wire_weaver_client::{ClientConfig, DynClient};
@@ -417,7 +416,7 @@ mod tests {
         use ww_pin_probe::probe::{Check, Setup, run};
         use ww_pin_probe::select::select;
 
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let device = tests_common::start_device(
             "pin_diag/probe_dyn",
             server::Server::new(),

@@ -2,7 +2,7 @@
 //!
 //! Calls and properties go by a global trait path the device resolves itself (API-20), but counted and reliable
 //! streams are opened on an absolute path (CLT-23), so the stored log needs this. A trait implemented at several
-//! places (two `PinDiag` boards behind one device) is told apart by the path's names ([find_all_traits]).
+//! places (two `PinDiag` boards behind one device) is told apart by the path's names ([`find_all_traits`]).
 
 use wire_weaver_client::ww_client_server::ResourceIndex;
 use wire_weaver_client::ww_self::{

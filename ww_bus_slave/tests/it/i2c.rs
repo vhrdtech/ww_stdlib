@@ -1,4 +1,8 @@
 //! Every policy of the I2C slave engine, driven byte by byte as a firmware's interrupt handler would.
+#![expect(
+    clippy::unwrap_used,
+    reason = "helpers of a test unwrap as the test does: a failure is the finding"
+)]
 
 use ww_bus_slave::{ConfigError, I2cSlave, MapError, QueueError, ReadByte};
 use ww_i2c::{
@@ -416,7 +420,7 @@ fn queue_nack_while_empty() {
     // writes NACKed too, nothing reported
     assert!(!s.address(false, 0));
     s.stop(0);
-    assert!(events(&mut s).is_empty());
+    assert_eq!(events(&mut s), [] as [Ev; 0]);
     s.push_answer(&[1, 2]).unwrap();
     assert!(s.acks_address());
     write(&mut s, &[9]);

@@ -90,7 +90,7 @@ mod tests {
 
     impl PointerDevice {
         fn new(width: usize, len: usize) -> Self {
-            PointerDevice {
+            Self {
                 width,
                 bytes: vec![0; len],
                 pointer: 0,
@@ -220,6 +220,10 @@ mod tests {
     }
 
     /// Builds the owned equivalent of a borrowed `I2cWatchReport` to store beyond the call that carried it.
+    #[expect(
+        clippy::map_err_ignore,
+        reason = "the device answers with a wire error code, which has no room for the cause"
+    )]
     fn report_to_owned(
         report: &ww_i2c::I2cWatchReport<'_>,
     ) -> Result<I2cWatchReportOwned, wire_weaver::Error<'static, I2cError>> {
@@ -280,9 +284,17 @@ mod tests {
             stream_sessions: u32,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             pub fn new(model: Arc<Mutex<Model>>) -> Self {
-                Server {
+                Self {
                     model,
                     watches: (0..MAX_WATCHES).map(|_| None).collect(),
                     read_scratch: [0u8; MAX_READ_LEN],
@@ -378,7 +390,7 @@ mod tests {
                 if let Err(e) = m
                     .start(key, 0)
                     .map_err(Into::into)
-                    .and_then(|_| m.write_data(key, 0, data.len()))
+                    .and_then(|()| m.write_data(key, 0, data.len()))
                 {
                     return Ready(Err(e));
                 }
@@ -437,7 +449,7 @@ mod tests {
                 let start = m.tick();
                 let key = addr_key(addr);
                 let result = if m.pointer_devices.contains_key(&key) {
-                    m.start(key, 0).map(|_| {
+                    m.start(key, 0).map(|()| {
                         let dev = m.pointer_devices.get_mut(&key).unwrap();
                         if let I2cReadKind::RepeatedStart { write } = &kind {
                             dev.write(write.as_slice());
@@ -540,7 +552,7 @@ mod tests {
                             if let Some(dev) = m.pointer_devices.get_mut(&key) {
                                 dev.write(data.as_slice());
                             }
-                            reg = data.as_slice().to_vec()
+                            reg = data.as_slice().to_vec();
                         }
                         I2cOp::Read(len) if len.get() == 0 => {
                             return Ready(Err(invalid(1, "read of 0 bytes")));
@@ -872,7 +884,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let model = Arc::new(Mutex::new(Model::default()));
         let server = mock_server::Server::new(model.clone());
         let device = tests_common::start_device(
@@ -1480,9 +1492,13 @@ mod tests {
             stream_sessions: u32,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             pub fn new() -> Self {
-                Server {
+                Self {
                     engine: I2cSlave::new(),
                     now_us: 0,
                     events: Counted::new(),
@@ -1493,6 +1509,10 @@ mod tests {
             }
 
             /// Drains the engine's events (and drop count) onto `slave_events`, see `IoI2cSlaveTest::slave_pump`.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn pump(&mut self, out: &mut impl BlockingEventOut) {
                 // drain what the ring kept first: a drop (reported after) always follows the oldest kept record,
                 // the ring only drops once it is full of them.
@@ -1828,7 +1848,7 @@ mod tests {
     use slave_std_client::SlaveClient;
 
     fn start_slave(path: &str) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let server = slave_mock::Server::new();
         tests_common::start_device(
             path,
@@ -1967,7 +1987,7 @@ mod tests {
     async fn slave_host_map_write_applies_between_transactions_not_inside() {
         let device = start_slave("io_i2c_slave/host_update");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(registers_config(0x50, 1, 64, None, false))
             .call()
@@ -2026,7 +2046,7 @@ mod tests {
     async fn slave_answer_queue_one_per_read_fill_for_longer_rest_dropped() {
         let device = start_slave("io_i2c_slave/answer_queue");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(queue_config(0x50, ww_i2c::I2cSlaveUnderrun::Fill(0xEE)))
             .call()
@@ -2167,7 +2187,7 @@ mod tests {
     async fn slave_stretch_past_deadline_sends_fill_then_late_answer_goes_to_next_read() {
         let device = start_slave("io_i2c_slave/stretch_late");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(queue_config(
                 0x50,
@@ -2231,7 +2251,7 @@ mod tests {
     async fn slave_nack_while_empty() {
         let device = start_slave("io_i2c_slave/nack");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(queue_config(0x50, ww_i2c::I2cSlaveUnderrun::Nack))
             .call()
@@ -2288,7 +2308,7 @@ mod tests {
     async fn slave_clear_answers_drops_only_waiting() {
         let device = start_slave("io_i2c_slave/clear_answers");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(queue_config(0x50, ww_i2c::I2cSlaveUnderrun::Fill(0xEE)))
             .call()
@@ -2516,7 +2536,7 @@ mod tests {
         // more operations than the device takes: refused, nothing sent
         let mut bufs = [[0u8; 1]; 9];
         let mut ops: Vec<Operation<'_>> = Vec::new();
-        for buf in bufs.iter_mut() {
+        for buf in &mut bufs {
             ops.push(Operation::Write(&[0]));
             ops.push(Operation::Read(buf));
         }
@@ -2528,7 +2548,10 @@ mod tests {
             "{err:?}"
         );
         assert_eq!(err.kind(), ErrorKind::Other);
-        assert!(calls(&model).is_empty());
+        assert_eq!(
+            calls(&model),
+            [] as [(Call, wire_weaver_client::Priority); 0]
+        );
 
         // a 10-bit address goes as one
         <I2cMaster as I2cAsync<TenBitAddress>>::write(&mut i2c, 0x350, &[1])
@@ -2603,13 +2626,13 @@ mod tests {
 
         impl From<ww_i2c_hl::Error> for SensorError {
             fn from(_: ww_i2c_hl::Error) -> Self {
-                SensorError
+                Self
             }
         }
 
         impl From<tmp1x2::Error<ww_i2c_hl::Error>> for SensorError {
             fn from(_: tmp1x2::Error<ww_i2c_hl::Error>) -> Self {
-                SensorError
+                Self
             }
         }
 

@@ -1,4 +1,4 @@
-//! The sensor node example device ([node_api]): the standard library's device contract served once, for a device
+//! The sensor node example device ([`node_api`]): the standard library's device contract served once, for a device
 //! simulated on a PC and for a firmware.
 //!
 //! What never changes, the firmware, the board and the unit's id, is constants: the generated code answers them
@@ -56,7 +56,7 @@ impl Node {
     /// A node as after reset: no name, logging at `Info`, its log stream started so that what it logs before a host
     /// connects is kept.
     pub async fn boot() -> Self {
-        let mut node = Node {
+        let mut node = Self {
             name: [0; NAME_MAX],
             name_len: 0,
             level: LevelFilter::Info,
@@ -158,6 +158,14 @@ impl api_impl::NodeConsts for Node {
 // --8<-- [end:consts]
 
 /// The handlers.
+#[expect(
+    clippy::unused_async,
+    reason = "the generated dispatch awaits every handler"
+)]
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl Node {
     // --8<-- [start:measure]
     async fn measure(&mut self, _cx: &mut Context<'_, impl EventOut>) -> RpcResult<()> {
@@ -264,7 +272,7 @@ struct Message {
 
 impl Default for Message {
     fn default() -> Self {
-        Message {
+        Self {
             bytes: [0; MESSAGE_MAX],
             len: 0,
         }
@@ -287,6 +295,10 @@ impl core::fmt::Write for Message {
     }
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated process_shared_bytes and process_shared_from answer at once; the backend trait awaits them"
+)]
 // --8<-- [start:codegen]
 mod api_impl {
     wire_weaver::ww_codegen!(
@@ -328,8 +340,8 @@ impl WireWeaverAsyncApiBackend for Node {
 }
 
 /// Serves `node` on `server` until `stop` resolves: the one event loop of the simulated device and the firmware.
-/// Every 100 ms it sends what the log stream holds. A firmware that never stops passes
-/// [core::future::pending].
+///
+/// Every 100 ms it sends what the log stream holds. A firmware that never stops passes [`core::future::pending`].
 pub async fn serve<Tx: MessageTx, Rx: MessageRx, C: Clock>(
     server: &mut Server<'_, Tx, Rx, C>,
     node: &mut Node,

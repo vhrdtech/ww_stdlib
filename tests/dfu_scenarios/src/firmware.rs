@@ -214,7 +214,7 @@ macro_rules! stage_handlers {
             cx: &mut Context<'_, impl BlockingEventOut>,
             value: PlanSegment<'_>,
         ) {
-            self.node.segment(ww_dfu::PlanSegmentOwned {
+            self.node.segment(&ww_dfu::PlanSegmentOwned {
                 offset: value.offset,
                 data: MaxLen::new(bytes(&value.data)).unwrap(),
             });

@@ -4,6 +4,7 @@
 index_format = 1
 
 [files]
+"superseded/ww_block_0_1_0-trait-BlockDevice-1c94aab0ee6912f2.ww" = "1c94aab0ee6912f24af4f7ff0c497fed9e737464884673c234cca0b321e870e0"
 "superseded/ww_block_0_1_0-trait-BlockDevice-1eecea9aa735c4cf.ww" = "1eecea9aa735c4cf85a33a2b9d1650fb696e1c48a2a71fb8d9ce70b9646c5e7f"
 "superseded/ww_block_0_1_0-trait-BlockDevice-321eac2d989e316a.ww" = "321eac2d989e316a6aa202e3bee976385970190bd6bdb540efeebfda4c90d2e2"
 "superseded/ww_block_0_1_0-trait-BlockDevice-82b3b96ac469b492.ww" = "82b3b96ac469b492a37c391a3089a70af4983fe096b4719288fed5217af34066"
@@ -15,4 +16,4 @@ index_format = 1
 "superseded/ww_block_0_1_0-type-ReadRun-5c57545893ebd02b.ww" = "5c57545893ebd02b0710335950d2de80ce3ecc68ab263310c327f8d559af59bd"
 "superseded/ww_block_0_1_0-type-RunAck-567cbc34f50bc863.ww" = "567cbc34f50bc863ff59d0e8b6fca72020dc336542ae3ce69097ee39598f09f5"
 "superseded/ww_block_0_1_0-type-WriteRun-20473e9395bbb5e6.ww" = "20473e9395bbb5e63f180ef56b38cf86cd984e40bf11d3f6445922580cb2db9e"
-"ww_block_0_1_0.ron" = "0ddeac213c8cde6143e76c85a13a4a02bbd922325f1bb97ba1db7a5df8de6edb"
+"ww_block_0_1_0.ron" = "ab11b2f97d52aec960676ab51ca275e07716be8081208d37a20c1b3b43b33654"

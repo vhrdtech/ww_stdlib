@@ -1,8 +1,10 @@
 //! [Pins] over the `ww_gpio::Bank`s of a connected device, for a device that serves GPIO banks but not
-//! `ww_pin_diag::PinDiag` (TOOL-21): every pin of every bank is a point, found through the device's introspection
-//! data, arrays of banks and pins by their valid indices.
+//! `ww_pin_diag::PinDiag` (TOOL-21).
 //!
-//! A pin set for the first time has its mode and pull saved, and [Pins::release_all] puts them back: GPIO has no
+//! Every pin of every bank is a point, found through the device's introspection data, arrays of banks and pins by their
+//! valid indices.
+//!
+//! A pin set for the first time has its mode and pull saved, and [`Pins::release_all`] puts them back: GPIO has no
 //! "give the pin back to its function" call, and no board rules either. What the device refuses comes back as a
 //! refusal (`Unsupported` as not capable), but nothing stops a drive the board can't take: that is what `PinDiag`
 //! is for.
@@ -25,6 +27,13 @@ struct BankClient {
     cmd: Commander,
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod pin_client {
     use super::*;
     wire_weaver::ww_codegen!(
@@ -35,6 +44,13 @@ mod pin_client {
     );
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod bank_client {
     use super::*;
     wire_weaver::ww_codegen!(
@@ -119,7 +135,7 @@ impl BankPins {
                 Point {
                     id: id as u16,
                     name: if unique {
-                        own.to_string()
+                        own.to_owned()
                     } else {
                         format!("{bank}{i}")
                     },
@@ -136,7 +152,7 @@ impl BankPins {
                 }
             })
             .collect();
-        Ok((BankPins { pins }, points))
+        Ok((Self { pins }, points))
     }
 
     fn pin(&mut self, point: u16) -> Result<&mut BankPin, PinError> {
@@ -177,7 +193,7 @@ async fn collect_banks(
         }
         match child.kind() {
             Ok(DynResourceKind::Level(_)) => {
-                Box::pin(collect_banks(cmd, child, out, depth + 1)).await?
+                Box::pin(collect_banks(cmd, child, out, depth + 1)).await?;
             }
             Ok(DynResourceKind::Array(item))
                 if matches!(
@@ -279,12 +295,13 @@ impl Pins for BankPins {
                 errors.push(format!("P{id} mode: {e}"));
             }
         }
-        match errors.is_empty() {
-            true => Ok(()),
-            false => Err(PinError::Failed(format!(
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(PinError::Failed(format!(
                 "not all pins put back: {}",
                 errors.join("; ")
-            ))),
+            )))
         }
     }
 }

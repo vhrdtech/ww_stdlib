@@ -1,7 +1,10 @@
-//! Records what goes over the link on the device side, at two levels: `ww_link` messages (decoded into method calls
-//! and replies with the API model of the firmware that runs) and the wire units of the medium (USB packets, UDP
-//! datagrams, WebSocket frames). [Recorder::transcript] renders both as the markdown the docs include, and
-//! [check_or_update] compares it with the golden file (or writes it with `DFU_TRANSCRIPTS=update`).
+//! Records what goes over the link on the device side, at two levels.
+//!
+//! `ww_link` messages (decoded into method calls and replies with the API model of the firmware that runs) and the wire
+//! units of the medium (USB packets, UDP datagrams, WebSocket frames).
+//!
+//! [`Recorder::transcript`] renders both as the markdown the docs include, and [`check_or_update`] compares it with the
+//! golden file (or writes it with `DFU_TRANSCRIPTS=update`).
 //!
 //! Link setup (`Nop`, `Hello`, `LinkSetup`, `LinkReady`, the WebSocket upgrade) is the same on every
 //! connection and carries crate versions that change with every release, so it is summarized in one line and its
@@ -32,8 +35,8 @@ pub enum Dir {
 impl Dir {
     fn arrow(self) -> &'static str {
         match self {
-            Dir::ToDevice => "→",
-            Dir::ToHost => "←",
+            Self::ToDevice => "→",
+            Self::ToHost => "←",
         }
     }
 }
@@ -62,7 +65,7 @@ pub struct Recorder(Arc<Mutex<Vec<Rec>>>);
 impl Recorder {
     /// A line of commentary in both views: a reboot, a power cut, what the bootloader does, what the host does.
     pub fn note(&self, note: &str) {
-        self.push(Rec::Note(note.to_string()));
+        self.push(Rec::Note(note.to_owned()));
     }
 
     pub fn boot(&self, fw: Firmware) {
@@ -129,7 +132,6 @@ impl Recorder {
                             )
                             .unwrap();
                         }
-                        Kind::Ping => {}
                         Kind::Disconnect => {
                             let reason = ww_link::Message::decode(Kind::Disconnect as u8, bytes)
                                 .map(|m| format!("{m:?}"))
@@ -140,6 +142,7 @@ impl Recorder {
                             let text = decoder.decode(*dir, bytes);
                             line(&mut readable, *dir, &text, bytes);
                         }
+                        // pings and the link setup are left out
                         _ => {}
                     }
                 }
@@ -308,7 +311,7 @@ impl Decoder {
         match self.fw {
             Some(fw) => {
                 let b = bundle(fw);
-                b.root.crate_name(b).unwrap_or("?").to_string()
+                b.root.crate_name(b).unwrap_or("?").to_owned()
             }
             None => "?".into(),
         }
@@ -323,7 +326,7 @@ impl Decoder {
             names.push(item.ident.clone());
             match &item.kind {
                 ApiItemKindOwned::Trait { trait_idx, .. } => {
-                    level = b.get_trait(trait_idx.0).ok()?
+                    level = b.get_trait(trait_idx.0).ok()?;
                 }
                 kind if i + 1 == path.len() => {
                     return Some(Resource {
@@ -474,7 +477,7 @@ impl Decoder {
 }
 
 fn fmt_sideband(s: &ww_client_server::StreamSideband) -> String {
-    use ww_client_server::StreamSideband::*;
+    use ww_client_server::StreamSideband::{Ack, Close, Open, Query, Resend};
     match s {
         Open => "open".into(),
         Close => "close".into(),
@@ -502,7 +505,7 @@ fn fmt_sideband(s: &ww_client_server::StreamSideband) -> String {
     }
 }
 
-/// Compact form of a value: numbers plain, also inside a one-field wrapper (a newtype id, exact_units' `Fixed`,
+/// Compact form of a value: numbers plain, also inside a one-field wrapper (a newtype id, `exact_units`' `Fixed`,
 /// `Index`, `Niched`), byte arrays as hex, structs with their field names.
 pub fn fmt_value(v: &ValueOwned) -> String {
     match v {
@@ -559,7 +562,7 @@ fn fmt_fields(fields: &FieldsValueOwned, braces_always: bool) -> String {
                 .collect();
             format!(" {{ {} }}", f.join(", "))
                 .trim_start_matches(if braces_always { " " } else { "" })
-                .to_string()
+                .to_owned()
         }
         FieldsValueOwned::Unnamed(f) => {
             let f: Vec<String> = f.iter().map(fmt_value).collect();
@@ -586,14 +589,17 @@ fn as_bytes(items: &[ValueOwned]) -> Option<Vec<u8>> {
 /// Hashes (8-byte arrays) in full, longer byte strings shortened.
 fn fmt_bytes(bytes: &[u8], array: bool) -> String {
     if array && bytes.len() <= 8 {
-        return bytes.iter().map(|b| format!("{b:02x}")).collect();
+        return bytes.iter().fold(String::new(), |mut s, b| {
+            write!(s, "{b:02x}").unwrap();
+            s
+        });
     }
     format!("[{} B: {}]", bytes.len(), short_hex(bytes, 6))
 }
 
 // ---- taps
 
-/// [ww_device::MessageTx] that records every message.
+/// [`ww_device::MessageTx`] that records every message.
 pub struct TapTx<T> {
     pub inner: T,
     pub rec: Recorder,
@@ -616,11 +622,11 @@ impl<T: ww_device::MessageTx> ww_device::MessageTx for TapTx<T> {
     }
 
     fn reset(&mut self) {
-        self.inner.reset()
+        self.inner.reset();
     }
 }
 
-/// [ww_device::MessageRx] that records every message once.
+/// [`ww_device::MessageRx`] that records every message once.
 pub struct TapRx<R> {
     pub inner: R,
     pub rec: Recorder,
@@ -651,16 +657,16 @@ impl<R: ww_device::MessageRx> ww_device::MessageRx for TapRx<R> {
 
     fn consume(&mut self) {
         self.recorded = false;
-        self.inner.consume()
+        self.inner.consume();
     }
 
     async fn wait_connected(&mut self) {
-        self.inner.wait_connected().await
+        self.inner.wait_connected().await;
     }
 
     fn reset(&mut self) {
         self.recorded = false;
-        self.inner.reset()
+        self.inner.reset();
     }
 
     fn max_message_len(&self) -> usize {
@@ -668,7 +674,7 @@ impl<R: ww_device::MessageRx> ww_device::MessageRx for TapRx<R> {
     }
 }
 
-/// [ww_device::PacketSink] and [ww_device::PacketSource] that record every packet (USB).
+/// [`ww_device::PacketSink`] and [`ww_device::PacketSource`] that record every packet (USB).
 pub struct TapPackets<P> {
     pub inner: P,
     pub rec: Recorder,
@@ -699,7 +705,7 @@ impl<P: ww_device::PacketSource> ww_device::PacketSource for TapPackets<P> {
     }
 
     async fn wait_connected(&mut self) {
-        self.inner.wait_connected().await
+        self.inner.wait_connected().await;
     }
 }
 
@@ -712,7 +718,7 @@ pub struct WsSplitter {
 
 impl WsSplitter {
     pub fn new(dir: Dir) -> Self {
-        WsSplitter {
+        Self {
             dir,
             buf: vec![],
             upgraded: false,
@@ -790,7 +796,7 @@ fn normalize_mask(frame: &[u8]) -> Vec<u8> {
     f
 }
 
-/// Payload of a WebSocket frame (unmasked by [normalize_mask]).
+/// Payload of a WebSocket frame (unmasked by [`normalize_mask`]).
 fn ws_payload(frame: &[u8]) -> Option<&[u8]> {
     if frame.first()? & 0x0F != 2 {
         return None;
@@ -802,8 +808,10 @@ fn ws_payload(frame: &[u8]) -> Option<&[u8]> {
 // ---- golden files
 
 /// Compare `transcript` with `tests/dfu_scenarios/transcripts/<code>.md`, or write it when `DFU_TRANSCRIPTS=update`
-/// (`just dfu-transcripts`). The docs include these files, so a change of the exchange fails here until the
-/// transcripts are regenerated and the change is looked at.
+/// (`just dfu-transcripts`).
+///
+/// The docs include these files, so a change of the exchange fails here until the transcripts are regenerated and the
+/// change is looked at.
 // --8<-- [start:golden]
 pub fn check_or_update(code: &str, transcript: &str) {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))

@@ -17,10 +17,10 @@
 //!
 //! # Channels and groups
 //!
-//! Channel `n` of every method is `channels[n]` of [PwmCapabilities::channels], the order the device lists them.
-//! Channels that share a timer share a frequency too ([PwmChannelInfo::group]): `PwmChannel::set_output` on one
+//! Channel `n` of every method is `channels[n]` of [`PwmCapabilities::channels`], the order the device lists them.
+//! Channels that share a timer share a frequency too ([`PwmChannelInfo::group`]): `PwmChannel::set_output` on one
 //! channel changes it for the whole group; asking another channel of the same group for a different frequency
-//! fails with [PwmError::SharedTimer]. [PwmChannelInfo::capture] says whether a channel is also reachable through
+//! fails with [`PwmError::SharedTimer`]. [`PwmChannelInfo::capture`] says whether a channel is also reachable through
 //! `PwmCapture`, at the same index.
 //!
 //! `PwmCapture` is its own trait (not a mode of `PwmChannel`): measuring pulses needs a timer in capture/input
@@ -30,13 +30,13 @@
 //! # Streams
 //!
 //! `PwmCaptureChannel::capture` is a counted stream function: the host opens it with what to measure and over which
-//! window, and gets one [CaptureValue] per `gate` until it closes the stream. The event head carries the time of
+//! window, and gets one [`CaptureValue`] per `gate` until it closes the stream. The event head carries the time of
 //! each measurement (the end of its window) and how many measurements the device dropped. Without a stream,
 //! `PwmCaptureChannel::set_capture` and `PwmCaptureChannel::read_capture` measure and poll the last result.
 //!
 //! # Errors
 //!
-//! All traits return [PwmError] (`SharedTimer`); the common errors (`ww_error::CommonError`) come beside it, as every
+//! All traits return [`PwmError`] (`SharedTimer`); the common errors (`ww_error::CommonError`) come beside it, as every
 //! item's do. Each method lists the errors it returns (`#[errors]`).
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -44,10 +44,10 @@ use ww_api::prelude::*;
 pub use ww_si::prefix::One;
 pub use ww_si::{Duty16, Fixed, Hertz, Prefix, Second, units};
 
-/// Most channels a device lists, in [PwmCapabilities::channels] and `PwmCapture`'s own `channel[]`.
+/// Most channels a device lists, in [`PwmCapabilities::channels`] and `PwmCapture`'s own `channel[]`.
 pub const MAX_CHANNELS: usize = 32;
 
-/// Longest channel name ([PwmChannelInfo::name]).
+/// Longest channel name ([`PwmChannelInfo::name`]).
 pub const MAX_NAME_LEN: usize = 16;
 
 // --8<-- [start:pwm]
@@ -64,7 +64,7 @@ pub trait Pwm {
 // --8<-- [end:pwm]
 
 // --8<-- [start:pwm_channel]
-/// One PWM output, see [PwmCapabilities::channels] for its group and whether it also captures.
+/// One PWM output, see [`PwmCapabilities::channels`] for its group and whether it also captures.
 #[ww_trait]
 pub trait PwmChannel {
     /// Starts or changes the output and returns what was actually set (the nearest frequency and duty the hardware
@@ -86,7 +86,7 @@ pub trait PwmChannel {
     #[effect(actuate)]
     fn stop(idle_high: bool) -> Result<(), PwmError>;
 
-    /// The current output, or [PwmState::Idle] if stopped.
+    /// The current output, or [`PwmState::Idle`] if stopped.
     #[effect(read)]
     fn state() -> PwmState;
 }
@@ -96,7 +96,7 @@ pub trait PwmChannel {
 /// Pulse measurement: frequency, duty cycle, pulse width or edge count, channel by channel.
 #[ww_trait]
 pub trait PwmCapture {
-    /// One capture input per channel; channel `n` is the same index as `Pwm`'s, see [PwmChannelInfo::capture].
+    /// One capture input per channel; channel `n` is the same index as `Pwm`'s, see [`PwmChannelInfo::capture`].
     ww_impl!(channel[]: PwmCaptureChannel);
 }
 // --8<-- [end:pwm_capture]
@@ -108,7 +108,7 @@ pub trait PwmCaptureChannel {
     /// Measurements of `config`, one per `gate`, until the host closes the stream. Opening returns what was actually
     /// set (the nearest gate the hardware can do). Unit: measurement; the head's time is the end of its window.
     /// `Unsupported` when this mode isn't available on this channel, `InvalidArgument` for a gate out of range or
-    /// [CaptureMode::Off].
+    /// [`CaptureMode::Off`].
     #[errors(CommonError(Unsupported, InvalidArgument, InUse, Refused))]
     #[stream(CaptureValue, counted)]
     fn capture(config: CaptureConfig) -> Result<CaptureConfig, PwmError>;

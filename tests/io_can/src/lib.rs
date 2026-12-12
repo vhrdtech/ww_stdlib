@@ -27,7 +27,7 @@ mod tests {
     /// Controller clock of the mock: 80 MHz, as an STM32H7 FDCAN kernel clock.
     const CLOCK_HZ: u32 = 80_000_000;
 
-    /// [CLOCK_HZ] as the [Hertz] `BitTiming::bit_rate` takes.
+    /// [`CLOCK_HZ`] as the [Hertz] `BitTiming::bit_rate` takes.
     fn clock_hz() -> Hertz {
         Hertz::base(CLOCK_HZ)
     }
@@ -42,7 +42,7 @@ mod tests {
 
     impl MockFrame {
         fn std(id: u16, data: &[u8]) -> Self {
-            MockFrame {
+            Self {
                 id: CanId::standard(id).unwrap(),
                 kind: FrameKind::Data,
                 data: data.to_vec(),
@@ -140,7 +140,7 @@ mod tests {
 
     impl Default for Model {
         fn default() -> Self {
-            Model {
+            Self {
                 config: default_config(),
                 status: Status {
                     state: ErrorState::Stopped,
@@ -190,19 +190,18 @@ mod tests {
                 }
                 FilterMatch::Unknown(_) => false,
             });
-            match hit {
-                Some(i) => match filters[i].action {
+            if let Some(i) = hit {
+                match filters[i].action {
                     FilterAction::Fifo { .. } => {
-                        self.pending.push(Pending::Rx(frame, Some(i as u32)))
+                        self.pending.push(Pending::Rx(frame, Some(i as u32)));
                     }
                     FilterAction::Buffer(b) => self.rx_buffers[b.get() as usize] = Some(frame),
                     _ => {}
-                },
-                None => {
-                    let non_matching = if frame.id.is_extended() { ext } else { std };
-                    if let NonMatching::Accept { .. } = non_matching {
-                        self.pending.push(Pending::Rx(frame, None));
-                    }
+                }
+            } else {
+                let non_matching = if frame.id.is_extended() { ext } else { std };
+                if let NonMatching::Accept { .. } = non_matching {
+                    self.pending.push(Pending::Rx(frame, None));
                 }
             }
         }
@@ -255,7 +254,7 @@ mod tests {
         }
     }
 
-    /// M_CAN-like limits; [Capabilities::data] `None` on the minimal node (classic only).
+    /// M_CAN-like limits; [`Capabilities::data`] `None` on the minimal node (classic only).
     fn capabilities(full: bool) -> Capabilities<'static> {
         let termination: &'static [Ohm] = Box::leak(Box::new([ohms_120()]));
         Capabilities {
@@ -346,7 +345,7 @@ mod tests {
     /// `configure` of both mocks: rates to segments, then the checks against `caps`.
     fn configure(
         caps: &Capabilities<'_>,
-        config: CanConfig,
+        config: &CanConfig,
     ) -> Result<CanConfig, wire_weaver::Error<'static, CanError>> {
         let unsupported = || Err(CommonError::Unsupported.into());
         let resolve = |t: Timing| match t {
@@ -398,7 +397,7 @@ mod tests {
         Ok(CanConfig {
             nominal,
             fd,
-            ..config
+            ..*config
         })
     }
 
@@ -441,8 +440,20 @@ mod tests {
             pub start: std::time::Instant,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             /// The event loop's producer: frames received, TX events, bus errors and status changes.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let (pending, status) = {
                     let mut m = self.m.lock().unwrap();
@@ -521,7 +532,7 @@ mod tests {
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 config: CanConfig,
             ) -> RpcResult<Result<CanConfig, wire_weaver::Error<'_, CanError>>> {
-                let r = configure(&capabilities(true), config);
+                let r = configure(&capabilities(true), &config);
                 if let Ok(actual) = &r {
                     let mut m = self.m.lock().unwrap();
                     m.config = actual.clone();
@@ -611,7 +622,7 @@ mod tests {
                 let mut config = self.m.lock().unwrap().config.clone();
                 config.mode = mode;
                 // the same checks as `configure`, the timing stays
-                if let Err(e) = configure(&caps, config) {
+                if let Err(e) = configure(&caps, &config) {
                     return Ready(Err(e));
                 }
                 let mut m = self.m.lock().unwrap();
@@ -988,7 +999,19 @@ mod tests {
             pub stream_sessions: u32,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let pending = std::mem::take(&mut self.m.lock().unwrap().pending);
                 let ser = api_impl::stream_data_ser();
@@ -1031,7 +1054,7 @@ mod tests {
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 config: CanConfig,
             ) -> RpcResult<Result<CanConfig, wire_weaver::Error<'_, CanError>>> {
-                let r = configure(&capabilities(false), config);
+                let r = configure(&capabilities(false), &config);
                 if let Ok(actual) = &r {
                     let mut m = self.m.lock().unwrap();
                     m.config = actual.clone();
@@ -1154,7 +1177,7 @@ mod tests {
     const TX_BUFFER: u32 = 32 * 72;
 
     fn start_full(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Model::default()));
         let server = full_server::Server {
             m: m.clone(),
@@ -1176,7 +1199,7 @@ mod tests {
     }
 
     fn start_minimal(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Model::default()));
         let server = minimal_server::Server {
             m: m.clone(),

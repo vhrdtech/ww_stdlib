@@ -6,7 +6,7 @@ use ww_stm32_dfu::{DfuIo, Dfuse, FlashOptions, Image, Progress};
 
 use crate::{Timeouts, UpdateError, back_in_stm32_dfu, open_retrying};
 
-/// [stm32_dfu_update_with] on real USB devices: write `image`, then jump to `leave_addr` (the start of the first
+/// [`stm32_dfu_update_with`] on real USB devices: write `image`, then jump to `leave_addr` (the start of the first
 /// memory region, flash, when `None`).
 pub async fn stm32_dfu_update(
     serial: &str,
@@ -29,12 +29,13 @@ pub async fn stm32_dfu_update(
     .await
 }
 
-/// The second half of an update in the STM32 system bootloader (ROM DFU, AN2606), after the firmware was asked to
-/// reboot into it: wait for the bootloader with the same serial number, `open` its DFU interface, erase and write
-/// `image` and verify it, leave DFU by jumping to `leave_addr` (the start of the first memory region when `None`),
-/// wait for the firmware to come back. Returns the device as it came back, connect to it by its serial number.
+/// The second half of an update in the STM32 system bootloader (ROM DFU, AN2606), after the firmware rebooted into it.
 ///
-/// `open` is called again for [Timeouts::open] when it fails: the bootloader can be listed before it can be opened.
+/// Wait for the bootloader with the same serial number, `open` its DFU interface, erase and write `image` and verify
+/// it, leave DFU by jumping to `leave_addr` (the start of the first memory region when `None`), wait for the firmware
+/// to come back. Returns the device as it came back, connect to it by its serial number.
+///
+/// `open` is called again for [`Timeouts::open`] when it fails: the bootloader can be listed before it can be opened.
 pub async fn stm32_dfu_update_with<I: DfuIo>(
     follow: &Follow,
     bus: &mut impl Bus,

@@ -3,24 +3,24 @@
 //! A firmware never runs a board with a rework it doesn't know: it refuses to boot and goes back to its ROM
 //! bootloader. So before writing, a flasher compares the board's applied reworks with the reworks the new image
 //! knows, and asks the user when the image lacks one. Only if they agree is an allowance stored for the new
-//! image's [ImageId]; otherwise a stored allowance is cleared, so it can't outlive the image it was for.
+//! image's [`ImageId`]; otherwise a stored allowance is cleared, so it can't outlive the image it was for.
 //!
 //! It all happens with the chip in its ROM bootloader, where a board that refuses to boot sits and a running one is
-//! rebooted to first: the board's record is read straight from flash ([RomFlash], PICOBOOT on the RP2350, DFU on
+//! rebooted to first: the board's record is read straight from flash ([`RomFlash`], PICOBOOT on the RP2350, DFU on
 //! an STM32), where the image table's [Locator] says.
 //!
-//! 1. [ImageReworks::from_flash] reads the new image's table and build id from the bytes about to be written.
-//! 2. [scan_installed] finds the table of the image in flash: the board's name, and the locator when the new
+//! 1. [`ImageReworks::from_flash`] reads the new image's table and build id from the bytes about to be written.
+//! 2. [`scan_installed`] finds the table of the image in flash: the board's name, and the locator when the new
 //!    image has none.
-//! 3. [read_board] reads the bench record and the allowance through the ROM.
-//! 4. [verdict] compares ([ww_board_info::image::check]), [Verdict::needs_consent] says when to ask.
-//! 5. [set_allowance] stores the allowance after the user agreed to [Verdict::Lacking], clears it otherwise; then
+//! 3. [`read_board`] reads the bench record and the allowance through the ROM.
+//! 4. [verdict] compares ([`ww_board_info::image::check`]), [`Verdict::needs_consent`] says when to ask.
+//! 5. [`set_allowance`] stores the allowance after the user agreed to [`Verdict::Lacking`], clears it otherwise; then
 //!    the flasher writes the image.
 //!
 //! `ww info` and `ww board rework allow|disallow` on a device already in its boot ROM (TOOL-30) reuse the same
-//! reads: [scan_installed_image] (unlike [scan_installed], answers even without a table, for the build id and the
-//! boards an old image names), [read_board] and [ww_board_info::guard::decide] for the verdict a reboot would reach
-//! right now ([rom_info_text] renders it; `wire_weaver_cli::cmd::rom` does the reads through PICOBOOT or DFU).
+//! reads: [`scan_installed_image`] (unlike [`scan_installed`], answers even without a table, for the build id and the
+//! boards an old image names), [`read_board`] and [`ww_board_info::guard::decide`] for the verdict a reboot would reach
+//! right now ([`rom_info_text`] renders it; `wire_weaver_cli::cmd::rom` does the reads through PICOBOOT or DFU).
 //!
 //! ```ignore
 //! let image = ImageReworks::from_flash(&flash_bytes);
@@ -52,12 +52,12 @@ pub use ww_settings::fake_flash::FlashOp;
 pub trait RomFlash {
     /// Read `len` bytes at `addr`.
     fn read(&mut self, addr: u32, len: u32) -> impl Future<Output = Result<Vec<u8>>>;
-    /// Erase and write, in this order: what [record::set_allowance] answers. Writes are within erased words or
+    /// Erase and write, in this order: what [`record::set_allowance`] answers. Writes are within erased words or
     /// rewrite bytes as they are; an implementation pads them to its program unit with `0xFF`.
     fn apply(&mut self, ops: &[FlashOp]) -> impl Future<Output = Result<()>>;
 }
 
-/// What an image says about reworks: its table (`ww_board_info::image`) and its [ImageId].
+/// What an image says about reworks: its table (`ww_board_info::image`) and its [`ImageId`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImageReworks {
     /// The table's bytes, `Ok(None)` for an image without one (from before the guard).
@@ -72,7 +72,7 @@ impl ImageReworks {
     pub fn from_flash(bytes: &[u8]) -> Self {
         let record = ImageTable::find(bytes).map(|t| t.map(|t| t.as_bytes().to_vec()));
         let id = ww_firmware_info::find_build_id(bytes).and_then(ImageId::from_build_id);
-        ImageReworks { record, id }
+        Self { record, id }
     }
 
     /// The image's table, `Ok(None)` when it has none.
@@ -118,7 +118,7 @@ impl ImageReworks {
     }
 }
 
-/// Bytes [scan_installed] and [scan_installed_image] read at a time.
+/// Bytes [`scan_installed`] and [`scan_installed_image`] read at a time.
 pub const SCAN_CHUNK: u32 = 64 * 1024;
 
 /// The image's bytes from `flash_base`: read chunk by chunk until its table is found, a chunk reads all erased (the
@@ -143,9 +143,10 @@ async fn scan_bytes(rom: &mut impl RomFlash, flash_base: u32, max_len: u32) -> R
     Ok(bytes)
 }
 
-/// Find the table of the image in flash from `flash_base`: read chunk by chunk until the table is found, a chunk
-/// reads all erased (the image ended) or `max_len` is read. `None`: no table (an erased chip, an image from before
-/// the guard).
+/// Find the table of the image in flash from `flash_base`: read chunk by chunk until the table is found, a chunk reads
+/// all erased (the image ended) or `max_len` is read.
+///
+/// `None`: no table (an erased chip, an image from before the guard).
 pub async fn scan_installed(
     rom: &mut impl RomFlash,
     flash_base: u32,
@@ -160,7 +161,7 @@ pub async fn scan_installed(
 }
 
 /// The image in flash from `flash_base`, whether it has a table or not: `ww info` (TOOL-30) wants the build id and
-/// the boards an old image names too, where [scan_installed] answers `None`.
+/// the boards an old image names too, where [`scan_installed`] answers `None`.
 pub async fn scan_installed_image(
     rom: &mut impl RomFlash,
     flash_base: u32,
@@ -171,7 +172,7 @@ pub async fn scan_installed_image(
     ))
 }
 
-/// The board as its record in flash says, see [read_board].
+/// The board as its record in flash says, see [`read_board`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BoardReworks {
     pub name: String,
@@ -181,7 +182,7 @@ pub struct BoardReworks {
     pub applied: ReworkSet,
     /// The allowance stored.
     pub allowance: StoredAllowance,
-    /// Where it was read, and the store's bytes as read: what [set_allowance] changes.
+    /// Where it was read, and the store's bytes as read: what [`set_allowance`] changes.
     pub locator: Locator,
     store: Vec<u8>,
 }
@@ -196,10 +197,10 @@ pub enum NameError {
 impl fmt::Display for NameError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            NameError::Unknown { names } if names.is_empty() => {
+            Self::Unknown { names } if names.is_empty() => {
                 f.write_str("the board's name is unknown (no image names it): give it with --board")
             }
-            NameError::Unknown { names } => write!(
+            Self::Unknown { names } => write!(
                 f,
                 "the images name several boards ({}): give the board with --board",
                 names.join(", ")
@@ -218,7 +219,7 @@ pub fn board_name(
     new: Option<&ImageReworks>,
 ) -> Result<String, NameError> {
     if let Some(name) = given {
-        return Ok(name.to_string());
+        return Ok(name.to_owned());
     }
     let mut names = vec![];
     for image in [installed, new].into_iter().flatten() {
@@ -252,7 +253,7 @@ pub async fn read_board(
     let name = board_name(given_name, installed, Some(new))?;
     Ok(Some(BoardReworks {
         name,
-        revision: bench.revision_str().to_string(),
+        revision: bench.revision_str().to_owned(),
         applied: bench.reworks,
         allowance: bench.allowance,
         locator,
@@ -260,7 +261,7 @@ pub async fn read_board(
     }))
 }
 
-/// Store `allowance` ([StoredAllowance::NONE]: clear it) through the ROM. `false`: it was stored already, nothing
+/// Store `allowance` ([`StoredAllowance::NONE`]: clear it) through the ROM. `false`: it was stored already, nothing
 /// written.
 pub async fn set_allowance(
     rom: &mut impl RomFlash,
@@ -308,11 +309,11 @@ pub enum Verdict {
 impl Verdict {
     /// The user must agree before the image is written.
     pub fn needs_consent(&self) -> bool {
-        !matches!(self, Verdict::Ok)
+        !matches!(self, Self::Ok)
     }
 }
 
-/// Compare the board with the image: [ww_board_info::image::check], with what the flasher needs to say.
+/// Compare the board with the image: [`ww_board_info::image::check`], with what the flasher needs to say.
 pub fn verdict(image: &ImageReworks, board: &BoardReworks) -> Verdict {
     let table = match image.table() {
         Ok(t) => t,
@@ -336,8 +337,8 @@ pub fn verdict(image: &ImageReworks, board: &BoardReworks) -> Verdict {
 impl fmt::Display for Verdict {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Verdict::Ok => f.write_str("the image knows every rework applied on the board"),
-            Verdict::Lacking {
+            Self::Ok => f.write_str("the image knows every rework applied on the board"),
+            Self::Lacking {
                 lacking,
                 image: Some(id),
             } => write!(
@@ -345,7 +346,7 @@ impl fmt::Display for Verdict {
                 "the image doesn't know rework(s) {} applied on the board: it refuses to boot unless they are allowed for image {id}",
                 IdRanges(*lacking)
             ),
-            Verdict::Lacking {
+            Self::Lacking {
                 lacking,
                 image: None,
             } => write!(
@@ -353,15 +354,15 @@ impl fmt::Display for Verdict {
                 "the image doesn't know rework(s) {} applied on the board, and has no build id to allow them for: it refuses to boot",
                 IdRanges(*lacking)
             ),
-            Verdict::OtherBoard { boards } => {
+            Self::OtherBoard { boards } => {
                 write!(f, "the image is for {boards}, not this board")
             }
-            Verdict::NoRecord { applied } => write!(
+            Self::NoRecord { applied } => write!(
                 f,
                 "the image has no rework table (built before the rework guard): it runs the board as built, ignoring rework(s) {}",
                 IdRanges(*applied)
             ),
-            Verdict::BadRecord(e) => write!(f, "{e}: it refuses to boot"),
+            Self::BadRecord(e) => write!(f, "{e}: it refuses to boot"),
         }
     }
 }
@@ -369,16 +370,16 @@ impl fmt::Display for Verdict {
 /// The allowance, one line: `none`, `rework(s) 9 for image 3fa2..`.
 pub fn allowance_line(allowance: &StoredAllowance) -> String {
     match allowance.image_id() {
-        None => "none".to_string(),
+        None => "none".to_owned(),
         Some(id) => format!("rework(s) {} for image {id}", IdRanges(allowance.reworks)),
     }
 }
 
-/// Whether the installed image would run the board right now ([ww_board_info::guard::decide]), one line, see
-/// [rom_info_text].
+/// Whether the installed image would run the board right now ([`ww_board_info::guard::decide`]), one line, see
+/// [`rom_info_text`].
 pub fn guard_line(guard: &Guard) -> String {
     match guard {
-        Guard::Run => "runs: every applied rework is known".to_string(),
+        Guard::Run => "runs: every applied rework is known".to_owned(),
         Guard::RunAllowed { unknown } => format!(
             "runs: rework(s) {} unknown to this image, allowed for it",
             IdRanges(*unknown)
@@ -398,23 +399,35 @@ pub fn guard_line(guard: &Guard) -> String {
     }
 }
 
-/// What `ww info` shows for a device sitting in its boot ROM (TOOL-30): the image in flash, the board's bench
-/// record and the allowance, and the verdict a reboot would reach right now. Pure text from what [scan_installed_image]
-/// and [read_board] answered, so it is tested without a device (`RamRom` below, test-only).
+/// What `ww info` shows for a device sitting in its boot ROM (TOOL-30): the image in flash, the board's bench record
+/// and the allowance, and the verdict a reboot would reach right now.
+///
+/// Pure text from what [`scan_installed_image`] and [`read_board`] answered, so it is tested without a device (`RamRom`
+/// below, test-only).
+#[expect(clippy::missing_panics_doc, reason = "writing to a String cannot fail")]
 pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> String {
     let mut out = String::new();
+    write_rom_info(&mut out, image, board).expect("writing to a String cannot fail");
+    out
+}
+
+fn write_rom_info(
+    out: &mut String,
+    image: &ImageReworks,
+    board: Option<&BoardReworks>,
+) -> fmt::Result {
     if image.guards() {
-        let _ = write!(
+        write!(
             out,
             "Image      {}",
             match image.id {
                 Some(id) => format!("build id {id}"),
-                None => "no build id (the image keeps none)".to_string(),
+                None => "no build id (the image keeps none)".to_owned(),
             }
-        );
+        )?;
         let boards = image.boards();
         if !boards.is_empty() {
-            let _ = write!(out, ", boards {boards}");
+            write!(out, ", boards {boards}")?;
         }
         out.push('\n');
     } else {
@@ -424,9 +437,9 @@ pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> Stri
     }
     let Some(board) = board else {
         out.push_str("Board      no bench record: nothing to check\n");
-        return out;
+        return Ok(());
     };
-    let _ = writeln!(
+    writeln!(
         out,
         "Board      {} rev {}, reworks applied {}",
         if board.name.is_empty() {
@@ -440,18 +453,17 @@ pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> Stri
             &board.revision
         },
         if board.applied.is_empty() {
-            "none".to_string()
+            "none".to_owned()
         } else {
             IdRanges(board.applied).to_string()
         },
-    );
-    let _ = writeln!(out, "Allowance  {}", allowance_line(&board.allowance));
-    let _ = writeln!(out, "Verdict    {}", guard_line(&board_guard(image, board)));
-    out
+    )?;
+    writeln!(out, "Allowance  {}", allowance_line(&board.allowance))?;
+    writeln!(out, "Verdict    {}", guard_line(&board_guard(image, board)))
 }
 
-/// What a reboot would decide right now for `board` under `image` ([ww_board_info::guard::decide]), what
-/// [rom_info_text] and `wire_weaver_cli`'s `--format json` for `ww info` in the ROM show.
+/// What a reboot would decide right now for `board` under `image` ([`ww_board_info::guard::decide`]), what
+/// [`rom_info_text`] and `wire_weaver_cli`'s `--format json` for `ww info` in the ROM show.
 pub fn board_guard(image: &ImageReworks, board: &BoardReworks) -> Guard {
     let known = image
         .table()
@@ -462,7 +474,7 @@ pub fn board_guard(image: &ImageReworks, board: &BoardReworks) -> Guard {
     ww_board_info::guard::decide(known, board.applied, board.allowance, image.id)
 }
 
-/// A [RomFlash] in RAM for tests: `flash` at `base`, with page erases of `page` bytes.
+/// A [`RomFlash`] in RAM for tests: `flash` at `base`, with page erases of `page` bytes.
 #[cfg(test)]
 pub(crate) struct RamRom {
     pub base: u32,
@@ -472,6 +484,10 @@ pub(crate) struct RamRom {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl RomFlash for RamRom {
     async fn read(&mut self, addr: u32, len: u32) -> Result<Vec<u8>> {
         self.reads += 1;

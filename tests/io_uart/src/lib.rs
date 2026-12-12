@@ -33,7 +33,7 @@ mod tests {
 
     impl Burst {
         fn rx(bytes: &[u8], measured_char_us: Option<u32>) -> Self {
-            Burst {
+            Self {
                 line: None,
                 bytes: bytes.to_vec(),
                 measured_char_us,
@@ -45,7 +45,7 @@ mod tests {
     struct Model {
         /// What `configure` set last.
         config: UartConfig,
-        /// `(pin, is_high)` of every `set_pin_level` call accepted in [Mode::Test].
+        /// `(pin, is_high)` of every `set_pin_level` call accepted in [`Mode::Test`].
         pin_levels: Vec<(Pin, bool)>,
         send_break_calls: Vec<ww_si::Second>,
         tx_bytes: Vec<u8>,
@@ -62,7 +62,7 @@ mod tests {
 
     impl Default for Model {
         fn default() -> Self {
-            Model {
+            Self {
                 config: UartConfig {
                     baud_rate: Baud::base(115_200u32),
                     data_bits: DataBits::Eight,
@@ -131,8 +131,20 @@ mod tests {
             pub start: std::time::Instant,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             /// The event loop's producer: bytes the lines received, as chunks of the open streams.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let received = {
                     let mut m = self.m.lock().unwrap();
@@ -361,7 +373,7 @@ mod tests {
     use client::StdClient;
 
     fn start(path: &str, model: Model) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(model));
         let server = sync_server::Server {
             m: m.clone(),
@@ -469,7 +481,10 @@ mod tests {
             r.unwrap_err().common(),
             Some(CommonErrorOwned::WrongState { .. })
         ));
-        assert!(m.lock().unwrap().pin_levels.is_empty());
+        assert_eq!(
+            m.lock().unwrap().pin_levels,
+            [] as [(ww_uart::Pin, bool); 0]
+        );
 
         let test_mode = UartConfig {
             mode: Mode::Test,

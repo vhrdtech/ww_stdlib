@@ -6,33 +6,33 @@
 //! | Trait | What it is | Who implements it |
 //! |---|---|---|
 //! | [Can] | One controller with its transceiver: configure, receive, send, error state; optional items for everything only some controllers have | Every device |
-//! | [CanGroup] | Controllers that share clock, power and message RAM (all FDCAN instances of an STM32): `interface[]` of [Can], group enable / disable, clock source and frequency, group-wide performance | Devices whose controllers can't be clocked or powered alone |
-//! | [CanTimeTriggered] | Time-triggered CAN (ISO 11898-4) of one controller: schedule, reference message, cycle state | Controllers with TTCAN (FDCAN1 of an STM32H7) |
+//! | [`CanGroup`] | Controllers that share clock, power and message RAM (all FDCAN instances of an STM32): `interface[]` of [Can], group enable / disable, clock source and frequency, group-wide performance | Devices whose controllers can't be clocked or powered alone |
+//! | [`CanTimeTriggered`] | Time-triggered CAN (ISO 11898-4) of one controller: schedule, reference message, cycle state | Controllers with TTCAN (FDCAN1 of an STM32H7) |
 //! | `CanXl` | CAN XL frames of one controller, behind the `xl` cargo feature | Controllers with CAN XL |
 //!
 //! A simple bridge puts its controllers straight into its API, `ww_impl!(can[]: ww_can_bus::Can)`, and implements
-//! the six required items of [Can]. A device that mirrors its hardware puts a [CanGroup] there instead,
-//! `ww_impl!(can: ww_can_bus::CanGroup)`, the controllers being `can.interface[i]`. [CanTimeTriggered] and `CanXl`
+//! the six required items of [Can]. A device that mirrors its hardware puts a [`CanGroup`] there instead,
+//! `ww_impl!(can: ww_can_bus::CanGroup)`, the controllers being `can.interface[i]`. [`CanTimeTriggered`] and `CanXl`
 //! go next to them as arrays indexed like the controllers (`ww_impl!(can_xl[]: ww_can_bus::CanXl)`, element `i`
 //! being controller `i`), on devices that have them.
 //!
 //! Everything only some controllers have is an [optional item](https://vhrdtech.github.io/wire_weaver/api/optional_items/)
 //! of [Can] the device leaves out (`omit = ["can.filters", "can.transceiver", ..]`). A host finds out what is there
-//! through introspection, and what the present items support through [Can::capabilities].
+//! through introspection, and what the present items support through [`Can::capabilities`].
 //!
 //! # Debuggers
 //!
 //! `Can::configure` takes the controller off the bus and back as its hardware needs, so a node is set up in one call.
-//! A bus debugger keeps every step in hand: `Can::set_mode` switches modes on their own ([Mode::Config] to stay off
-//! the bus for configuration-only steps, [Mode::Restricted], [Mode::ListenOnly], the loopbacks, [Mode::Test],
-//! [Mode::Sleep]), items that need configuration mode stay in it when called there, `Can::protocol_status` reads the
+//! A bus debugger keeps every step in hand: `Can::set_mode` switches modes on their own ([`Mode::Config`] to stay off
+//! the bus for configuration-only steps, [`Mode::Restricted`], [`Mode::ListenOnly`], the loopbacks, [`Mode::Test`],
+//! [`Mode::Sleep`]), items that need configuration mode stay in it when called there, `Can::protocol_status` reads the
 //! controller's raw protocol state, `bus_errors` reports every error, and `Can::test_pins` drives the pins.
 //!
 //! # Measured on the device
 //!
 //! What the device sees better than the host is measured there: receive and send times (in the stream heads), the
-//! time a frame waited in the transmit queue ([TxEvent::queued]), bus load (`Can::bus_load`), the transceiver loop
-//! delay ([ProtocolStatus::tdc_value]) and the bit timing of an unknown bus (`Can::detect_timing`).
+//! time a frame waited in the transmit queue ([`TxEvent::queued`]), bus load (`Can::bus_load`), the transceiver loop
+//! delay ([`ProtocolStatus::tdc_value`]) and the bit timing of an unknown bus (`Can::detect_timing`).
 //!
 //! # Time
 //!
@@ -40,11 +40,11 @@
 //! head: a [Second] of the device's one clock (`ww_timebase::Clock`) that timestamps everything else the device
 //! captures, in the prefix and number type the device picks (usually a `u32` of microseconds, which wraps every 71.6
 //! minutes; the host unwraps it around `Clock::now()`). Where in the frame the time was taken (start of frame, end of
-//! frame or by software on reception) and how fine it is: [Capabilities::timestamps].
+//! frame or by software on reception) and how fine it is: [`Capabilities::timestamps`].
 //!
 //! # Errors
 //!
-//! Every method returns [CanError], what is specific to CAN (`OutOfFilters`, `OutOfMemory`, `BusOff`); the common
+//! Every method returns [`CanError`], what is specific to CAN (`OutOfFilters`, `OutOfMemory`, `BusOff`); the common
 //! errors (unsupported, in use, wrong state, ...: `ww_error::CommonError`) come beside it, as every item's do. Each
 //! method lists the errors it returns (`#[errors]`). Errors on the bus are not errors of a call: they are counted in [Status] and
 //! reported one by one on the optional `bus_errors` stream.
@@ -111,16 +111,16 @@ pub use xl::{XlFrameOwned, XlTxFrameOwned};
 /// Most bit timings one `Can::detect_timing` tries.
 pub const MAX_TIMING_CANDIDATES: usize = 16;
 
-/// A filter element: its place in [FilterConfig::filters] (0-255, [MAX_FILTERS] of them).
+/// A filter element: its place in [`FilterConfig::filters`] (0-255, [`MAX_FILTERS`] of them).
 pub type FilterIndex = Index<units::Filter, UNib32, Range<0, 255>>;
 
 /// A dedicated receive or transmit buffer of the controller (`Can::rx_buffer`, `Can::tx_buffer`), from 0.
 pub type BufferIndex = Index<units::Buffer, u16>;
 
-/// A receive FIFO of the controller, from 0 ([Capabilities::rx_fifos] of them).
+/// A receive FIFO of the controller, from 0 ([`Capabilities::rx_fifos`] of them).
 pub type FifoIndex = Index<units::Fifo, u8>;
 
-/// Clock periods of the controller ([Capabilities::clock]) per time quantum: the bit timing prescaler.
+/// Clock periods of the controller ([`Capabilities::clock`]) per time quantum: the bit timing prescaler.
 pub type Prescaler = Fixed<Per<units::Cycle, units::TimeQuantum>, One, u16>;
 
 /// A share in tenths of a percent, 0-1000 (875 = 87.5 %): bus load and sample point.
@@ -149,11 +149,11 @@ pub trait Can {
     /// Configures the controller in one step and returns what was actually set: the bit timing as segments (also
     /// when a bit rate was asked for), the transceiver delay compensation in effect, the options as the controller
     /// applies them. The device takes the controller off the bus and back as it needs to (frames queued for sending
-    /// stay queued) and ends in [CanConfig::mode].
+    /// stay queued) and ends in [`CanConfig::mode`].
     ///
     /// A mode, option or FD setting this controller doesn't have is `Unsupported`, bit timing outside
-    /// [Capabilities::nominal] / [Capabilities::data] or a bit rate it can't reach exactly `InvalidArgument`,
-    /// `InUse` when another controller sharing the clock keeps it from changing, `WrongState` while its [CanGroup]
+    /// [`Capabilities::nominal`] / [`Capabilities::data`] or a bit rate it can't reach exactly `InvalidArgument`,
+    /// `InUse` when another controller sharing the clock keeps it from changing, `WrongState` while its [`CanGroup`]
     /// is disabled.
     #[errors(CommonError(Unsupported, InvalidArgument, InUse, WrongState, NoPower))]
     #[effect(edit)]
@@ -169,22 +169,22 @@ pub trait Can {
     property!(ro status: Status);
 
     /// Received frames, in the order they were received. A counted stream, unit: frame; the head's time is when
-    /// the frame was received (see [Capabilities::timestamps]), and the head counts the frames the device lost (a
+    /// the frame was received (see [`Capabilities::timestamps`]), and the head counts the frames the device lost (a
     /// full receive FIFO, a full link buffer).
     #[counted]
     stream!(rx: RxFrame<'i>);
 
-    /// Frames to send, in order, or by ID priority with [TxOrder::Priority]. Credit-based (API-28): the host never
+    /// Frames to send, in order, or by ID priority with [`TxOrder::Priority`]. Credit-based (API-28): the host never
     /// sends more than the device's transmit queue holds. A frame the controller can't send as configured (an FD
-    /// frame with FD off, any frame in [Mode::ListenOnly]) is dropped, and reported on `tx_events` as
-    /// [TxOutcome::Rejected] where present.
+    /// frame with FD off, any frame in [`Mode::ListenOnly`]) is dropped, and reported on `tx_events` as
+    /// [`TxOutcome::Rejected`] where present.
     #[credit]
     #[effect(outbound)]
     sink!(tx: TxFrame<'i>);
 
     /// Switches the mode alone, keeping the bit timing, options, filters and memory layout, and answers the mode
-    /// now in effect: [Mode::Config] to stay off the bus for configuration-only steps, back to [Mode::Normal], into
-    /// [Mode::Restricted], [Mode::ListenOnly], a loopback, [Mode::Test] or [Mode::Sleep]. `Unsupported` for a mode
+    /// now in effect: [`Mode::Config`] to stay off the bus for configuration-only steps, back to [`Mode::Normal`], into
+    /// [`Mode::Restricted`], [`Mode::ListenOnly`], a loopback, [`Mode::Test`] or [`Mode::Sleep`]. `Unsupported` for a mode
     /// this controller doesn't have.
     #[optional]
     #[errors(CommonError(Unsupported, WrongState))]
@@ -192,20 +192,20 @@ pub trait Can {
     fn set_mode(mode: Mode) -> Result<Mode, CanError>;
 
     /// Starts the bus-off recovery now (128 occurrences of 11 recessive bits, then error active). Left out by a
-    /// device that only recovers automatically ([CanConfig::bus_off_recovery]). `WrongState` when not bus-off.
+    /// device that only recovers automatically ([`CanConfig::bus_off_recovery`]). `WrongState` when not bus-off.
     #[optional]
     #[errors(CommonError(WrongState))]
     #[effect(edit)]
     fn recover() -> Result<(), CanError>;
 
     /// Drops every frame queued for sending, including those already handed to the controller and not yet on the
-    /// bus; answers how many were dropped. Each one is reported on `tx_events` as [TxOutcome::Aborted].
+    /// bus; answers how many were dropped. Each one is reported on `tx_events` as [`TxOutcome::Aborted`].
     #[optional]
     #[effect(edit)]
     fn tx_abort() -> Fixed<units::Frame, One, u32>;
 
     /// When each sent frame went on the bus, or why it didn't: one event per frame of `tx` (and of `tx_buffer`),
-    /// with its [TxFrame::marker] and the time it waited in the queue. A counted stream, unit: frame; the head's
+    /// with its [`TxFrame::marker`] and the time it waited in the queue. A counted stream, unit: frame; the head's
     /// time is when the frame was sent.
     #[optional]
     #[counted]
@@ -225,11 +225,11 @@ pub trait Can {
     #[effect(edit)]
     fn protocol_status() -> ProtocolStatus;
 
-    /// Bus load the device measures over [BusLoad::window], sent to observers once per window.
+    /// Bus load the device measures over [`BusLoad::window`], sent to observers once per window.
     #[optional]
     property!(ro bus_load: BusLoad);
 
-    /// Finds the bit timing of a running bus: listens without acknowledging ([Mode::ListenOnly]) at each of
+    /// Finds the bit timing of a running bus: listens without acknowledging ([`Mode::ListenOnly`]) at each of
     /// `candidates` in turn for up to `per_candidate`, and answers the first one a frame was received at without
     /// errors (the controller then stays configured with it, in listen-only), or `None` (the configuration is left
     /// as it was). `InvalidArgument` for an empty list or a timing outside the limits.
@@ -251,18 +251,18 @@ pub trait Can {
     #[effect(edit)]
     fn set_filters(filters: FilterConfig<'i>) -> Result<(), CanError>;
 
-    /// Divides the controller's message memory (M_CAN message RAM, MCP2518FD FIFO RAM) between filters, FIFOs,
+    /// Divides the controller's message memory (`M_CAN` message RAM, MCP2518FD FIFO RAM) between filters, FIFOs,
     /// buffers and the TX event FIFO, and answers the layout in effect. Only on controllers with a configurable
-    /// layout ([Capabilities::memory]). `OutOfMemory` when it doesn't fit (also next to the other controllers of its
+    /// layout ([`Capabilities::memory`]). `OutOfMemory` when it doesn't fit (also next to the other controllers of its
     /// group sharing the memory), `WrongState` while frames are queued.
     #[optional]
     #[errors(CommonError(Unsupported, InvalidArgument, WrongState), OutOfMemory)]
     #[effect(edit)]
     fn set_layout(layout: MemoryLayout) -> Result<MemoryLayout, CanError>;
 
-    /// The last frame a filter routed into dedicated receive buffer `index` ([FilterAction::Buffer]), and when it
+    /// The last frame a filter routed into dedicated receive buffer `index` ([`FilterAction::Buffer`]), and when it
     /// came; `None` when none came since the buffer was last read. For "the latest value of this ID" without
-    /// streaming every frame. `InvalidArgument` for an index past [Capabilities::rx_buffers].
+    /// streaming every frame. `InvalidArgument` for an index past [`Capabilities::rx_buffers`].
     #[optional(rx_buffers)]
     #[errors(CommonError(InvalidArgument))]
     #[effect(edit)]
@@ -273,7 +273,7 @@ pub trait Can {
     /// aborts a pending one). Its frames go out ahead of or behind the `tx` queue by ID priority, and are reported
     /// on `tx_events` with their marker.
     ///
-    /// `InvalidArgument` for an index past [Capabilities::tx_buffers], `Unsupported` for a period on a device
+    /// `InvalidArgument` for an index past [`Capabilities::tx_buffers`], `Unsupported` for a period on a device
     /// without cyclic sending, `WrongState` in a mode that doesn't send, `BusOff` while bus-off.
     #[optional(tx_buffers)]
     #[errors(CommonError(Unsupported, InvalidArgument, WrongState), BusOff)]
@@ -285,7 +285,7 @@ pub trait Can {
     ) -> Result<(), CanError>;
 
     /// Switches the transceiver (standby pin, silent pin, sleep) and answers the mode in effect. `Unsupported` for
-    /// a mode it doesn't have ([Capabilities::transceiver_modes]).
+    /// a mode it doesn't have ([`Capabilities::transceiver_modes`]).
     #[optional(transceiver)]
     #[errors(CommonError(Unsupported, NoPower))]
     #[effect(edit)]
@@ -296,7 +296,7 @@ pub trait Can {
     property!(ro transceiver_state: TransceiverState);
 
     /// Switches the terminator and answers the one in effect. `Unsupported` for a value not in
-    /// [Capabilities::termination].
+    /// [`Capabilities::termination`].
     #[optional(terminator)]
     #[errors(CommonError(Unsupported, NoPower))]
     #[effect(actuate)]
@@ -306,7 +306,7 @@ pub trait Can {
     #[optional(terminator)]
     property!(ro termination: Termination);
 
-    /// In [Mode::Test]: drives the TX pin as `tx` says and answers the level on the RX pin. `WrongState` in any
+    /// In [`Mode::Test`]: drives the TX pin as `tx` says and answers the level on the RX pin. `WrongState` in any
     /// other mode.
     #[optional]
     #[errors(CommonError(WrongState))]

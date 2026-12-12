@@ -36,7 +36,7 @@ mod tests {
 
     impl Default for PinModel {
         fn default() -> Self {
-            PinModel {
+            Self {
                 mode: Mode::Input,
                 output_level: Level::Low,
                 pull: Pull::None,
@@ -84,6 +84,14 @@ mod tests {
             pub start: std::time::Instant,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             pub fn new(banks: Arc<Mutex<Vec<BankModel>>>) -> Self {
                 let events = banks
@@ -92,7 +100,7 @@ mod tests {
                     .iter()
                     .map(|b| b.pins.iter().map(|_| PinEvents::default()).collect())
                     .collect();
-                Server {
+                Self {
                     banks,
                     events,
                     pending: Vec::new(),
@@ -119,6 +127,10 @@ mod tests {
             }
 
             /// The event loop's producer: what the edges left for the `event` streams.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let t = ww_si::Second::micro(self.start.elapsed().as_micros() as u32);
                 for (index_chain, ev) in std::mem::take(&mut self.pending) {
@@ -271,7 +283,7 @@ mod tests {
                 events.rising = enabled.rising;
                 events.falling = enabled.falling;
                 self.with_pin_mut(index_chain, |pin| {
-                    pin.events = (enabled.rising, enabled.falling)
+                    pin.events = (enabled.rising, enabled.falling);
                 });
                 Ready(Ok(()))
             }
@@ -456,7 +468,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Vec<BankModel>>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let banks = Arc::new(Mutex::new(mock_banks()));
         let srv = server::Server::new(banks.clone());
         let device = tests_common::start_device(
@@ -629,7 +641,7 @@ mod tests {
         events.close().await.unwrap();
     }
 
-    /// What `ww pins tui` does on a device with GPIO banks and no PinDiag: every pin a point, found through the
+    /// What `ww pins tui` does on a device with GPIO banks and no `PinDiag`: every pin a point, found through the
     /// introspection data, driven and read through `ww_pin_probe::live`, modes and pulls put back on release.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn pins_view_over_banks() {
@@ -710,7 +722,7 @@ mod tests {
         pin: (usize, usize),
         events: (bool, bool),
     ) {
-        until_pin(banks, pin, "events", |p| p.events == events).await
+        until_pin(banks, pin, "events", |p| p.events == events).await;
     }
 
     /// Polls the mock until a wait set up its stream and read the level after `reads` reads before it.
@@ -723,7 +735,7 @@ mod tests {
         until_pin(banks, pin, "waiting", |p| {
             p.events == events && p.input_reads > reads
         })
-        .await
+        .await;
     }
 
     fn input_reads(banks: &Arc<Mutex<Vec<BankModel>>>, pin: (usize, usize)) -> u32 {

@@ -1,4 +1,8 @@
 //! Every policy of the SPI slave engine, driven byte by byte as a firmware's interrupt handler would.
+#![expect(
+    clippy::unwrap_used,
+    reason = "helpers of a test unwrap as the test does: a failure is the finding"
+)]
 
 use ww_bus_slave::{ConfigError, MapError, SpiSlave};
 use ww_si::{Fixed, Index, Overflow, Prefix, Rounding, Second};

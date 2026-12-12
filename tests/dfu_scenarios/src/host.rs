@@ -136,10 +136,11 @@ macro_rules! send_bulk {
     }};
 }
 
-/// Continue the `plan` credit sink session of `$cursor` (saved by a host before it restarted) on `$bulk` with the
-/// generated `plan_resume`, then stream plan bytes `$from..$to` (from where the node has them, its `resume_from`) in
-/// segments of `$max_piece` and wait until the device has them all. Returns the sink and the position the device
-/// answered (segments it has in the session).
+/// Continue a saved `plan` credit sink session on `$bulk` and stream the rest of the plan.
+///
+/// The session of `$cursor` (saved by a host before it restarted) goes on with the generated `plan_resume`, then plan
+/// bytes `$from..$to` (from where the node has them, its `resume_from`) go in segments of `$max_piece` until the device
+/// has them all. Returns the sink and the position the device answered (segments it has in the session).
 #[macro_export]
 macro_rules! resume_bulk {
     ($bulk:expr, $cursor:expr, $plan:expr, $from:expr, $to:expr, $max_piece:expr) => {{

@@ -41,7 +41,7 @@ pub(crate) enum DfuCommand {
 impl DfuCommand {
     /// The steps on a running device connect to it; the boot ROMs are found by their own USB ids.
     pub(crate) fn needs_device(&self) -> bool {
-        matches!(self, DfuCommand::Device(d) if !matches!(d, DeviceDfu::Flash { .. }))
+        matches!(self, Self::Device(d) if !matches!(d, DeviceDfu::Flash { .. }))
     }
 }
 
@@ -52,7 +52,7 @@ pub(crate) enum DeviceDfu {
     ///
     /// Works with any device implementing `ww_dfu::BootControl` anywhere in its API, whatever the API and its
     /// version: the call carries a global trait path the device resolves itself. Only a device updated in place by an
-    /// updater of its own (Profile::InPlace with staging) reboots into that updater; any other (an A/B app that takes
+    /// updater of its own (`Profile::InPlace` with staging) reboots into that updater; any other (an A/B app that takes
     /// updates itself, firmware the boot ROM writes in place) reboots into the chip's boot ROM (STM32 ROM DFU, RP2350
     /// BOOTSEL), which `ww dfu stm32 flash` or `ww dfu rp flash` write.
     Reboot {
@@ -63,7 +63,7 @@ pub(crate) enum DeviceDfu {
 
     /// Update a chunky device (`chunky_ww`): send what changed, reboot into the trial, wait for its confirm
     ///
-    /// Runs `ww chunky flash` (from the chunky_mcu_updater repository: linked into the ww binary, or the `ww-chunky`
+    /// Runs `ww chunky flash` (from the `chunky_mcu_updater` repository: linked into the ww binary, or the `ww-chunky`
     /// plugin found on PATH) with these arguments and the device selection; `ww dfu flash --help` shows its help. It reads what the device holds,
     /// plans a delta against it (chunks the device has are copied on the device, only the rest goes over the wire),
     /// sends the steps, has the device verify and stage the image, reboots it into a trial and waits until the new
@@ -94,7 +94,7 @@ pub(crate) enum DeviceDfu {
 impl DeviceDfu {
     /// Commands that reset the device, the connection drops right after
     pub(crate) fn resets_device(&self) -> bool {
-        matches!(self, DeviceDfu::Reboot { .. })
+        matches!(self, Self::Reboot { .. })
     }
 }
 
@@ -116,10 +116,10 @@ pub(crate) async fn dfu(
 ) -> Result<()> {
     let purpose = match &cmd {
         DeviceDfu::Status => None,
-        DeviceDfu::Reboot { .. } => Some("ww dfu reboot".to_string()),
+        DeviceDfu::Reboot { .. } => Some("ww dfu reboot".to_owned()),
         DeviceDfu::Flash { .. } => unreachable!("flash runs `chunky flash`"),
-        DeviceDfu::Confirm => Some("ww dfu confirm".to_string()),
-        DeviceDfu::Revert => Some("ww dfu revert".to_string()),
+        DeviceDfu::Confirm => Some("ww dfu confirm".to_owned()),
+        DeviceDfu::Revert => Some("ww dfu revert".to_owned()),
     };
     let exclusive = match &purpose {
         Some(purpose) => wire_weaver_cli::plugin::take_exclusive(selection, meta, purpose).await?,
@@ -333,10 +333,10 @@ fn command() -> clap::Command {
 
 fn connection(matches: &clap::ArgMatches) -> Result<Connection> {
     let cmd = DfuCommand::from_arg_matches(matches)?;
-    Ok(match cmd.needs_device() {
-        true => Connection::Device(DeviceUse::TRAITS_ONLY),
-        // the boot ROMs are found by their own USB ids; `flash` hands the selection to `chunky flash`
-        false => Connection::SELECTION,
+    Ok(if cmd.needs_device() {
+        Connection::Device(DeviceUse::TRAITS_ONLY)
+    } else {
+        Connection::SELECTION
     })
 }
 
@@ -346,7 +346,7 @@ fn run_command(run: Run<'_>) -> BoxFuture<'_, Result<Ran>> {
         match cmd {
             DfuCommand::Rp(rp_cmd) => crate::bootsel::bootsel(rp_cmd, run.selection()).await?,
             DfuCommand::Stm32(stm32_cmd) => {
-                crate::stm32dfu::stm32dfu(stm32_cmd, run.selection()).await?
+                crate::stm32dfu::stm32dfu(stm32_cmd, run.selection()).await?;
             }
             DfuCommand::Device(DeviceDfu::Flash { args }) => {
                 return wire_weaver_cli::registry::forward(run, &FLASH, &args, || {

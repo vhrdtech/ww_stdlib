@@ -22,7 +22,7 @@ mod tests {
 
     impl SharedTestData {
         fn new() -> Self {
-            SharedTestData {
+            Self {
                 settings: Settings {
                     flush: Bytes::new(64u32 << 10),
                     flush_interval: Millis::new(1000u32),
@@ -48,6 +48,10 @@ mod tests {
             pub data: Arc<Mutex<SharedTestData>>,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             fn valid_indices_root_recorder_track(&mut self) -> ValidIndices<'_> {
                 ValidIndices::range_u32(0..2)
@@ -214,7 +218,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<SharedTestData>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let data = Arc::new(Mutex::new(SharedTestData::new()));
         let server = server::Server { data: data.clone() };
         let device = tests_common::start_device(

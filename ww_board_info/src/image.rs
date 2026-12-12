@@ -1,12 +1,12 @@
 //! The reworks an image knows, inside the image (STD-101).
 //!
 //! A flasher must know which reworks a new image knows before it writes it, without a round trip to that image. So
-//! every image that guards ([crate::guard]) carries a small record in flash: where the board's bench record is
-//! ([Locator]) and, per board and revision, the reworks it knows. [image_reworks!](crate::image_reworks) builds it at compile time from the same [ReworkTable] consts the
-//! firmware uses; a flasher finds it in the bytes it is about to write with [ImageTable::find] and compares with
+//! every image that guards ([`crate::guard`]) carries a small record in flash: where the board's bench record is
+//! ([Locator]) and, per board and revision, the reworks it knows. [`image_reworks`!](crate::image_reworks) builds it at compile time from the same [`ReworkTable`] consts the
+//! firmware uses; a flasher finds it in the bytes it is about to write with [`ImageTable::find`] and compares with
 //! [check].
 //!
-//! The firmware reads its known reworks back through the record ([ImageReworks::known]) when it decides at boot.
+//! The firmware reads its known reworks back through the record ([`ImageReworks::known`]) when it decides at boot.
 //! That keeps the record in the image (the linker can't drop what the boot code reads) and makes it the very table
 //! the guard used.
 //!
@@ -76,9 +76,9 @@ pub const VERSION: u8 = 2;
 pub const HEADER_LEN: usize = 48;
 /// Bytes per entry this crate writes.
 pub const ENTRY_LEN: usize = 48;
-/// Longest board name in an entry ([crate::BoardSummary::name] holds 32).
+/// Longest board name in an entry ([`crate::BoardSummary::name`] holds 32).
 pub const NAME_LEN: usize = 32;
-/// Longest revision in an entry ([crate::BoardSummary::revision] holds 8).
+/// Longest revision in an entry ([`crate::BoardSummary::revision`] holds 8).
 pub const REVISION_LEN: usize = 8;
 
 /// Bytes of a record with `count` entries.
@@ -86,13 +86,14 @@ pub const fn record_len(count: usize) -> usize {
     HEADER_LEN + count * ENTRY_LEN
 }
 
-/// Where the board's bench record and the allowance live in flash, so a flasher reads them through the ROM
-/// bootloader without asking the firmware (STD-101). A `ww_settings` store: `store_start..store_start +
-/// store_len` in flash offsets (as the board's flash driver counts, the range its `Store` takes), at memory address
-/// `flash_base + offset` (what PICOBOOT and DfuSe read: `0x1000_0000` on the RP2350, `0x0800_0000` on an STM32).
-/// The record is the group under `record_key`, its revision in slot `revision_slot` (`u8`, ASCII, 0: not set)
-/// and its reworks in slot `reworks_slot` (`u32` or `u64`, `reworks_width` bytes, bit n = rework n; absent: 0).
-/// The allowance is `ww_rework_guard::AllowanceGroup` under `allowance_key`.
+/// Where the board's bench record and the allowance live in flash, so a flasher reads them through the ROM bootloader
+/// without asking the firmware (STD-101).
+///
+/// A `ww_settings` store: `store_start..store_start + store_len` in flash offsets (as the board's flash driver counts,
+/// the range its `Store` takes), at memory address `flash_base + offset` (what PICOBOOT and DfuSe read: `0x1000_0000`
+/// on the RP2350, `0x0800_0000` on an STM32). The record is the group under `record_key`, its revision in slot
+/// `revision_slot` (`u8`, ASCII, 0: not set) and its reworks in slot `reworks_slot` (`u32` or `u64`, `reworks_width`
+/// bytes, bit n = rework n; absent: 0). The allowance is `ww_rework_guard::AllowanceGroup` under `allowance_key`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Locator {
     pub flash_base: u32,
@@ -110,7 +111,7 @@ pub struct Locator {
 
 impl Locator {
     /// No bench record: the board never has reworks applied (a production board), nothing to check.
-    pub const NONE: Locator = Locator {
+    pub const NONE: Self = Self {
         flash_base: 0,
         store_start: 0,
         store_len: 0,
@@ -168,9 +169,9 @@ impl Locator {
         );
     }
 
-    fn read(h: &[u8]) -> Locator {
+    fn read(h: &[u8]) -> Self {
         let u32_at = |at: usize| u32::from_le_bytes([h[at], h[at + 1], h[at + 2], h[at + 3]]);
-        Locator {
+        Self {
             word_size: h[18],
             record_key: h[19],
             flash_base: u32_at(20),
@@ -198,7 +199,7 @@ impl Locator {
     }
 }
 
-/// One board revision an image knows, for [image_reworks!](crate::image_reworks).
+/// One board revision an image knows, for [`image_reworks`!](crate::image_reworks).
 #[derive(Clone, Copy, Debug)]
 pub struct ImageBoard<'a> {
     pub name: &'a str,
@@ -207,15 +208,19 @@ pub struct ImageBoard<'a> {
 }
 
 /// The record of an image, built at compile time; see the [module](self) docs. `N` is
-/// [record_len]`(count)`.
+/// [`record_len`]`(count)`.
 #[repr(transparent)]
 pub struct ImageReworks<const N: usize> {
     bytes: [u8; N],
 }
 
 impl<const N: usize> ImageReworks<N> {
-    /// Panics (at compile time in a `static`) when `N` doesn't fit the boards, there are more than 255, a name or
-    /// revision is too long, a board revision is listed twice, or the locator is inconsistent.
+    /// The record of `boards` under `locator`.
+    ///
+    /// # Panics
+    ///
+    /// At compile time in a `static`: when `N` doesn't fit the boards, there are more than 255, a name or revision
+    /// is too long, a board revision is listed twice, or the locator is inconsistent.
     pub const fn new(locator: Locator, boards: &[ImageBoard]) -> Self {
         assert!(boards.len() <= u8::MAX as usize, "more than 255 boards");
         assert!(N == record_len(boards.len()), "record length doesn't match");
@@ -265,7 +270,7 @@ impl<const N: usize> ImageReworks<N> {
         }
         let crc = crc32(&bytes, 8, N);
         copy(&mut bytes, 12, &crc.to_le_bytes());
-        ImageReworks { bytes }
+        Self { bytes }
     }
 
     /// The record as it is in flash.
@@ -282,7 +287,7 @@ impl<const N: usize> ImageReworks<N> {
     }
 
     /// The reworks this image knows for a board revision, read from the record; empty for one it doesn't list (then
-    /// every applied rework is unknown). What a firmware passes to [crate::guard::decide].
+    /// every applied rework is unknown). What a firmware passes to [`crate::guard::decide`].
     pub fn known(&'static self, name: &str, revision: &str) -> ReworkSet {
         self.table()
             .and_then(|t| t.known(name, revision))
@@ -290,9 +295,10 @@ impl<const N: usize> ImageReworks<N> {
     }
 }
 
-/// Build the image's rework record as a `static`, see the [module](self) docs:
+/// Build the image's rework record as a `static`, see the [module](self) docs.
+///
+/// A [Locator], then board name and revision as `BOARD` reports them with a [`ReworkTable`]:
 /// `image_reworks!(pub static IMAGE_REWORKS = LOCATOR, [("B200", "A", REWORKS_B200A), ("B200", "B", NO_REWORKS)]);`
-/// (a [Locator], then board name and revision as `BOARD` reports them with a [ReworkTable]).
 #[macro_export]
 macro_rules! image_reworks {
     ($vis:vis static $name:ident = $locator:expr, [$(($board:expr, $revision:expr, $table:expr)),* $(,)?]) => {
@@ -332,9 +338,9 @@ pub enum ImageTableError {
 impl fmt::Display for ImageTableError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ImageTableError::Corrupt => f.write_str("the image's rework record is corrupt"),
-            ImageTableError::Version(v) => write!(f, "the image's rework record has format {v}"),
-            ImageTableError::Ambiguous => f.write_str("the image has two rework records"),
+            Self::Corrupt => f.write_str("the image's rework record is corrupt"),
+            Self::Version(v) => write!(f, "the image's rework record has format {v}"),
+            Self::Ambiguous => f.write_str("the image has two rework records"),
         }
     }
 }
@@ -440,7 +446,7 @@ impl<'a> ImageTable<'a> {
     }
 }
 
-/// One board revision of an [ImageTable].
+/// One board revision of an [`ImageTable`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ImageEntry<'a> {
     pub name: &'a str,

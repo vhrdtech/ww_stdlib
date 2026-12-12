@@ -11,13 +11,12 @@ mod tests {
     use ww_si::{Index, units};
     use ww_stream::tx::Counted;
 
-    /// Bytes per sample of `fmt`, see [SampleFormat].
+    /// Bytes per sample of `fmt`, see [`SampleFormat`].
     fn sample_bytes(fmt: SampleFormat) -> usize {
         match fmt {
             SampleFormat::U8 => 1,
-            SampleFormat::U16 => 2,
-            SampleFormat::Packed12 => 2, // approximate, not exercised with an odd count here
-            SampleFormat::I16 => 2,
+            // Packed12 is approximate, not exercised with an odd count here
+            SampleFormat::U16 | SampleFormat::Packed12 | SampleFormat::I16 => 2,
             SampleFormat::I24 => 3,
             SampleFormat::Unknown(_) => {
                 unreachable!("handlers reject formats outside the capabilities")
@@ -40,7 +39,7 @@ mod tests {
     }
 
     struct CaptureSim {
-        /// Sets of the capture currently armed, triggered or done, for [CaptureStatus::Done].
+        /// Sets of the capture currently armed, triggered or done, for [`CaptureStatus::Done`].
         sets: Count<Scan, u32>,
         status: CaptureStatus,
         data: Vec<u8>,
@@ -51,7 +50,7 @@ mod tests {
 
     impl Default for CaptureSim {
         fn default() -> Self {
-            CaptureSim {
+            Self {
                 sets: Count::new(0),
                 status: CaptureStatus::Idle,
                 data: Vec::new(),
@@ -103,9 +102,17 @@ mod tests {
             pub stream_sessions: u32,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             pub fn new() -> Self {
-                Server {
+                Self {
                     start: Instant::now(),
                     channels: channels(),
                     stream: StreamSim::default(),
@@ -224,6 +231,10 @@ mod tests {
             }
 
             /// The event loop's producer: a block the open handler asked for, once the stream is open.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 if !std::mem::take(&mut self.stream.pending) {
                     return;
@@ -463,7 +474,7 @@ mod tests {
     use client::Client;
 
     fn start(path: &str) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let server = sync_server::Server::new();
         tests_common::start_device(
             path,

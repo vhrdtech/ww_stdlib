@@ -1,3 +1,8 @@
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
+
 use all_gpio::AllGpio;
 use futures::future::join_all;
 use std::time::Instant;
@@ -23,7 +28,7 @@ async fn main() -> anyhow::Result<()> {
         let port_name = &port_names[port as usize];
         for (pin, mode) in modes.into_iter().enumerate() {
             let mode = mode?;
-            println!("{port_name}{}: {:?}", pin, mode);
+            println!("{port_name}{pin}: {mode:?}");
         }
     }
 

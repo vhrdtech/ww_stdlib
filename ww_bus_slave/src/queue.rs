@@ -27,7 +27,7 @@ pub(crate) struct AnswerQueue<const Q: usize, const A: usize> {
 
 impl<const Q: usize, const A: usize> AnswerQueue<Q, A> {
     pub(crate) const fn new() -> Self {
-        AnswerQueue {
+        Self {
             slots: [[0; A]; Q],
             lens: [0; Q],
             head: 0,

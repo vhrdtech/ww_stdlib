@@ -1,6 +1,6 @@
 //! Device indication control (STD-28): one global mode every indicator (LED, buzzer, ...) follows.
 //!
-//! [Indication::mode] is the only item a device must implement. Per-unit [brightness](Indication::brightness),
+//! [`Indication::mode`] is the only item a device must implement. Per-unit [brightness](Indication::brightness),
 //! [identify](Indication::identify) (blink everything to find the unit on a bench) and
 //! [NAMES](Indication::NAMES) are [optional](../api/optional_items.md): a device leaves out what its hardware or
 //! flash budget doesn't support.

@@ -1,8 +1,8 @@
 //! PCB and PCBA information (STD-24).
 //!
-//! One const item, [BoardInfo::BOARD], answers everything a host or a support case asks about the board: its name,
+//! One const item, [`BoardInfo::BOARD`], answers everything a host or a support case asks about the board: its name,
 //! revision and **how the firmware knows that revision**, variant, BOM variant, serial number and build date.
-//! [BoardInfo::REWORKS] is optional: which reworks of a bring-up board are applied, and [BoardInfo::set_reworks]
+//! [`BoardInfo::REWORKS`] is optional: which reworks of a bring-up board are applied, and [`BoardInfo::set_reworks`]
 //! records a rework done on the bench (STD-98). [table] has what a firmware needs to answer both from its own table.
 //!
 //! A firmware never runs a board with a rework it doesn't know (STD-101): it refuses to boot, before any board
@@ -43,7 +43,7 @@ pub trait BoardInfo {
 
     // --8<-- [start:set_reworks]
     /// Record reworks done on this unit (or undone): every change or none. A number this firmware doesn't know is
-    /// refused ([ReworkError::UnknownRework]), never stored. `program` false is a dry run: everything is checked, nothing
+    /// refused ([`ReworkError::UnknownRework`]), never stored. `program` false is a dry run: everything is checked, nothing
     /// written. The board runs on the record from its next boot: [BoardInfo::REWORKS], read once per connection,
     /// shows the board as it booted. A device that serves this serves [BoardInfo::REWORKS] too.
     #[optional]
@@ -57,7 +57,7 @@ pub trait BoardInfo {
 }
 // --8<-- [end:board_info]
 
-/// Most reworks a board lists, and most changes one [BoardInfo::set_reworks] carries.
+/// Most reworks a board lists, and most changes one [`BoardInfo::set_reworks`] carries.
 pub const MAX_REWORKS: usize = 16;
 
 /// Number of a rework in the board revision's rework list, `7` for "rework 7". Numbers are per board revision.

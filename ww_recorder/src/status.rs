@@ -5,7 +5,7 @@ use ww_si::{Bytes, Fixed, Range, Second};
 
 use crate::{RecordingId, SessionId};
 
-/// A percentage within 0..=100, see [State::Formatting].
+/// A percentage within 0..=100, see [`State::Formatting`].
 type BoundedPercent = Fixed<Ratio, Centi, u8, Range<0, 100>>;
 
 // --8<-- [start:types]

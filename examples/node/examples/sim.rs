@@ -2,6 +2,10 @@
 //! logs. Ctrl-C stops it.
 //!
 //! `cargo run -p node --example node_sim`, then in a second terminal `cargo run -p node --example node_about`.
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
 
 use anyhow::Result;
 use clap::Parser;

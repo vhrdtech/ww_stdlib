@@ -1,27 +1,27 @@
 // ww_recorder 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 6c3e1c6d874a7cb01a7ce06ad474d2e9d658f1bcaadfcdb664b878dd2fd114c5
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: f7a8165cc1dead3b10d1202aa6f3e3a7caf9a74cb80cb08743e19adf28f909ca
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Control a recorder over WireWeaver (STD-34): a device that logs many tracks (streams of any type) to an SD card",
     "or flash on its own, with sessions, recordings and markers.",
     "",
     "The first user is the logring engine (repo `logring`), but nothing here is specific to it: any recorder",
     "that has a card, tracks and a ring can serve [Recorder]. A **track** is one stream declared in some trait of the",
-    "device\'s own API (a `stream!(..)` such as `can[1].rx`), identified by its numeric resource path ([TrackInfo]).",
+    "device\'s own API (a `stream!(..)` such as `can[1].rx`), identified by its numeric resource path ([`TrackInfo`]).",
     "The recorder logs that stream\'s items, and a host reads them back through the same stream\'s own reliable",
     "protocol (backfill), so the data never goes through [Recorder] itself: it only controls the card and the log.",
     "",
     "What the API covers:",
     "",
-    "- [Recorder::status]: what the recorder is doing ([State]), the card, the running recording.",
-    "- [Recorder::card] and the two-step [Recorder::prepare_format] / [Recorder::format]: card facts, what a format",
+    "- [`Recorder::status`]: what the recorder is doing ([State]), the card, the running recording.",
+    "- [`Recorder::card`] and the two-step [`Recorder::prepare_format`] / [`Recorder::format`]: card facts, what a format",
     "  would erase, and the check and erase itself only after the host passes back the offer\'s token.",
-    "- [Recorder::recording_start], [Recorder::recording_stop], [Recorder::recordings], [Recorder::marker]: labelling",
+    "- [`Recorder::recording_start`], [`Recorder::recording_stop`], [`Recorder::recordings`], [`Recorder::marker`]: labelling",
     "  spans and moments of the log.",
-    "- [Recorder::settings] and the [Track] array: flush thresholds, full policy, USB view, per-track enable,",
+    "- [`Recorder::settings`] and the [Track] array: flush thresholds, full policy, USB view, per-track enable,",
     "  durability and compression.",
-    "- [Recorder::counters] and [Track::counters]: bytes, drops, stalls, torn blocks, overwritten span.",
-    "- [Recorder::sync] and [Recorder::refresh_usb].",
+    "- [`Recorder::counters`] and [`Track::counters`]: bytes, drops, stalls, torn blocks, overwritten span.",
+    "- [`Recorder::sync`] and [`Recorder::refresh_usb`].",
     "",
     "Serve it with `ww api scaffold`, which prints the handler stubs for the `ww_codegen!` call you use.",
 ], crate_idx: 0, trait_name: "ww_recorder", items: [
@@ -1116,7 +1116,7 @@
         "",
         "# Errors",
         "",
-        "[RecorderError]: the `Common` variants and the recorder\'s own, listed on each call.",
+        "[`RecorderError`]: the `Common` variants and the recorder\'s own, listed on each call.",
     ], crate_idx: 0, trait_name: "Recorder", items: [
         (id: 0, kind: Trait(trait_idx: 1, omitted: None), multiplicity: Array(index_type_idx: None), since: None, ident: "track", docs: [
             "Tracks of this session, indexed by track number: 0 is the system track (markers, recordings, drops, card",
@@ -1128,7 +1128,7 @@
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
         (id: 2, kind: Method(args: [], return_ty: Some(Option(some_ty: OutOfLine(type_idx: 1))), errors: None), multiplicity: Flat, since: None, ident: "card", docs: [
             "Facts about the card in the slot, `None` without a card. Reads what the card reports (SD Status, CID); the",
-            "speed rating is the result of the last card check, made by [Recorder::format].",
+            "speed rating is the result of the last card check, made by [`Recorder::format`].",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
         (id: 3, kind: Method(args: [
             (ident: "action", ty: OutOfLine(type_idx: 2), default: None, flatten: false),
@@ -1140,7 +1140,7 @@
             (ident: "NoCard", nested: None),
         ])), multiplicity: Flat, since: None, ident: "prepare_format", docs: [
             "First step of a format: reads the card (facts, what is on it, limits) and answers what a format would do,",
-            "with a one-use token for the second step. Writes nothing; logging goes on until [Recorder::format].",
+            "with a one-use token for the second step. Writes nothing; logging goes on until [`Recorder::format`].",
             "",
             "`action` chooses a full format (erases everything, new rw region size) or re-creating the ring file after",
             "the card refused the old one (keeps the rw files).",
@@ -1166,10 +1166,10 @@
         ])), multiplicity: Flat, since: None, ident: "format", docs: [
             "Second step: carries out the offer. `rw_mb` is the size of the read-write region for a full format (`None`:",
             "the offer\'s default; ignored when re-creating the ring file). The token is valid for one call, only for the",
-            "card the offer was made for, and expires after [FormatOffer::valid_for]. Stops logging, runs the",
+            "card the offer was made for, and expires after [`FormatOffer::valid_for`]. Stops logging, runs the",
             "card check (aliasing test, sequential write speed, worst stall, best flush size: it overwrites the card, which",
             "is why it waits for the token), then erases and writes the new layout. Takes as long as the card needs:",
-            "progress is [State::Formatting] in [Recorder::status], the check\'s result [CardFacts::check].",
+            "progress is [`State::Formatting`] in [`Recorder::status`], the check\'s result [`CardFacts::check`].",
             "",
             "`BadToken` for an expired, used or other card\'s token, `Common(InvalidArgument)` for an `rw_mb` outside the",
             "offer\'s limits, `CardFailed` when the check finds a fake or broken card (nothing is formatted then).",
@@ -1191,7 +1191,7 @@
             (ident: "RecordingRunning", nested: None),
         ])), multiplicity: Flat, since: None, ident: "recording_start", docs: [
             "Starts a recording: a labelled span of the log. Everything is logged all the time in the default",
-            "[RecordingMode::Continuous], so `pre_trigger` can set the start back by that long; in",
+            "[`RecordingMode::Continuous`], so `pre_trigger` can set the start back by that long; in",
             "`Triggered` mode tracks are written only inside recordings and the pre-trigger needs a RAM ring per track",
             "(`Unsupported` if the device has none). Returns the recording id (counts up for the life of the card).",
             "",
@@ -1208,7 +1208,7 @@
         ], return_ty: Some(Result(ok_ty: MaxLen(max_len: Fixed(8), ty: Vec(OutOfLine(type_idx: 14))), err_ty: OutOfLine(type_idx: 4))), errors: Some([
             (ident: "NotLogging", nested: None),
         ])), multiplicity: Flat, since: None, ident: "recordings", docs: [
-            "Recordings on the card, oldest first, up to [MAX_RECORDINGS] with id above `after` (0 for the first page).",
+            "Recordings on the card, oldest first, up to [`MAX_RECORDINGS`] with id above `after` (0 for the first page).",
             "Recordings whose data the ring has already overwritten are not listed.",
         ], optional: Some((group: Some("recording"))), meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
         (id: 8, kind: Method(args: [
@@ -1228,7 +1228,7 @@
             (ident: "NotLogging", nested: None),
         ])), multiplicity: Flat, since: None, ident: "sync", docs: [
             "Writes what is in RAM to the card now (all tracks), instead of waiting for [Settings::flush] or",
-            "[Settings::flush_interval]. Answers when it is on the card. Before a planned power-off, on a brown-out warning.",
+            "[`Settings::flush_interval`]. Answers when it is on the card. Before a planned power-off, on a brown-out warning.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None)), identity: None),
         (id: 10, kind: Property(ty: OutOfLine(type_idx: 16), access: ReadWrite(observe: false), write_err_ty: Some(OutOfLine(type_idx: 4)), errors: Some([
             (ident: "CommonError", nested: Some([
@@ -1293,4 +1293,4 @@
     Some((line: 3, revision: 0)),
     None,
     Some((line: 5, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

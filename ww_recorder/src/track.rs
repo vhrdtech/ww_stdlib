@@ -6,7 +6,7 @@ use crate::UnknownableRate;
 use crate::error::RecorderError;
 use crate::settings::{Compression, Durability};
 
-/// Most resource ids in a [TrackInfo::path].
+/// Most resource ids in a [`TrackInfo::path`].
 pub const MAX_PATH: usize = 16;
 
 /// Stable key of a track across sessions and firmware versions that keep its path, see [TrackInfo::key].

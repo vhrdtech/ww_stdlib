@@ -31,6 +31,10 @@ struct VecStore {
     session: u32,
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl StreamStore for VecStore {
     type Error = ();
 
@@ -76,7 +80,7 @@ fn stream() -> Reliable<VecStore> {
 )]
 fn log<const N: usize>(logger: &DefmtLogger<N>, payload: &[u8]) {
     logger.acquire();
-    // safety: between acquire and release
+    // SAFETY: between acquire and release
     unsafe {
         logger.write(payload);
         logger.release();
@@ -96,7 +100,7 @@ struct Mirror(defmt::Encoder);
 
 impl Mirror {
     fn new() -> Self {
-        Mirror(defmt::Encoder::new())
+        Self(defmt::Encoder::new())
     }
 
     fn frame(&mut self, payload: &[u8]) -> Vec<u8> {
@@ -236,21 +240,18 @@ fn max_item_serializes() {
 /// here); raw frames here start with their own length.
 fn split_frames(bytes: &[u8]) -> Vec<Vec<u8>> {
     let mut frames = Vec::new();
-    match encoding() {
-        DefmtEncoding::Rzcobs => {
-            let bytes = bytes.strip_prefix(&[0]).unwrap_or(bytes);
-            for f in bytes.split_inclusive(|&b| b == 0) {
-                assert_eq!(f.last(), Some(&0), "half a frame");
-                frames.push(f.to_vec());
-            }
+    if encoding() == DefmtEncoding::Rzcobs {
+        let bytes = bytes.strip_prefix(&[0]).unwrap_or(bytes);
+        for f in bytes.split_inclusive(|&b| b == 0) {
+            assert_eq!(f.last(), Some(&0), "half a frame");
+            frames.push(f.to_vec());
         }
-        _ => {
-            let mut rest = bytes;
-            while !rest.is_empty() {
-                let (f, r) = rest.split_at(rest[0] as usize);
-                frames.push(f.to_vec());
-                rest = r;
-            }
+    } else {
+        let mut rest = bytes;
+        while !rest.is_empty() {
+            let (f, r) = rest.split_at(rest[0] as usize);
+            frames.push(f.to_vec());
+            rest = r;
         }
     }
     frames

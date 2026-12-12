@@ -4,6 +4,7 @@
 
 #[cfg(test)]
 mod tests {
+    use std::fmt::Write as _;
     use tests_common::TestDevice;
     use wire_weaver::prelude::*;
     use ww_logic_analyzer::*;
@@ -39,6 +40,14 @@ mod tests {
             pub last: Option<CaptureActual>,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             pub fn new() -> Self {
                 let channel = |name: &'static str, pin: u8| ChannelInfo {
@@ -46,7 +55,7 @@ mod tests {
                     gpio_pin: Some(Index::new(pin)),
                     threshold: None,
                 };
-                Server {
+                Self {
                     channels: [channel("CLK", 0), channel("DATA", 1), channel("BUSY", 2)],
                     rates: [RateLimit {
                         channels: Count::new(CHANNELS as u8),
@@ -330,7 +339,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         tests_common::start_device(
             path,
             sync_server::Server::new(),
@@ -486,7 +495,7 @@ mod tests {
                 .iter()
                 .map(|word| if word >> bit & 1 == 1 { '#' } else { '_' })
                 .collect();
-            text += &format!("{name:<5}{row}\n");
+            writeln!(text, "{name:<5}{row}").unwrap();
         }
         text
     }
@@ -508,11 +517,13 @@ mod tests {
             .expect("read_transitions");
         // --8<-- [end:edges]
         let edges: Vec<u32> = clock.edges.iter().map(|e| e.get()).collect();
-        text += &format!(
-            "\nCLK starts {:?}, toggles at samples {edges:?}, scanned to {}\n",
+        writeln!(
+            text,
+            "\nCLK starts {:?}, toggles at samples {edges:?}, scanned to {}",
             clock.level,
             clock.scanned_to.get()
-        );
+        )
+        .unwrap();
         book_outputs::check("logic_analyzer/capture.txt", &text);
     }
 }

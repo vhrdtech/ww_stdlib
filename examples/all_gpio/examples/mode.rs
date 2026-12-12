@@ -1,3 +1,8 @@
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
+
 use all_gpio::AllGpio;
 use std::time::Instant;
 
@@ -12,7 +17,7 @@ async fn main() -> anyhow::Result<()> {
         let port_name = device.port(port).name().call().await?;
         for pin in 0..=15 {
             let mode = device.port(port).pin(pin).mode().call().await?;
-            println!("{port_name}{}: {:?}", pin, mode);
+            println!("{port_name}{pin}: {mode:?}");
         }
     }
 

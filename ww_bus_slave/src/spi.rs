@@ -40,7 +40,7 @@ pub(crate) struct SpiRecord<const B: usize> {
 }
 
 impl<const B: usize> Slot for SpiRecord<B> {
-    const EMPTY: Self = SpiRecord {
+    const EMPTY: Self = Self {
         start: 0,
         end: 0,
         overrun: false,
@@ -61,8 +61,8 @@ impl<const B: usize> Slot for SpiRecord<B> {
 /// - `EV` frames of up to `REC` bytes each way (at most `SPI_MAX`); longer frames are `truncated`.
 ///
 /// Interrupt side: [miso](Self::miso) for each byte to load into the TX FIFO (also ahead of the frame, before CS is
-/// asserted, as a FIFO wants), [cs_asserted](Self::cs_asserted), [mosi](Self::mosi) per byte received,
-/// [cs_released](Self::cs_released); [overrun](Self::overrun) when the RX FIFO overflowed. A frame's answer is
+/// asserted, as a FIFO wants), [`cs_asserted`](Self::cs_asserted), [mosi](Self::mosi) per byte received,
+/// [`cs_released`](Self::cs_released); [overrun](Self::overrun) when the RX FIFO overflowed. A frame's answer is
 /// picked at its first `miso` call; [rewind](Self::rewind) takes back what was loaded ahead when the firmware can
 /// empty its TX FIFO (an answer that came meanwhile then goes out in this frame).
 pub struct SpiSlave<
@@ -135,12 +135,9 @@ impl<
 
     /// Off until [configure](Self::configure), with the map zeroed; a `const fn`, for a `static`.
     pub const fn new() -> Self {
-        #[expect(
-            clippy::let_unit_value,
-            reason = "naming the constant evaluates its compile-time size check"
-        )]
-        let _ = Self::SIZES_OK;
-        SpiSlave {
+        // naming the constant evaluates its compile-time size check
+        let () = Self::SIZES_OK;
+        Self {
             map: RegisterMap::new(),
             queue: AnswerQueue::new(),
             events: Ring::new(),
@@ -240,13 +237,13 @@ impl<
         !matches!(self.mode, Mode::Off)
     }
 
-    /// No frame going on or loaded ahead: a [map_write](Self::map_write) now takes effect at once.
+    /// No frame going on or loaded ahead: a [`map_write`](Self::map_write) now takes effect at once.
     pub fn is_idle(&self) -> bool {
         !self.active && !self.framed
     }
 
     /// `slave_map_write`: writes into the map now if no frame goes on (or is loaded ahead), else when CS is
-    /// released. `Busy` when the staging room is full: try again after the next [cs_released](Self::cs_released),
+    /// released. `Busy` when the staging room is full: try again after the next [`cs_released`](Self::cs_released),
     /// which empties it (a firmware that loads its FIFO right after each frame is rarely [idle](Self::is_idle)).
     pub fn map_write(&mut self, offset: u32, data: &[u8]) -> Result<(), MapError> {
         let idle = self.is_idle();
@@ -284,7 +281,7 @@ impl<
         self.queue.clear()
     }
 
-    /// The oldest frame not read yet, with the time CS was asserted. Stays until [pop_event](Self::pop_event).
+    /// The oldest frame not read yet, with the time CS was asserted. Stays until [`pop_event`](Self::pop_event).
     pub fn peek_event(&self) -> Option<(Second, SpiSlaveFrame<'_>)> {
         let r = self.events.oldest()?;
         let mosi = (r.mosi_count as usize).min(REC);
@@ -301,7 +298,7 @@ impl<
         Some((Second::micro(r.start), frame))
     }
 
-    /// Drops the frame [peek_event](Self::peek_event) gave.
+    /// Drops the frame [`peek_event`](Self::peek_event) gave.
     pub fn pop_event(&mut self) {
         self.events.pop();
     }

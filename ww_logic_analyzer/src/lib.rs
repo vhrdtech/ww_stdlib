@@ -21,10 +21,10 @@
 //!
 //! # Encodings
 //!
-//! - [Encoding::Raw], [RawChunk]: every sample, a word of [RawLayout::width] bits; bit `i` of a word is the `i`-th
+//! - [`Encoding::Raw`], [`RawChunk`]: every sample, a word of [`RawLayout::width`] bits; bit `i` of a word is the `i`-th
 //!   channel of the configuration's channel list. Sub-byte words are packed starting at bit 0 of a byte (sample 0
 //!   in the lowest bits), multi-byte words are little-endian. What a DMA from a GPIO port produces.
-//! - [Encoding::Transitions], [TransitionsChunk]: per channel, its level at the start and the sample indices where
+//! - [`Encoding::Transitions`], [`TransitionsChunk`]: per channel, its level at the start and the sample indices where
 //!   it toggles, as a `Series<Index<Sample, u32>>` (SW-60, its numeric column picks delta of delta for a clock). A
 //!   steady clock costs a few bytes per chunk, a quiet channel almost nothing, so the edge rate limits a stream, not
 //!   the sample rate.
@@ -40,7 +40,7 @@
 //!
 //! # Errors
 //!
-//! Both traits return [LaError] (`NoSuchChannel`); the common errors (`ww_error::CommonError`) come beside it, as every
+//! Both traits return [`LaError`] (`NoSuchChannel`); the common errors (`ww_error::CommonError`) come beside it, as every
 //! item's do. Each method lists the errors it returns (`#[errors]`).
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -55,13 +55,13 @@ pub use ww_spi::SpiMode;
 /// Most channels a device lists, and most channels in one capture or stream.
 pub const MAX_CHANNELS: usize = 32;
 
-/// Longest channel name ([ChannelInfo::name]).
+/// Longest channel name ([`ChannelInfo::name`]).
 pub const MAX_NAME_LEN: usize = 32;
 
-/// Largest raw data of one [RawChunk], in bytes; the worst case of a [TransitionsChunk] (128 edges) fits as well.
+/// Largest raw data of one [`RawChunk`], in bytes; the worst case of a [`TransitionsChunk`] (128 edges) fits as well.
 pub const MAX_READ_LEN: usize = 768;
 
-/// Most edges of one [TransitionsChunk]: 128 indices take at most 610 bytes (`Series::<Index<Sample, u32>>::max_bytes(128)`,
+/// Most edges of one [`TransitionsChunk`]: 128 indices take at most 610 bytes (`Series::<Index<Sample, u32>>::max_bytes(128)`,
 /// the same bytes as `u32`, [Index] being transparent), so a chunk fits a reply.
 pub const MAX_EDGES: usize = 128;
 
@@ -70,10 +70,10 @@ const _: () = assert!(
     matches!(Series::<'static, Index<Sample, u32>>::max_bytes(MAX_EDGES), Some(n) if n <= MAX_READ_LEN)
 );
 
-/// Most trigger stages of one [Trigger::Stages].
+/// Most trigger stages of one [`Trigger::Stages`].
 pub const MAX_STAGES: usize = 8;
 
-/// Most entries of [LaCapabilities::rates].
+/// Most entries of [`LaCapabilities::rates`].
 pub const MAX_RATE_LIMITS: usize = 8;
 
 /// Triggered capture into device RAM, read out after.
@@ -87,7 +87,7 @@ pub trait LogicAnalyzer {
     fn capabilities() -> LaCapabilities<'i>;
 
     /// Arms a capture, replacing the previous one and its data, and returns what was actually set. With
-    /// [Trigger::Now] it starts at once; otherwise it samples `pre_trigger` samples continuously and keeps them,
+    /// [`Trigger::Now`] it starts at once; otherwise it samples `pre_trigger` samples continuously and keeps them,
     /// waits for the trigger, then takes the rest.
     /// `InvalidArgument`: rate, depth, threshold or trigger out of range; `Unsupported`: a trigger stage or condition;
     /// `Busy`: a stream runs.
@@ -108,7 +108,7 @@ pub trait LogicAnalyzer {
     #[effect(read)]
     fn status() -> CaptureStatus;
 
-    /// Samples of `range` of a finished capture as raw words, at most [MAX_READ_LEN] bytes: the chunk may hold
+    /// Samples of `range` of a finished capture as raw words, at most [`MAX_READ_LEN`] bytes: the chunk may hold
     /// fewer samples than asked, a whole number of words.
     /// `WrongState`: no finished capture; `InvalidArgument`: outside the capture; `Unsupported`: the device doesn't
     /// give raw words.
@@ -116,8 +116,8 @@ pub trait LogicAnalyzer {
     #[effect(read)]
     fn read_raw(range: SampleRange) -> Result<RawChunk<'i>, LaError>;
 
-    /// Edges of `channel` (an index into [CaptureConfig::channels]) from sample `from` on, up to [MAX_EDGES]
-    /// edges or a full reply; [TransitionsChunk::scanned_to] says where the next call starts.
+    /// Edges of `channel` (an index into [`CaptureConfig::channels`]) from sample `from` on, up to [`MAX_EDGES`]
+    /// edges or a full reply; [`TransitionsChunk::scanned_to`] says where the next call starts.
     /// `WrongState`: no finished capture; `InvalidArgument`: outside the capture; `Unsupported`: the device doesn't
     /// give transitions.
     #[errors(CommonError(WrongState, InvalidArgument, Unsupported), NoSuchChannel)]

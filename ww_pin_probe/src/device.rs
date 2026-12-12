@@ -13,6 +13,13 @@ pub struct PinDiagClient {
     cmd: Commander,
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod pin_diag_client {
     use super::*;
     wire_weaver::ww_codegen!(
@@ -57,7 +64,7 @@ impl DevicePins {
         let all = locations(device)?;
         let names = || {
             all.iter()
-                .map(|a| location_name(a).to_string())
+                .map(|a| location_name(a).to_owned())
                 .collect::<Vec<_>>()
                 .join(", ")
         };
@@ -67,9 +74,12 @@ impl DevicePins {
                 all.iter()
                     .find(|a| a.name == at || (at == "(root)" && a.name.is_empty()))
                     .cloned()
-                    .ok_or_else(|| match all.is_empty() {
-                        true => anyhow!("the device doesn't serve ww_pin_diag::PinDiag"),
-                        false => anyhow!("no PinDiag at '{at}', the device has it at: {}", names()),
+                    .ok_or_else(|| {
+                        if all.is_empty() {
+                            anyhow!("the device doesn't serve ww_pin_diag::PinDiag")
+                        } else {
+                            anyhow!("no PinDiag at '{at}', the device has it at: {}", names())
+                        }
                     })?
             }
             None => match all.as_slice() {
@@ -83,7 +93,7 @@ impl DevicePins {
         };
         let mut cmd = device.cmd().clone();
         cmd.set_base_path(at.path.clone());
-        Ok(DevicePins {
+        Ok(Self {
             client: PinDiagClient { cmd },
             at,
         })
@@ -133,7 +143,7 @@ impl Pins for DevicePins {
     }
 }
 
-/// Turns [InternedOwned] names into text: `Text` as it is, an `Id` from the firmware's ELF found by build id.
+/// Turns [`InternedOwned`] names into text: `Text` as it is, an `Id` from the firmware's ELF found by build id.
 #[derive(Clone, Debug, Default)]
 pub struct Names {
     /// The firmware's ELF, found by the build id the device reports.
@@ -147,7 +157,7 @@ impl Names {
     pub async fn for_device(device: &DynClient, raw: &[PointOwned]) -> Self {
         let ids = raw.iter().any(|p| is_id(&p.name) || is_id(&p.group));
         if !ids {
-            return Names::default();
+            return Self::default();
         }
         let build_id = FirmwareInfoClient::new(device)
             .read_BUILD_ID()
@@ -174,7 +184,7 @@ impl Names {
                 cnt_core::elf::hex(&build_id)
             ),
         });
-        Names { elf, note }
+        Self { elf, note }
     }
 
     pub fn text(&self, name: &InternedOwned) -> String {

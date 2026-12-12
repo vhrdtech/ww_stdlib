@@ -1,5 +1,7 @@
 //! A simulated board for tests: points on nets, nets with external pulls or shorted to a rail, points held by a
-//! function, pairs of outputs that must never both be high. Answers like a firmware serving `PinDiag` would.
+//! function, pairs of outputs that must never both be high.
+//!
+//! Answers like a firmware serving `PinDiag` would.
 
 use crate::{
     Drive, Level, PinDiagErrorOwned, PinError, Pins, Point, PointCaps, PointState, Pull, Refusal,
@@ -26,7 +28,7 @@ pub struct MockPoint {
     pub name: String,
     pub group: String,
     pub caps: PointCaps,
-    /// Index into [MockBoard::nets].
+    /// Index into [`MockBoard::nets`].
     pub net: usize,
     /// Held by a function: `set` answers `InUse`.
     pub held_by: Option<String>,
@@ -171,6 +173,10 @@ fn refused(e: impl Into<Refusal>) -> Result<(), PinError> {
     Err(PinError::Refused(e.into()))
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl Pins for MockBoard {
     async fn set(&mut self, point: u16, state: PointState) -> Result<(), PinError> {
         self.call()?;

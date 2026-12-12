@@ -1,9 +1,9 @@
 //! Firmware updates through a chip's boot ROM, following the device there and back (CLT-21): the RP2040 / RP2350
-//! boot ROM in BOOTSEL mode over PICOBOOT ([ww_picoboot]) and the STM32 system bootloader over DfuSe
-//! ([ww_stm32_dfu], CLT-34).
+//! boot ROM in BOOTSEL mode over PICOBOOT ([`ww_picoboot`]) and the STM32 system bootloader over DfuSe
+//! ([`ww_stm32_dfu`], CLT-34).
 //!
 //! The firmware reports the serial number the boot ROM reports, so the host finds the same unit in every mode.
-//! [wire_weaver_client::follow::Follow] does the waiting; this crate knows the boot ROMs' USB ids, opens them and
+//! [`wire_weaver_client::follow::Follow`] does the waiting; this crate knows the boot ROMs' USB ids, opens them and
 //! writes the image. The sequence for an RP2350 that updates in the boot ROM
 //! (`ww_dfu::BootControl::reboot(BootTarget::Updater)` on a firmware whose USB serial number is the chip id, in the
 //! format the boot ROM uses):
@@ -48,15 +48,15 @@ pub enum Kind {
 
 impl Kind {
     /// What `info` is.
-    pub fn of(info: &DeviceInfo) -> Kind {
+    pub fn of(info: &DeviceInfo) -> Self {
         if is_rp_bootsel(info) {
-            Kind::RpBootsel
+            Self::RpBootsel
         } else if is_stm32_dfu(info) {
-            Kind::Stm32Dfu
+            Self::Stm32Dfu
         } else if is_wire_weaver(info) {
-            Kind::WireWeaver
+            Self::WireWeaver
         } else {
-            Kind::Other
+            Self::Other
         }
     }
 }
@@ -72,8 +72,9 @@ pub fn is_stm32_dfu(info: &DeviceInfo) -> bool {
 }
 
 /// The serial number the STM32 system bootloader reports for a chip with unique id words `uid`, see
-/// [ww_stm32_dfu::rom_serial] (not yet checked on an H72x). A firmware that reports the same serial number can be
-/// followed into the bootloader and back.
+/// [`ww_stm32_dfu::rom_serial`] (not yet checked on an H72x).
+///
+/// A firmware that reports the same serial number can be followed into the bootloader and back.
 pub fn stm32_serial(uid: [u32; 3]) -> String {
     ww_stm32_dfu::rom_serial(uid)
 }
@@ -126,7 +127,7 @@ pub enum UpdateError {
     },
 }
 
-/// How long each step of [rp2_update_with] and [stm32_dfu_update_with] may take.
+/// How long each step of [`rp2_update_with`] and [`stm32_dfu_update_with`] may take.
 #[derive(Clone, Debug)]
 pub struct Timeouts {
     /// From the reboot request until the boot ROM enumerates (BOOTSEL, STM32 DFU).
@@ -140,7 +141,7 @@ pub struct Timeouts {
 
 impl Default for Timeouts {
     fn default() -> Self {
-        Timeouts {
+        Self {
             to_bootsel: Duration::from_secs(10),
             to_app: Duration::from_secs(10),
             open: Duration::from_secs(3),
@@ -148,7 +149,7 @@ impl Default for Timeouts {
     }
 }
 
-/// How often [open_retrying] tries again.
+/// How often [`open_retrying`] tries again.
 const OPEN_RETRY: Duration = Duration::from_millis(100);
 
 /// `open`, tried again every 100 ms until it works or `within` is over; the last error otherwise. A device just

@@ -7,12 +7,17 @@
 //! cargo run -p defmt_log --example defmt_log -- --elf examples_mcu/rp2/target/thumbv8m.main-none-eabihf/release/rp2_usb_log
 //! cargo run -p defmt_log --example defmt_log -- --elf ... --flood 500   # overload the logger on purpose
 //! ```
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
 use defmt_decoder::{DecodeError, Table};
 use defmt_log::DefmtLog;
 use object::Object;
+use std::fmt::Write as _;
 use std::path::PathBuf;
 use wire_weaver::shrink_wrap::UVlq64;
 use wire_weaver_client::{StreamCursor, StreamEvent};
@@ -119,5 +124,8 @@ async fn main() -> Result<()> {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+    bytes.iter().fold(String::new(), |mut s, b| {
+        write!(s, "{b:02x}").expect("writing to a String cannot fail");
+        s
+    })
 }

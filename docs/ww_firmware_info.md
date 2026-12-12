@@ -39,11 +39,12 @@ prints the impl with the exact names.
 
 ### Producing the summary
 
-`build.rs` calls `ww_firmware_info::build::emit()` (feature `build`, std, no extra crates). It runs `git rev-parse
-HEAD` and `git status --porcelain`, reads the package name and version from Cargo, uses `SOURCE_DATE_EPOCH` as the
-build time when set (reproducible builds) and sets `WW_FW_*` variables with `cargo:rustc-env`. It asks Cargo to
-rerun when `.git/HEAD` or `.git/index` changes. `firmware_summary!()` builds the value at compile time, for
-`firmware: FirmwareInfo` in the API root `Device`:
+`build.rs` calls `ww_firmware_info::build::emit(std::io::stdout().lock())` (feature `build`, std, no extra crates).
+It writes the cargo directives to the writer it gets. It runs `git rev-parse HEAD` and `git status --porcelain`,
+reads the package name and version from Cargo, uses `SOURCE_DATE_EPOCH` as the build time when set (reproducible
+builds) and sets `WW_FW_*` variables with `cargo:rustc-env`. It asks Cargo to rerun when `.git/HEAD` or
+`.git/index` changes. `firmware_summary!()` builds the value at compile time, for `firmware: FirmwareInfo` in the API
+root `Device`:
 
 ```rust
 --8<-- "examples_mcu/rp2/src/bin/rework_guard.rs:consts"

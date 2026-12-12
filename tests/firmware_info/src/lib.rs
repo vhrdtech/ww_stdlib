@@ -150,7 +150,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str, fault: Option<Fault>) -> (TestDevice, Arc<Mutex<Option<Crash>>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let crash = Arc::new(Mutex::new(fault.map(|fault| Crash { fault })));
         let srv = server::Server {
             crash: crash.clone(),
@@ -197,7 +197,7 @@ mod tests {
         );
         assert_eq!(
             fw.profile,
-            ww_firmware_info::BuildProfileOwned::Other(MaxLen::new_unchecked("size".to_string()))
+            ww_firmware_info::BuildProfileOwned::Other(MaxLen::new_unchecked("size".to_owned()))
         );
 
         let id = client.firmware().read_BUILD_ID().read().await.unwrap();

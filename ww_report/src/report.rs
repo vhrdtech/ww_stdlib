@@ -1,4 +1,4 @@
-//! `ww report`: [DeviceInfo] plus counters, the stored log and the last reset decoded with the firmware's ELF, in
+//! `ww report`: [`DeviceInfo`] plus counters, the stored log and the last reset decoded with the firmware's ELF, in
 //! one text a tester sends along with a bug report.
 
 use crate::clients::Contract;
@@ -8,7 +8,7 @@ use crate::info::{DeviceInfo, LastReset, Part, collect_info};
 use crate::log::{self, LogReport};
 use defmt_decoder::Table;
 use serde::Serialize;
-use std::fmt::Write;
+use std::fmt::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -152,24 +152,22 @@ async fn log_part(
         Part::NotImplemented => return Part::NotImplemented,
         Part::Error(e) => return Part::Error(e),
     };
-    let table = match &options.defmt_table {
-        Some(t) => t.clone(),
-        None => {
-            let path = match resolve(options, info.build_id.as_slice(), "log", notes) {
-                Ok(p) => p,
-                Err(e) => return Part::Error(e),
-            };
-            match load_table(&path) {
-                Ok(t) => Arc::new(t),
-                Err(e) => return Part::Error(e),
-            }
+    let table = if let Some(t) = &options.defmt_table {
+        t.clone()
+    } else {
+        let path = match resolve(options, info.build_id.as_slice(), "log", notes) {
+            Ok(p) => p,
+            Err(e) => return Part::Error(e),
+        };
+        match load_table(&path) {
+            Ok(t) => Arc::new(t),
+            Err(e) => return Part::Error(e),
         }
     };
     if !contract.defmt_absolute {
         return Part::Error(
             "the stored log is a stream, which is opened on the device's own API path: connect without \
-             traits-only so its introspection data is read"
-                .to_string(),
+             traits-only so its introspection data is read".to_owned(),
         );
     }
     match log::read(&contract.defmt, &table).await {
@@ -187,75 +185,93 @@ fn load_table(path: &Path) -> Result<Table, String> {
     }
 }
 
-fn part<T>(out: &mut String, part: &Part<T>, show: impl FnOnce(&mut String, &T)) {
+const STRING_WRITE: &str = "writing to a String cannot fail";
+
+fn part<T>(
+    out: &mut String,
+    part: &Part<T>,
+    show: impl FnOnce(&mut String, &T) -> fmt::Result,
+) -> fmt::Result {
     match part {
         Part::Value(v) => show(out, v),
-        Part::NotImplemented => out.push_str("not implemented by this device\n"),
-        Part::Error(e) => {
-            let _ = writeln!(out, "unavailable: {e}");
+        Part::NotImplemented => {
+            out.push_str("not implemented by this device\n");
+            Ok(())
         }
+        Part::Error(e) => writeln!(out, "unavailable: {e}"),
     }
 }
 
-/// `ww info` as text: the link facts (API, hello generations), then [render_contract].
+/// `ww info` as text: the link facts (API, hello generations), then [`render_contract`].
+#[expect(clippy::missing_panics_doc, reason = "writing to a String cannot fail")]
 pub fn render_info(info: &DeviceInfo) -> String {
     let mut out = String::new();
+    write_info(&mut out, info).expect(STRING_WRITE);
+    out
+}
+
+fn write_info(out: &mut String, info: &DeviceInfo) -> fmt::Result {
     if let Some(api) = &info.api {
         match &info.api_wire {
             Some(wire) => {
-                let _ = writeln!(out, "API        {api} (wire {wire})");
+                writeln!(out, "API        {api} (wire {wire})")?;
             }
             None => {
-                let _ = writeln!(out, "API        {api}");
+                writeln!(out, "API        {api}")?;
             }
         }
     }
     if let Some(generations) = &info.generations {
-        let _ = writeln!(out, "Hello      {generations}");
+        writeln!(out, "Hello      {generations}")?;
     }
-    out += &render_contract(info);
-    out
+    write_contract(out, info)
 }
 
 /// What the device says about itself through the device contract traits, as text: firmware, board, ids, label and
 /// last reset. `ww info` prints it after the link facts the command line prints itself.
+#[expect(clippy::missing_panics_doc, reason = "writing to a String cannot fail")]
 pub fn render_contract(info: &DeviceInfo) -> String {
     let mut out = String::new();
+    write_contract(&mut out, info).expect(STRING_WRITE);
+    out
+}
+
+fn write_contract(out: &mut String, info: &DeviceInfo) -> fmt::Result {
     if let Part::Value(f) = &info.firmware {
-        let _ = write!(out, "Firmware   {} {}", f.name, f.version);
+        write!(out, "Firmware   {} {}", f.name, f.version)?;
         if let Some(git) = &f.git {
-            let _ = write!(out, " ({git}");
+            write!(out, " ({git}")?;
             if let Some(built) = &f.built {
-                let _ = write!(out, ", built {built}");
+                write!(out, ", built {built}")?;
             }
             out.push(')');
         } else if let Some(built) = &f.built {
-            let _ = write!(out, " (built {built})");
+            write!(out, " (built {built})")?;
         }
-        let _ = writeln!(out, ", {}", f.profile);
+        writeln!(out, ", {}", f.profile)?;
         let id = if f.build_id.is_empty() {
             "none (the firmware keeps no build id note)"
         } else {
             &f.build_id
         };
-        let _ = writeln!(out, "Build id   {id}");
+        writeln!(out, "Build id   {id}")?;
     } else {
         out.push_str("Firmware   ");
-        part(&mut out, &info.firmware, |_, _| {});
+        part(out, &info.firmware, |_, _| Ok(()))?;
     }
     out.push_str("Board      ");
-    part(&mut out, &info.board, |o, b| {
-        let _ = write!(o, "{} rev {} ({})", b.name, b.revision, b.revision_source);
+    part(out, &info.board, |o, b| {
+        write!(o, "{} rev {} ({})", b.name, b.revision, b.revision_source)?;
         for (label, v) in [("variant", &b.variant), ("BOM", &b.bom_variant)] {
             if !v.is_empty() {
-                let _ = write!(o, ", {label} {v}");
+                write!(o, ", {label} {v}")?;
             }
         }
         if !b.serial.is_empty() {
-            let _ = write!(o, ", serial {}", b.serial);
+            write!(o, ", serial {}", b.serial)?;
         }
         if let Some(d) = &b.build_date {
-            let _ = write!(o, ", built {d}");
+            write!(o, ", built {d}")?;
         }
         o.push('\n');
         // a device that doesn't keep the list says nothing
@@ -265,132 +281,138 @@ pub fn render_contract(info: &DeviceInfo) -> String {
                 for (i, r) in list.iter().enumerate() {
                     let label = if i == 0 { "Reworks    " } else { "           " };
                     let state = if r.applied { "applied" } else { "not applied" };
-                    let _ = match &r.title {
+                    match &r.title {
                         Some(title) => writeln!(o, "{label}rework {}: {title} ({state})", r.id),
                         None => writeln!(
                             o,
                             "{label}rework {} (unknown to this firmware): {state}, allowed for this image",
                             r.id
                         ),
-                    };
+                    }?;
                 }
             }
             Part::NotImplemented => {}
-            Part::Error(e) => {
-                let _ = writeln!(o, "Reworks    unavailable: {e}");
-            }
+            Part::Error(e) => writeln!(o, "Reworks    unavailable: {e}")?,
         }
-    });
+        Ok(())
+    })?;
     match &info.ids {
         Part::Value(ids) if ids.is_empty() => out.push_str("Ids        none\n"),
         Part::Value(ids) => {
             for (i, id) in ids.iter().enumerate() {
                 let label = if i == 0 { "Ids        " } else { "           " };
                 let primary = if i == 0 { ", primary" } else { "" };
-                let _ = writeln!(
+                writeln!(
                     out,
                     "{label}{} {} ({}{primary})",
                     id.kind, id.value, id.source
-                );
+                )?;
             }
         }
         other => {
             out.push_str("Ids        ");
-            part(&mut out, other, |_, _| {});
+            part(out, other, |_, _| Ok(()))?;
         }
     }
     out.push_str("Label      ");
-    part(&mut out, &info.label, |o, l| {
-        let _ = write!(o, "{:?}", l.name);
+    part(out, &info.label, |o, l| {
+        write!(o, "{:?}", l.name)?;
         if let Part::Value(n) = &l.notes
             && !n.is_empty()
         {
-            let _ = write!(o, ", notes {n:?}");
+            write!(o, ", notes {n:?}")?;
         }
         o.push_str(if l.persistent {
             " (kept over power cycles)\n"
         } else {
             " (lost at power off)\n"
         });
-    });
+        Ok(())
+    })?;
     out.push_str("Last reset ");
-    part(&mut out, &info.last_reset, |o, r| {
-        let _ = write!(o, "{}", r.cause);
+    part(out, &info.last_reset, |o, r| {
+        write!(o, "{}", r.cause)?;
         if let Part::Value(n) = &r.boot_count {
-            let _ = write!(o, ", boot {n} since cleared");
+            write!(o, ", boot {n} since cleared")?;
         }
         if r.boots_since_crash > 0 {
-            let _ = write!(o, ", crash data {} boots old", r.boots_since_crash);
+            write!(o, ", crash data {} boots old", r.boots_since_crash)?;
         }
         if let Some(up) = r.uptime_s {
-            let _ = write!(o, ", ran {up:.1} s");
+            write!(o, ", ran {up:.1} s")?;
         }
         o.push('\n');
         if !r.message.is_empty() {
-            let _ = writeln!(o, "            message: {}", r.message);
+            writeln!(o, "            message: {}", r.message)?;
         }
         if let Some(f) = &r.fault {
-            let _ = writeln!(o, "            {f}");
+            writeln!(o, "            {f}")?;
         }
-    });
-    out
+        Ok(())
+    })
 }
 
 /// The report as one text file.
+#[expect(clippy::missing_panics_doc, reason = "writing to a String cannot fail")]
 pub fn render_report(report: &Report) -> String {
     let mut out = String::new();
-    let _ = writeln!(out, "# Device report ({})\n", report.tool);
-    let _ = writeln!(
+    write_report(&mut out, report).expect(STRING_WRITE);
+    out
+}
+
+fn write_report(out: &mut String, report: &Report) -> fmt::Result {
+    writeln!(out, "# Device report ({})\n", report.tool)?;
+    writeln!(
         out,
         "## Device\n\n```text\n{}```\n",
         render_info(&report.info)
-    );
+    )?;
     for note in &report.notes {
-        let _ = writeln!(out, "Note: {note}\n");
+        writeln!(out, "Note: {note}\n")?;
     }
 
     out.push_str("## Last reset\n\n");
     match &report.info.last_reset {
         Part::Value(r) => {
-            let _ = writeln!(out, "Cause: {}", r.cause);
+            writeln!(out, "Cause: {}", r.cause)?;
             if !r.build_id.is_empty() {
-                let _ = writeln!(
+                writeln!(
                     out,
                     "Firmware that was running: build id {}",
                     hex_or(&r.build_id)
-                );
+                )?;
             }
             if let Part::Value(n) = &r.boot_count {
-                let _ = writeln!(out, "Boots since cleared: {n}");
+                writeln!(out, "Boots since cleared: {n}")?;
             }
-            let _ = writeln!(out, "Boots since the crash: {}", r.boots_since_crash);
+            writeln!(out, "Boots since the crash: {}", r.boots_since_crash)?;
             if !r.message.is_empty() {
-                let _ = writeln!(out, "Message: {}", r.message);
+                writeln!(out, "Message: {}", r.message)?;
             }
             match &report.crash {
                 Part::Value(frames) => {
                     if let Some(summary) = frames.summary() {
-                        let _ = writeln!(out, "{summary}");
+                        writeln!(out, "{summary}")?;
                     }
                     out.push_str("\n```text\n");
                     out.push_str(&frames.render());
                     out.push_str("```\n");
                 }
                 Part::Error(e) => {
-                    let _ = writeln!(out, "\nAddresses not named: {e}");
+                    writeln!(out, "\nAddresses not named: {e}")?;
                     if !r.stack.is_empty() {
-                        let _ = writeln!(out, "Stack: {}", words(&r.stack));
+                        writeln!(out, "Stack: {}", words(&r.stack))?;
                     }
                 }
                 Part::NotImplemented => {}
             }
         }
-        other => part(&mut out, other, |_, _| {}),
+        other => part(out, other, |_, _| Ok(()))?,
     }
 
     out.push_str("\n## Counters\n\n");
-    part(&mut out, &report.counters, |o, c| {
-        let _ = writeln!(o, "Decoded with {}\n\n```text", c.elf);
+    part(out, &report.counters, |o, c| {
+        writeln!(o, "Decoded with {}\n\n```text", c.elf)?;
         let width = c.counters.iter().map(|c| c.name.len()).max().unwrap_or(0);
         for v in &c.counters {
             let unit = if v.unit.is_empty() {
@@ -398,28 +420,29 @@ pub fn render_report(report: &Report) -> String {
             } else {
                 format!(" {}", v.unit)
             };
-            let _ = writeln!(
+            writeln!(
                 o,
                 "{} {:7} {:width$} {}{unit}",
                 v.buffer, v.severity, v.name, v.value
-            );
+            )?;
         }
         o.push_str("```\n");
-    });
+        Ok(())
+    })?;
 
     out.push_str("\n## Log\n\n");
-    part(&mut out, &report.log, |o, l| {
+    part(out, &report.log, |o, l| {
         if l.lines.is_empty() {
             o.push_str("The device's log is empty.\n");
         } else {
             o.push_str("```text\n");
             for line in &l.lines {
-                let _ = writeln!(o, "{line}");
+                writeln!(o, "{line}")?;
             }
             o.push_str("```\n");
         }
-    });
-    out
+        Ok(())
+    })
 }
 
 fn hex_or(id_hex: &str) -> &str {

@@ -1,5 +1,5 @@
-//! The `nucleo_g0b1re_api` fixture against its old-format snapshots (EVO-13, EVO-70): nucleo_g0b1re_template's API
-//! 0.4.0 as deployed firmware runs it, with the snapshots saved by a wire_weaver from before
+//! The `nucleo_g0b1re_api` fixture against its old-format snapshots (EVO-13, EVO-70): `nucleo_g0b1re_template`'s API
+//! 0.4.0 as deployed firmware runs it, with the snapshots saved by a `wire_weaver` from before
 //! `ItemEnum::future_version` (EVO-10). It follows this repository's crates by path on purpose, so a stdlib change
 //! reaches it at once; its pinned signatures are refreshed by `just refresh-fixture-pins`, never by hand.
 
@@ -19,9 +19,9 @@ impl TestCrate {
         let dir = repo()
             .join("target/ww_evolution_check_tests")
             .join(format!("{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::remove_dir_all(&dir).ok();
         std::fs::create_dir_all(dir.join("src")).unwrap();
-        TestCrate { dir }
+        Self { dir }
     }
 
     fn path(&self) -> &Path {
@@ -31,7 +31,7 @@ impl TestCrate {
 
 impl Drop for TestCrate {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.dir);
+        std::fs::remove_dir_all(&self.dir).ok();
     }
 }
 
@@ -64,7 +64,7 @@ fn unrecorded(outcome: &Outcome) -> Vec<String> {
         .collect()
 }
 
-/// nucleo_g0b1re_template's API 0.4.0 with its snapshots, saved by a wire_weaver from before
+/// `nucleo_g0b1re_template`'s API 0.4.0 with its snapshots, saved by a `wire_weaver` from before
 /// `ItemEnum::future_version` (EVO-10). It follows the live stdlib crates by path on purpose, so a stdlib change
 /// reaches it at once; its pinned stdlib signatures are refreshed by `just refresh-fixture-pins` (EVO-70), never by
 /// hand.
@@ -83,7 +83,7 @@ fn copy_fixture(c: &TestCrate, edit: impl Fn(String) -> String) {
     copy_fixture_with(c, edit, |cargo_toml| cargo_toml);
 }
 
-/// [copy_fixture] with its `Cargo.toml` (dependencies already absolute) changed by `edit_toml` too.
+/// [`copy_fixture`] with its `Cargo.toml` (dependencies already absolute) changed by `edit_toml` too.
 fn copy_fixture_with(
     c: &TestCrate,
     edit: impl Fn(String) -> String,
@@ -321,13 +321,13 @@ fn real_change_against_old_format_snapshot_is_caught() {
     assert_ne!(comparison.report.change, Change::None, "{outcome}");
 }
 
-/// The pin of `ww_timebase::Clock` that wire_weaver's copy of `nucleo_g0b1re_api_0_4_0.ron` holds: its
+/// The pin of `ww_timebase::Clock` that `wire_weaver`'s copy of `nucleo_g0b1re_api_0_4_0.ron` holds: its
 /// `tests/stdlib_evolution` reads that one pin for its check that a refresh in place keeps a pinned signature known.
 const CLOCK_PIN: [u8; 8] = [17, 55, 246, 141, 24, 53, 172, 190];
 
-/// The fixture's `ww_timebase::Clock` pin is the one wire_weaver's copy of the 0.4.0 snapshot holds. A refresh that
+/// The fixture's `ww_timebase::Clock` pin is the one `wire_weaver`'s copy of the 0.4.0 snapshot holds. A refresh that
 /// changes it (`just refresh-fixture-pins` after a `ww_timebase` change) fails here, until the refreshed file is copied
-/// over wire_weaver's and [CLOCK_PIN] follows.
+/// over `wire_weaver`'s and [`CLOCK_PIN`] follows.
 #[test]
 fn clock_pin_matches_wire_weavers_copy() {
     let path = old_format_snapshot(&old_format_fixture());

@@ -6,7 +6,7 @@ use ww_si::units;
 use crate::config::{Tdc, Timing};
 use crate::{CanError, TxMarker};
 
-/// Largest data of an [XlFrame], in bytes.
+/// Largest data of an [`XlFrame`], in bytes.
 #[cfg(feature = "xl")]
 pub const MAX_XL_DATA_LEN: usize = 2048;
 

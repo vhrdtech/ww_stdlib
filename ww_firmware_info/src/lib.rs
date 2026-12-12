@@ -1,10 +1,10 @@
 //! Which firmware runs and why the device last reset (STD-24).
 //!
-//! [FirmwareInfo] answers what `--version` of our CLIs prints (`b200_usb_io 0.5.0 (a1b2c3d-dirty, built 3 Oct 2026
+//! [`FirmwareInfo`] answers what `--version` of our CLIs prints (`b200_usb_io 0.5.0 (a1b2c3d-dirty, built 3 Oct 2026
 //! 18:20)`) and gives the **GNU build id**, the firmware's identity: the linker hashes the linked output, so the id
 //! changes with every byte of code, unlike a git commit (dirty builds, two profiles of one commit) or a version. A
 //! host finds the firmware's ELF by it, which defmt logs, `cnt` counters and crash records all need.
-//! [LastReset] reports why the device last reset and, after a crash, what the firmware saved before it.
+//! [`LastReset`] reports why the device last reset and, after a crash, what the firmware saved before it.
 //!
 //! # Producing the summary
 //!
@@ -17,13 +17,15 @@
 //! ww_firmware_info = { version = "0.1", features = ["build"] }
 //! ```
 //!
-//! `build.rs` calls `build::emit`, the firmware builds the value with [firmware_summary!], at compile time. The
-//! items of [FirmwareInfo] are `const` items, served without a handler from the server's consts impl (API-36);
-//! the build id is known at link time only, so it is a `fn` there (`const_model = "BUILD_ID=fn"`):
+//! `build.rs` calls `build::emit` with its stdout, the firmware builds the value with [`firmware_summary`!], at
+//! compile time. The items of [`FirmwareInfo`] are `const` items, served without a handler from the server's consts
+//! impl (API-36); the build id is known at link time only, so it is a `fn` there (`const_model = "BUILD_ID=fn"`):
 //!
 //! ```ignore
 //! // build.rs
-//! fn main() { ww_firmware_info::build::emit(); }
+//! fn main() -> std::io::Result<()> {
+//!     ww_firmware_info::build::emit(std::io::stdout().lock())
+//! }
 //!
 //! // firmware, `firmware: FirmwareInfo` in the API root `Device`, ww_codegen!(.., const_model = "BUILD_ID=fn")
 //! impl api_impl::DeviceConsts for Server {
@@ -95,7 +97,7 @@ pub trait FirmwareInfo {
 // --8<-- [end:firmware_info]
 
 // --8<-- [start:last_reset]
-/// Why the device last reset and what the firmware saved before it, see [LastReset::last_reset].
+/// Why the device last reset and what the firmware saved before it, see [`LastReset::last_reset`].
 ///
 /// Capturing the record is firmware infrastructure (a fault or panic handler writing into RAM that survives a
 /// reset); this trait only reports it.
@@ -214,8 +216,10 @@ pub const fn parse_built(s: &str) -> Option<DateTime> {
     ) else {
         return None;
     };
+    #[expect(clippy::cast_possible_wrap, reason = "four digits, at most 9999")]
+    let year = year as i32;
     DateTime::from_ymd_hms_utc_opt(
-        year as i32,
+        year,
         month as u8,
         day as u8,
         hour as u8,
@@ -239,7 +243,7 @@ const fn digits(b: &[u8], from: usize, to: usize) -> Option<u32> {
     Some(v)
 }
 
-/// Build a [FirmwareSummary] from the variables `build::emit` set in the firmware's `build.rs`.
+/// Build a [`FirmwareSummary`] from the variables `build::emit` set in the firmware's `build.rs`.
 ///
 /// Evaluates at compile time: the value of the const item `FirmwareInfo::FIRMWARE`
 /// (`const FIRMWARE: FirmwareSummary<'static> = firmware_summary!();` in the server's consts impl). Values that don't

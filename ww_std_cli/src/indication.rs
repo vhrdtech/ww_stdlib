@@ -8,7 +8,7 @@ use wire_weaver_client::{Commander, DynClient};
 
 #[derive(Args)]
 struct IndicationArgs {
-    /// Also write this indication mode (ww_indication) on every device; their animations line up on UTC
+    /// Also write this indication mode (`ww_indication`) on every device; their animations line up on UTC
     #[arg(long, value_enum)]
     mode: Option<IndicationMode>,
 }
@@ -26,9 +26,9 @@ enum IndicationMode {
 impl From<IndicationMode> for ww_indication::Mode {
     fn from(m: IndicationMode) -> Self {
         match m {
-            IndicationMode::AllOff => ww_indication::Mode::AllOff,
-            IndicationMode::OnlyEssential => ww_indication::Mode::OnlyEssential,
-            IndicationMode::Normal => ww_indication::Mode::Normal,
+            IndicationMode::AllOff => Self::AllOff,
+            IndicationMode::OnlyEssential => Self::OnlyEssential,
+            IndicationMode::Normal => Self::Normal,
         }
     }
 }
@@ -38,6 +38,13 @@ struct IndicationClient {
     cmd: Commander,
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod indication_client {
     use super::*;
     wire_weaver::ww_codegen!(

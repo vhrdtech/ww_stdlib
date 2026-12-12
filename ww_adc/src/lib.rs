@@ -23,33 +23,33 @@
 //!
 //! # Channels and units
 //!
-//! Channels are numbered `0..n` in [AdcCapabilities::channels], the order the device lists them. Each channel has a
-//! physical unit and SI prefix ([ChannelInfo::unit], [ChannelInfo::prefix]): a voltage input reads in V or mV, a
-//! current sense input in mA, the die temperature in °C. [Reading::value] is a number in that unit, in whatever
+//! Channels are numbered `0..n` in [`AdcCapabilities::channels`], the order the device lists them. Each channel has a
+//! physical unit and SI prefix ([`ChannelInfo::unit`], [`ChannelInfo::prefix`]): a voltage input reads in V or mV, a
+//! current sense input in mA, the die temperature in °C. [`Reading::value`] is a number in that unit, in whatever
 //! number type the device finds convenient (an `f32` after calibration, an `i32` of µV), so a host shows "3.297 V"
 //! without knowing the device.
 //!
 //! `Adc::read` returns calibrated values. Streams and captures carry **raw** samples, to keep them compact; a host
-//! converts them with [ChannelInfo::raw_to_value] (`value = raw * scale + offset`).
+//! converts them with [`ChannelInfo::raw_to_value`] (`value = raw * scale + offset`).
 //!
 //! # Simultaneous readings
 //!
 //! Readings of several channels taken at the same instant (three phase currents) are a capture of one sample set:
-//! `AdcCapture::capture` with `sets: 1` and [Trigger::Now], if [CaptureCapabilities::simultaneous] says the
+//! `AdcCapture::capture` with `sets: 1` and [`Trigger::Now`], if [`CaptureCapabilities::simultaneous`] says the
 //! hardware samples the channels together. Several `Adc::read`s, even in one multi-call, are taken one after the
 //! other.
 //!
 //! # Streams
 //!
-//! `AdcStream::samples` is a counted stream function: the host opens it with a [StreamConfig] and gets the rate
+//! `AdcStream::samples` is a counted stream function: the host opens it with a [`StreamConfig`] and gets the rate
 //! actually set back, closing it stops sampling. The unit of its positions is a sample set (one sample of every
 //! channel), so the host knows exactly how many sets the device dropped and where, and each block may carry the
-//! device time of its first set; a [SampleBlock] itself is pure data. Opening it again starts a new session with the
+//! device time of its first set; a [`SampleBlock`] itself is pure data. Opening it again starts a new session with the
 //! new configuration. See `docs/api/stream_reliability.md` for positions, losses and timestamps.
 //!
 //! # Errors
 //!
-//! All traits return [AdcError] (`NoSuchChannel`); the common errors (`ww_error::CommonError`) come beside it, as every
+//! All traits return [`AdcError`] (`NoSuchChannel`); the common errors (`ww_error::CommonError`) come beside it, as every
 //! item's do. Each method lists the errors it returns (`#[errors]`).
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -66,10 +66,10 @@ pub use ww_si::{
 /// Most channels a device lists, and most channels in one stream or capture.
 pub const MAX_CHANNELS: usize = 32;
 
-/// Longest channel name ([ChannelInfo::name]).
+/// Longest channel name ([`ChannelInfo::name`]).
 pub const MAX_NAME_LEN: usize = 32;
 
-/// Largest sample data of one [SampleBlock], in bytes.
+/// Largest sample data of one [`SampleBlock`], in bytes.
 pub const MAX_BLOCK_LEN: usize = 512;
 
 /// Largest piece of one `AdcCapture::capture_read`, in bytes.
@@ -102,7 +102,7 @@ pub trait Adc {
 #[ww_trait]
 pub trait AdcStream {
     /// Raw samples of `config.channels` at `config.rate` sample sets per second, whole sample sets interleaved in
-    /// the order of [StreamConfig::channels]. Opening returns what was actually set (the nearest rate the hardware
+    /// the order of [`StreamConfig::channels`]. Opening returns what was actually set (the nearest rate the hardware
     /// can do), closing stops sampling (blocks already sampled are still sent). Unit: sample set. `InvalidArgument`
     /// for a rate or channel count out of range, `Unsupported` for the format, `Busy` while a capture runs.
     #[errors(
@@ -126,7 +126,7 @@ pub trait AdcCapture {
     #[effect(read)]
     fn capture_capabilities() -> CaptureCapabilities<'i>;
 
-    /// Arms a capture. With [Trigger::Now] it starts at once; otherwise it samples `pre_trigger` sets continuously
+    /// Arms a capture. With [`Trigger::Now`] it starts at once; otherwise it samples `pre_trigger` sets continuously
     /// and keeps them, waits for the trigger, then takes the rest. Replaces a previous capture and its data.
     /// `InvalidArgument`: rate, depth or trigger level out of range; `Unsupported`: format or trigger; `Busy`: a stream
     /// runs.
@@ -142,7 +142,7 @@ pub trait AdcCapture {
     fn capture_status() -> CaptureStatus;
 
     /// Reads `len` bytes of the captured data from `offset`. The data is raw samples, interleaved in the order of
-    /// [CaptureConfig::channels], `CaptureActual::bytes` long; the first `pre_trigger` sets come before the trigger.
+    /// [`CaptureConfig::channels`], `CaptureActual::bytes` long; the first `pre_trigger` sets come before the trigger.
     /// `WrongState`: no finished capture; `InvalidArgument`: outside the data.
     #[errors(CommonError(WrongState, InvalidArgument))]
     #[effect(read)]

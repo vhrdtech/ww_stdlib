@@ -5,6 +5,7 @@ index_format = 1
 
 [files]
 "superseded/ww_uart_0_1_0-trait-Uart-2f25fbb77dcaf8c7.ww" = "2f25fbb77dcaf8c7ee2eed297d43e34a7e4c2683a48d0008fe65069a2de73f91"
+"superseded/ww_uart_0_1_0-trait-Uart-4b9438d321a30a90.ww" = "4b9438d321a30a903a783688c12a9aa1669f4740cb7a85a82f69a248a7219f77"
 "superseded/ww_uart_0_1_0-trait-Uart-7bed1f54604a4462.ww" = "7bed1f54604a4462ad5876e17d89be4655b4f010479ea80b15c0610ee9eb89b7"
 "superseded/ww_uart_0_1_0-trait-Uart-89340dd6618ab788.ww" = "89340dd6618ab7885f8628fbaeae52f570bf245e270eab29aba14ace45f640f6"
 "superseded/ww_uart_0_1_0-trait-Uart-94e99e83a1e83e1d.ww" = "94e99e83a1e83e1d9e1264767299ae7fe29215842e95197d2196cca22272e2aa"
@@ -16,4 +17,4 @@ index_format = 1
 "superseded/ww_uart_0_1_0-type-UartConfig-5b06d8208ffd13b7.ww" = "5b06d8208ffd13b7db1d0ac5aa82ef4b64e8f918c81e162168f4997001fc3729"
 "superseded/ww_uart_0_1_0-type-UartError-69429d79c5fa659b.ww" = "69429d79c5fa659b3e29db8c61b9a656026741a2214052782455e6c4e3a76c2e"
 "superseded/ww_uart_0_1_0-type-UartError-8f315d3d8d67b289.ww" = "8f315d3d8d67b2899428f282c661c14f67c9de37acf049f4dd7eb2d0aac24c9c"
-"ww_uart_0_1_0.ron" = "0dfe5484cf65feec1acb2d5761ed864d6d5aa208ad7741adf2ef733585a0dc5d"
+"ww_uart_0_1_0.ron" = "09319750d485066c54fec699d2542b93359046e7f0d623b284f68906680d852c"

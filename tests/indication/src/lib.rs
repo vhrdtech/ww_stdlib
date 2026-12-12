@@ -22,7 +22,7 @@ mod tests {
 
     impl Default for Storage {
         fn default() -> Self {
-            Storage {
+            Self {
                 mode: Mode::Normal,
                 brightness: Brightness::Normal,
                 busy: false,
@@ -212,7 +212,7 @@ mod tests {
     }
 
     fn start_full(path: &str) -> (TestDevice, Arc<Mutex<Storage>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let storage = Arc::new(Mutex::new(Storage::default()));
         let device = tests_common::start_device(
             path,
@@ -227,7 +227,7 @@ mod tests {
     }
 
     fn start_lite(path: &str) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         tests_common::start_device(
             path,
             lite_server::Server { mode: Mode::Normal },
@@ -270,7 +270,7 @@ mod tests {
         let (device, _storage) = start_full("indication/names");
         let client = connect(&device).await;
         let names = client.indication().read_NAMES().read().await.unwrap();
-        assert_eq!(names, vec!["status".to_string(), "power".to_string()]);
+        assert_eq!(names, vec!["status".to_owned(), "power".to_owned()]);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

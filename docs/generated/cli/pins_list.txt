@@ -4,7 +4,7 @@ Usage: ww pins list [OPTIONS]
 
 Options:
       --at <AT>
-          Where PinDiag is in the device's API (`diag.pins`), when it has more than one
+          Where `PinDiag` is in the device's API (`diag.pins`), when it has more than one
 
       --format <FORMAT>
           Output format

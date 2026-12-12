@@ -23,20 +23,20 @@
 //!
 //! # Addresses
 //!
-//! [I2cAddress] is 7-bit (`0x50` for a 24C02 EEPROM, not `0xA0`) or 10-bit, as in the I2C specification and
+//! [`I2cAddress`] is 7-bit (`0x50` for a 24C02 EEPROM, not `0xA0`) or 10-bit, as in the I2C specification and
 //! embedded-hal (`SevenBitAddress`, `TenBitAddress`): `I2cAddress::seven(0x50)`, `I2cAddress::ten(0x350)`. A 7-bit
 //! address takes one byte on the wire, as a plain `u8` would. An adapter without 10-bit support answers
 //! `CommonError::Unsupported`.
 //!
 //! # Sizes
 //!
-//! Every byte buffer is bounded ([MAX_WRITE_LEN], [MAX_READ_LEN], ...), so a device knows the largest request it
+//! Every byte buffer is bounded ([`MAX_WRITE_LEN`], [`MAX_READ_LEN`], ...), so a device knows the largest request it
 //! has to take and the largest reply it has to build at compile time. A device may support less: its limits are in
-//! [I2cCapabilities]. Raising a bound later is a compatible change, lowering it is not.
+//! [`I2cCapabilities`]. Raising a bound later is a compatible change, lowering it is not.
 //!
 //! # Time
 //!
-//! Every transfer reports when it started and ended ([I2cTransactionTimeRange]), and every monitor record and watch
+//! Every transfer reports when it started and ended ([`I2cTransactionTimeRange`]), and every monitor record and watch
 //! result when it happened (the time in the event head of their counted streams), as [Second]s of device time: time since the device's clock started, in the prefix and number type the
 //! device picks (usually a `u32` of microseconds). A fixed-width value wraps (a `u32` of µs every 71.6 minutes) and
 //! the host unwraps it. All timestamps of one device come from the same clock, so I2C transfers line up with the
@@ -46,8 +46,8 @@
 //!
 //! A device with the `slave` group of `I2c` (`#[optional(slave)]`, left out with `omit = ["i2c.slave"]`) answers
 //! another master on its bus at an address of its own, as a chip it stands in for. Opening `I2c::slave_events`
-//! with an [I2cSlaveConfig] starts it, closing the stream stops it (the address is not acknowledged any more). What
-//! the device answers when the master reads comes from one of two sources ([I2cSlaveAnswers]):
+//! with an [`I2cSlaveConfig`] starts it, closing the stream stops it (the address is not acknowledged any more). What
+//! the device answers when the master reads comes from one of two sources ([`I2cSlaveAnswers`]):
 //!
 //! - **Register map**: a byte array on the device that the host fills and reads back with `I2c::slave_map_write` /
 //!   `I2c::slave_map_read`, before and while the slave runs. The master's first bytes of a write set a pointer, the
@@ -55,25 +55,25 @@
 //!   speed, the host is never in the loop. For EEPROMs, sensors, PMICs and any register-based chip.
 //! - **Answer queue**: answers the host sends on the `I2c::slave_answers` credit sink, one per read transaction.
 //!   For command-response protocols where the host computes each answer. When the master reads and no answer is
-//!   queued ([I2cSlaveUnderrun]), the device sends a fill byte, holds SCL low (clock stretching) until the host
+//!   queued ([`I2cSlaveUnderrun`]), the device sends a fill byte, holds SCL low (clock stretching) until the host
 //!   answers or a time limit passes, or does not acknowledge its address while the queue is empty.
 //!
-//! Every transaction addressed to the device comes back on `I2c::slave_events` as an [I2cSlaveTransfer] with the
+//! Every transaction addressed to the device comes back on `I2c::slave_events` as an [`I2cSlaveTransfer`] with the
 //! bytes written or sent, so the host sees what the master did either way.
 //!
 //! ## Clock stretching and its limits
 //!
 //! A host answer takes a round trip over the link: on USB full speed a few milliseconds, longer on a busy host
-//! (measure it on the device at hand: [I2cSlaveTransfer::stretched]). The I2C specification puts no limit on
+//! (measure it on the device at hand: [`I2cSlaveTransfer::stretched`]). The I2C specification puts no limit on
 //! stretching, but SMBus devices give up after 25 ms (`tTIMEOUT`), many masters have a timeout of their own, and
 //! some don't support stretching at all (the Raspberry Pi's BCM2835 I2C controller corrupts the transfer). So
-//! [I2cSlaveUnderrun::Stretch] has a limit, after which the device sends the fill byte and reports the late answer
-//! ([I2cSlaveTransfer::filled]); a late answer then goes to the next read. Prefer the register map whenever the
+//! [`I2cSlaveUnderrun::Stretch`] has a limit, after which the device sends the fill byte and reports the late answer
+//! ([`I2cSlaveTransfer::filled`]); a late answer then goes to the next read. Prefer the register map whenever the
 //! answer can be prepared ahead.
 //!
 //! # Errors
 //!
-//! Every trait returns [I2cError], what is specific to I2C (`Nack`, `Arbitration`, ...); the common errors (in use,
+//! Every trait returns [`I2cError`], what is specific to I2C (`Nack`, `Arbitration`, ...); the common errors (in use,
 //! no power, refused, ...: `ww_error::CommonError`) come beside it, as every item's do. Each method lists the errors
 //! it returns (`#[errors]`).
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -102,26 +102,50 @@ pub use watch::{I2cWatchConfigOwned, I2cWatchEventOwned, I2cWatchReportOwned};
 
 /// Largest data of one `I2c::i2c_write`, in bytes.
 pub const MAX_WRITE_LEN: usize = 512;
+/// [`MAX_WRITE_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_WRITE_LEN_BOUND: i64 = MAX_WRITE_LEN as i64;
 
 /// Largest data of one read (`I2c::i2c_read`, the reads of an `I2c::i2c_transaction` together), in bytes.
 pub const MAX_READ_LEN: usize = 512;
+/// [`MAX_READ_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_READ_LEN_BOUND: i64 = MAX_READ_LEN as i64;
 
-/// Largest write part of a write-read ([I2cReadKind::RepeatedStart]), usually a register address of 1-2 bytes.
+/// Largest write part of a write-read ([`I2cReadKind::RepeatedStart`]), usually a register address of 1-2 bytes.
 pub const MAX_WRITE_READ_LEN: usize = 64;
+/// [`MAX_WRITE_READ_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_WRITE_READ_LEN_BOUND: i64 = MAX_WRITE_READ_LEN as i64;
 
 /// Most operations in one `I2c::i2c_transaction`.
 pub const MAX_OPS: usize = 16;
+/// [`MAX_OPS`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_OPS_BOUND: i64 = MAX_OPS as i64;
 
 /// Most addresses one `I2c::i2c_scan` returns: every 7-bit address.
 pub const MAX_SCAN: usize = 128;
 
-/// Longest name in [I2cCapabilities::driver_name].
+/// Longest name in [`I2cCapabilities::driver_name`].
 pub const MAX_NAME_LEN: usize = 32;
 
-/// Most discrete IO levels a device lists in [I2cCapabilities::io_levels].
+/// Most discrete IO levels a device lists in [`I2cCapabilities::io_levels`].
 pub const MAX_IO_LEVELS: usize = 8;
 
-/// Most discrete SCL frequencies a device lists in [I2cCapabilities::speeds].
+/// Most discrete SCL frequencies a device lists in [`I2cCapabilities::speeds`].
 pub const MAX_SPEEDS: usize = 8;
 
 ww_si::unit! {
@@ -137,12 +161,12 @@ ww_si::unit! {
 /// An I2C master: configure the bus, write, read and scan, see the bus lines and free a stuck bus.
 ///
 /// The most common call of a register-based sensor driver is a write-read: `I2c::i2c_read` with
-/// [I2cReadKind::RepeatedStart] (register address out, data in, one transaction). Several calls in one round trip
+/// [`I2cReadKind::RepeatedStart`] (register address out, data in, one transaction). Several calls in one round trip
 /// are a multi-call of the client, not a method here.
 ///
 /// Every transfer starts with a start condition and the address, and ends with a stop; inside one call each
 /// operation starts with a repeated start and the address again (see `I2c::i2c_transaction`). A device never frees
-/// a stuck bus on its own: it answers [I2cError::BusStuck], and the host decides to call `I2c::i2c_wiggle_clock`.
+/// a stuck bus on its own: it answers [`I2cError::BusStuck`], and the host decides to call `I2c::i2c_wiggle_clock`.
 #[ww_trait]
 #[claim(exclusive)]
 pub trait I2c {
@@ -152,7 +176,7 @@ pub trait I2c {
 
     /// Configures the bus and returns what was actually set: the SCL frequency (the highest the hardware can do that
     /// is not above the request, computed from its real timing), the IO level and the clock stretch timeout in
-    /// effect. [I2cMode::Disabled] releases the pins.
+    /// effect. [`I2cMode::Disabled`] releases the pins.
     /// A mode or IO level this adapter doesn't have is `Unsupported`, a frequency outside its range an
     /// `InvalidArgument`; `Refused` when e.g. the bus already sits at a higher voltage than `io_level`.
     #[errors(CommonError(Unsupported, InvalidArgument, InUse, Refused))]
@@ -163,7 +187,7 @@ pub trait I2c {
     ///
     /// `delay_after`: the next transfer to the same address waits this long (an EEPROM page write needs ~5 ms).
     /// Transfers to other addresses go ahead meanwhile. Empty `data` is an address-only write (a probe, SMBus Quick
-    /// Command) where [I2cCapabilities::zero_length_write] says so.
+    /// Command) where [`I2cCapabilities::zero_length_write`] says so.
     ///
     /// A 10-bit address or an empty write on an adapter without them is `Unsupported`, a call while not a master
     /// `WrongState`. `Nack` says what was not acknowledged; a slave holding SCL low too long is `ClockStretch`, a
@@ -189,7 +213,7 @@ pub trait I2c {
     /// (a register read).
     ///
     /// `delay_after` as in `I2c::i2c_write`. Errors as there, and `InvalidArgument` for `len == 0`. A
-    /// [I2cReadKind::RepeatedStart] read is the transaction `[Write(write), Read(len)]`, so a `Nack` in its read part
+    /// [`I2cReadKind::RepeatedStart`] read is the transaction `[Write(write), Read(len)]`, so a `Nack` in its read part
     /// has `op: 1`.
     #[errors(
         CommonError(Unsupported, InvalidArgument, WrongState, NoPower, Timeout),
@@ -227,10 +251,10 @@ pub trait I2c {
     /// Two writes in a row are two address phases, not one longer write: this is not the merging of
     /// `embedded_hal::i2c::I2c::transaction`, where adjacent operations of the same direction run without a repeated
     /// start. A host adapter for embedded-hal merges them before the call (writes concatenated into one
-    /// [I2cOp::Write], reads into one [I2cOp::Read] of the summed length, its reads split again from the result).
+    /// [`I2cOp::Write`], reads into one [I2cOp::Read] of the summed length, its reads split again from the result).
     ///
     /// Errors as `I2c::i2c_write`, `Nack::op` being the index into `ops`; `BufferTooBig` when the reads together
-    /// exceed [MAX_READ_LEN] or the device's limit, or for more than [I2cCapabilities::max_ops] operations;
+    /// exceed [`MAX_READ_LEN`] or the device's limit, or for more than [`I2cCapabilities::max_ops`] operations;
     /// `InvalidArgument` for no operations or an `I2cOp::Read(0)`.
     #[errors(
         CommonError(Unsupported, InvalidArgument, WrongState, NoPower, Timeout),
@@ -264,7 +288,7 @@ pub trait I2c {
     fn i2c_wiggle_clock(count: Count<Cycle, u8>) -> Result<I2cLinesState, I2cError>;
 
     /// Switches the adapter's own pull-up resistors on SCL and SDA. `Unsupported` without switchable pull-ups (see
-    /// [I2cCapabilities::pullups]), `Refused` when e.g. the pull-ups would feed a bus that sits at another voltage.
+    /// [`I2cCapabilities::pullups`]), `Refused` when e.g. the pull-ups would feed a bus that sits at another voltage.
     #[errors(CommonError(Unsupported, Refused))]
     #[effect(actuate)]
     fn i2c_set_pullups(enabled: bool) -> Result<(), I2cError>;
@@ -279,16 +303,16 @@ pub trait I2c {
     #[effect(read)]
     fn slave_capabilities() -> I2cSlaveCapabilities;
 
-    /// Slave mode: opening the stream makes this device a slave at [I2cSlaveConfig::addr] answering from
-    /// [I2cSlaveConfig::answers], closing it stops that (the address is not acknowledged any more). One event per
-    /// transaction addressed to this device, in bus order, and [I2cSlaveEvent::ReadWaiting] when the master waits for
+    /// Slave mode: opening the stream makes this device a slave at [`I2cSlaveConfig::addr`] answering from
+    /// [`I2cSlaveConfig::answers`], closing it stops that (the address is not acknowledged any more). One event per
+    /// transaction addressed to this device, in bus order, and [`I2cSlaveEvent::ReadWaiting`] when the master waits for
     /// an answer the host has not sent yet. A counted stream, unit: event; the head's time is the start condition,
     /// and the host learns exactly how many events the device dropped.
     ///
     /// `InUse` while the bus is a master or monitor (or another slave), `Unsupported` for a source, underrun
     /// policy, pointer width or 10-bit address the device can't do ([I2cSlaveCapabilities]), `InvalidArgument` for
-    /// a stretch limit above [I2cSlaveCapabilities::max_stretch], `BufferTooBig` for a register map larger than
-    /// [I2cSlaveCapabilities::map_len].
+    /// a stretch limit above [`I2cSlaveCapabilities::max_stretch`], `BufferTooBig` for a register map larger than
+    /// [`I2cSlaveCapabilities::map_len`].
     #[optional(slave)]
     #[errors(
         CommonError(InUse, Unsupported, InvalidArgument, Refused, NoPower),
@@ -300,7 +324,7 @@ pub trait I2c {
 
     /// Writes `data` into the register map from `offset`, while the slave runs or before it starts (the map keeps
     /// its contents between runs). Takes effect between two master transactions, never inside one, so a master
-    /// never reads half of an update. `BufferTooBig` past [I2cSlaveCapabilities::map_len].
+    /// never reads half of an update. `BufferTooBig` past [`I2cSlaveCapabilities::map_len`].
     #[optional(slave)]
     #[errors(BufferTooBig)]
     #[effect(edit)]
@@ -312,7 +336,7 @@ pub trait I2c {
     /// Reads `len` bytes of the register map from `offset` as the master sees it: what the master wrote, or what
     /// the host put there. A `I2c::slave_map_write` still waiting for the master's transaction to end shows once it
     /// is applied.
-    /// `BufferTooBig` past [I2cSlaveCapabilities::map_len] or for `len` above [MAX_READ_LEN].
+    /// `BufferTooBig` past [`I2cSlaveCapabilities::map_len`] or for `len` above [`MAX_READ_LEN`].
     #[optional(slave)]
     #[errors(BufferTooBig)]
     #[effect(read)]
@@ -321,10 +345,10 @@ pub trait I2c {
         len: Bytes<u16>,
     ) -> Result<MaxLen<RefVec<'i, u8>, MAX_READ_LEN>, I2cError>;
 
-    /// Answers for [I2cSlaveAnswers::Queue], one item per read transaction of the master, in order. A master that
+    /// Answers for [`I2cSlaveAnswers::Queue`], one item per read transaction of the master, in order. A master that
     /// reads fewer bytes than the answer has leaves the rest unsent (dropped at the stop or repeated start), one that
     /// reads more gets the fill byte for the rest. Credit-based (API-28): the host never sends more than the device
-    /// has room for ([I2cSlaveCapabilities::queue_len] answers).
+    /// has room for ([`I2cSlaveCapabilities::queue_len`] answers).
     #[optional(slave)]
     #[credit]
     #[effect(outbound)]
@@ -523,14 +547,14 @@ pub struct I2cCapabilities<'i> {
     pub stretch_timeout: Option<I2cTimeRange>,
 
     /// Largest write this device takes, 0 to [MAX_WRITE_LEN] bytes.
-    pub max_write_len: Bytes<u16, Range<0, { MAX_WRITE_LEN as i64 }>>,
+    pub max_write_len: Bytes<u16, Range<0, MAX_WRITE_LEN_BOUND>>,
     /// Largest read this device does, 0 to [MAX_READ_LEN] bytes.
-    pub max_read_len: Bytes<u16, Range<0, { MAX_READ_LEN as i64 }>>,
+    pub max_read_len: Bytes<u16, Range<0, MAX_READ_LEN_BOUND>>,
     /// Longest write part of an [I2cReadKind::RepeatedStart] read this device takes, 0 to [MAX_WRITE_READ_LEN]
     /// bytes (0 without a master).
-    pub max_write_read_len: Bytes<u8, Range<0, { MAX_WRITE_READ_LEN as i64 }>>,
+    pub max_write_read_len: Bytes<u8, Range<0, MAX_WRITE_READ_LEN_BOUND>>,
     /// Most operations of one `I2c::i2c_transaction` this device takes, 0 to [MAX_OPS] (0 without a master).
-    pub max_ops: Count<Op, u8, Range<0, { MAX_OPS as i64 }>>,
+    pub max_ops: Count<Op, u8, Range<0, MAX_OPS_BOUND>>,
 
     /// 10-bit addresses work.
     pub ten_bit_addresses: bool,
@@ -765,8 +789,8 @@ mod tests {
         };
         let back = I2cWatchCapabilities::from_ww_bytes(&bytes_of(&caps)).unwrap();
         assert_eq!((back.max_watches.get(), back.max_len.get()), (512, 32));
-        assert!(Count::<Watch, u16, Range<1, { MAX_WATCHES as i64 }>>::try_new(0).is_err());
-        assert!(Count::<Watch, u16, Range<1, { MAX_WATCHES as i64 }>>::try_new(513).is_err());
-        assert!(Bytes::<u8, Range<1, { MAX_WATCH_LEN as i64 }>>::try_new(33).is_err());
+        assert!(Count::<Watch, u16, Range<1, { watch::MAX_WATCHES_BOUND }>>::try_new(0).is_err());
+        assert!(Count::<Watch, u16, Range<1, { watch::MAX_WATCHES_BOUND }>>::try_new(513).is_err());
+        assert!(Bytes::<u8, Range<1, { watch::MAX_WATCH_LEN_BOUND }>>::try_new(33).is_err());
     }
 }

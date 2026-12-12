@@ -1,10 +1,10 @@
 // ww_indication 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 1485d5a320261500aa526ee6e56b4bbc6a13b98c38116577d29456fafeb66c2b
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: c95585b1fcb7ba7d39e221d74eb81272541b8a01629ed79ddf2fb4c1e7329a1f
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Device indication control (STD-28): one global mode every indicator (LED, buzzer, ...) follows.",
     "",
-    "[Indication::mode] is the only item a device must implement. Per-unit [brightness](Indication::brightness),",
+    "[`Indication::mode`] is the only item a device must implement. Per-unit [brightness](Indication::brightness),",
     "[identify](Indication::identify) (blink everything to find the unit on a bench) and",
     "[NAMES](Indication::NAMES) are [optional](../api/optional_items.md): a device leaves out what its hardware or",
     "flash budget doesn\'t support.",
@@ -148,4 +148,4 @@
 ], root_omitted: None, wire: Some((line: 2, revision: 0)), ext_wire: Some([
     Some((line: 2, revision: 0)),
     Some((line: 5, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

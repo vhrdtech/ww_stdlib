@@ -3,6 +3,10 @@
 //!
 //! `cargo run -p uart --example uart_bridge` against `uart_sim` on this PC, or `-- --url ws://ADDRESS/ww` against
 //! another.
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
 
 use anyhow::Result;
 use clap::Parser;

@@ -68,14 +68,9 @@ pub(crate) fn plan(operations: &[Operation<'_>], limits: &I2cLimits) -> Result<P
     }
 
     // read_total fits max_read_len, a u16
-    Ok(match merged.as_slice() {
+    Ok(match merged.as_mut_slice() {
         [] => Plan::Nothing,
-        [Merged::Write(_)] => {
-            let Some(Merged::Write(w)) = merged.pop() else {
-                unreachable!()
-            };
-            Plan::Write(w)
-        }
+        [Merged::Write(w)] => Plan::Write(core::mem::take(w)),
         [Merged::Read(n)] => Plan::Read(*n as u16),
         [Merged::Write(w), Merged::Read(n)] if w.len() <= limits.max_write_read_len as usize => {
             Plan::WriteRead {
@@ -108,9 +103,9 @@ impl Plan {
     /// Bytes the call reads in all.
     pub(crate) fn read_len(&self) -> usize {
         match self {
-            Plan::Nothing | Plan::Write(_) => 0,
-            Plan::Read(n) | Plan::WriteRead { read: n, .. } => *n as usize,
-            Plan::Transaction(ops) => ops
+            Self::Nothing | Self::Write(_) => 0,
+            Self::Read(n) | Self::WriteRead { read: n, .. } => *n as usize,
+            Self::Transaction(ops) => ops
                 .iter()
                 .map(|op| match op {
                     I2cOpOwned::Read(n) => n.get() as usize,

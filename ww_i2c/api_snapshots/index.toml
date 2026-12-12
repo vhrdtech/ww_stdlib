@@ -5,11 +5,13 @@ index_format = 1
 
 [files]
 "superseded/ww_i2c_0_1_0-trait-I2c-32ec1ee7387533b3.ww" = "32ec1ee7387533b36c41111e90a89dfabc371ae0c972fa49e83b7610878f9110"
+"superseded/ww_i2c_0_1_0-trait-I2c-582f672fa21e177f.ww" = "582f672fa21e177f57e24c725cc25654e0e14ccac380500b27f3ee03d5dfc52e"
 "superseded/ww_i2c_0_1_0-trait-I2c-5ccad4a1ab142dcf.ww" = "5ccad4a1ab142dcf9b898f77eb2f08b16005839d49ea5b4db5d662d5f48a388d"
 "superseded/ww_i2c_0_1_0-trait-I2c-86b44df424af4788.ww" = "86b44df424af478871b6fef252daf314440aa65f477eccdbce8395709c0e2b5c"
 "superseded/ww_i2c_0_1_0-trait-I2c-b16bf434ae44329e.ww" = "b16bf434ae44329e3a93f86959b86dce02e15664b0b2ac7b120b4d69fff7f488"
 "superseded/ww_i2c_0_1_0-trait-I2c-c5cca3fc93f32591.ww" = "c5cca3fc93f325913152b6673a07278733a364be85d1298f3ffac8ec12c9f95d"
 "superseded/ww_i2c_0_1_0-trait-I2c-dc105007397c736e.ww" = "dc105007397c736e34966699882b47d93a22b2cd3d6cc43b09c80a81c96df692"
+"superseded/ww_i2c_0_1_0-trait-I2cMonitor-1329f761edd199f9.ww" = "1329f761edd199f980117b97eeb0647d9e79e195578c91c48cfaa284c33225d2"
 "superseded/ww_i2c_0_1_0-trait-I2cMonitor-18fd2f2eca4aad0a.ww" = "18fd2f2eca4aad0a624142caa94d7e10c41706bb28e74d89910799c5d53b31cb"
 "superseded/ww_i2c_0_1_0-trait-I2cMonitor-19facceac196c7df.ww" = "19facceac196c7df75e6a26021c37f6de9d03ad97ddc815c33d76c38348848f5"
 "superseded/ww_i2c_0_1_0-trait-I2cMonitor-2e7b24cc31d73356.ww" = "2e7b24cc31d733567b4313dce0b6082b30bd32a0596cdfb231a3eafc58452e1d"
@@ -19,6 +21,7 @@ index_format = 1
 "superseded/ww_i2c_0_1_0-trait-I2cWatch-50f88d36e7a33f0a.ww" = "50f88d36e7a33f0ad11768bb3434c510eee6f6c30fdefb3963c5aa87329c0023"
 "superseded/ww_i2c_0_1_0-trait-I2cWatch-a30115ce1d9e9568.ww" = "a30115ce1d9e956809f0901457ab1effdf5e9a03f150dac353b1d7dcd38f9bfa"
 "superseded/ww_i2c_0_1_0-trait-I2cWatch-b63ca0fbe7a01f92.ww" = "b63ca0fbe7a01f922e496d4ec59db3f65e978f2b4cf863934d2450193262b5f5"
+"superseded/ww_i2c_0_1_0-trait-I2cWatch-c2367116b8ac5f95.ww" = "c2367116b8ac5f9504c1231ef6afd476c11d8ccf3fdc7ac41d7152eaff6103c1"
 "superseded/ww_i2c_0_1_0-trait-I2cWatch-c5a56c93c9ec3807.ww" = "c5a56c93c9ec3807336dc0585825c786820b11a2b77d172ce2b7d4b029fba2ce"
 "superseded/ww_i2c_0_1_0-type-I2cCapabilities-01a36eb688cd33b2.ww" = "01a36eb688cd33b204640fa1fe03bb6194c779de934e8fd55f950fd0a9810284"
 "superseded/ww_i2c_0_1_0-type-I2cCapabilities-7b9b2190ea2055bc.ww" = "7b9b2190ea2055bc956dc385c4fe4de2f08232bcd5ae9ccde3f6bc68a39d21c3"
@@ -59,4 +62,4 @@ index_format = 1
 "superseded/ww_i2c_0_1_0-type-I2cWatchEvent-2524c6fcefc5d4f1.ww" = "2524c6fcefc5d4f1f19c92f5d8a718de12b01a2845ef05e7b176b5b8a2c03e86"
 "superseded/ww_i2c_0_1_0-type-I2cWatchEvent-bc63c953119d1dab.ww" = "bc63c953119d1dab2e40682bb44613c16fe68c3c07c5d08044e02ce0cecb58c1"
 "superseded/ww_i2c_0_1_0-type-I2cWatchEvent-e316dc5a9d275f0c.ww" = "e316dc5a9d275f0cbe041c1ea94d989b82e33ea96d91725d44744598da125e64"
-"ww_i2c_0_1_0.ron" = "147ce0d87e94ce727f3ff29ef65955c881e17fe98d7971965bb62b319d42549d"
+"ww_i2c_0_1_0.ron" = "075c878495e732324fe57d7221533c8eb0695650a5fd2ce9d2b84b38994d8eb7"

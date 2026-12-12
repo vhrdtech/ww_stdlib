@@ -1,9 +1,10 @@
 //! Build-script helper: gathers git, version and time facts for `firmware_summary!`.
 //!
-//! Call [emit] from the firmware's `build.rs`. It runs `git` (like our CLIs' `--version` does) and sets the
+//! Call [emit] from the firmware's `build.rs` with its stdout. It runs `git` (like our CLIs' `--version` does) and sets the
 //! `WW_FW_*` variables with `cargo:rustc-env`. `rerun-if-changed` covers `.git/HEAD` and `.git/index`, so the commit
 //! and dirty flag stay fresh. Outside git the commit is empty and the summary has `git: None`.
 
+use std::io::{self, Write};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -14,7 +15,7 @@ pub fn facts() -> Vec<(&'static str, String)> {
         let out = Command::new("git").args(args).output().ok()?;
         out.status
             .success()
-            .then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+            .then(|| String::from_utf8_lossy(&out.stdout).trim().to_owned())
     };
     let commit = git(&["rev-parse", "HEAD"]).unwrap_or_default();
     let dirty = git(&["status", "--porcelain"]).is_some_and(|s| !s.is_empty());
@@ -24,7 +25,7 @@ pub fn facts() -> Vec<(&'static str, String)> {
         .unwrap_or_else(|| {
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
-                .map_or(0, |d| d.as_secs() as i64)
+                .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
         });
     vec![
         ("WW_FW_NAME", env("CARGO_PKG_NAME")),
@@ -42,10 +43,12 @@ pub fn facts() -> Vec<(&'static str, String)> {
     ]
 }
 
-/// Print the build facts for cargo, call it from `build.rs`.
-pub fn emit() {
+/// Writes the build facts for cargo to `out`, the build script's stdout.
+///
+/// `build.rs` passes `std::io::stdout().lock()`: cargo reads the `cargo:` lines a build script prints.
+pub fn emit(mut out: impl Write) -> io::Result<()> {
     for (k, v) in facts() {
-        println!("cargo:rustc-env={k}={v}");
+        writeln!(out, "cargo:rustc-env={k}={v}")?;
     }
     if let Some(git_dir) = Command::new("git")
         .args(["rev-parse", "--git-dir"])
@@ -53,11 +56,11 @@ pub fn emit() {
         .ok()
         .filter(|o| o.status.success())
     {
-        let dir = String::from_utf8_lossy(&git_dir.stdout).trim().to_string();
-        println!("cargo:rerun-if-changed={dir}/HEAD");
-        println!("cargo:rerun-if-changed={dir}/index");
+        let dir = String::from_utf8_lossy(&git_dir.stdout).trim().to_owned();
+        writeln!(out, "cargo:rerun-if-changed={dir}/HEAD")?;
+        writeln!(out, "cargo:rerun-if-changed={dir}/index")?;
     }
-    println!("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH");
+    writeln!(out, "cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH")
 }
 
 /// `YYYY-MM-DDTHH:MM:SS` of Unix seconds, UTC.
@@ -83,12 +86,25 @@ pub fn format_utc(secs: i64) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::format_utc;
+    use super::{emit, format_utc};
 
     #[test]
     fn dates() {
         assert_eq!(format_utc(0), "1970-01-01T00:00:00");
         assert_eq!(format_utc(1_760_552_100), "2025-10-15T18:15:00");
         assert_eq!(format_utc(951_782_400), "2000-02-29T00:00:00");
+    }
+
+    #[test]
+    fn emit_writes_the_directives_to_the_writer() {
+        let mut out = Vec::new();
+        emit(&mut out).unwrap();
+        let text = String::from_utf8(out).unwrap();
+        assert!(text.lines().all(|l| l.starts_with("cargo:")), "{text}");
+        assert!(text.contains("cargo:rustc-env=WW_FW_NAME="), "{text}");
+        assert!(
+            text.ends_with("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH\n"),
+            "{text}"
+        );
     }
 }

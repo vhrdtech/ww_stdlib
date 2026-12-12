@@ -15,14 +15,14 @@ pub const CHUNK_HASH_LEN: usize = 8;
 // --8<-- [start:trait]
 /// What the node holds now, chunk by chunk: the manifest the host plans against.
 ///
-/// The host usually doesn't need it: when [NodeInfo::manifest_digest] matches the manifest of a release it built,
+/// The host usually doesn't need it: when [`NodeInfo::manifest_digest`] matches the manifest of a release it built,
 /// it already knows every chunk. The full read is for the cases where it doesn't (a development build, an image
 /// changed by an interrupted update, a device the host has never seen).
 #[ww_trait]
 pub trait Inventory {
     /// Chunk size, chunk count and erase layout of a slot, as this node sees them.
     ///
-    /// [Error::Unsupported] on [Slot::Inactive] when this node has no previous image to report on.
+    /// [`Error::Unsupported`] on [`Slot::Inactive`] when this node has no previous image to report on.
     #[errors(Unsupported)]
     #[effect(read)]
     fn layout(slot: Slot) -> Result<SlotLayout, Error>;
@@ -33,7 +33,7 @@ pub trait Inventory {
     /// Hashing a whole slot takes time (about a second per few hundred KB on a small MCU); the node may answer later
     /// and report progress on `Stage`'s `event` stream, if it has one.
     ///
-    /// [Error::Unsupported] on [Slot::Inactive] when this node has no previous image to report on.
+    /// [`Error::Unsupported`] on [`Slot::Inactive`] when this node has no previous image to report on.
     #[errors(Unsupported)]
     #[effect(read)]
     fn manifest_digest(slot: Slot) -> Result<[u8; 8], Error>;
@@ -41,11 +41,11 @@ pub trait Inventory {
     /// The state of `count` chunks of `slot`, starting at chunk `first`.
     ///
     /// Paged on purpose: the host sets the pace and asks again for a page whose reply was lost. Fewer entries than
-    /// asked for come back at the end of the slot, past [MAX_CHUNKS_PAGE], or when a page would not fit the node's
+    /// asked for come back at the end of the slot, past [`MAX_CHUNKS_PAGE`], or when a page would not fit the node's
     /// reply buffer; the host continues from the first chunk it didn't get.
     ///
-    /// [Error::Unsupported] on [Slot::Inactive] when this node has no previous image to report on,
-    /// [Error::OutOfRange] when `first` is past the end of the slot.
+    /// [`Error::Unsupported`] on [`Slot::Inactive`] when this node has no previous image to report on,
+    /// [`Error::OutOfRange`] when `first` is past the end of the slot.
     #[errors(Unsupported, OutOfRange)]
     #[effect(read)]
     fn chunks(

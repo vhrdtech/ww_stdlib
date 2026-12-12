@@ -10,7 +10,7 @@
 //! Watching is `#[optional(watches)]`: a device without it leaves `watch`, `watching` and `changed` out
 //! (`omit = ["mem.watches"]`), and a host calling them gets `Unimplemented`.
 //!
-//! Errors are [MemoryError], what is specific to memory access; the common errors (`ww_error::CommonError`) come
+//! Errors are [`MemoryError`], what is specific to memory access; the common errors (`ww_error::CommonError`) come
 //! beside it, as every item's do. Each method lists the errors it returns (`#[errors]`).
 #![cfg_attr(not(feature = "std"), no_std)]
 

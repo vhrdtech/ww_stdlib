@@ -67,7 +67,7 @@ mod tests {
 
     impl Bus {
         fn with_roms(roms: Vec<RomId>) -> Self {
-            Bus {
+            Self {
                 roms,
                 ..Default::default()
             }
@@ -128,6 +128,14 @@ mod tests {
             pub bus: Arc<RwLock<Bus>>,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl OneWireServer {
             fn onewire_transaction(
                 &mut self,
@@ -295,7 +303,7 @@ mod tests {
                     .filter(|r| (0..i).all(|b| bit_at(r, b) == bit_at(&prefix, b)))
                     .collect();
                 let (id_bit, cmp_bit) = triplet_bits(&candidates, i);
-                let chosen = if id_bit != cmp_bit { id_bit } else { direction };
+                let chosen = if id_bit == cmp_bit { direction } else { id_bit };
                 set_bit(&mut session.accum, i, chosen);
                 session.bit_index += 1;
                 let result = ww_onewire::Triplet {
@@ -367,7 +375,7 @@ mod tests {
         Arc<RwLock<Bus>>,
         tests_common::TestDevice,
     ) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let bus = Arc::new(RwLock::new(Bus::with_roms(roms)));
         let server = server::OneWireServer { bus: bus.clone() };
         let device = tests_common::start_device(

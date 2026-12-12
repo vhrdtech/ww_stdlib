@@ -1,5 +1,5 @@
 //! The update logic of a node (app or updater), on top of [Flash]: what the `ww_dfu` traits do, with the checks the
-//! docs promise. The generated servers in [crate::firmware] forward every handler here.
+//! docs promise. The generated servers in [`crate::firmware`] forward every handler here.
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -55,8 +55,8 @@ pub struct Node {
 }
 
 impl Node {
-    pub fn new(flash: Arc<Mutex<Flash>>, role: Role, offers: Offers, limits: StageLimits) -> Node {
-        Node {
+    pub fn new(flash: Arc<Mutex<Flash>>, role: Role, offers: Offers, limits: StageLimits) -> Self {
+        Self {
             flash,
             role,
             offers,
@@ -305,7 +305,7 @@ impl Node {
     }
 
     /// Apply (live) or store (stored) the next step.
-    fn take_step(&mut self, step: Step) -> Result<(), Error> {
+    fn take_step(&mut self, step: &Step) -> Result<(), Error> {
         let ram = self.ram.as_mut().ok_or(Error::NoSession)?;
         let index = ram.next_step;
         let mut f = self.flash.lock().unwrap();
@@ -324,12 +324,12 @@ impl Node {
             Target::Live => {
                 if f.cut == Some(Cut::Download(index)) {
                     f.cut = None;
-                    _ = f.apply(&step, true);
+                    _ = f.apply(step, true);
                     self.power_cut = true;
                     self.cut_step = Some(index);
                     return Ok(());
                 }
-                f.apply(&step, false)?;
+                f.apply(step, false)?;
                 if let Some(r) = &mut f.live_record {
                     let mut bytes = vec![];
                     step.encode(&mut bytes);
@@ -350,7 +350,7 @@ impl Node {
         if self.check_order(index)? {
             return Ok(());
         }
-        self.take_step(Step::Erase { block: block.get() })
+        self.take_step(&Step::Erase { block: block.get() })
     }
 
     pub fn copy(
@@ -375,7 +375,7 @@ impl Node {
         if !source_ok {
             return Err(Error::SourceMismatch);
         }
-        self.take_step(Step::Copy { dst, src, hash })
+        self.take_step(&Step::Copy { dst, src, hash })
     }
 
     pub fn write(
@@ -411,7 +411,7 @@ impl Node {
         if plan::chunk_hash(&data) != hash {
             return Err(Error::HashMismatch);
         }
-        self.take_step(Step::Write { dst, hash, data })
+        self.take_step(&Step::Write { dst, hash, data })
     }
 
     pub fn progress(&self) -> Result<Progress, Error> {
@@ -474,6 +474,10 @@ impl Node {
 
     // ---- StageBulk
 
+    #[expect(
+        clippy::map_err_ignore,
+        reason = "the device answers with a wire error code, which has no room for the cause"
+    )]
     pub fn begin_bulk(
         &mut self,
         target: Target,
@@ -503,7 +507,7 @@ impl Node {
     }
 
     /// One segment from the `plan` sink.
-    pub fn segment(&mut self, segment: PlanSegmentOwned) {
+    pub fn segment(&mut self, segment: &PlanSegmentOwned) {
         let Some(ram) = self.ram.as_mut() else {
             return;
         };
@@ -546,7 +550,7 @@ impl Node {
                         Err(_) => return self.fail(Error::BadHeader),
                     };
                     bulk.pending.drain(..len);
-                    if let Err(e) = self.take_step(step) {
+                    if let Err(e) = self.take_step(&step) {
                         return self.fail(e);
                     }
                     if self.power_cut {

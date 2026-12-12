@@ -14,7 +14,9 @@ use std::io::Write;
 use std::path::PathBuf;
 
 fn main() {
-    ww_firmware_info::build::emit(); // the `WW_FW_*` variables of `firmware_summary!`
+    // the `WW_FW_*` variables of `firmware_summary!`
+    ww_firmware_info::build::emit(std::io::stdout().lock())
+        .expect("stdout takes the cargo directives");
     // Put `memory.x` in our output directory and ensure it's
     // on the linker search path.
     let out = &PathBuf::from(env::var_os("OUT_DIR").unwrap());

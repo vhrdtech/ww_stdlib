@@ -1,7 +1,7 @@
 //! Raw access to an SD card over WireWeaver (STD-40): its state, its registers as the card sent them, the init
 //! sequence with what each step answered, and single raw commands with their response, status bits and timing.
 //!
-//! [SdCard] is for bring-up, card checks and odd cards; reading and writing data is `ww_block`'s
+//! [`SdCard`] is for bring-up, card checks and odd cards; reading and writing data is `ww_block`'s
 //! `BlockDevice`, served for the same card. On the device it is a passthrough to the SDMMC (or SPI) driver.
 //!
 //! Raw commands are sorted by what they can do ([access], [Access]):
@@ -10,13 +10,13 @@
 //!   ACMD51, ...) work at any time.
 //! - **Lease**: everything else changes the card's data or state (writes, CMD38 erase, CMD6 switch, CMD0 reset,
 //!   bus width, ...) and needs the lease of `ww_block::BlockDevice::claim` for the same card, which stops the
-//!   card's own user first. [SdCard::reinit] needs it too.
+//!   card's own user first. [`SdCard::reinit`] needs it too.
 //! - **Restricted**: commands that can lock a card or damage it for good, CMD42 (lock, unlock, passwords, force
 //!   erase) and CMD27 (program CSD, whose permanent write-protect bit can't be cleared), are refused with
-//!   [SdError::Restricted], also with a lease. A firmware built with this crate's feature `raw-sd-unrestricted`
-//!   lets them through (with a lease): for bring-up builds only. [Capabilities::unrestricted] tells a host.
+//!   [`SdError::Restricted`], also with a lease. A firmware built with this crate's feature `raw-sd-unrestricted`
+//!   lets them through (with a lease): for bring-up builds only. [`Capabilities::unrestricted`] tells a host.
 //!
-//! [check_access] is that rule for a device's handler. Who may call the lease commands at all is the firmware's
+//! [`check_access`] is that rule for a device's handler. Who may call the lease commands at all is the firmware's
 //! choice per link, made where it hands out the lease (`ww_block` answers `Common(Refused)`); this crate has no
 //! access rules of its own.
 //!
@@ -32,7 +32,7 @@ use ww_si::{Bytes, Count, Fixed, Micros, Millis};
 /// Most bytes of a raw command's data phase, either direction: 8 blocks of 512 bytes.
 pub const MAX_DATA: usize = 4096;
 
-/// Most steps an [InitReport] lists.
+/// Most steps an [`InitReport`] lists.
 pub const MAX_INIT_STEPS: usize = 24;
 
 // --8<-- [start:sd_card]
@@ -40,7 +40,7 @@ pub const MAX_INIT_STEPS: usize = 24;
 ///
 /// # Errors
 ///
-/// [SdError]: the `Common` variants and the card's own, listed on each call.
+/// [`SdError`]: the `Common` variants and the card's own, listed on each call.
 #[ww_trait]
 pub trait SdCard {
     /// What the device's host controller can do: interface, bus widths, clock, UHS, the size of a data phase,
@@ -77,13 +77,13 @@ pub trait SdCard {
         bus_width: BusWidth,
     ) -> Result<InitReport<'i>, SdError>;
 
-    /// One raw command, with an optional data phase, see [RawCommand]. Free commands need no lease, the others
+    /// One raw command, with an optional data phase, see [`RawCommand`]. Free commands need no lease, the others
     /// the current one (see the crate docs).
     ///
-    /// What the card did (answered, timed out, CRC error) is in [RawResponse::outcome], with whatever bytes and
+    /// What the card did (answered, timed out, CRC error) is in [`RawResponse::outcome`], with whatever bytes and
     /// timing there were; an error here means the command wasn't sent. `Restricted` for CMD42 and CMD27 without
     /// `raw-sd-unrestricted`, `Common(Unsupported)` for a command the interface doesn't have (SPI mode),
-    /// `Common(InvalidArgument)` for an index above 63 or a data phase over [MAX_DATA].
+    /// `Common(InvalidArgument)` for an index above 63 or a data phase over [`MAX_DATA`].
     #[errors(
         CommonError(Busy, Unsupported, InvalidArgument),
         NoCard,
@@ -443,7 +443,7 @@ pub struct Timing {
     pub busy: Option<Micros<u32>>,
 }
 
-/// What a raw command needs, see [RawCommand::access] and the crate docs.
+/// What a raw command needs, see [`RawCommand::access`] and the crate docs.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Access {
@@ -457,7 +457,7 @@ pub enum Access {
 }
 
 /// What a raw command needs, from its index, argument and whether it is an application command; see
-/// [RawCommand::access]. An allow-list: only commands known to read are [Access::Free].
+/// [`RawCommand::access`]. An allow-list: only commands known to read are [`Access::Free`].
 pub const fn access(index: u8, arg: u32, app: bool) -> Access {
     const SWITCH_SET: u32 = 1 << 31;
     if app {
@@ -496,8 +496,10 @@ impl RawCommandOwned {
     }
 }
 
-/// The access rule of the crate docs for a device's [SdCard::command] handler: `lease_ok` is whether the call
-/// carries the current `ww_block` lease. Restricted commands pass only in a build with `raw-sd-unrestricted`.
+/// The access rule of the crate docs for a device's [`SdCard::command`] handler: `lease_ok` is whether the call carries
+/// the current `ww_block` lease.
+///
+/// Restricted commands pass only in a build with `raw-sd-unrestricted`.
 pub fn check_access(cmd: &RawCommand<'_>, lease_ok: bool) -> Result<(), SdError> {
     match cmd.access() {
         Access::Free => Ok(()),
@@ -507,7 +509,7 @@ pub fn check_access(cmd: &RawCommand<'_>, lease_ok: bool) -> Result<(), SdError>
     }
 }
 
-/// This build lets restricted commands through (the feature `raw-sd-unrestricted`), for [Capabilities::unrestricted].
+/// This build lets restricted commands through (the feature `raw-sd-unrestricted`), for [`Capabilities::unrestricted`].
 pub const UNRESTRICTED: bool = cfg!(feature = "raw-sd-unrestricted");
 
 /// Errors of the SD card calls.

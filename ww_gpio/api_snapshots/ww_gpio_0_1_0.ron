@@ -1,6 +1,6 @@
 // ww_gpio 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: ef7209fd4b353a933956cff8d57cd60041d215ed69d378adf8e0eb0a65606869
+// shrink_wrap sha256: 29bf2e1110981f08c962c0b9ccba311ff7a952db724176448bf3510584a4b324
 (magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "GPIO control and remote bridging API: banks of pins (`Bank`), each with individually addressable pins (`Pin`)",
     "that can be read, driven, reconfigured (mode / pull / drive strength) and watched for edge events through a",
@@ -359,7 +359,7 @@
 ], traits: [
     InLine(level: (docs: [
         "A bank of related IO pins.",
-        "Every pin of a bank uses the same IO level, adjustable on hardware with level translators ([BankConfig]).",
+        "Every pin of a bank uses the same IO level, adjustable on hardware with level translators ([`BankConfig`]).",
     ], crate_idx: 0, trait_name: "Bank", items: [
         (id: 0, kind: Trait(trait_idx: 1, omitted: None), multiplicity: Array(index_type_idx: None), since: None, ident: "pin", docs: [
             "Array of individual pins.",

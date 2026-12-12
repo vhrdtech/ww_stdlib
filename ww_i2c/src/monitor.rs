@@ -4,19 +4,19 @@ use ww_si::{Bytes, Count, Hertz, Index, Second, Volt};
 
 use crate::{I2cAddress, I2cError};
 
-/// Largest data of one monitor record ([I2cRecord::bytes]); a longer transaction is cut and marked
-/// [I2cRecordKind::Truncated].
+/// Largest data of one monitor record ([`I2cRecord::bytes`]); a longer transaction is cut and marked
+/// [`I2cRecordKind::Truncated`].
 pub const MAX_RECORD_LEN: usize = 512;
 
 // --8<-- [start:i2c_monitor]
-/// Watches the bus without taking part: every transaction becomes one [I2cRecord] on the `records` stream.
+/// Watches the bus without taking part: every transaction becomes one [`I2cRecord`] on the `records` stream.
 ///
-/// The same as [I2cMode::MonitorOnly] (or the `monitor` flag of [I2cMode::Master], to watch the adapter's own
+/// The same as [`I2cMode::MonitorOnly`] (or the `monitor` flag of [`I2cMode::Master`], to watch the adapter's own
 /// transfers too), for devices that only sniff and implement no `I2c`.
 #[ww_trait]
 pub trait I2cMonitor {
     /// One record per transaction, in bus order. Opening starts monitoring, closing stops it. `io_level` as in
-    /// [I2cConfig::io_level]; the adapter's pull-ups stay as they are (the watched bus has its own). A counted
+    /// [`I2cConfig::io_level`]; the adapter's pull-ups stay as they are (the watched bus has its own). A counted
     /// stream, unit: transaction; the head's time is the start condition, and the host learns exactly how many
     /// records the device dropped. `Unsupported` for an IO level the adapter can't do.
     #[errors(CommonError(InUse, Unsupported, Refused, NoPower))]

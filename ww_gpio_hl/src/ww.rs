@@ -56,6 +56,13 @@ impl GpioClient {
     }
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod bank_client {
     use super::*;
     ww_impl!(
@@ -66,6 +73,13 @@ mod bank_client {
     );
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod gpio_client {
     use super::*;
     ww_impl!(

@@ -33,10 +33,10 @@ fn run(scenario: impl Future<Output = ()>) {
 /// ahead whenever all tasks wait, timeouts don't depend on how loaded the machine is, and a timeout (the host's or the
 /// device's) only fires when nothing else can happen. The accumulation windows of both ends and the host's link setup
 /// retries run on it too, so which messages share a packet or datagram, the frame counters after it and the order of
-/// both ends' frames are the same every run. [Link::UdpSocket] and [Link::WebSocketTcp] go through real sockets the
+/// both ends' frames are the same every run. [`Link::UdpSocket`] and [`Link::WebSocketTcp`] go through real sockets the
 /// runtime can't see into, a paused clock could jump past bytes still in the kernel, so they keep the real clock.
 async fn start(code: &str, link: Link, flash: Flash, fw: Firmware) -> Device {
-    let _ = tracing_subscriber::fmt::try_init();
+    tracing_subscriber::fmt::try_init().ok();
     if matches!(
         link,
         Link::UsbFullSpeed | Link::UsbHighSpeed | Link::Udp | Link::WebSocket
@@ -120,7 +120,7 @@ fn swap_shuttle_2c_app_step() {
         assert_eq!(node.last_result.outcome, Outcome::Confirmed);
         // --8<-- [end:confirm]
         check_or_update(CODE, &dev.rec.transcript(LINK.units()));
-    })
+    });
 }
 
 /// 2C-APP-BULK: A/B with a copying bootloader, the app receives the plan in one go; the host restarts half way.
@@ -206,7 +206,7 @@ fn swap_freight_2c_app_bulk() {
             (Some(2), BootState::Confirmed)
         );
         check_or_update(CODE, &dev.rec.transcript(LINK.units()));
-    })
+    });
 }
 
 /// 2R-APP-STEP: A/B with bank remap, the app receives a plain full image step by step.
@@ -255,7 +255,7 @@ fn flip_shuttle_2r_app_step() {
         );
         assert_eq!(dev.flash.lock().unwrap().run_bank, 1);
         check_or_update(CODE, &dev.rec.transcript(LINK.units()));
-    })
+    });
 }
 
 /// 2R-APP-BULK: A/B with bank remap, the app receives the plan in one go; the new image doesn't confirm and is
@@ -324,7 +324,7 @@ fn flip_freight_2r_app_bulk() {
             (Outcome::Reverted, Some(2))
         );
         check_or_update(CODE, &dev.rec.transcript(LINK.units()));
-    })
+    });
 }
 
 /// 1S-APP-STEP: one slot, the app stores the plan step by step, the bootloader applies it; the power fails while it
@@ -396,7 +396,7 @@ fn parcel_shuttle_1s_app_step() {
             (Outcome::Confirmed, Some(2))
         );
         check_or_update(CODE, &dev.rec.transcript(LINK.units()));
-    })
+    });
 }
 
 /// 1S-APP-BULK: one slot, the app stores the plan it receives in one go and keeps working, the bootloader applies it.
@@ -407,7 +407,7 @@ fn parcel_freight_1s_app_bulk() {
         const LINK: Link = Link::Udp;
         let dev = parcel_freight(CODE, LINK).await;
         check_or_update(CODE, &dev.rec.transcript(LINK.units()));
-    })
+    });
 }
 
 /// 1S-APP-BULK over real UDP sockets on localhost: the scenario's transcript is pinned over the simulated UDP (whose
@@ -416,10 +416,14 @@ fn parcel_freight_1s_app_bulk() {
 fn parcel_freight_1s_app_bulk_over_udp_sockets() {
     run(async {
         parcel_freight("1S-APP-BULK-socket", Link::UdpSocket).await;
-    })
+    });
 }
 
 /// The 1S-APP-BULK scenario on `link`, until the new image runs confirmed.
+#[expect(
+    clippy::cognitive_complexity,
+    reason = "a scenario is one linear script, as its transcript reads; the count comes from the macros it expands"
+)]
 async fn parcel_freight(code: &str, link: Link) -> Device {
     let mut dev = start(
         code,
@@ -580,7 +584,7 @@ fn pit_stop_shuttle_1l_upd_step() {
             (Some(2), BootState::Confirmed)
         );
         check_or_update(CODE, &dev.rec.transcript(LINK.units()));
-    })
+    });
 }
 
 /// 1L-UPD-BULK: one slot, the app reboots into the updater, which receives the plan in one go and applies it as it
@@ -592,7 +596,7 @@ fn pit_stop_freight_1l_upd_bulk() {
         const LINK: Link = Link::WebSocket;
         let dev = pit_stop_freight(CODE, LINK).await;
         check_or_update(CODE, &dev.rec.transcript(LINK.units()));
-    })
+    });
 }
 
 /// 1L-UPD-BULK over a real TCP socket on localhost: the scenario's transcript is pinned over the simulated WebSocket
@@ -601,10 +605,14 @@ fn pit_stop_freight_1l_upd_bulk() {
 fn pit_stop_freight_1l_upd_bulk_over_tcp() {
     run(async {
         pit_stop_freight("1L-UPD-BULK-tcp", Link::WebSocketTcp).await;
-    })
+    });
 }
 
 /// The 1L-UPD-BULK scenario on `link`, until the new image runs confirmed.
+#[expect(
+    clippy::cognitive_complexity,
+    reason = "a scenario is one linear script, as its transcript reads; the count comes from the macros it expands"
+)]
 async fn pit_stop_freight(code: &str, link: Link) -> Device {
     let mut dev = start(
         code,

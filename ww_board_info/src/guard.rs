@@ -5,13 +5,13 @@
 //! flasher reads through the ROM bootloader), and [decide]s with the reworks the image knows for the board
 //! revision. `ww_rework_guard::boot_check` does both. The answer is one of:
 //!
-//! * [Guard::Run]: every applied rework is known, run the board.
-//! * [Guard::RunAllowed]: unknown reworks, but the allowance for this very image covers them: run the board.
-//! * [Guard::Refuse]: an applied rework is unknown and no allowance for this image covers it. Don't init anything:
+//! * [`Guard::Run`]: every applied rework is known, run the board.
+//! * [`Guard::RunAllowed`]: unknown reworks, but the allowance for this very image covers them: run the board.
+//! * [`Guard::Refuse`]: an applied rework is unknown and no allowance for this image covers it. Don't init anything:
 //!   blink the error code (`bedrock_led::code`) on the status LED, then reboot into the ROM bootloader, where a
 //!   flasher can act.
 //!
-//! The allowance is two `u64` ([StoredAllowance]) in the board's settings store (`ww_rework_guard::AllowanceGroup`).
+//! The allowance is two `u64` ([`StoredAllowance`]) in the board's settings store (`ww_rework_guard::AllowanceGroup`).
 //! Only `ww` writes it, through the ROM bootloader, for the image it is about to flash (`ww_report::rework_record`);
 //! the firmware only reads it, and the next `ww` flashing that needs none clears it.
 //!
@@ -40,9 +40,10 @@ use crate::table::ReworkSet;
 #[cfg(doc)]
 use crate::table::ReworkTable;
 
-/// Which image an allowance is for: the first 8 bytes of its GNU build id (`ww_firmware_info::build_id`), the same
-/// in the image file (`ww_firmware_info::find_build_id`) and in the running firmware. Not a security boundary:
-/// whoever can store an allowance can also change the record.
+/// Which image an allowance is for: the first 8 bytes of its GNU build id (`ww_firmware_info::build_id`), the same in
+/// the image file (`ww_firmware_info::find_build_id`) and in the running firmware.
+///
+/// Not a security boundary: whoever can store an allowance can also change the record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct ImageId(pub [u8; 8]);
@@ -50,9 +51,9 @@ pub struct ImageId(pub [u8; 8]);
 impl ImageId {
     /// The id of the image with this build id; `None` when it is shorter than 8 bytes (no build-id note), or all
     /// zeros, which a stored allowance uses for "none".
-    pub fn from_build_id(build_id: &[u8]) -> Option<ImageId> {
+    pub fn from_build_id(build_id: &[u8]) -> Option<Self> {
         let id: [u8; 8] = build_id.get(..8)?.try_into().ok()?;
-        (id != [0; 8]).then_some(ImageId(id))
+        (id != [0; 8]).then_some(Self(id))
     }
 }
 
@@ -69,27 +70,27 @@ impl fmt::Display for ImageId {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct StoredAllowance {
-    /// [ImageId] as a little-endian `u64`; 0: no allowance.
+    /// [`ImageId`] as a little-endian `u64`; 0: no allowance.
     pub image: u64,
     /// The unknown reworks it covers.
     pub reworks: ReworkSet,
 }
 
 impl StoredAllowance {
-    pub const NONE: StoredAllowance = StoredAllowance {
+    pub const NONE: Self = Self {
         image: 0,
         reworks: ReworkSet::EMPTY,
     };
 
     pub const fn new(image: ImageId, reworks: ReworkSet) -> Self {
-        StoredAllowance {
+        Self {
             image: u64::from_le_bytes(image.0),
             reworks,
         }
     }
 
     /// The allowance for `image` covering these numbers, or the number that can't be in a record (past
-    /// [ReworkSet::BITS]).
+    /// [`ReworkSet::BITS`]).
     pub fn for_reworks(
         image: ImageId,
         reworks: impl IntoIterator<Item = ReworkId>,
@@ -101,7 +102,7 @@ impl StoredAllowance {
             }
             set = set.with(id, true);
         }
-        Ok(StoredAllowance::new(image, set))
+        Ok(Self::new(image, set))
     }
 
     pub const fn is_none(&self) -> bool {
@@ -136,23 +137,25 @@ pub enum Guard {
 }
 
 impl Guard {
-    /// The board may be initialised and run ([Guard::Run] or [Guard::RunAllowed]).
+    /// The board may be initialised and run ([`Guard::Run`] or [`Guard::RunAllowed`]).
     pub const fn runs_board(&self) -> bool {
-        !matches!(self, Guard::Refuse { .. })
+        !matches!(self, Self::Refuse { .. })
     }
 
     /// The applied reworks the firmware doesn't know.
     pub const fn unknown(&self) -> ReworkSet {
         match self {
-            Guard::Run => ReworkSet::EMPTY,
-            Guard::Refuse { unknown } | Guard::RunAllowed { unknown } => *unknown,
+            Self::Run => ReworkSet::EMPTY,
+            Self::Refuse { unknown } | Self::RunAllowed { unknown } => *unknown,
         }
     }
 }
 
-/// The decision. `known`: the reworks the image knows for the board revision ([ReworkTable::known]; in firmware
-/// [crate::image::ImageReworks::known], empty for a revision the image doesn't list). `own` is the running image's
-/// id ([ImageId::from_build_id] of `ww_firmware_info::build_id()`); `None` (no build-id note) never matches an
+/// The decision.
+///
+/// `known`: the reworks the image knows for the board revision ([`ReworkTable::known`]; in firmware
+/// [`crate::image::ImageReworks::known`], empty for a revision the image doesn't list). `own` is the running image's id
+/// ([`ImageId::from_build_id`] of `ww_firmware_info::build_id()`); `None` (no build-id note) never matches an
 /// allowance, so such an image refuses an unknown rework whatever is stored.
 pub fn decide(
     known: ReworkSet,

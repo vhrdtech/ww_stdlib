@@ -24,7 +24,7 @@ pub(crate) struct CountersArgs {
     command: Option<CountersCommand>,
 
     /// Firmware ELF to decode the counters with: the global `--elf` given on the command line. By default the one
-    /// with the build id the device reports, from target/ of the cargo project here, WW_ELF_PATH or ~/.cache/ww/elf
+    /// with the build id the device reports, from target/ of the cargo project here, `WW_ELF_PATH` or ~/.cache/ww/elf
     /// (`cnt elf add` fills it)
     #[arg(skip)]
     pub(crate) elf: Option<PathBuf>,
@@ -39,7 +39,7 @@ pub(crate) struct CountersArgs {
     format: Format,
 }
 
-#[derive(Subcommand, Default)]
+#[derive(Subcommand, Default, Clone, Copy)]
 pub(crate) enum CountersCommand {
     /// Read all counters once (default)
     #[default]
@@ -166,7 +166,7 @@ fn show(
 
 fn print_info(info: &ww_counters::CountersInfoOwned, counters: &Counters) {
     let id = if info.build_id.is_empty() {
-        style("none".to_string()).yellow()
+        style("none".to_owned()).yellow()
     } else {
         style(elf::hex(&info.build_id))
     };

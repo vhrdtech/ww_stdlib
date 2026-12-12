@@ -48,7 +48,7 @@ impl App {
     ) -> Self {
         let layout = Layout::new(board.as_ref(), &points);
         let cursor = layout.first();
-        App {
+        Self {
             live: Live::new(points),
             layout,
             board,
@@ -101,13 +101,13 @@ impl App {
             }
             KeyCode::Char('1') => Command::Drive(Level::High),
             KeyCode::Char('0') => Command::Drive(Level::Low),
-            KeyCode::Char('t') | KeyCode::Char(' ') => Command::Toggle,
+            KeyCode::Char('t' | ' ') => Command::Toggle,
             KeyCode::Char('u') => Command::Input(Pull::Up),
             KeyCode::Char('d') => Command::Input(Pull::Down),
             KeyCode::Char('n') => Command::Input(Pull::None),
             KeyCode::Char('w') => Command::Weak,
             KeyCode::Char('r') => Command::ReadAll,
-            KeyCode::Char('x') | KeyCode::Char('R') => Command::Release,
+            KeyCode::Char('x' | 'R') => Command::Release,
             _ => return Ok(true),
         };
         let point = self.point();
@@ -137,15 +137,17 @@ impl App {
         }
         let dim = Style::new().fg(Color::DarkGray);
         let held = self.live.held();
-        let mut top = format!("{} · {} points · ", self.title, self.live.points.len());
-        top += &if self.paused {
-            "reading paused".to_string()
+        let reading = if self.paused {
+            "reading paused".to_owned()
         } else {
             format!("read every {} ms", self.interval.as_millis())
         };
-        if self.live.weak {
-            top += " · weak drive";
-        }
+        let weak = if self.live.weak { " · weak drive" } else { "" };
+        let top = format!(
+            "{} · {} points · {reading}{weak}",
+            self.title,
+            self.live.points.len()
+        );
         put(
             buf,
             area,
@@ -326,27 +328,27 @@ impl App {
                         row: r,
                         col: c,
                     });
-                self.draw_slot(buf, body, cx, l, widths, slot, mirrored, selected);
+                let cell = Cell {
+                    x: cx,
+                    y: l,
+                    widths,
+                    mirrored,
+                    selected,
+                };
+                self.draw_slot(buf, body, &cell, slot);
             }
         }
     }
 
     /// One slot: `marks number name`, or mirrored `name number marks`, the level mark next to the pad.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the drawing context of one cell is passed as is"
-    )]
-    fn draw_slot(
-        &self,
-        buf: &mut Buffer,
-        body: Rect,
-        x: u16,
-        y: u16,
-        (num_w, name_w, cell_w): (usize, usize, usize),
-        slot: &Slot,
-        mirrored: bool,
-        selected: bool,
-    ) {
+    fn draw_slot(&self, buf: &mut Buffer, body: Rect, cell: &Cell, slot: &Slot) {
+        let &Cell {
+            x,
+            y,
+            widths: (num_w, name_w, cell_w),
+            mirrored,
+            selected,
+        } = cell;
         let (set, level) = self.marks(slot);
         let mut name: String = self.name(slot).chars().take(NAME_MAX).collect();
         if name.is_empty() {
@@ -447,22 +449,24 @@ impl App {
                     b.connectors.iter().find(|k| &k.label == title)
                 })
                 .map_or("", |k| k.r#ref.as_str());
-            let mut s = format!(
-                "{}-{} {}",
+            let alias = self
+                .board
+                .as_ref()
+                .and_then(|b| b.alias(pad))
+                .map(|alias| format!(" ({alias})"))
+                .unwrap_or_default();
+            parts.push(format!(
+                "{}-{} {}{alias}",
                 r#ref,
                 pad.number,
                 pad.name().unwrap_or("not connected")
-            );
-            if let Some(alias) = self.board.as_ref().and_then(|b| b.alias(pad)) {
-                s += &format!(" ({alias})");
-            }
-            parts.push(s);
+            ));
             if let Some(info) = self.board.as_ref().and_then(|b| b.pin_info(pad)) {
-                let mut s = info.role.as_str().to_string();
-                if !info.short.is_empty() {
-                    s += &format!(" {}", info.short);
+                if info.short.is_empty() {
+                    parts.push(info.role.as_str().to_owned());
+                } else {
+                    parts.push(format!("{} {}", info.role.as_str(), info.short));
                 }
-                parts.push(s);
             }
         }
         match slot.point {
@@ -482,7 +486,7 @@ impl App {
                 parts.push(caps(p.caps));
             }
             None if slot.pad.as_ref().is_some_and(|p| p.net.is_some()) => {
-                parts.push("no point of the device".into())
+                parts.push("no point of the device".into());
             }
             None => {}
         }
@@ -501,6 +505,16 @@ fn caps(c: PointCaps) -> String {
     ];
     let can: Vec<&str> = all.iter().filter(|(y, _)| *y).map(|(_, n)| *n).collect();
     format!("can: {}", can.join(" "))
+}
+
+/// Where one slot is drawn and how: its top-left corner, the widths of its number, name and whole cell, whether it
+/// is mirrored and whether the cursor is on it.
+struct Cell {
+    x: u16,
+    y: u16,
+    widths: (usize, usize, usize),
+    mirrored: bool,
+    selected: bool,
 }
 
 /// Writes `text` at (`x`, `y`) of `area`, cut at its edges.
@@ -554,7 +568,7 @@ pub(crate) async fn run(app: &mut App, pins: &mut impl Pins, mut stop: StopSigna
                     None => return Ok(()),
                 },
                 _ = tick.tick() => app.refresh(pins).await?,
-                _ = stop.wait() => return Ok(()),
+                () = stop.wait() => return Ok(()),
             }
         }
     }
@@ -591,7 +605,7 @@ mod tests {
         (0..h)
             .map(|y| {
                 let line: String = (0..w).map(|x| buf[(x, y)].symbol()).collect();
-                line.trim_end().to_string()
+                line.trim_end().to_owned()
             })
             .collect::<Vec<_>>()
             .join("\n")

@@ -4,7 +4,7 @@ use clap_complete::CompletionCandidate;
 use std::collections::BTreeMap;
 
 /// Point names of the device `ww pins` would open (selection from env variables and ww.toml, flags aren't seen
-/// here), with `group.*` for each group; empty when there's no single PinDiag to ask.
+/// here), with `group.*` for each group; empty when there's no single `PinDiag` to ask.
 pub fn pin_points() -> Vec<CompletionCandidate> {
     let Ok(rt) = tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -22,7 +22,7 @@ pub fn pin_points() -> Vec<CompletionCandidate> {
             .ok()?;
         let mut pins = ww_pin_probe::device::DevicePins::find(&device, None).ok()?;
         let raw = pins.raw_points().await.ok();
-        let _ = device.disconnect().asynch().await;
+        device.disconnect().asynch().await.ok();
         Some(ww_pin_probe::device::Names::default().points(&raw?))
     });
     let points = points.unwrap_or_default();

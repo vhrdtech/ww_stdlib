@@ -18,10 +18,11 @@ pub fn parse_build_id_note(note: &[u8]) -> Option<&[u8]> {
     note.get(name_end..name_end.checked_add(descsz)?)
 }
 
-/// The build id inside an image's bytes, as a flasher holds them before writing (a raw binary, the flash contents of
-/// an ELF or a UF2): the GNU build note found by its header (`namesz` 4, `type` 3, `GNU\0`). `None` when there is no
-/// such note, or more than one (an image built from two notes can't be told apart). Its first 8 bytes are the
-/// `ww_board_info::ImageId` the rework guard binds an allowance to (STD-101).
+/// The build id inside an image's bytes, as a flasher holds them before writing (a raw binary, the flash contents of an
+/// ELF or a UF2): the GNU build note found by its header (`namesz` 4, `type` 3, `GNU\0`).
+///
+/// `None` when there is no such note, or more than one (an image built from two notes can't be told apart). Its first 8
+/// bytes are the `ww_board_info::ImageId` the rework guard binds an allowance to (STD-101).
 pub fn find_build_id(image: &[u8]) -> Option<&[u8]> {
     let mut found = None;
     for at in 0..image.len().saturating_sub(16) {

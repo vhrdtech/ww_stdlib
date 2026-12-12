@@ -1,8 +1,8 @@
-//! Client of the GPIO expander example device ([all_gpio_api]), and the device simulated on a PC.
+//! Client of the GPIO expander example device ([`all_gpio_api`]), and the device simulated on a PC.
 //!
-//! [AllGpio] is the host side: the generated calls `port(i).name()`, `port(i).pin(j).set_output_level(..)` and
+//! [`AllGpio`] is the host side: the generated calls `port(i).name()`, `port(i).pin(j).set_output_level(..)` and
 //! the rest of `ww_gpio`'s `Bank` and `Pin`. [simulated] runs the device itself, `all_gpio_device` on its
-//! [SimBoard], over WebSocket: from a TCP listener in the `all_gpio_sim` example, or in process for tests.
+//! [`SimBoard`], over WebSocket: from a TCP listener in the `all_gpio_sim` example, or in process for tests.
 //!
 //! ```text
 //! terminal 1: cargo run -p all_gpio --example all_gpio_sim
@@ -29,7 +29,7 @@ pub const SIM_PORT: u16 = 8081;
 /// Longest message either side sends.
 const MAX_MESSAGE_LEN: usize = 1024;
 
-/// The host side of a GPIO expander: the calls `ww_codegen!` generates for [all_gpio_api::AllGpioApi] live on it.
+/// The host side of a GPIO expander: the calls `ww_codegen!` generates for [`all_gpio_api::AllGpioApi`] live on it.
 pub struct AllGpio {
     cmd: Commander,
 }
@@ -58,8 +58,10 @@ mod api_client {
     );
 }
 
-/// Serves a GPIO expander on a [SimBoard] to the WebSocket clients `incoming` yields, one at a time, until `stop`
-/// resolves. The device's futures are not `Send`: run it on a current-thread runtime or in a `LocalSet`.
+/// Serves a GPIO expander on a [`SimBoard`] to the WebSocket clients `incoming` yields, one at a time, until `stop`
+/// resolves.
+///
+/// The device's futures are not `Send`: run it on a current-thread runtime or in a `LocalSet`.
 pub async fn simulated<I, S>(incoming: I, stop: impl Future<Output = ()>)
 where
     I: Stream<Item = S> + Unpin,

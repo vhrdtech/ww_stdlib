@@ -2,6 +2,8 @@
 
 ### Breaking
 
+- `FlexBlocking::enable_interrupts` takes the new `blocking::Edges` (`Edges::RISING`, `FALLING`, `BOTH`, or the
+  struct with its `rising` and `falling` fields) instead of two `bool`s.
 - `Error::Common` holds `wire_weaver_client::CommonReply`, which keeps a typed detail of the device (STD-139): `reply.common()` is the error as sent, `reply.typed::<D>()` decodes the detail.
 - `Error::Gpio` holds `ww_gpio::GpioError` (STD-16): the enum lost its lifetime, `GpioErrorOwned` is gone; a common error comes as `CallError::Common` and maps to `Error::Common`.
 - `Flex::index` / `FlexBlocking::index`, `Bank::pin` / `pin_get_mode` (blocking and async) and `BankPromise::pin` /
@@ -34,6 +36,7 @@
 
 ### Fixes
 
+- `FlexBlocking::wait_for_edge` and the `wait_for_*` helpers no longer print to stdout.
 - Reads the pin index from the commander's `ResourceIndex` base path (STD-115, `wire_weaver_client`'s breaking change).
 - Drop the unused `tokio` and `ww_si` dependencies (cargo-machete).
 - Follows `ww_gpio`'s counted `Pin::event` stream function (API-31): `enable_interrupts` opens the pin's event

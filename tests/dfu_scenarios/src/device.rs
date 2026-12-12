@@ -1,6 +1,7 @@
-//! The simulated device: a task that boots (the bootloader runs on [Flash]), runs a firmware on one link until it
-//! resets (a reboot request or a power cut), and boots again, always on the same link endpoint, as a real device
-//! comes back under the same USB serial, IP address and port.
+//! The simulated device: a task that boots, runs a firmware on one link until it resets, and boots again.
+//!
+//! The bootloader runs on [Flash]; a reset is a reboot request or a power cut. The device always comes back on the same
+//! link endpoint, as a real device comes back under the same USB serial, IP address and port.
 //!
 //! The link is a one-line choice per scenario ([Link]). Every medium is the real one, from the `ww_device` side up:
 //! - USB: `ww_device`'s `FramedTx` / `FramedRx` with the USB framer configuration over the simulated USB of
@@ -51,12 +52,12 @@ impl Link {
     /// What the wire units are called in a transcript.
     pub fn units(self) -> &'static str {
         match self {
-            Link::UsbFullSpeed => "USB packets (full speed, 64 B max)",
-            Link::UsbHighSpeed => "USB packets (high speed, 512 B max)",
-            Link::WebSocket | Link::WebSocketTcp => {
+            Self::UsbFullSpeed => "USB packets (full speed, 64 B max)",
+            Self::UsbHighSpeed => "USB packets (high speed, 512 B max)",
+            Self::WebSocket | Self::WebSocketTcp => {
                 "WebSocket frames (host frames unmasked, mask key zeroed)"
             }
-            Link::Udp | Link::UdpSocket => "UDP datagrams",
+            Self::Udp | Self::UdpSocket => "UDP datagrams",
         }
     }
 }
@@ -81,8 +82,8 @@ pub struct Device {
 impl Device {
     /// Start a device with `flash` on `link`; `name` must be unique per test (the simulated USB serial number). The
     /// device runs as a local task on the test's own runtime, single-threaded as real firmware is: the test runs
-    /// inside a [tokio::task::LocalSet] (see `scenarios::run`).
-    pub async fn start(name: &str, link: Link, flash: Flash) -> Device {
+    /// inside a [`tokio::task::LocalSet`] (see `scenarios::run`).
+    pub async fn start(name: &str, link: Link, flash: Flash) -> Self {
         let flash = Arc::new(Mutex::new(flash));
         let rec = Recorder::default();
         let (boots_tx, boots) = mpsc::unbounded_channel();
@@ -95,7 +96,7 @@ impl Device {
             boots_tx,
             stop_rx,
         ));
-        Device {
+        Self {
             flash,
             rec,
             addr,
@@ -130,13 +131,13 @@ enum Media {
 
 impl Media {
     /// The device's endpoint on `link` and where the host finds it.
-    async fn bind(name: &str, link: Link) -> (Media, Addr) {
+    async fn bind(name: &str, link: Link) -> (Self, Addr) {
         match link {
             Link::UsbFullSpeed | Link::UsbHighSpeed => {
                 let path = format!("dfu/{name}");
                 let packet = if link == Link::UsbFullSpeed { 64 } else { 512 };
                 (
-                    Media::Usb {
+                    Self::Usb {
                         path: path.clone(),
                         packet,
                     },
@@ -146,7 +147,7 @@ impl Media {
             Link::WebSocket => {
                 let path = format!("dfu/{name}");
                 (
-                    Media::WebSocket(in_process::ws_device(&path)),
+                    Self::WebSocket(in_process::ws_device(&path)),
                     Addr::InProcess(path),
                 )
             }
@@ -154,7 +155,7 @@ impl Media {
                 let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
                 let url = format!("ws://{}/ww", listener.local_addr().unwrap());
                 (
-                    Media::WebSocketTcp(RealWs {
+                    Self::WebSocketTcp(RealWs {
                         listener,
                         stream: None,
                     }),
@@ -164,14 +165,14 @@ impl Media {
             Link::Udp => {
                 let path = format!("dfu/{name}");
                 (
-                    Media::Udp(in_process::udp_device(&path)),
+                    Self::Udp(in_process::udp_device(&path)),
                     Addr::InProcess(path),
                 )
             }
             Link::UdpSocket => {
                 let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
                 let addr = socket.local_addr().unwrap().to_string();
-                (Media::UdpSocket(RealUdp(socket)), Addr::Udp(addr))
+                (Self::UdpSocket(RealUdp(socket)), Addr::Udp(addr))
             }
         }
     }
@@ -403,6 +404,10 @@ async fn serve<F: Firmware>(
 
 struct Backend<F>(F);
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl<F: Firmware> WireWeaverAsyncApiBackend for Backend<F> {
     type Medium = ();
     type Lock = wire_weaver::CriticalSectionRawMutex;
@@ -468,7 +473,7 @@ impl<S: ww_device::ws::Socket<Error = std::io::Error>> ww_device::ws::Socket for
     }
 }
 
-/// A real TCP listener for [WsTap].
+/// A real TCP listener for [`WsTap`].
 struct RealWs {
     listener: TcpListener,
     stream: Option<TcpStream>,
@@ -518,7 +523,7 @@ impl<S: ww_device::udp::DatagramSocket> ww_device::udp::DatagramSocket for UdpTa
     }
 }
 
-/// A real socket for [UdpTap].
+/// A real socket for [`UdpTap`].
 struct RealUdp(UdpSocket);
 
 impl ww_device::udp::DatagramSocket for RealUdp {

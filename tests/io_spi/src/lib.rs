@@ -16,7 +16,7 @@ mod tests {
     };
     use ww_stream::tx::Counted;
 
-    /// Smaller than [ww_spi::SPI_MAX], so a too-long transfer can be tested without building a 512-byte buffer.
+    /// Smaller than [`ww_spi::SPI_MAX`], so a too-long transfer can be tested without building a 512-byte buffer.
     const MAX_LEN: usize = 64;
 
     /// `mv` millivolts, as `SpiConfig::io_level` now sends it (`Fixed<Volt, Milli, u16>`, no more `Quantity`).
@@ -66,6 +66,10 @@ mod tests {
 
         impl NoStdSyncServer {
             /// The event loop's producer: frames the monitor saw while `frames` is open.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let seen = std::mem::take(&mut self.data.lock().unwrap().seen);
                 for (mosi, miso, start_us, end_us) in seen {
@@ -91,6 +95,10 @@ mod tests {
             }
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl NoStdSyncServer {
             fn spi_transfer(
                 &mut self,
@@ -137,15 +145,14 @@ mod tests {
                 let mut read_bytes = Vec::new();
                 for op in ops.into_inner().iter() {
                     match op.unwrap() {
-                        SpiOp::Write(_) => {}
+                        SpiOp::Write(_) | SpiOp::Delay(_) => {}
                         // the mock peripheral has nothing to say: reads come back as 0xA5
                         SpiOp::Read(len) => {
-                            read_bytes.extend(std::iter::repeat_n(0xA5u8, len.get() as usize))
+                            read_bytes.extend(std::iter::repeat_n(0xA5u8, len.get() as usize));
                         }
                         SpiOp::Transfer(data) => {
-                            read_bytes.extend_from_slice(data.into_inner().as_slice())
+                            read_bytes.extend_from_slice(data.into_inner().as_slice());
                         }
-                        SpiOp::Delay(_) => {}
                         // an op of a newer API version
                         SpiOp::Unknown(_) => return Ready(Err(CommonError::Unsupported.into())),
                     }
@@ -304,7 +311,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let data = Arc::new(Mutex::new(Model::default()));
         let server = no_std_sync_server::NoStdSyncServer {
             data: data.clone(),
@@ -598,9 +605,13 @@ mod tests {
             stream_sessions: u32,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             pub fn new() -> Self {
-                Server {
+                Self {
                     engine: SpiSlave::new(),
                     now_us: 0,
                     frames: Counted::new(),
@@ -612,6 +623,10 @@ mod tests {
 
             /// Drains the engine's frames (and drop count) onto `slave_frames`, see
             /// `IoSpiSlaveTest::spi_slave_pump`.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn pump(&mut self, out: &mut impl BlockingEventOut) {
                 // drain what the ring kept first: a drop (reported after) always follows the oldest kept record,
                 // the ring only drops once it is full of them.
@@ -905,7 +920,7 @@ mod tests {
     use slave_std_client::SlaveClient;
 
     fn start_slave(path: &str) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let server = slave_mock::Server::new();
         tests_common::start_device(
             path,
@@ -983,7 +998,7 @@ mod tests {
     async fn slave_registers_read_and_write_with_rw_bit() {
         let device = start_slave("io_spi_slave/registers");
         let mut client = connect_slave(&device).await;
-        let (_, mut frames) = client
+        let ((), mut frames) = client
             .spi()
             .slave_frames(registers_config(
                 1,
@@ -1034,7 +1049,7 @@ mod tests {
     async fn slave_host_map_write_applies_between_frames_not_inside() {
         let device = start_slave("io_spi_slave/host_update");
         let mut client = connect_slave(&device).await;
-        let (_, _frames) = client
+        let ((), _frames) = client
             .spi()
             .slave_frames(registers_config(1, ww_spi::SpiRwBit::ReadOnly, 0, 64, 0xEE))
             .call()
@@ -1100,7 +1115,7 @@ mod tests {
     async fn slave_answer_queue_one_per_frame_idle_for_rest() {
         let device = start_slave("io_spi_slave/answer_queue");
         let mut client = connect_slave(&device).await;
-        let (_, mut frames) = client
+        let ((), mut frames) = client
             .spi()
             .slave_frames(queue_slave_config(0x5A, false))
             .call()
@@ -1137,7 +1152,7 @@ mod tests {
     async fn slave_answer_queue_repeat_last() {
         let device = start_slave("io_spi_slave/repeat_last");
         let mut client = connect_slave(&device).await;
-        let (_, mut frames) = client
+        let ((), mut frames) = client
             .spi()
             .slave_frames(queue_slave_config(0, true))
             .call()
@@ -1169,7 +1184,7 @@ mod tests {
     async fn slave_clear_answers_drops_only_waiting() {
         let device = start_slave("io_spi_slave/clear_answers");
         let mut client = connect_slave(&device).await;
-        let (_, _frames) = client
+        let ((), _frames) = client
             .spi()
             .slave_frames(queue_slave_config(0xEE, false))
             .call()
@@ -1211,7 +1226,7 @@ mod tests {
     async fn slave_dropped_frames_are_counted() {
         let device = start_slave("io_spi_slave/dropped");
         let mut client = connect_slave(&device).await;
-        let (_, mut frames) = client
+        let ((), mut frames) = client
             .spi()
             .slave_frames(registers_config(0, ww_spi::SpiRwBit::ReadOnly, 0, 4, 0))
             .call()

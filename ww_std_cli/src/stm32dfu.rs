@@ -1,7 +1,7 @@
 //! `ww dfu stm32`: the STM32 system bootloader in DFU mode (ROM DFU, DfuSe), over `ww_stm32_dfu`, and following a device
 //! into it and back (CLT-34).
 
-use crate::rework_check::{ReworkCheckArgs, Rom, Titles, before_rom_flash, in_rom};
+use crate::rework_check::{ReworkCheckArgs, Rom, RomWait, Titles, before_rom_flash, in_rom};
 use anyhow::{Context, Result, anyhow, bail};
 use clap::{Args, Subcommand, ValueHint};
 use console::style;
@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use wire_weaver_cli::device::Selection;
 use wire_weaver_cli::untrusted::escape;
-use wire_weaver_client::follow::{Follow, UsbBus};
+use wire_weaver_client::follow::UsbBus;
 use ww_boot_rom::ww_stm32_dfu::layout::MemoryLayout;
 use ww_boot_rom::ww_stm32_dfu::proto::ROM_ID_ADDR;
 use ww_boot_rom::ww_stm32_dfu::usb::{self, NusbIo};
@@ -31,11 +31,12 @@ pub(crate) enum Stm32DfuCommand {
     ///
     /// The device is chosen with --serial (part of it is enough when only one matches), or the only one connected.
     /// Given the serial of a running WireWeaver device (part of it is enough), the board's reworks are checked
-    /// against the image first, then the device is rebooted into the bootloader (ww_dfu BootControl::reboot(Updater))
-    /// and waited for (--wait, 10 s by default); --follow waits for the firmware to come back. When the image lacks a
-    /// rework applied on the board, it is written only if you agree (or --allow-unknown-reworks names those numbers):
-    /// the allowance is stored for the image first. A device already in the bootloader can't be checked: give its
-    /// full serial number with --wait to wait for it. Only the sectors the image touches are erased.
+    /// against the image first, then the device is rebooted into the bootloader
+    /// (`ww_dfu::BootControl::reboot(Updater)`) and waited for (--wait, 10 s by default); --follow waits for the
+    /// firmware to come back. When the image lacks a rework applied on the board, it is written only if you agree (or
+    /// --allow-unknown-reworks names those numbers): the allowance is stored for the image first. A device already in
+    /// the bootloader can't be checked: give its full serial number with --wait to wait for it. Only the sectors the
+    /// image touches are erased.
     ///
     /// Example: ww dfu stm32 flash target/thumbv7em-none-eabihf/release/bootloader --wait 10 --follow -s 3A0B1C2D4E5F
     Flash(FlashArgs),
@@ -244,14 +245,13 @@ async fn read(args: ReadArgs, serial: Option<&str>) -> Result<()> {
 
 /// `A..B` or `A..=B` as a range of sector indices.
 fn parse_sectors(s: &str) -> Result<std::ops::Range<usize>> {
-    let (a, b, inclusive) = match s.split_once("..=") {
-        Some((a, b)) => (a, b, true),
-        None => {
-            let (a, b) = s
-                .split_once("..")
-                .ok_or_else(|| anyhow!("expected A..B or A..=B"))?;
-            (a, b, false)
-        }
+    let (a, b, inclusive) = if let Some((a, b)) = s.split_once("..=") {
+        (a, b, true)
+    } else {
+        let (a, b) = s
+            .split_once("..")
+            .ok_or_else(|| anyhow!("expected A..B or A..=B"))?;
+        (a, b, false)
     };
     let a: usize = a.trim().parse().context("first sector index")?;
     let b: usize = b.trim().parse().context("last sector index")?;
@@ -310,6 +310,36 @@ async fn erase(args: EraseArgs, serial: Option<&str>) -> Result<()> {
     Ok(())
 }
 
+/// The bar of [`Dfuse::flash`]'s stages, hidden when stderr is not a terminal.
+fn stage_bar() -> Result<ProgressBar> {
+    let bar = ProgressBar::new(0);
+    bar.set_style(
+        ProgressStyle::with_template(
+            "{msg:7} [{bar:40.cyan/blue}] {bytes}/{total_bytes} ({bytes_per_sec}, {eta})",
+        )?
+        .progress_chars("#>-"),
+    );
+    if !console::Term::stderr().is_term() {
+        bar.set_draw_target(indicatif::ProgressDrawTarget::hidden());
+    }
+    Ok(bar)
+}
+
+/// `done` of `total` bytes of `stage` on `bar`, which starts over at a new stage.
+fn show_stage(bar: &ProgressBar, stage: Stage, done: u64, total: u64) {
+    let msg = match stage {
+        Stage::Erase => "erase",
+        Stage::Write => "write",
+        Stage::Verify => "verify",
+    };
+    if bar.message() != msg {
+        bar.set_message(msg);
+        bar.reset();
+    }
+    bar.set_length(total);
+    bar.set_position(done);
+}
+
 fn progress_bar(msg: &'static str) -> Result<ProgressBar> {
     let bar = ProgressBar::new(0).with_message(msg);
     bar.set_style(
@@ -324,7 +354,7 @@ fn progress_bar(msg: &'static str) -> Result<ProgressBar> {
     Ok(bar)
 }
 
-/// Whether a ROM with version byte `id` locks PWR_CR3 with its own supply configuration until power-off: V9.1 and
+/// Whether a ROM with version byte `id` locks `PWR_CR3` with its own supply configuration until power-off: V9.1 and
 /// V9.2 on STM32H72x/73x (AN2606 Table 134, fixed in V9.3). The id doesn't say the family; other families with
 /// these versions get the note too, which says it is about H72x/73x.
 fn locks_pwr_cr3(id: u8) -> bool {
@@ -369,19 +399,11 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         .flat_map(|s| s.data.iter().copied())
         .collect();
     let rebooted = before_rom_flash(Rom::Stm32, selection, serial.as_deref()).await?;
-    let wait = match &rebooted {
-        Some(_) => Some(args.wait.unwrap_or(10)),
-        None => args.wait,
-    };
-    let titles = rebooted
-        .as_ref()
-        .map(|(_, t)| t.clone())
-        .unwrap_or_default();
-    let follow = match (&rebooted, &serial) {
-        (Some((full, _)), _) => Some(Follow::new(full.clone())),
-        (None, Some(s)) if wait.is_some() || args.follow => Some(Follow::new(s.clone())),
-        _ => None,
-    };
+    let RomWait {
+        wait,
+        titles,
+        follow,
+    } = RomWait::after(rebooted, serial.as_deref(), args.wait, args.follow);
     let info = match (&follow, wait) {
         (Some(follow), Some(secs)) => {
             let spinner = spinner(format!(
@@ -396,7 +418,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         }
         _ => usb::find(serial.as_deref()).await?,
     };
-    let full_serial = info.serial_number().unwrap_or_default().to_string();
+    let full_serial = info.serial_number().unwrap_or_default().to_owned();
     let io = open_retrying(
         async || NusbIo::open(&info, 0).await,
         Timeouts::default().open,
@@ -412,37 +434,14 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
     // best effort, before anything is erased: the ROM's version byte (AN2606 Table 3, 0x93 is V9.3)
     let rom_id = dfu.rom_id().await;
     let started = Instant::now();
-    let bar = ProgressBar::new(0);
-    bar.set_style(
-        ProgressStyle::with_template(
-            "{msg:7} [{bar:40.cyan/blue}] {bytes}/{total_bytes} ({bytes_per_sec}, {eta})",
-        )?
-        .progress_chars("#>-"),
-    );
-    if !console::Term::stderr().is_term() {
-        bar.set_draw_target(indicatif::ProgressDrawTarget::hidden());
-    }
+    let bar = stage_bar()?;
     let options = FlashOptions {
         no_verify: args.no_verify,
         ..FlashOptions::default()
     };
-    dfu.flash(
-        &image,
-        &options,
-        &mut |stage: Stage, done: u64, total: u64| {
-            let msg = match stage {
-                Stage::Erase => "erase",
-                Stage::Write => "write",
-                Stage::Verify => "verify",
-            };
-            if bar.message() != msg {
-                bar.set_message(msg);
-                bar.reset();
-            }
-            bar.set_length(total);
-            bar.set_position(done);
-        },
-    )
+    dfu.flash(&image, &options, &mut |stage, done, total| {
+        show_stage(&bar, stage, done, total);
+    })
     .await?;
     bar.finish_and_clear();
     eprintln!(
@@ -490,7 +489,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         let info = found.map_err(|e| anyhow!(e))?;
         match Kind::of(&info) {
             Kind::WireWeaver => {
-                eprintln!("{} {}", style("back").bold(), escape(&info.to_string()))
+                eprintln!("{} {}", style("back").bold(), escape(&info.to_string()));
             }
             Kind::Stm32Dfu => eprintln!(
                 "{} it refused to boot (blink code 1: an applied rework this image doesn't know) and is back in \

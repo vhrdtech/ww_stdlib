@@ -1,4 +1,4 @@
-//! `ww_boot_rom` end to end on simulated devices: the harness `follow_reboot` (wire_weaver) runs the app, the
+//! `ww_boot_rom` end to end on simulated devices: the harness `follow_reboot` (`wire_weaver`) runs the app, the
 //! simulated RP2350 and STM32 boot ROMs are its updaters.
 
 use std::time::Duration;
@@ -52,7 +52,7 @@ fn uf2(image: &[u8]) -> Vec<u8> {
 /// reboot → app v2 under the same serial.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn update_through_rp2350_bootsel() {
-    let _ = tracing_subscriber::fmt::try_init();
+    tracing_subscriber::fmt::try_init().ok();
     let mut dev = crate::rp::start(0xE661_6408_4352_2C2F, &app_image(1, 20_000));
     assert_eq!(dev.booted().await, Mode::App(1));
     assert_eq!(dev.serial, "E661640843522C2F");
@@ -112,7 +112,7 @@ async fn update_through_rp2350_bootsel() {
     assert_eq!(app_version(&app).await, 2);
 }
 
-/// The ROM's REBOOT2 is the one picotool sends after `load -x`: FLASH_UPDATE at the image's base.
+/// The ROM's REBOOT2 is the one picotool sends after `load -x`: `FLASH_UPDATE` at the image's base.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn reboot2_boots_the_written_image() {
     use ww_picoboot::sim::SimRp2350;
@@ -170,6 +170,10 @@ async fn no_bootsel_reports_what_is_there() {
 /// A bus with one BOOTSEL device that never leaves.
 struct OneBootsel(ww_picoboot::sim::SimRp2350);
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl Bus for OneBootsel {
     async fn list(&mut self) -> anyhow::Result<Vec<wire_weaver_client::DeviceInfo>> {
         Ok(vec![wire_weaver_client::DeviceInfo {

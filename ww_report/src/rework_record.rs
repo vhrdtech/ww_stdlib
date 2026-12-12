@@ -2,8 +2,8 @@
 //!
 //! A board that refuses to boot sits in its ROM bootloader, where no firmware answers. A flasher (TOOL-29) and
 //! `ww info` (TOOL-30) read the store there instead: the image table's [Locator] (of the image in flash, or of the
-//! image about to be written) says where it is; the host reads [Locator::store_addr] (PICOBOOT read on the RP2350,
-//! DFU upload on an STM32) and gives the bytes to [read]. [set_allowance] makes a change to the allowance on those
+//! image about to be written) says where it is; the host reads [`Locator::store_addr`] (PICOBOOT read on the RP2350,
+//! DFU upload on an STM32) and gives the bytes to [read]. [`set_allowance`] makes a change to the allowance on those
 //! bytes with the real `ww_settings` store and answers with the flash operations that make it on the device:
 //! replayed through the ROM in order, a cut part way leaves what a power cut on the device would.
 //!
@@ -51,29 +51,27 @@ pub enum RecordError {
 impl fmt::Display for RecordError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            RecordError::NoRecord => f.write_str("the image names no bench record"),
-            RecordError::Dump(e) => write!(f, "the board's settings store: {e}"),
-            RecordError::Unreadable => {
-                f.write_str("the board's record is from a newer format or damaged")
-            }
-            RecordError::Write(e) => write!(f, "the allowance couldn't be written: {e}"),
+            Self::NoRecord => f.write_str("the image names no bench record"),
+            Self::Dump(e) => write!(f, "the board's settings store: {e}"),
+            Self::Unreadable => f.write_str("the board's record is from a newer format or damaged"),
+            Self::Write(e) => write!(f, "the allowance couldn't be written: {e}"),
         }
     }
 }
 
 impl std::error::Error for RecordError {}
 
-/// A change to make on the device, see [set_allowance].
+/// A change to make on the device, see [`set_allowance`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Change {
-    /// Erases and writes at memory addresses ([Locator::store_addr]), in the order to replay them. Empty: the
+    /// Erases and writes at memory addresses ([`Locator::store_addr`]), in the order to replay them. Empty: the
     /// store holds this allowance already.
     pub ops: Vec<FlashOp>,
     /// The store's bytes after them.
     pub image: Vec<u8>,
 }
 
-/// Read the bench record and the allowance from the store's bytes (read at [Locator::store_addr]).
+/// Read the bench record and the allowance from the store's bytes (read at [`Locator::store_addr`]).
 pub fn read(locator: &Locator, store: &[u8]) -> Result<BenchRecord, RecordError> {
     if !locator.has_record() {
         return Err(RecordError::NoRecord);
@@ -82,13 +80,13 @@ pub fn read(locator: &Locator, store: &[u8]) -> Result<BenchRecord, RecordError>
     impl StoreJob for Read {
         type Output = Result<BenchRecord, RecordError>;
         async fn run<S: NorFlash>(self, store: &mut Store<S, JOB_BUF, JOB_KEYS>) -> Self::Output {
-            read_bench(store, &self.0).await.map_err(read_error)
+            read_bench(store, &self.0).await.map_err(|e| read_error(&e))
         }
     }
     run(locator, store, Read(*locator))?.output
 }
 
-/// Store `allowance` (or none: [StoredAllowance::NONE] clears it) in the store's bytes; the operations to replay.
+/// Store `allowance` (or none: [`StoredAllowance::NONE`] clears it) in the store's bytes; the operations to replay.
 /// An allowance from a newer format is replaced.
 pub fn set_allowance(
     locator: &Locator,
@@ -164,10 +162,12 @@ fn run<J: StoreJob>(
     .map_err(RecordError::Dump)
 }
 
-fn read_error<E>(e: ReadError<E>) -> RecordError {
+fn read_error<E>(e: &ReadError<E>) -> RecordError {
     match e {
-        ReadError::Locator => RecordError::NoRecord,
-        ReadError::Store(_) | ReadError::Unreadable => RecordError::Unreadable,
+        ReadError::Locator(_) => RecordError::NoRecord,
+        ReadError::Store(_) | ReadError::Record(_) | ReadError::Slot(_) | ReadError::Unreadable => {
+            RecordError::Unreadable
+        }
     }
 }
 
@@ -192,7 +192,7 @@ mod tests {
         allowance_key: 2,
     };
 
-    /// The board's own group, as usb_io_fw keeps it.
+    /// The board's own group, as `usb_io_fw` keeps it.
     #[derive(ww_settings::Settings, Clone, Copy, Debug, PartialEq, Eq)]
     struct Facts {
         #[setting(slot = 0, default = 0)]
@@ -264,24 +264,22 @@ mod tests {
         }));
 
         // the same allowance again: nothing to do; clearing it: a write
-        assert!(
-            set_allowance(&LOC, &change.image, a)
-                .unwrap()
-                .ops
-                .is_empty()
+        assert_eq!(
+            set_allowance(&LOC, &change.image, a).unwrap().ops,
+            [] as [ww_settings::fake_flash::FlashOp; 0]
         );
         let cleared = set_allowance(&LOC, &change.image, StoredAllowance::NONE).unwrap();
-        assert!(!cleared.ops.is_empty());
+        assert_ne!(cleared.ops, [] as [ww_settings::fake_flash::FlashOp; 0]);
         assert_eq!(
             read(&LOC, &cleared.image).unwrap().allowance,
             StoredAllowance::NONE
         );
         // clearing where there is none: nothing
-        assert!(
+        assert_eq!(
             set_allowance(&LOC, &before, StoredAllowance::NONE)
                 .unwrap()
-                .ops
-                .is_empty()
+                .ops,
+            [] as [ww_settings::fake_flash::FlashOp; 0]
         );
     }
 

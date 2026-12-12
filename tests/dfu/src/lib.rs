@@ -38,7 +38,7 @@ mod tests {
             for (i, b) in active.iter_mut().enumerate() {
                 *b = i as u8;
             }
-            Device {
+            Self {
                 active,
                 inactive: [0xFF; CHUNK * CHUNKS],
                 boot_state: BootState::Confirmed,
@@ -100,6 +100,14 @@ mod tests {
             pub plan_credit: ww_stream::sink::SinkCredit,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl DfuServer {
             fn node_node(
                 &mut self,
@@ -549,7 +557,7 @@ mod tests {
         Arc<RwLock<Device>>,
         tests_common::TestDevice,
     ) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let dev = Arc::new(RwLock::new(Device::default()));
         let server = server::DfuServer {
             dev: dev.clone(),

@@ -81,7 +81,7 @@ impl Timing {
     /// The segments, `None` for a `Rate`.
     pub fn segments(&self) -> Option<BitTiming> {
         match self {
-            Timing::Segments(bt) => Some(*bt),
+            Self::Segments(bt) => Some(*bt),
             _ => None,
         }
     }
@@ -109,7 +109,7 @@ impl BitTiming {
         Fixed::new(1 + self.seg1.get() as u32 + self.seg2.get() as u32)
     }
 
-    /// Bit rate at controller clock `clock` ([Capabilities::clock]), rounded down to a whole bit/s; `None` for a
+    /// Bit rate at controller clock `clock` ([`Capabilities::clock`]), rounded down to a whole bit/s; `None` for a
     /// zero prescaler or a clock of 2³² Hz and above.
     pub fn bit_rate(&self, clock: Hertz) -> Option<Fixed<units::Baud, One, u32>> {
         let clock: u32 = clock.to_in(Prefix::Unit, Rounding::Truncate, Overflow::Checked)?;
@@ -118,10 +118,13 @@ impl BitTiming {
     }
 
     /// Sample point, a share of the bit.
+    ///
+    /// # Panics
+    ///
+    /// Never: `seg2 >= 0` keeps the sample point within the bit.
     pub fn sample_point(&self) -> Share {
         let sp = (1 + self.seg1.get() as u32) * 1000 / self.quanta().get();
-        // seg2 >= 0, so the sample point is at most the whole bit
-        Share::try_new(sp as u16).unwrap_or(Share::try_new(1000).unwrap())
+        Share::try_new(sp as u16).expect("seg2 >= 0, so the sample point is at most the whole bit")
     }
 }
 

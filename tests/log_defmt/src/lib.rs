@@ -59,10 +59,18 @@ mod tests {
             pub buf: [u8; 512],
         }
 
+        #[expect(
+            clippy::unused_async,
+            reason = "the generated dispatch awaits every handler"
+        )]
+        #[expect(
+            clippy::unused_async_trait_impl,
+            reason = "the generated dispatch awaits every handler"
+        )]
         impl Server {
             /// Boots: both logs start their sessions, so what is logged before a host connects is kept.
             pub async fn boot() -> Self {
-                let mut server = Server {
+                let mut server = Self {
                     logger: Box::new(DefmtLogger::new()),
                     defmt_frames_stream: Reliable::new(
                         RamRing::new().with_policy(FullPolicy::DropOldest),
@@ -94,7 +102,7 @@ mod tests {
             )]
             pub fn log_frame(&self, index: u16, value: u32) {
                 self.logger.acquire();
-                // safety: between acquire and release
+                // SAFETY: between acquire and release
                 unsafe {
                     self.logger.write(&index.to_le_bytes());
                     self.logger.write(&(value * 10).to_le_bytes());
@@ -223,6 +231,10 @@ mod tests {
             }
         }
 
+        #[expect(
+            clippy::unused_async_trait_impl,
+            reason = "the generated process_shared_bytes and process_shared_from answer at once; the backend trait awaits them"
+        )]
         pub mod api_impl {
             wire_weaver::ww_codegen!(
                 log_defmt_api :: LogTest for super::Server,
@@ -284,7 +296,7 @@ mod tests {
     use client::Client;
 
     fn start(path: &str, server: server::Server) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         tests_common::start_device_async(
             path,
             server,
@@ -362,7 +374,7 @@ mod tests {
     /// device started, decoded with the table of the build id the device reports. Then live logs.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn logs_from_before_the_host_connects() {
-        let mut server = server::Server::boot().await;
+        let mut server = Box::pin(server::Server::boot()).await;
         for value in 0..20 {
             server.log_frame(SAMPLE, value);
         }
@@ -405,7 +417,7 @@ mod tests {
     /// their number, where they were dropped, and the decoder goes on with the next frame.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn ring_overflow_is_exact() {
-        let device = start("log_defmt/overflow", server::Server::boot().await);
+        let device = start("log_defmt/overflow", Box::pin(server::Server::boot()).await);
         let client = connect(&device).await;
         let info = client.defmt().read_DEFMT().read().await.unwrap();
         let table = table(info.encoding);
@@ -423,16 +435,15 @@ mod tests {
         let mut lost = None;
         while lost.is_none() {
             for msg in decode(&mut frames, decoder.as_mut(), 1).await {
-                match msg.strip_prefix("lost ") {
-                    Some(n) => lost = Some(n.parse::<u32>().unwrap()),
-                    None => {
-                        assert!(lost.is_none(), "{msg} after the gap");
-                        assert_eq!(
-                            msg,
-                            format!("warn burst {} @{}", 100 + kept, (100 + kept) * 10)
-                        );
-                        kept += 1;
-                    }
+                if let Some(n) = msg.strip_prefix("lost ") {
+                    lost = Some(n.parse::<u32>().unwrap());
+                } else {
+                    assert!(lost.is_none(), "{msg} after the gap");
+                    assert_eq!(
+                        msg,
+                        format!("warn burst {} @{}", 100 + kept, (100 + kept) * 10)
+                    );
+                    kept += 1;
                 }
             }
         }
@@ -448,7 +459,7 @@ mod tests {
     /// Text records: the level filter, bounded messages marked truncated, records from before the host resumes.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn text_records_and_level() {
-        let device = start("log_defmt/text", server::Server::boot().await);
+        let device = start("log_defmt/text", Box::pin(server::Server::boot()).await);
         let client = connect(&device).await;
         assert_eq!(
             client.text().read_level().read().await.unwrap(),

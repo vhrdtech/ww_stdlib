@@ -1,4 +1,4 @@
-//! The RP2350 boot ROM in BOOTSEL mode as the updater of a [follow_reboot::SimDevice]: [ww_picoboot::sim::SimRp2350] holds
+//! The RP2350 boot ROM in BOOTSEL mode as the updater of a [`follow_reboot::SimDevice`]: [`ww_picoboot::sim::SimRp2350`] holds
 //! the flash the app boots from, under the serial number the boot ROM reports (the chip id).
 
 use ww_picoboot::proto::{

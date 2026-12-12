@@ -1,6 +1,8 @@
-//! The live view of every point (`ww pins tui`, TOOL-21) without the terminal: where each point is shown
-//! ([Layout], from a [Board] preset or per group), the cursor moving over it ([Cursor]), and what the view knows of
-//! each point and does to it ([Live]: read all, set one, release all), over [Pins] so it runs on a mock board too.
+//! The live view of every point (`ww pins tui`, TOOL-21) without the terminal.
+//!
+//! Where each point is shown ([Layout], from a [Board] preset or per group), the cursor moving over it ([Cursor]), and
+//! what the view knows of each point and does to it ([Live]: read all, set one, release all), over [Pins] so it runs on
+//! a mock board too.
 
 use crate::board::{Board, Pad};
 use crate::{Drive, Level, PinError, Pins, Point, PointState, Pull, refusal};
@@ -89,7 +91,7 @@ impl Layout {
                 ));
             }
         }
-        Layout { panels, columns }
+        Self { panels, columns }
     }
 
     /// Column of a panel.
@@ -296,7 +298,7 @@ pub struct Live {
 impl Live {
     pub fn new(points: Vec<Point>) -> Self {
         let state = vec![PointLive::default(); points.len()];
-        Live {
+        Self {
             points,
             state,
             weak: false,
@@ -336,7 +338,7 @@ impl Live {
         Ok(())
     }
 
-    /// Does `cmd`, on `point` where it takes one. A refusal goes into [Live::message]; `Err` when the link failed.
+    /// Does `cmd`, on `point` where it takes one. A refusal goes into [`Live::message`]; `Err` when the link failed.
     pub async fn command(
         &mut self,
         pins: &mut impl Pins,
@@ -356,7 +358,8 @@ impl Live {
             Command::Drive(level) => self.output(level),
             Command::Toggle => {
                 let Some(id) = point else {
-                    return self.no_point();
+                    self.no_point();
+                    return Ok(());
                 };
                 let s = &self.state[id as usize];
                 let now = match s.set {
@@ -371,7 +374,8 @@ impl Live {
             }
         };
         let Some(id) = point else {
-            return self.no_point();
+            self.no_point();
+            return Ok(());
         };
         match pins.set(id, state).await {
             Ok(()) => {
@@ -421,9 +425,8 @@ impl Live {
         PointState::Output { level, drive }
     }
 
-    fn no_point(&mut self) -> Result<(), String> {
+    fn no_point(&mut self) {
         self.message = Some((true, "no point of the device here".into()));
-        Ok(())
     }
 }
 

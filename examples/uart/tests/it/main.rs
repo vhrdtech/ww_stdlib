@@ -17,7 +17,7 @@ async fn with_device<F: Future<Output = ()>>(path: &str, test: impl FnOnce(UartB
         _ = stop_rx.await;
     }));
     local
-        .run_until(async {
+        .run_until(Box::pin(async {
             let host = UartBridge::config(|c| c.in_process_path(path.to_owned()).no_ww_usb())
                 .connect()
                 .await
@@ -25,7 +25,7 @@ async fn with_device<F: Future<Output = ()>>(path: &str, test: impl FnOnce(UartB
             test(host).await;
             _ = stop_tx.send(());
             device.await.expect("the device runs to its stop");
-        })
+        }))
         .await;
 }
 

@@ -1,11 +1,11 @@
 //! Host side of [`ww_pin_diag`] (STD-47, TOOL-15): finds shorts to GND, to the supply and between points, external
 //! pull resistors and floating pins on any device serving `PinDiag`, wherever in its API.
 //!
-//! * [select::select] turns a list like `GPIO0,P8,GPIO2..=GPIO7,chain.*` into point ids.
-//! * [plan::Plan] is a plan file: expectations per point, narrower allow lists, which points are one net.
-//! * [probe::run] does the tests through [Pins] and gives every point back with `release_all` at the end, also when
+//! * [`select::select`] turns a list like `GPIO0,P8,GPIO2..=GPIO7,chain.*` into point ids.
+//! * [`plan::Plan`] is a plan file: expectations per point, narrower allow lists, which points are one net.
+//! * [`probe::run`] does the tests through [Pins] and gives every point back with `release_all` at the end, also when
 //!   cancelled or on an error.
-//! * [device::DevicePins] is [Pins] over a connected device, found through its introspection data.
+//! * [`device::DevicePins`] is [Pins] over a connected device, found through its introspection data.
 //!
 //! The tests only go through [Pins], so they run against a mock board as well as a device:
 //!
@@ -52,13 +52,13 @@ pub enum Refusal {
 
 impl From<CommonReply> for Refusal {
     fn from(c: CommonReply) -> Self {
-        Refusal::Common(c)
+        Self::Common(c)
     }
 }
 
 impl From<PinDiagErrorOwned> for Refusal {
     fn from(e: PinDiagErrorOwned) -> Self {
-        Refusal::PinDiag(e)
+        Self::PinDiag(e)
     }
 }
 
@@ -75,8 +75,8 @@ pub enum PinError {
 impl Display for PinError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            PinError::Refused(e) => write!(f, "{}", refusal(e)),
-            PinError::Failed(e) => f.write_str(e),
+            Self::Refused(e) => write!(f, "{}", refusal(e)),
+            Self::Failed(e) => f.write_str(e),
         }
     }
 }
@@ -100,7 +100,7 @@ pub fn refusal(e: &Refusal) -> String {
     }
 }
 
-/// Access to a board's points: what [probe::run] needs, implemented by [device::DevicePins] for a device and by a
+/// Access to a board's points: what [`probe::run`] needs, implemented by [`device::DevicePins`] for a device and by a
 /// mock board in tests.
 #[expect(
     async_fn_in_trait,

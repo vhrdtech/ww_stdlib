@@ -1,10 +1,10 @@
 //! Device side of the I2C and SPI slave modes of `ww_i2c` and `ww_spi` (STD-35): what a firmware wires its slave
 //! peripheral to, so that every device answers a master the same way the API docs promise.
 //!
-//! - [I2cSlave]: the register map (pointer bytes, auto-increment, wrap at `len`, page wrap, `read_only`), the answer
+//! - [`I2cSlave`]: the register map (pointer bytes, auto-increment, wrap at `len`, page wrap, `read_only`), the answer
 //!   queue with the underrun policies of `I2cSlaveUnderrun` (`Fill`, `Stretch { max }` with its deadline, `Nack`),
 //!   `I2cSlaveEvent::ReadWaiting`, and one `I2cSlaveTransfer` per transaction.
-//! - [SpiSlave]: frame answers from the queue (`idle`, `repeat_last`) or the register map laid out by `SpiRegisters`
+//! - [`SpiSlave`]: frame answers from the queue (`idle`, `repeat_last`) or the register map laid out by `SpiRegisters`
 //!   (address, `rw` bit, dummy bytes), and one `SpiSlaveFrame` per CS assertion.
 //!
 //! Both are sans-IO: the firmware calls byte-level hooks from its interrupt handler (an address matched, a byte
@@ -66,9 +66,9 @@ pub enum ConfigError {
 impl ConfigError {
     fn common<D>(self) -> Option<CommonError<'static, D>> {
         match self {
-            ConfigError::Unsupported => Some(CommonError::Unsupported),
-            ConfigError::BufferTooBig => None,
-            ConfigError::InvalidArgument(reason) => Some(CommonError::InvalidArgument {
+            Self::Unsupported => Some(CommonError::Unsupported),
+            Self::BufferTooBig => None,
+            Self::InvalidArgument(reason) => Some(CommonError::InvalidArgument {
                 arg: Index::new(0),
                 reason: Detail::text(reason),
             }),
@@ -135,7 +135,7 @@ pub(crate) struct Ring<T, const N: usize> {
 
 impl<T: Slot, const N: usize> Ring<T, N> {
     pub(crate) const fn new() -> Self {
-        Ring {
+        Self {
             slots: [const { T::EMPTY }; N],
             head: 0,
             committed: 0,

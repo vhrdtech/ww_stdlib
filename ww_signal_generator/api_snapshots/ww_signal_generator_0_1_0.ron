@@ -1,7 +1,7 @@
 // ww_signal_generator 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: b7b35d79cb9d0b7ad0de7d141482620107e3e9b86b9b3f3cf4b9b0e8334b849e
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 7ac411819b85ea45a296a3dc0aa3abbdaefcee35399f6c33dcad2ada1dc2f933
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Signal generators over WireWeaver: digital patterns on many pins at a fixed rate, and waveforms on DACs.",
     "",
     "# Traits",
@@ -22,16 +22,16 @@
     "",
     "# Replaying a capture",
     "",
-    "Patterns are loaded in the encodings of `ww_logic_analyzer`: [StreamChunk] (re-exported here), raw words or",
+    "Patterns are loaded in the encodings of `ww_logic_analyzer`: [`StreamChunk`] (re-exported here), raw words or",
     "per-channel transitions. A host reads a capture in an encoding the generator accepts",
-    "([PgCapabilities::raw], [PgCapabilities::transitions]) and sends the chunks to the `pattern` sink as they are.",
+    "([`PgCapabilities::raw`], [`PgCapabilities::transitions`]) and sends the chunks to the `pattern` sink as they are.",
     "",
     "A square wave from a timer pin is `ww_pwm`; `WaveformGenerator` is for DACs. See",
     "`docs/std_library/ww_signal_generator.md` for a full writeup.",
     "",
     "# Errors",
     "",
-    "`PatternGenerator` returns [PgError], `WaveformGenerator` [WgError]: the framework\'s `CommonError` as their",
+    "`PatternGenerator` returns [`PgError`], `WaveformGenerator` [`WgError`]: the framework\'s `CommonError` as their",
     "`Common` variant, plus `NoSuchChannel`. Each method lists the variants it returns (`#[errors]`).",
 ], crate_idx: 0, trait_name: "ww_signal_generator", items: [
     (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "PatternGenerator", docs: [], optional: None, meta: None, identity: None),
@@ -531,8 +531,8 @@
                 "Refused",
             ])),
         ])), multiplicity: Flat, since: None, ident: "start", docs: [
-            "Starts output now, or waits for [PgConfig::start]. Started before the pattern is complete, it plays what it",
-            "has while the sink keeps filling, and stops with [PgStatus::Underrun] if the host falls behind.",
+            "Starts output now, or waits for [`PgConfig::start`]. Started before the pattern is complete, it plays what it",
+            "has while the sink keeps filling, and stops with [`PgStatus::Underrun`] if the host falls behind.",
             "`WrongState`: not configured, or nothing loaded.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None)), identity: None),
         (id: 4, kind: Method(args: [], return_ty: None, errors: None), multiplicity: Flat, since: None, ident: "stop", docs: [
@@ -579,7 +579,7 @@
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None)), identity: None),
         (id: 2, kind: Method(args: [], return_ty: Some(OutOfLine(type_idx: 12)), errors: None), multiplicity: Flat, since: None, ident: "state", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
         (id: 3, kind: FlowSink(ty: MaxLen(max_len: Fixed(512), ty: Vec(NumericAny(Base(U8)))), flow: Credit), multiplicity: Flat, since: None, ident: "table", docs: [
-            "Table of an [Shape::Arbitrary] waveform, raw codes appended in order; `Open` starts a new table, `Close`",
+            "Table of an [`Shape::Arbitrary`] waveform, raw codes appended in order; `Open` starts a new table, `Close`",
             "completes it. The credit is the free table memory.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
     ], compact_id: Some(130), meta: None), crate_idx: 0),
@@ -616,4 +616,4 @@
     Some((line: 5, revision: 0)),
     None,
     Some((line: 4, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

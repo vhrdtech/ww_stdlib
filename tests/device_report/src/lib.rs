@@ -92,9 +92,17 @@ mod tests {
             pub scratch: [UVlq32; MAX_WORDS],
         }
 
+        #[expect(
+            clippy::unused_async,
+            reason = "the generated dispatch awaits every handler"
+        )]
+        #[expect(
+            clippy::unused_async_trait_impl,
+            reason = "the generated dispatch awaits every handler"
+        )]
         impl Server {
             pub async fn boot(build_id: Vec<u8>, crash_pc: u32) -> Self {
-                let mut server = Server {
+                let mut server = Self {
                     logger: Box::new(DefmtLogger::new()),
                     defmt_frames_stream: Reliable::new(
                         RamRing::new().with_policy(FullPolicy::DropOldest),
@@ -125,7 +133,7 @@ mod tests {
             )]
             pub fn log_frame(&self, value: u32) {
                 self.logger.acquire();
-                // safety: between acquire and release
+                // SAFETY: between acquire and release
                 unsafe {
                     self.logger.write(&SAMPLE.to_le_bytes());
                     self.logger.write(&(value * 10).to_le_bytes());
@@ -371,6 +379,10 @@ mod tests {
             }
         }
 
+        #[expect(
+            clippy::unused_async_trait_impl,
+            reason = "the generated process_shared_bytes and process_shared_from answer at once; the backend trait awaits them"
+        )]
         pub mod api_impl {
             wire_weaver::ww_codegen!(
                 device_report_api :: ReportTest for super::Server,
@@ -413,7 +425,7 @@ mod tests {
     }
 
     async fn start(path: &str, build_id: Vec<u8>, logs: u32) -> (TestDevice, u32, String) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let (pc, name) = some_function();
         let mut server = server::Server::boot(build_id, pc).await;
         set_counters(&server);
@@ -479,7 +491,7 @@ mod tests {
         Arc::new(table(match ww_defmt_logger::encoding() {
             ww_log::DefmtEncoding::Raw => "Raw",
             ww_log::DefmtEncoding::Rzcobs => "Rzcobs",
-            e => panic!("{e:?}"),
+            e @ ww_log::DefmtEncoding::Unknown(_) => panic!("{e:?}"),
         }))
     }
 
@@ -547,7 +559,7 @@ mod tests {
 
         let label = info.label.value().expect("label");
         assert_eq!(label.name, "bench 2");
-        assert_eq!(label.notes, Part::Value("DUT of the CAN test".to_string()));
+        assert_eq!(label.notes, Part::Value("DUT of the CAN test".to_owned()));
         assert!(label.persistent);
 
         let reset = info.last_reset.value().expect("last reset");
@@ -570,7 +582,7 @@ mod tests {
             &ReportOptions {
                 elf: Some(fixture()),
                 defmt_table: Some(defmt_table()),
-                tool: "ww test".to_string(),
+                tool: "ww test".to_owned(),
                 ..Default::default()
             },
         )

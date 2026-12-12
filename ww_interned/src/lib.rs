@@ -49,9 +49,9 @@ impl core::fmt::Display for Interned<'_> {
 impl core::fmt::Display for InternedOwned {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
-            InternedOwned::Id(id) => write!(f, "#{id}"),
-            InternedOwned::Text(text) => f.write_str(text),
-            InternedOwned::Unknown(d) => write!(f, "#?{d}"),
+            Self::Id(id) => write!(f, "#{id}"),
+            Self::Text(text) => f.write_str(text),
+            Self::Unknown(d) => write!(f, "#?{d}"),
         }
     }
 }

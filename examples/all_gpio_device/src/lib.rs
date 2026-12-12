@@ -1,8 +1,8 @@
-//! The GPIO expander example device ([all_gpio_api]): every pin of a board as a standard `ww_gpio` trait, the
+//! The GPIO expander example device ([`all_gpio_api`]): every pin of a board as a standard `ww_gpio` trait, the
 //! server written once.
 //!
 //! The API is one line, `port[]: ww_gpio::Bank`. This crate answers the calls of that standard trait by asking a
-//! [Board] for its pins. A device simulated on a PC serves it with [SimBoard]; a firmware serves it with a [Board]
+//! [Board] for its pins. A device simulated on a PC serves it with [`SimBoard`]; a firmware serves it with a [Board]
 //! over its GPIO registers. What differs between them is only the [Board] and the transport given to [serve].
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -85,7 +85,7 @@ pub struct AllGpio {
 impl AllGpio {
     /// A GPIO expander over the pins of `board`.
     pub fn new(board: &'static mut dyn Board) -> Self {
-        AllGpio {
+        Self {
             board,
             now: Instant::from_micros(0),
             pin_events: Counted::new(),
@@ -151,6 +151,14 @@ mod name {
 }
 
 /// The handlers of `ww_gpio::Bank`: `port_` and the item's name.
+#[expect(
+    clippy::unused_async,
+    reason = "the generated dispatch awaits every handler"
+)]
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl AllGpio {
     fn valid_indices_root_port(&mut self) -> ValidIndices<'_> {
         ValidIndices::range_u32(0..self.board.banks().len() as u32)
@@ -203,6 +211,14 @@ impl AllGpio {
 }
 
 /// The handlers of `ww_gpio::Pin`: `port_pin_` and the item's name.
+#[expect(
+    clippy::unused_async,
+    reason = "the generated dispatch awaits every handler"
+)]
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl AllGpio {
     fn valid_indices_root_port_pin(&mut self, index: [ResourceIndex; 1]) -> ValidIndices<'_> {
         let bank = index[0].get().0 as u8;
@@ -374,6 +390,10 @@ impl AllGpio {
     }
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated process_shared_bytes and process_shared_from answer at once; the backend trait awaits them"
+)]
 // --8<-- [start:codegen]
 mod api_impl {
     wire_weaver::ww_codegen!(
@@ -406,7 +426,7 @@ impl WireWeaverAsyncApiBackend for AllGpio {
 }
 
 /// Serves `gpio` on `server` until `stop` resolves: the one event loop of the simulated device and the firmware. A
-/// firmware that never stops passes [core::future::pending].
+/// firmware that never stops passes [`core::future::pending`].
 pub async fn serve<Tx: MessageTx, Rx: MessageRx, C: Clock>(
     server: &mut Server<'_, Tx, Rx, C>,
     gpio: &mut AllGpio,

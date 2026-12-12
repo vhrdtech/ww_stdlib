@@ -3,6 +3,10 @@
 //!
 //! `cargo run -p all_gpio --example all_gpio_sim`, then in a second terminal
 //! `cargo run -p all_gpio --example all_gpio_blink`.
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
 
 use anyhow::Result;
 use clap::Parser;

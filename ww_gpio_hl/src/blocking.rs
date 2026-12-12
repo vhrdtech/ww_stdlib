@@ -26,17 +26,38 @@ pub struct OpenDrainOutputBlocking {
 }
 
 /// GPIO that can be reconfigured on the fly.
-/// Supports all features of [PushPullOutput](PushPullOutputBlocking), [Input](InputBlocking) and [OpenDrainOutput](OpenDrainOutputBlocking).
+/// Supports all features of [`PushPullOutput`](PushPullOutputBlocking), [Input](InputBlocking) and [`OpenDrainOutput`](OpenDrainOutputBlocking).
 ///
 /// Modeled after embassy Flex.
 /// Blocking flavor.
 pub struct FlexBlocking {
     io: GpioClient,
     event_rx: Option<PositionedStream<IoPinEvent>>,
-    rising_enabled: bool,
-    falling_enabled: bool,
+    edges: Edges,
     mode: Option<Mode>,
     index: PinIndex,
+}
+
+/// The edges a pin's event stream reports, for [`FlexBlocking::enable_interrupts`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Edges {
+    pub rising: bool,
+    pub falling: bool,
+}
+
+impl Edges {
+    pub const RISING: Self = Self {
+        rising: true,
+        falling: false,
+    };
+    pub const FALLING: Self = Self {
+        rising: false,
+        falling: true,
+    };
+    pub const BOTH: Self = Self {
+        rising: true,
+        falling: true,
+    };
 }
 
 pub struct BankBlocking {
@@ -49,9 +70,9 @@ pub struct BankBlocking {
 impl FlexBlocking {
     /// Create Flex pin and send a request to get its mode right away.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::GpioBank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::GpioBank`:
     /// `my_client.my_gpio_bank().pins(pin_idx).attachment()`
-    pub fn new_get_mode(gpio_pin: Attachment) -> Result<FlexBlocking, Error> {
+    pub fn new_get_mode(gpio_pin: Attachment) -> Result<Self, Error> {
         let mut s = Self::new_ignore_mode(gpio_pin)?;
         s.mode()?;
         Ok(s)
@@ -60,15 +81,14 @@ impl FlexBlocking {
     /// Create Flex pin assuming unknown mode.
     /// The intended use is to immediately call one of the into_ methods to save on one remote call.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::GpioBank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::GpioBank`:
     /// `my_client.my_gpio_bank().pins(pin_idx).attachment()`
-    pub fn new_ignore_mode(gpio_pin: Attachment) -> Result<FlexBlocking, Error> {
+    pub fn new_ignore_mode(gpio_pin: Attachment) -> Result<Self, Error> {
         let (io, index) = GpioClient::from_attachment(gpio_pin)?;
-        Ok(FlexBlocking {
+        Ok(Self {
             io,
             event_rx: None,
-            rising_enabled: false,
-            falling_enabled: false,
+            edges: Edges::default(),
             mode: None,
             index: PinIndex::new(index),
         })
@@ -83,7 +103,7 @@ impl FlexBlocking {
         Ok(())
     }
 
-    /// Consume self, optionally set the initial level and put the pin into push-pull output mode, return [PushPullOutputBlocking].
+    /// Consume self, optionally set the initial level and put the pin into push-pull output mode, return [`PushPullOutputBlocking`].
     pub fn into_output(mut self, initial: Option<Level>) -> Result<PushPullOutputBlocking, Error> {
         self.set_as_output(initial)?;
         Ok(PushPullOutputBlocking { flex: self })
@@ -99,7 +119,7 @@ impl FlexBlocking {
         Ok(())
     }
 
-    /// Consume self, put the pin into input, mode and return [InputBlocking].
+    /// Consume self, put the pin into input, mode and return [`InputBlocking`].
     ///
     /// The internal pull-up or pull-down resistor can optionally be enabled according to pull.
     pub fn into_input(mut self, pull: Pull) -> Result<InputBlocking, Error> {
@@ -120,7 +140,7 @@ impl FlexBlocking {
         Ok(())
     }
 
-    /// Consume self, put the pin into input + open-drain output mode, return [OpenDrainOutputBlocking].
+    /// Consume self, put the pin into input + open-drain output mode, return [`OpenDrainOutputBlocking`].
     ///
     /// The hardware will drive the line low if you set it to low and will leave it floating if you set it to high.
     /// When set high, input can be read to figure out whether another device is driving the line low.
@@ -140,7 +160,7 @@ impl FlexBlocking {
     }
 
     /// Returns current pin mode as cached locally.
-    /// None is returned if the mode is unknown (created by [Self::new_ignore_mode])
+    /// None is returned if the mode is unknown (created by [`Self::new_ignore_mode`])
     pub fn mode_cached(&self) -> Option<Mode> {
         self.mode
     }
@@ -181,17 +201,17 @@ impl FlexBlocking {
         Ok(())
     }
 
-    /// Get the output level, previously set with [set_level](Self::set_level).
+    /// Get the output level, previously set with [`set_level`](Self::set_level).
     pub fn output_level(&self) -> Result<Level, Error> {
         Ok(self.io.output_level().blocking_call()?)
     }
 
-    /// Returns true, if output was previously set to high with [set_level](Self::set_level).
+    /// Returns true, if output was previously set to high with [`set_level`](Self::set_level).
     pub fn is_set_high(&self) -> Result<bool, Error> {
         Ok(self.io.output_level().blocking_call()?.is_high())
     }
 
-    /// Returns true, if output was previously set to low with [set_level](Self::set_level).
+    /// Returns true, if output was previously set to low with [`set_level`](Self::set_level).
     pub fn is_set_low(&self) -> Result<bool, Error> {
         Ok(self.io.output_level().blocking_call()?.is_low())
     }
@@ -218,20 +238,19 @@ impl FlexBlocking {
     }
 
     /// Enable rising or falling or both interrupts for this pin: opens its event stream (again) with these edges.
-    pub fn enable_interrupts(&mut self, rising: bool, falling: bool) -> Result<(), Error> {
+    pub fn enable_interrupts(&mut self, edges: Edges) -> Result<(), Error> {
         // a new session replaces the old stream
         self.event_rx = None;
         let ((), event_rx) = self
             .io
             .event(IoPinEnabledEventsOwned {
-                rising,
-                falling,
+                rising: edges.rising,
+                falling: edges.falling,
                 custom: vec![],
             })
             .blocking_call()??;
         self.event_rx = Some(event_rx);
-        self.rising_enabled = rising;
-        self.falling_enabled = falling;
+        self.edges = edges;
         Ok(())
     }
 
@@ -240,8 +259,7 @@ impl FlexBlocking {
     pub fn disable_interrupts(&mut self) -> Result<(), Error> {
         // dropping the stream closes it on the device
         self.event_rx = None;
-        self.rising_enabled = false;
-        self.falling_enabled = false;
+        self.edges = Edges::default();
         Ok(())
     }
 
@@ -264,28 +282,25 @@ impl FlexBlocking {
 
     pub fn wait_for_edge(&mut self, break_on: Option<IoPinEvent>) -> Result<(), Error> {
         match break_on {
-            Some(IoPinEvent::RisingEdge) if !self.rising_enabled => {
-                self.enable_interrupts(true, false)?;
+            Some(IoPinEvent::RisingEdge) if !self.edges.rising => {
+                self.enable_interrupts(Edges::RISING)?;
             }
-            Some(IoPinEvent::FallingEdge) if !self.falling_enabled => {
-                self.enable_interrupts(false, true)?;
+            Some(IoPinEvent::FallingEdge) if !self.edges.falling => {
+                self.enable_interrupts(Edges::FALLING)?;
             }
-            None if !self.rising_enabled || !self.falling_enabled => {
-                self.enable_interrupts(true, true)?;
+            None if self.edges != Edges::BOTH => {
+                self.enable_interrupts(Edges::BOTH)?;
             }
             _ if self.event_rx.is_none() => {
-                self.enable_interrupts(self.rising_enabled, self.falling_enabled)?;
+                self.enable_interrupts(self.edges)?;
             }
             _ => {}
         }
         let Some(event_rx) = self.event_rx.as_mut() else {
             return Err(Error::Internal("event_rx is None".into()));
         };
-        let mut count = 0;
-        while let Ok(Some(_)) = event_rx.try_recv() {
-            count += 1;
-        }
-        println!("there were {count} pin interrupts while not listening");
+        // events received while nobody waited are stale: drop them
+        while let Ok(Some(_)) = event_rx.try_recv() {}
         loop {
             let event = event_rx.recv_blocking()?;
             if let Some(break_on) = break_on
@@ -296,7 +311,6 @@ impl FlexBlocking {
             if break_on.is_none() {
                 break;
             }
-            println!("waiting for {break_on:?}, got: {event:?}");
         }
         Ok(())
     }
@@ -377,7 +391,7 @@ impl OpenDrainOutputBlocking {
         self.flex.set_level(level)
     }
 
-    /// If previously set as low, return Level::Low, otherwise read input level and return it.
+    /// If previously set as low, return `Level::Low`, otherwise read input level and return it.
     pub fn level(&self) -> Result<Level, Error> {
         self.flex.input_level()
     }
@@ -391,12 +405,12 @@ impl OpenDrainOutputBlocking {
 impl BankBlocking {
     /// Create a blocking Bank client and send a request to get available pins right away.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::Bank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().attachment()`
-    pub fn new(attachment: Attachment) -> Result<BankBlocking, Error> {
+    pub fn new(attachment: Attachment) -> Result<Self, Error> {
         let bank = BankClient::new(attachment)?;
         let available_pins = bank.pin_valid_indices().blocking_read()?;
-        Ok(BankBlocking {
+        Ok(Self {
             bank,
             available_pins,
             name: None,
@@ -451,24 +465,24 @@ impl BankBlocking {
         Ok(actual.io_level)
     }
 
-    /// Get pin at `pin_idx` as a [FlexBlocking], assuming unknown mode.
+    /// Get pin at `pin_idx` as a [`FlexBlocking`], assuming unknown mode.
     /// The intended use is to immediately call one of the into_ methods to save on one remote call.
     ///
-    /// Returns [Error::Usage] if `pin_idx` is not one of [Self::available_pins].
+    /// Returns [`Error::Usage`] if `pin_idx` is not one of [`Self::available_pins`].
     pub fn pin(&self, pin_idx: PinIndex) -> Result<FlexBlocking, Error> {
         self.check_idx(pin_idx)?;
         FlexBlocking::new_ignore_mode(self.bank.pin(pin_idx.get()).attachment())
     }
 
-    /// Get pin at `pin_idx` as a [FlexBlocking] and send a request to get its mode right away.
+    /// Get pin at `pin_idx` as a [`FlexBlocking`] and send a request to get its mode right away.
     ///
-    /// Returns [Error::Usage] if `pin_idx` is not one of [Self::available_pins].
+    /// Returns [`Error::Usage`] if `pin_idx` is not one of [`Self::available_pins`].
     pub fn pin_get_mode(&self, pin_idx: PinIndex) -> Result<FlexBlocking, Error> {
         self.check_idx(pin_idx)?;
         FlexBlocking::new_get_mode(self.bank.pin(pin_idx.get()).attachment())
     }
 
-    /// Get all available pins on this bank as [FlexBlocking], assuming unknown mode.
+    /// Get all available pins on this bank as [`FlexBlocking`], assuming unknown mode.
     pub fn all_pins(&self) -> Result<Vec<FlexBlocking>, Error> {
         self.available_pins
             .iter()
@@ -505,36 +519,36 @@ digital_error_type!(
 
 impl embedded_hal::digital::OutputPin for FlexBlocking {
     fn set_low(&mut self) -> Result<(), Error> {
-        FlexBlocking::set_low(self)
+        Self::set_low(self)
     }
 
     fn set_high(&mut self) -> Result<(), Error> {
-        FlexBlocking::set_high(self)
+        Self::set_high(self)
     }
 }
 
 impl embedded_hal::digital::StatefulOutputPin for FlexBlocking {
     fn is_set_high(&mut self) -> Result<bool, Error> {
-        FlexBlocking::is_set_high(self)
+        Self::is_set_high(self)
     }
 
     fn is_set_low(&mut self) -> Result<bool, Error> {
-        FlexBlocking::is_set_low(self)
+        Self::is_set_low(self)
     }
 
     /// One remote call (`Pin::toggle`), not a read and a write.
     fn toggle(&mut self) -> Result<(), Error> {
-        FlexBlocking::toggle(self)
+        Self::toggle(self)
     }
 }
 
 impl embedded_hal::digital::InputPin for FlexBlocking {
     fn is_high(&mut self) -> Result<bool, Error> {
-        FlexBlocking::is_high(self)
+        Self::is_high(self)
     }
 
     fn is_low(&mut self) -> Result<bool, Error> {
-        FlexBlocking::is_low(self)
+        Self::is_low(self)
     }
 }
 

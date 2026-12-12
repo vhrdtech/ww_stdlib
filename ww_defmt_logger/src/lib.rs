@@ -19,24 +19,24 @@
 //!
 //! # How a frame travels
 //!
-//! 1. A `defmt` macro anywhere (thread mode, any interrupt) takes a critical section in [DefmtLogger::acquire],
+//! 1. A `defmt` macro anywhere (thread mode, any interrupt) takes a critical section in [`DefmtLogger::acquire`],
 //!    encodes the frame (rzCOBS or raw, as `defmt` is built) and copies it into the ring and the RTT tee's frame.
-//! 2. [DefmtLogger::release] commits the whole frame to the ring at once, with its length in front: the ring never
+//! 2. [`DefmtLogger::release`] commits the whole frame to the ring at once, with its length in front: the ring never
 //!    holds half a frame. A frame that doesn't fit the free space, or is longer than
-//!    [MAX_FRAMES_LEN], is dropped whole and counted. The frame goes to the RTT channel in one write that never
+//!    [`MAX_FRAMES_LEN`], is dropped whole and counted. The frame goes to the RTT channel in one write that never
 //!    blocks, whatever mode a probe set: whole, or skipped and counted (`DefmtLogger::rtt_skipped`, with the `rtt` feature).
-//! 3. [DefmtLogger::pump], called from the event loop, takes the committed frames out of the ring without a critical
+//! 3. [`DefmtLogger::pump`], called from the event loop, takes the committed frames out of the ring without a critical
 //!    section, packs up to 512 bytes of whole frames into one `DefmtFrames` item and pushes it into the stream's
 //!    store, `units` = frames. Frames the ring dropped become the stream's `lost` exactly where they were dropped, so
 //!    the host knows how many log messages it misses and where.
 //!
 //! The store then keeps the frames until the host acknowledges them, also while no host is connected: start a
-//! session at boot ([Reliable::start_session]) and the logs from before the host connects arrive when it does.
+//! session at boot ([`Reliable::start_session`]) and the logs from before the host connects arrive when it does.
 //! What happens when the store is full is its `FullPolicy`; `DropOldest` keeps the latest logs.
 //!
 //! # RAM
 //!
-//! The ring (`N` bytes, a power of two; each frame takes its encoded length plus [FRAME_OVERHEAD] bytes) and about
+//! The ring (`N` bytes, a power of two; each frame takes its encoded length plus [`FRAME_OVERHEAD`] bytes) and about
 //! 1 KiB for packing and serializing an item, with the `rtt` feature 512 bytes more for the frame being teed. The
 //! ring only has to cover the logs made between two `pump` calls; the store holds the rest.
 //!
@@ -64,11 +64,11 @@ pub use defmt;
 /// was committed (4).
 pub const FRAME_OVERHEAD: usize = 6;
 
-/// Room for one serialized `DefmtFrames` with [MAX_FRAMES_LEN] bytes of frames.
+/// Room for one serialized `DefmtFrames` with [`MAX_FRAMES_LEN`] bytes of frames.
 const SER_LEN: usize = MAX_FRAMES_LEN + 16;
 
-/// Makes a [DefmtLogger] with a ring of `$size` bytes the `#[defmt::global_logger]` of the firmware, as a `static`
-/// named `$name` to call [DefmtLogger::pump] and `DefmtLogger::set_rtt_channel` on.
+/// Makes a [`DefmtLogger`] with a ring of `$size` bytes the `#[defmt::global_logger]` of the firmware, as a `static`
+/// named `$name` to call [`DefmtLogger::pump`] and `DefmtLogger::set_rtt_channel` on.
 ///
 /// The crate using it must depend on `defmt` (the `#[defmt::global_logger]` expansion names it), and must not link
 /// another global logger (`defmt-rtt`, `rtt-target`'s `defmt` feature).
@@ -86,11 +86,11 @@ macro_rules! global_logger {
             }
             unsafe fn flush() {}
             unsafe fn release() {
-                // safety: defmt calls it once after each acquire
+                // SAFETY: defmt calls it once after each acquire
                 unsafe { $name.release() }
             }
             unsafe fn write(bytes: &[u8]) {
-                // safety: defmt calls it only between acquire and release
+                // SAFETY: defmt calls it only between acquire and release
                 unsafe { $name.write(bytes) }
             }
         }
@@ -144,7 +144,7 @@ struct RttTee {
 }
 
 /// The ring, its producer (`defmt`'s `Logger` calls) and its consumer ([pump](Self::pump)), see the
-/// [crate docs](crate). `N` is a power of two; usually made a `static` by [global_logger!].
+/// [crate docs](crate). `N` is a power of two; usually made a `static` by [`global_logger`!].
 pub struct DefmtLogger<const N: usize> {
     taken: AtomicBool,
     cs_restore: UnsafeCell<RestoreState>,
@@ -176,12 +176,12 @@ struct Consumer {
     ser: [u8; SER_LEN],
 }
 
-// safety: the producer state is only touched inside a critical section with `taken` set, the consumer state only
-// with `pumping` set; the ring between them is split by `write` / `read` with release / acquire ordering.
 #[expect(
     unsafe_code,
     reason = "the ring is shared between the logging context and the pump"
 )]
+// SAFETY: the producer state is only touched inside a critical section with `taken` set, the consumer state only
+// with `pumping` set; the ring between them is split by `write` / `read` with release / acquire ordering.
 unsafe impl<const N: usize> Sync for DefmtLogger<N> {}
 
 impl<const N: usize> Default for DefmtLogger<N> {
@@ -204,7 +204,7 @@ impl<const N: usize> DefmtLogger<N> {
     /// An empty ring.
     pub const fn new() -> Self {
         let () = Self::CHECK;
-        DefmtLogger {
+        Self {
             taken: AtomicBool::new(false),
             cs_restore: UnsafeCell::new(RestoreState::invalid()),
             encoder: UnsafeCell::new(defmt::Encoder::new()),
@@ -240,16 +240,16 @@ impl<const N: usize> DefmtLogger<N> {
     /// `probe-rs` decodes it.
     ///
     /// The tee never blocks, with or without a probe attached: each frame goes to the channel in one write, whole
-    /// or not at all when the channel has no room for it ([rtt_skipped](Self::rtt_skipped)), so the decoder on the
+    /// or not at all when the channel has no room for it ([`rtt_skipped`](Self::rtt_skipped)), so the decoder on the
     /// host never sees half a frame. The channel's mode is set to `NoBlockSkip` before every write, as a host may
     /// switch it to blocking when it attaches (`probe-rs` does); its own mode is not used. Frames longer than
-    /// [MAX_FRAMES_LEN] are not teed (nor kept in the ring).
+    /// [`MAX_FRAMES_LEN`] are not teed (nor kept in the ring).
     #[cfg(feature = "rtt")]
     pub fn set_rtt_channel(&self, channel: rtt_target::UpChannel) {
         critical_section::with(|_| {
-            // safety: no log call runs inside this critical section, so nobody holds the channel
+            // SAFETY: no log call runs inside this critical section, so nobody holds the channel
             unsafe { (*self.rtt.get()).channel = Some(channel) }
-        })
+        });
     }
 
     /// Frames the RTT tee skipped since boot because the channel had no room for them (the probe reads slower than
@@ -278,13 +278,14 @@ impl<const N: usize> DefmtLogger<N> {
     ///
     /// When called again before `release` (a `defmt` macro inside a `defmt` macro).
     pub fn acquire(&self) {
-        // safety: paired with the release in `release`
+        // SAFETY: paired with the release in `release`
         let restore = unsafe { critical_section::acquire() };
-        if self.taken.load(Ordering::Relaxed) {
-            panic!("defmt logger taken reentrantly")
-        }
+        assert!(
+            !self.taken.load(Ordering::Relaxed),
+            "defmt logger taken reentrantly"
+        );
         self.taken.store(true, Ordering::Relaxed);
-        // safety: inside the critical section and `taken`, nobody else touches the producer state
+        // SAFETY: inside the critical section and `taken`, nobody else touches the producer state
         unsafe {
             self.cs_restore.get().write(restore);
             let start = self.write.load(Ordering::Relaxed);
@@ -310,7 +311,7 @@ impl<const N: usize> DefmtLogger<N> {
     ///
     /// Only between [acquire](Self::acquire) and [release](Self::release).
     pub unsafe fn write(&self, bytes: &[u8]) {
-        // safety: the caller holds the logger
+        // SAFETY: the caller holds the logger
         unsafe { (*self.encoder.get()).write(bytes, |b| self.stage(b)) }
     }
 
@@ -319,11 +320,16 @@ impl<const N: usize> DefmtLogger<N> {
     /// # Safety
     ///
     /// Only once after each [acquire](Self::acquire).
+    ///
+    /// # Panics
+    ///
+    /// When the logger is not taken: a `release` without its `acquire`.
     pub unsafe fn release(&self) {
-        if !self.taken.load(Ordering::Relaxed) {
-            panic!("defmt release out of context")
-        }
-        // safety: the caller holds the logger
+        assert!(
+            self.taken.load(Ordering::Relaxed),
+            "defmt release out of context"
+        );
+        // SAFETY: the caller holds the logger
         unsafe {
             (*self.encoder.get()).end_frame(|b| self.stage(b));
             let frame = &*self.frame.get();
@@ -357,7 +363,7 @@ impl<const N: usize> DefmtLogger<N> {
     /// The caller holds the logger.
     #[cfg(feature = "rtt")]
     unsafe fn tee_frame(&self) {
-        // safety: the caller holds the logger, set_rtt_channel waits for the critical section
+        // SAFETY: the caller holds the logger, set_rtt_channel waits for the critical section
         let tee = unsafe { &mut *self.rtt.get() };
         let Some(channel) = tee.channel.as_mut() else {
             return;
@@ -384,7 +390,7 @@ impl<const N: usize> DefmtLogger<N> {
     unsafe fn stage(&self, bytes: &[u8]) {
         #[cfg(feature = "rtt")]
         {
-            // safety: the caller holds the logger
+            // SAFETY: the caller holds the logger
             let tee = unsafe { &mut *self.rtt.get() };
             if tee.channel.is_some() && !tee.too_long {
                 match tee.frame.get_mut(tee.len..tee.len + bytes.len()) {
@@ -396,7 +402,7 @@ impl<const N: usize> DefmtLogger<N> {
                 }
             }
         }
-        // safety: the caller holds the logger
+        // SAFETY: the caller holds the logger
         let frame = unsafe { &mut *self.frame.get() };
         if frame.dropped {
             return;
@@ -414,7 +420,7 @@ impl<const N: usize> DefmtLogger<N> {
                 return;
             }
         }
-        // safety: [cursor, end) is free: the consumer doesn't read past `write`, and `end - read <= N`
+        // SAFETY: [cursor, end) is free: the consumer doesn't read past `write`, and `end - read <= N`
         unsafe { self.copy_in(frame.cursor, bytes) };
         frame.cursor = end;
     }
@@ -426,7 +432,7 @@ impl<const N: usize> DefmtLogger<N> {
         let ring = self.ring.get().cast::<u8>();
         let i = pos & Self::MASK;
         let first = bytes.len().min(N - i);
-        // safety: both pieces are inside the ring and owned by the caller
+        // SAFETY: both pieces are inside the ring and owned by the caller
         unsafe {
             core::ptr::copy_nonoverlapping(bytes.as_ptr(), ring.add(i), first);
             core::ptr::copy_nonoverlapping(bytes[first..].as_ptr(), ring, bytes.len() - first);
@@ -440,7 +446,7 @@ impl<const N: usize> DefmtLogger<N> {
         let ring = self.ring.get().cast::<u8>().cast_const();
         let i = pos & Self::MASK;
         let first = out.len().min(N - i);
-        // safety: both pieces are inside the ring and committed
+        // SAFETY: both pieces are inside the ring and committed
         unsafe {
             core::ptr::copy_nonoverlapping(ring.add(i), out.as_mut_ptr(), first);
             core::ptr::copy_nonoverlapping(ring, out[first..].as_mut_ptr(), out.len() - first);
@@ -448,8 +454,8 @@ impl<const N: usize> DefmtLogger<N> {
     }
 
     /// Moves the committed frames from the ring into `stream`'s store, whole frames, up to
-    /// [MAX_FRAMES_LEN] bytes of them per item, `units` = frames. Frames the
-    /// ring dropped go into the stream's `lost` ([Reliable::lost]) in their place. Returns how many frames were
+    /// [`MAX_FRAMES_LEN`] bytes of them per item, `units` = frames. Frames the
+    /// ring dropped go into the stream's `lost` ([`Reliable::lost`]) in their place. Returns how many frames were
     /// moved; 0 at once while another `pump` runs.
     ///
     /// Never waits for the link: call it from the event loop as often as logs come (each turn, or on a timer), and
@@ -477,7 +483,7 @@ impl<const N: usize> DefmtLogger<N> {
             return Ok(0);
         }
         let _unlock = Unlock(&self.pumping);
-        // safety: `pumping` is ours until `_unlock` drops
+        // SAFETY: `pumping` is ours until `_unlock` drops
         let consumer = unsafe { &mut *self.consumer.get() };
         self.pump_locked(consumer, stream).await
     }
@@ -497,7 +503,7 @@ impl<const N: usize> DefmtLogger<N> {
                 break;
             }
             let mut header = [0u8; FRAME_OVERHEAD];
-            // safety: a committed frame starts at `read`
+            // SAFETY: a committed frame starts at `read`
             unsafe { self.copy_out(read, &mut header) };
             let len = u16::from_le_bytes([header[0], header[1]]) as usize;
             let dropped = u32::from_le_bytes([header[2], header[3], header[4], header[5]]);
@@ -511,12 +517,12 @@ impl<const N: usize> DefmtLogger<N> {
                 stream.lost(lost as u64);
                 consumer.dropped_seen = dropped;
             }
-            // safety: the frame is committed, `len <= MAX_FRAMES_LEN - packed`
+            // SAFETY: the frame is committed, `len <= MAX_FRAMES_LEN - packed`
             unsafe {
                 self.copy_out(
                     read.wrapping_add(FRAME_OVERHEAD),
                     &mut consumer.pack[packed..packed + len],
-                )
+                );
             };
             packed += len;
             frames += 1;
@@ -556,7 +562,7 @@ impl<const N: usize> DefmtLogger<N> {
         };
         // a match, not `expect`: that would link the error's `Debug` (core::fmt) into the firmware
         let Ok(bytes) = item.to_ww_bytes(&mut consumer.ser) else {
-            panic!("SER_LEN holds MAX_FRAMES_LEN bytes of frames")
+            unreachable!("SER_LEN holds MAX_FRAMES_LEN bytes of frames")
         };
         let result = stream.push(bytes, frames, None).await;
         self.read.store(read, Ordering::Release);

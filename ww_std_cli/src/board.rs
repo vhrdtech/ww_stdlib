@@ -92,10 +92,20 @@ pub(crate) async fn board(
 ) -> Result<()> {
     match cmd {
         BoardCommand::Rework(ReworkCommand::Set(args)) => {
-            set_reworks(args, true, device.unwrap()).await
+            set_reworks(
+                args,
+                true,
+                device.expect("`connection` asks for a device for `rework set` and `clear`"),
+            )
+            .await
         }
         BoardCommand::Rework(ReworkCommand::Clear(args)) => {
-            set_reworks(args, false, device.unwrap()).await
+            set_reworks(
+                args,
+                false,
+                device.expect("`connection` asks for a device for `rework set` and `clear`"),
+            )
+            .await
         }
         BoardCommand::Rework(ReworkCommand::Allow(args)) => {
             rom_allowance(selection, Some(&args.ids), args.dry_run).await
@@ -106,7 +116,7 @@ pub(crate) async fn board(
     }
 }
 
-/// `ww board rework allow N...` (`ids: Some`) or `disallow` (`ids: None`), on whichever boot ROM [rom::find_rom]
+/// `ww board rework allow N...` (`ids: Some`) or `disallow` (`ids: None`), on whichever boot ROM [`rom::find_rom`]
 /// finds matching `selection`.
 async fn rom_allowance(selection: &Selection, ids: Option<&[u16]>, dry_run: bool) -> Result<()> {
     let Some(target) = rom::find_rom(selection).await? else {
@@ -165,57 +175,54 @@ async fn in_rom(
     let Some(board) = read_board(rom, &image, None, None).await? else {
         bail!("the installed image names no bench record: nothing to allow");
     };
-    match ids {
-        Some(ids) => {
-            let Some(id) = image.id else {
-                bail!("the installed image keeps no build id note: no allowance can be its own");
-            };
-            let wanted = ids
-                .iter()
-                .fold(ReworkSet::EMPTY, |s, &n| s.with(ReworkId(n), true));
-            let unknown = board_guard(&image, &board).unknown();
-            if let Err(missing) = covers_unknown(wanted, unknown) {
-                bail!(
-                    "rework(s) {}: leaves out {} the installed image doesn't know; `ww board rework allow {}`",
-                    IdRanges(wanted),
-                    IdRanges(missing),
-                    numbers(unknown)
-                );
-            }
-            if dry_run {
-                println!(
-                    "{} would allow rework(s) {} for image {id} (dry run, nothing written)",
-                    style("?").yellow(),
-                    IdRanges(wanted)
-                );
-                return Ok(());
-            }
-            let allowance = StoredAllowance::new(id, wanted);
-            let written = set_allowance(rom, &board, allowance).await?;
-            println!(
-                "{} rework(s) {} allowed for image {id}{}",
-                style("\u{2714}").green(),
+    if let Some(ids) = ids {
+        let Some(id) = image.id else {
+            bail!("the installed image keeps no build id note: no allowance can be its own");
+        };
+        let wanted = ids
+            .iter()
+            .fold(ReworkSet::EMPTY, |s, &n| s.with(ReworkId(n), true));
+        let unknown = board_guard(&image, &board).unknown();
+        if let Err(missing) = covers_unknown(wanted, unknown) {
+            bail!(
+                "rework(s) {}: leaves out {} the installed image doesn't know; `ww board rework allow {}`",
                 IdRanges(wanted),
-                if written { "" } else { " (already stored)" }
+                IdRanges(missing),
+                numbers(unknown)
             );
         }
-        None => {
-            if dry_run {
-                println!(
-                    "{} would clear the stored allowance ({}) (dry run, nothing written)",
-                    style("?").yellow(),
-                    allowance_line(&board.allowance)
-                );
-                return Ok(());
-            }
-            if set_allowance(rom, &board, StoredAllowance::NONE).await? {
-                println!(
-                    "{} the stored allowance is cleared",
-                    style("\u{2714}").green()
-                );
-            } else {
-                println!("{} no allowance was stored", style("=").dim());
-            }
+        if dry_run {
+            println!(
+                "{} would allow rework(s) {} for image {id} (dry run, nothing written)",
+                style("?").yellow(),
+                IdRanges(wanted)
+            );
+            return Ok(());
+        }
+        let allowance = StoredAllowance::new(id, wanted);
+        let written = set_allowance(rom, &board, allowance).await?;
+        println!(
+            "{} rework(s) {} allowed for image {id}{}",
+            style("\u{2714}").green(),
+            IdRanges(wanted),
+            if written { "" } else { " (already stored)" }
+        );
+    } else {
+        if dry_run {
+            println!(
+                "{} would clear the stored allowance ({}) (dry run, nothing written)",
+                style("?").yellow(),
+                allowance_line(&board.allowance)
+            );
+            return Ok(());
+        }
+        if set_allowance(rom, &board, StoredAllowance::NONE).await? {
+            println!(
+                "{} the stored allowance is cleared",
+                style("\u{2714}").green()
+            );
+        } else {
+            println!("{} no allowance was stored", style("=").dim());
         }
     }
     Ok(())
@@ -275,14 +282,14 @@ async fn set_reworks(args: ReworkArgs, applied: bool, device: &DynClient) -> Res
 /// The numbers the firmware's own table knows, from `REWORKS` (`title` is `Some` for those), `1-5, 8` or `none`.
 async fn known_rework_ids(client: &BoardInfoClient) -> String {
     let Ok(list) = client.read_REWORKS().read().await else {
-        return "unknown".to_string();
+        return "unknown".to_owned();
     };
     let set = list
         .iter()
         .filter(|r| r.title.is_some())
         .fold(ReworkSet::EMPTY, |s, r| s.with(r.id, true));
     if set.is_empty() {
-        "none".to_string()
+        "none".to_owned()
     } else {
         IdRanges(set).to_string()
     }
@@ -309,7 +316,7 @@ fn change_text(change: ReworkChange, ids: &[u16], applied: bool) -> String {
             "{} {past} rework(s) {ids}; the board runs on it from the next boot",
             style("\u{2714}").green()
         ),
-        other => format!("{other:?}"),
+        other @ ReworkChange::Unknown(_) => format!("{other:?}"),
     }
 }
 

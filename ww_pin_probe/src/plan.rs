@@ -51,12 +51,12 @@ impl PullClass {
     /// As in a plan file: `pull_up`.
     pub fn as_str(&self) -> &'static str {
         match self {
-            PullClass::PullUp => "pull_up",
-            PullClass::PullDown => "pull_down",
-            PullClass::Floating => "floating",
-            PullClass::HeldHigh => "held_high",
-            PullClass::HeldLow => "held_low",
-            PullClass::Odd => "odd",
+            Self::PullUp => "pull_up",
+            Self::PullDown => "pull_down",
+            Self::Floating => "floating",
+            Self::HeldHigh => "held_high",
+            Self::HeldLow => "held_low",
+            Self::Odd => "odd",
         }
     }
 }
@@ -65,12 +65,12 @@ impl PullClass {
 impl Display for PullClass {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
-            PullClass::PullUp => "pull-up",
-            PullClass::PullDown => "pull-down",
-            PullClass::Floating => "floating",
-            PullClass::HeldHigh => "held high",
-            PullClass::HeldLow => "held low",
-            PullClass::Odd => "odd",
+            Self::PullUp => "pull-up",
+            Self::PullDown => "pull-down",
+            Self::Floating => "floating",
+            Self::HeldHigh => "held high",
+            Self::HeldLow => "held low",
+            Self::Odd => "odd",
         })
     }
 }
@@ -124,7 +124,7 @@ pub struct Resolved {
     /// Every point the plan names, in order: what is tested when the command line names none.
     pub mentioned: Vec<u16>,
     pub expect: HashMap<u16, PullClass>,
-    /// What the plan allows per point, all of [PointCaps] where it says nothing.
+    /// What the plan allows per point, all of [`PointCaps`] where it says nothing.
     pub allow: HashMap<u16, PointCaps>,
     pub among: Option<Vec<u16>>,
     pub same_net: Vec<Vec<u16>>,
@@ -142,14 +142,14 @@ impl PlanPoint {
 }
 
 impl Plan {
-    pub fn load(path: &Path) -> Result<Plan> {
+    pub fn load(path: &Path) -> Result<Self> {
         let text = std::fs::read_to_string(path)
             .with_context(|| format!("Failed to read {}", path.display()))?;
-        Plan::parse(&text).with_context(|| format!("in {}", path.display()))
+        Self::parse(&text).with_context(|| format!("in {}", path.display()))
     }
 
-    pub fn parse(text: &str) -> Result<Plan> {
-        let plan: Plan = toml::from_str(text)?;
+    pub fn parse(text: &str) -> Result<Self> {
+        let plan: Self = toml::from_str(text)?;
         for (i, p) in plan.points.iter().enumerate() {
             if p.parts().next().is_none() {
                 bail!("[[point]] number {} has no name or names", i + 1);
@@ -234,10 +234,11 @@ pub struct Saved {
     pub skipped: Vec<u16>,
 }
 
-/// Writes the pull class every tested point showed into `expect` of the plan at `path`, created with `target` when
-/// it doesn't exist. Comments and the rest of an existing plan stay. A point named exactly by an entry gets its
-/// `expect` there (taken out of a `names` list whose `expect` differs, into its own entry); others get a new
-/// `[[point]]` entry.
+/// Writes the pull class every tested point showed into `expect` of the plan at `path`, created with `target` when it
+/// doesn't exist.
+///
+/// Comments and the rest of an existing plan stay. A point named exactly by an entry gets its `expect` there (taken out
+/// of a `names` list whose `expect` differs, into its own entry); others get a new `[[point]]` entry.
 pub fn save(path: &Path, target: &str, points: &[Point], report: &Report) -> Result<Saved> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
@@ -280,9 +281,10 @@ pub fn save_to(
             continue;
         };
         let name = point.name.as_str();
-        match write_expect(entries, name, class) {
-            true => saved.written.push(id),
-            false => saved.unchanged.push(id),
+        if write_expect(entries, name, class) {
+            saved.written.push(id);
+        } else {
+            saved.unchanged.push(id);
         }
     }
     Ok((doc.to_string(), saved))

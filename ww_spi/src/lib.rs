@@ -15,25 +15,25 @@
 //!
 //! # Sizes
 //!
-//! Every byte buffer is bounded ([SPI_MAX], [MAX_OPS]), so a device knows the largest request and reply it has to
-//! build at compile time. A device may support less, see [SpiCapabilities::max_len]. Raising a bound later is a
+//! Every byte buffer is bounded ([`SPI_MAX`], [`MAX_OPS`]), so a device knows the largest request and reply it has to
+//! build at compile time. A device may support less, see [`SpiCapabilities::max_len`]. Raising a bound later is a
 //! compatible change, lowering it is not.
 //!
 //! # Time
 //!
-//! `Spi::monitor` reports when a frame's CS assertion started (the time in the event head) and ended ([SpiFrame::end])
+//! `Spi::monitor` reports when a frame's CS assertion started (the time in the event head) and ended ([`SpiFrame::end`])
 //! as [Second]s of device time: time since the device's clock started, in the prefix and number type the device
 //! picks (usually a `u32` of microseconds). A fixed-width value wraps and the host unwraps it.
 //!
 //! # Slave mode
 //!
 //! A device with the `slave` group of `Spi` (`#[optional(slave)]`, left out with `omit = ["spi.slave"]`) answers
-//! another master on its bus, as a chip it stands in for. Opening `Spi::slave_frames` with a [SpiSlaveConfig]
+//! another master on its bus, as a chip it stands in for. Opening `Spi::slave_frames` with a [`SpiSlaveConfig`]
 //! starts it, closing the stream stops it (MISO released). `Spi::transfer`, `Spi::transaction` and `Spi::write` are
 //! for a master and answer `WrongState` meanwhile.
 //!
 //! SPI has no clock stretching: the master clocks whenever it likes, so what this device sends has to be ready
-//! before CS goes active. What it sends comes from one of two sources ([SpiSlaveAnswers]):
+//! before CS goes active. What it sends comes from one of two sources ([`SpiSlaveAnswers`]):
 //!
 //! - **Answer queue**: answers the host sends on the `Spi::slave_answers` credit sink, one per frame (CS assertion).
 //!   With none queued, the frame gets the idle byte (or the last answer again), and an answer that comes during a
@@ -42,13 +42,13 @@
 //! - **Register map**: a byte array on the device that the host fills with `Spi::slave_map_write`; the first bytes
 //!   of a frame are the address, the rest are read from or written to the map from there. The device has to turn
 //!   the address around into data within a bit time or a few dummy bytes, so this works up to
-//!   [SpiSlaveCapabilities::map_max_freq].
+//!   [`SpiSlaveCapabilities::map_max_freq`].
 //!
 //! Every frame comes back on `Spi::slave_frames` with what the master sent and what this device answered.
 //!
 //! # Errors
 //!
-//! Every method returns [SpiError] (`BufferTooBig`); the common errors (`ww_error::CommonError`) come beside it, as every
+//! Every method returns [`SpiError`] (`BufferTooBig`); the common errors (`ww_error::CommonError`) come beside it, as every
 //! item's do. Each method lists the errors it returns (`#[errors]`).
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -60,11 +60,17 @@ pub use ww_si::{Bytes, Count, Fixed, Hertz, Index, Range, Second};
 /// Largest data of one `Spi::transfer` or `Spi::write`, and of the reads of one `Spi::transaction` concatenated,
 /// in bytes.
 pub const SPI_MAX: usize = 512;
+/// [`SPI_MAX`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const SPI_MAX_BOUND: i64 = SPI_MAX as i64;
 
 /// Most operations in one `Spi::transaction`.
 pub const MAX_OPS: usize = 16;
 
-/// Most discrete IO levels a device lists in [SpiCapabilities::io_levels].
+/// Most discrete IO levels a device lists in [`SpiCapabilities::io_levels`].
 pub const MAX_IO_LEVELS: usize = 8;
 
 // --8<-- [start:spi]
@@ -76,18 +82,18 @@ pub const MAX_IO_LEVELS: usize = 8;
 #[claim(exclusive)]
 pub trait Spi {
     /// Full duplex: writes `data`, returns as many bytes as were read. CS is asserted for the call and released
-    /// after, as [CsMode::Auto]; with [CsMode::Manual] the bus must already be selected (`Spi::set_cs`).
-    /// `WrongState` while not configured as [SpiRole::Master], `BufferTooBig` for `data` longer than [SPI_MAX] or
-    /// this device's [SpiCapabilities::max_len].
+    /// after, as [`CsMode::Auto`]; with [`CsMode::Manual`] the bus must already be selected (`Spi::set_cs`).
+    /// `WrongState` while not configured as [`SpiRole::Master`], `BufferTooBig` for `data` longer than [`SPI_MAX`] or
+    /// this device's [`SpiCapabilities::max_len`].
     #[errors(CommonError(WrongState, NoPower, Timeout), BufferTooBig)]
     #[effect(outbound)]
     fn transfer(
         data: MaxLen<RefVec<'i, u8>, SPI_MAX>,
     ) -> Result<MaxLen<RefVec<'i, u8>, SPI_MAX>, SpiError>;
 
-    /// CS asserted for every op of `ops`, released at the end; returns the bytes of every [SpiOp::Read] and
-    /// [SpiOp::Transfer], concatenated in order. [SpiOp::Delay] waits between two ops without touching the lines.
-    /// Errors as `Spi::transfer`; `BufferTooBig` also when the reads together exceed [SPI_MAX], `Unsupported` for an
+    /// CS asserted for every op of `ops`, released at the end; returns the bytes of every [`SpiOp::Read`] and
+    /// [`SpiOp::Transfer`], concatenated in order. [`SpiOp::Delay`] waits between two ops without touching the lines.
+    /// Errors as `Spi::transfer`; `BufferTooBig` also when the reads together exceed [`SPI_MAX`], `Unsupported` for an
     /// operation of a newer version.
     #[errors(CommonError(Unsupported, WrongState, NoPower, Timeout), BufferTooBig)]
     #[effect(outbound)]
@@ -105,20 +111,20 @@ pub trait Spi {
     fn capabilities() -> SpiCapabilities<'i>;
 
     /// Configures the bus and returns what was actually set: the frequency the hardware settled on (the nearest it
-    /// can do, never above the one asked for) and the IO level in effect. [SpiRole::Disabled] releases the pins.
-    /// `InUse` while `Spi::slave_frames` or `Spi::monitor` is open, `Unsupported` for a `word`, a [CsMode] or an
-    /// IO level the adapter doesn't have, `InvalidArgument` for a `freq` outside [SpiCapabilities], `Refused` when
+    /// can do, never above the one asked for) and the IO level in effect. [`SpiRole::Disabled`] releases the pins.
+    /// `InUse` while `Spi::slave_frames` or `Spi::monitor` is open, `Unsupported` for a `word`, a [`CsMode`] or an
+    /// IO level the adapter doesn't have, `InvalidArgument` for a `freq` outside [`SpiCapabilities`], `Refused` when
     /// e.g. the bus already sits at a higher voltage than `io_level`.
     #[errors(CommonError(Unsupported, InvalidArgument, InUse, Refused))]
     #[effect(edit)]
     fn configure(config: SpiConfig) -> Result<SpiConfig, SpiError>;
 
-    /// Asserts or releases CS, with [CsMode::Manual]; `WrongState` with another [CsMode].
+    /// Asserts or releases CS, with [`CsMode::Manual`]; `WrongState` with another [CsMode].
     #[errors(CommonError(WrongState))]
     #[effect(outbound)]
     fn set_cs(active: bool) -> Result<(), SpiError>;
 
-    /// Watches the bus without taking part: one [SpiFrame] per CS assertion, in bus order, decoded with `config` (the
+    /// Watches the bus without taking part: one [`SpiFrame`] per CS assertion, in bus order, decoded with `config` (the
     /// monitor doesn't drive CS or clock, it only listens). Opening starts monitoring, closing stops it. A counted
     /// stream, unit: frame; the head's time is when CS was asserted, and the host learns exactly how many frames the
     /// device dropped.
@@ -136,14 +142,14 @@ pub trait Spi {
     #[effect(read)]
     fn slave_capabilities() -> SpiSlaveCapabilities;
 
-    /// Slave mode: opening the stream makes this device a slave answering from [SpiSlaveConfig::answers], closing
-    /// it stops that (MISO released). One [SpiSlaveFrame] per CS assertion, in bus order. A counted stream, unit:
+    /// Slave mode: opening the stream makes this device a slave answering from [`SpiSlaveConfig::answers`], closing
+    /// it stops that (MISO released). One [`SpiSlaveFrame`] per CS assertion, in bus order. A counted stream, unit:
     /// frame; the head's time is when CS was asserted, and the host learns exactly how many frames the device
     /// dropped.
     ///
     /// `InUse` while the bus is a master or monitor, `Unsupported` for a source, `word` or address width the
     /// device can't do ([SpiSlaveCapabilities]), `BufferTooBig` for a register map larger than
-    /// [SpiSlaveCapabilities::map_len].
+    /// [`SpiSlaveCapabilities::map_len`].
     #[optional(slave)]
     #[errors(
         CommonError(InUse, Unsupported, InvalidArgument, Refused, NoPower),
@@ -155,7 +161,7 @@ pub trait Spi {
 
     /// Writes `data` into the register map from `offset`, while the slave runs or before it starts (the map keeps
     /// its contents between runs). Takes effect between two frames, never inside one. `BufferTooBig` past
-    /// [SpiSlaveCapabilities::map_len].
+    /// [`SpiSlaveCapabilities::map_len`].
     #[optional(slave)]
     #[errors(BufferTooBig)]
     #[effect(edit)]
@@ -165,8 +171,8 @@ pub trait Spi {
     ) -> Result<(), SpiError>;
 
     /// Reads `len` bytes of the register map from `offset` as the master sees it: a `Spi::slave_map_write` still
-    /// waiting for the frame to end shows once it is applied. `BufferTooBig` past [SpiSlaveCapabilities::map_len] or
-    /// for `len` above [SPI_MAX].
+    /// waiting for the frame to end shows once it is applied. `BufferTooBig` past [`SpiSlaveCapabilities::map_len`] or
+    /// for `len` above [`SPI_MAX`].
     #[optional(slave)]
     #[errors(BufferTooBig)]
     #[effect(read)]
@@ -175,14 +181,14 @@ pub trait Spi {
         len: Bytes<u16>,
     ) -> Result<MaxLen<RefVec<'i, u8>, SPI_MAX>, SpiError>;
 
-    /// Answers for [SpiSlaveAnswers::Queue], one item per frame, in order. A frame shorter than its answer leaves
+    /// Answers for [`SpiSlaveAnswers::Queue`], one item per frame, in order. A frame shorter than its answer leaves
     /// the rest unsent (dropped when CS goes inactive), a longer one gets the idle byte for the rest. An answer is
     /// sent from the start of a frame only: one that comes while CS is active waits for the next frame. A device
     /// with a TX FIFO loads the next frame's first bytes ahead, before CS goes active, so an answer counts as
     /// queued in time when it is there by then (after the previous frame ended, as long as the device has to
     /// refill its FIFO).
     /// Credit-based (API-28): the host never sends more than the device has room for
-    /// ([SpiSlaveCapabilities::queue_len] answers).
+    /// ([`SpiSlaveCapabilities::queue_len`] answers).
     #[optional(slave)]
     #[credit]
     #[effect(outbound)]
@@ -327,7 +333,7 @@ pub struct SpiCapabilities<'i> {
     /// Highest IO level of an adjustable supply, if the adapter has one.
     pub io_level_max: Option<Fixed<Volt, Milli, u16>>,
     /// Largest transfer this device does, 0 to [SPI_MAX] bytes.
-    pub max_len: Bytes<u16, Range<0, { SPI_MAX as i64 }>>,
+    pub max_len: Bytes<u16, Range<0, SPI_MAX_BOUND>>,
 }
 
 /// Slave mode, see `Spi::slave_frames`.

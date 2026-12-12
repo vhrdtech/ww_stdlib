@@ -1,22 +1,22 @@
 // ww_pin_diag 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 24cb4f501a4f52e2794307b5e5957ce0e22fc3c7031720118773554814b78a35
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 8ffc855b81ec8320425dec706583a0c1b19a069bee70664266b6b9fc8075c4c9
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Raw access to a board\'s digital points for bring-up, verification and production tests (STD-47).",
     "",
     "A *point* is anything digital the firmware lets a test touch: an MCU pin, an output of a shift register or an",
-    "I/O expander. The firmware lists its points in [PinDiag::POINTS] with what each can do; a host sets and reads them",
+    "I/O expander. The firmware lists its points in [`PinDiag::POINTS`] with what each can do; a host sets and reads them",
     "one call at a time (the framer packs many small calls into one frame) and finds shorts to GND, to the supply and",
     "between points, external pull resistors and floating pins, or which pins follow an expander output.",
     "",
     "How a point is made, and what is safe to do with it, stays in the firmware. A shift register output is a point",
     "like any other: the host asks for a level, the firmware checks its board\'s rules (interlocks between outputs, pins",
     "a function holds, pins that must never drive) and does it or refuses. So a board\'s safety lives where the board",
-    "knowledge is, and the trait only carries the outcome: [PinDiagError::NotCapable] for what a point can never do,",
-    "`Common(InUse)` for a point a function holds, [PinDiagError::Refused] with the rule\'s name for what the board\'s",
+    "knowledge is, and the trait only carries the outcome: [`PinDiagError::NotCapable`] for what a point can never do,",
+    "`Common(InUse)` for a point a function holds, [`PinDiagError::Refused`] with the rule\'s name for what the board\'s",
     "rules forbid now.",
     "",
-    "The drive strength and slew rate of an output are the firmware\'s choice, except that [Drive::Weak] asks for the",
+    "The drive strength and slew rate of an output are the firmware\'s choice, except that [`Drive::Weak`] asks for the",
     "weakest drive the point has: a short-to-GND test drives high weakly and reads back, so a short loses and an",
     "external pull-down doesn\'t.",
 ], crate_idx: 0, trait_name: "ww_pin_diag", items: [
@@ -224,7 +224,7 @@
             ])),
         ])), multiplicity: Flat, since: None, ident: "set", docs: [
             "Sets a point to an input with a pull, or to an output at a level. Takes the point from its normal function",
-            "until [PinDiag::release_all]. Refused when the point can\'t do that at all, a function holds it, or the",
+            "until [`PinDiag::release_all`]. Refused when the point can\'t do that at all, a function holds it, or the",
             "board\'s rules forbid it in the current state of the other points.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None)), identity: None),
         (id: 2, kind: Method(args: [
@@ -254,4 +254,4 @@
     None,
     Some((line: 3, revision: 0)),
     Some((line: 1, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

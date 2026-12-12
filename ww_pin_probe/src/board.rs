@@ -1,6 +1,6 @@
 //! Board presets: where a device's points sit on the board's connectors, for the live view (`ww pins tui`, TOOL-21).
 //!
-//! A preset is the board description of boardmap (embedded_bedrock's `bedrock_board`) read as it is: ww takes the
+//! A preset is the board description of boardmap (`embedded_bedrock`'s `bedrock_board`) read as it is: ww takes the
 //! keys below and leaves the rest (parts, power tree, solder bridges) to boardmap. The header pads, their numbers,
 //! positions and nets come from the geometry JSON the description names, so the view shows each connector as it
 //! is on the board. A preset written for ww alone may leave the geometry out and list the nets of each connector.
@@ -53,10 +53,10 @@ pub enum Role {
 impl Role {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Role::Free => "free",
-            Role::Shared => "shared",
-            Role::Taken => "taken",
-            Role::Function => "function",
+            Self::Free => "free",
+            Self::Shared => "shared",
+            Self::Taken => "taken",
+            Self::Function => "function",
         }
     }
 }
@@ -238,19 +238,18 @@ impl Board {
             } else {
                 c.label
             };
-            let connector = match c.nets {
-                Some(nets) => from_nets(c.r#ref, label, &nets, c.columns)?,
-                None => {
-                    let fp = geometry
-                        .as_ref()
-                        .and_then(|g| g.footprints.get(&c.r#ref))
-                        .with_context(|| format!("no footprint {} in the geometry", c.r#ref))?;
-                    from_footprint(c.r#ref, label, fp, &bridges)
-                }
+            let connector = if let Some(nets) = c.nets {
+                from_nets(c.r#ref, label, &nets, c.columns)?
+            } else {
+                let fp = geometry
+                    .as_ref()
+                    .and_then(|g| g.footprints.get(&c.r#ref))
+                    .with_context(|| format!("no footprint {} in the geometry", c.r#ref))?;
+                from_footprint(c.r#ref, label, fp, &bridges)
             };
             connectors.push(connector);
         }
-        Ok(Board {
+        Ok(Self {
             name: desc.board.name,
             connectors,
             aliases: desc.aliases,
@@ -284,12 +283,20 @@ impl Board {
 
     /// Connectors in groups of those one above the other on the board, groups left to right: the order a view
     /// lays them out in. Without positions, each connector on its own, as the preset lists them.
+    ///
+    /// # Panics
+    ///
+    /// Never: the spans are read only when every connector has one.
     pub fn columns(&self) -> Vec<Vec<usize>> {
         let mut order: Vec<usize> = (0..self.connectors.len()).collect();
         if self.connectors.iter().any(|c| c.span.is_none()) {
             return order.into_iter().map(|i| vec![i]).collect();
         }
-        let span = |i: usize| self.connectors[i].span.unwrap();
+        let span = |i: usize| {
+            self.connectors[i]
+                .span
+                .expect("every connector has a span, checked above")
+        };
         order.sort_by(|&a, &b| span(a)[0].total_cmp(&span(b)[0]));
         let mut columns: Vec<(f64, Vec<usize>)> = vec![];
         for i in order {
@@ -350,7 +357,7 @@ fn from_footprint(r#ref: String, label: String, fp: &Footprint, bridges: &Bridge
     let key = |v: f64| (v * 10.0).round() as i64;
     let distinct = |f: &dyn Fn(&GeoPad) -> f64| {
         let mut v: Vec<i64> = pads.iter().map(|p| key(f(p))).collect();
-        v.sort();
+        v.sort_unstable();
         v.dedup();
         v
     };
@@ -365,8 +372,12 @@ fn from_footprint(r#ref: String, label: String, fp: &Footprint, bridges: &Bridge
         } else {
             (key(p.at[0]), key(p.at[1]))
         };
-        let r = rows_k.binary_search(&rk).unwrap();
-        let c = cols_k.binary_search(&ck).unwrap();
+        let r = rows_k
+            .binary_search(&rk)
+            .expect("the rows are the pads' own distinct positions");
+        let c = cols_k
+            .binary_search(&ck)
+            .expect("the columns are the pads' own distinct positions");
         rows[r][c] = Some(Pad {
             number: p.number.clone(),
             net: p.net.clone(),
@@ -413,7 +424,7 @@ struct Bridges {
 
 impl Bridges {
     fn new(geo: &Geometry) -> Self {
-        let mut b = Bridges::default();
+        let mut b = Self::default();
         for (reference, fp) in &geo.footprints {
             if !reference.starts_with("SB") || !fp.value.to_ascii_uppercase().contains("ON") {
                 continue;
@@ -434,7 +445,7 @@ impl Bridges {
         while let Some(p) = self.parent.get(n) {
             n = p;
         }
-        n.to_string()
+        n.to_owned()
     }
 
     /// The other nets in `net`'s group, sorted.

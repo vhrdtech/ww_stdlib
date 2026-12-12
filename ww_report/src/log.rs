@@ -49,7 +49,7 @@ pub async fn read(client: &LogDefmtClient, table: &Table) -> Result<LogReport> {
                 break;
             }
             Err(_) => {
-                lines.push("--- the device stopped sending its log ---".to_string());
+                lines.push("--- the device stopped sending its log ---".to_owned());
                 break;
             }
         };
@@ -62,7 +62,7 @@ pub async fn read(client: &LogDefmtClient, table: &Table) -> Result<LogReport> {
                         Ok(frame) => lines.push(frame.display(false).to_string()),
                         Err(DecodeError::UnexpectedEof) => break,
                         Err(DecodeError::Malformed) => {
-                            lines.push("--- malformed frame (wrong ELF?) ---".to_string());
+                            lines.push("--- malformed frame (wrong ELF?) ---".to_owned());
                             break;
                         }
                     }

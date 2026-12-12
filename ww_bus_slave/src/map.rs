@@ -24,14 +24,14 @@ pub enum MapError {
 
 impl<const N: usize, const P: usize> RegisterMap<N, P> {
     pub(crate) const fn new() -> Self {
-        RegisterMap {
+        Self {
             bytes: [0; N],
             staged: [0; P],
             staged_len: 0,
         }
     }
 
-    /// Writes now when `idle`, else stages the update until [apply_staged](Self::apply_staged).
+    /// Writes now when `idle`, else stages the update until [`apply_staged`](Self::apply_staged).
     pub(crate) fn write(&mut self, offset: u32, data: &[u8], idle: bool) -> Result<(), MapError> {
         let start = offset as usize;
         if start > N || data.len() > N - start {
