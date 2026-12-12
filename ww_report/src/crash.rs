@@ -29,7 +29,6 @@ use anyhow::{Context as _, Result};
 use object::{Object, ObjectSection, ObjectSymbol, SectionKind};
 use serde::Serialize;
 use std::borrow::Cow;
-use std::fmt::Write;
 use std::path::Path;
 use ww_firmware_info::{Fault, ResetRecordOwned};
 
@@ -392,17 +391,11 @@ impl CrashFrames {
             _ => "Panic site",
         };
         let function = f.function.as_deref().map(short_function);
-        let mut line = format!("{what}: {}", function.as_deref().unwrap_or("??"));
-        if let Some(file) = &f.short_file {
-            let _ = write!(line, " at {file}");
-            if let Some(l) = f.line {
-                let _ = write!(line, ":{l}");
-                if let Some(c) = f.column {
-                    let _ = write!(line, ":{c}");
-                }
-            }
-        }
-        Some(line)
+        Some(format!(
+            "{what}: {}{}",
+            function.as_deref().unwrap_or("??"),
+            location(f)
+        ))
     }
 
     /// One line per frame, innermost first, the panic site marked with `<-`:
@@ -434,15 +427,7 @@ impl CrashFrames {
                     Some(function) => line.push_str(&short_function(function)),
                     None => line.push_str("??"),
                 }
-                if let Some(file) = &f.short_file {
-                    let _ = write!(line, " at {file}");
-                    if let Some(l) = f.line {
-                        let _ = write!(line, ":{l}");
-                        if let Some(c) = f.column {
-                            let _ = write!(line, ":{c}");
-                        }
-                    }
-                }
+                line.push_str(&location(f));
                 if f.inlined {
                     line.push_str(" (inlined)");
                 }
@@ -472,6 +457,18 @@ impl CrashFrames {
             out.push('\n');
         }
         out
+    }
+}
+
+/// A frame's source location for display, ` at src/main.rs:12:22`, or nothing without a file.
+fn location(f: &Frame) -> String {
+    let Some(file) = &f.short_file else {
+        return String::new();
+    };
+    match (f.line, f.column) {
+        (Some(l), Some(c)) => format!(" at {file}:{l}:{c}"),
+        (Some(l), None) => format!(" at {file}:{l}"),
+        (None, _) => format!(" at {file}"),
     }
 }
 

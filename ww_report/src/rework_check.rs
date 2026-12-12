@@ -403,18 +403,27 @@ pub fn guard_line(guard: &Guard) -> String {
 /// and [`read_board`] answered, so it is tested without a device (`RamRom` below, test-only).
 pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> String {
     let mut out = String::new();
+    write_rom_info(&mut out, image, board).expect("writing to a String cannot fail");
+    out
+}
+
+fn write_rom_info(
+    out: &mut String,
+    image: &ImageReworks,
+    board: Option<&BoardReworks>,
+) -> fmt::Result {
     if image.guards() {
-        let _ = write!(
+        write!(
             out,
             "Image      {}",
             match image.id {
                 Some(id) => format!("build id {id}"),
                 None => "no build id (the image keeps none)".to_owned(),
             }
-        );
+        )?;
         let boards = image.boards();
         if !boards.is_empty() {
-            let _ = write!(out, ", boards {boards}");
+            write!(out, ", boards {boards}")?;
         }
         out.push('\n');
     } else {
@@ -424,9 +433,9 @@ pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> Stri
     }
     let Some(board) = board else {
         out.push_str("Board      no bench record: nothing to check\n");
-        return out;
+        return Ok(());
     };
-    let _ = writeln!(
+    writeln!(
         out,
         "Board      {} rev {}, reworks applied {}",
         if board.name.is_empty() {
@@ -444,10 +453,9 @@ pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> Stri
         } else {
             IdRanges(board.applied).to_string()
         },
-    );
-    let _ = writeln!(out, "Allowance  {}", allowance_line(&board.allowance));
-    let _ = writeln!(out, "Verdict    {}", guard_line(&board_guard(image, board)));
-    out
+    )?;
+    writeln!(out, "Allowance  {}", allowance_line(&board.allowance))?;
+    writeln!(out, "Verdict    {}", guard_line(&board_guard(image, board)))
 }
 
 /// What a reboot would decide right now for `board` under `image` ([`ww_board_info::guard::decide`]), what
