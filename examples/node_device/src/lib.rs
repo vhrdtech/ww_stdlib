@@ -162,6 +162,10 @@ impl api_impl::NodeConsts for Node {
     clippy::unused_async,
     reason = "the generated dispatch awaits every handler"
 )]
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl Node {
     // --8<-- [start:measure]
     async fn measure(&mut self, _cx: &mut Context<'_, impl EventOut>) -> RpcResult<()> {
@@ -291,6 +295,10 @@ impl core::fmt::Write for Message {
     }
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated process_shared_bytes and process_shared_from answer at once; the backend trait awaits them"
+)]
 // --8<-- [start:codegen]
 mod api_impl {
     wire_weaver::ww_codegen!(

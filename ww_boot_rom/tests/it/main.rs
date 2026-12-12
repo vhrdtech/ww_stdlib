@@ -170,6 +170,10 @@ async fn no_bootsel_reports_what_is_there() {
 /// A bus with one BOOTSEL device that never leaves.
 struct OneBootsel(ww_picoboot::sim::SimRp2350);
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl Bus for OneBootsel {
     async fn list(&mut self) -> anyhow::Result<Vec<wire_weaver_client::DeviceInfo>> {
         Ok(vec![wire_weaver_client::DeviceInfo {

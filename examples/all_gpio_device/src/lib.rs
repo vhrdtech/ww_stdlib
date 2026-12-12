@@ -155,6 +155,10 @@ mod name {
     clippy::unused_async,
     reason = "the generated dispatch awaits every handler"
 )]
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl AllGpio {
     fn valid_indices_root_port(&mut self) -> ValidIndices<'_> {
         ValidIndices::range_u32(0..self.board.banks().len() as u32)
@@ -209,6 +213,10 @@ impl AllGpio {
 /// The handlers of `ww_gpio::Pin`: `port_pin_` and the item's name.
 #[expect(
     clippy::unused_async,
+    reason = "the generated dispatch awaits every handler"
+)]
+#[expect(
+    clippy::unused_async_trait_impl,
     reason = "the generated dispatch awaits every handler"
 )]
 impl AllGpio {
@@ -382,6 +390,10 @@ impl AllGpio {
     }
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated process_shared_bytes and process_shared_from answer at once; the backend trait awaits them"
+)]
 // --8<-- [start:codegen]
 mod api_impl {
     wire_weaver::ww_codegen!(

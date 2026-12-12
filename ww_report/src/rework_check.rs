@@ -483,6 +483,10 @@ pub(crate) struct RamRom {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl RomFlash for RamRom {
     async fn read(&mut self, addr: u32, len: u32) -> Result<Vec<u8>> {
         self.reads += 1;

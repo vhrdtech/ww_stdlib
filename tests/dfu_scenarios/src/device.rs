@@ -404,6 +404,10 @@ async fn serve<F: Firmware>(
 
 struct Backend<F>(F);
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl<F: Firmware> WireWeaverAsyncApiBackend for Backend<F> {
     type Medium = ();
     type Lock = wire_weaver::CriticalSectionRawMutex;

@@ -157,6 +157,10 @@ impl UartBridge {
     clippy::unused_async,
     reason = "the generated dispatch awaits every handler"
 )]
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl UartBridge {
     fn valid_indices_root_uart(&mut self) -> ValidIndices<'_> {
         ValidIndices::range_u32(0..u32::from(self.board.ports()))
@@ -285,6 +289,10 @@ impl UartBridge {
     }
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated process_shared_bytes and process_shared_from answer at once; the backend trait awaits them"
+)]
 // --8<-- [start:codegen]
 mod api_impl {
     wire_weaver::ww_codegen!(

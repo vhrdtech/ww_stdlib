@@ -31,6 +31,10 @@ struct VecStore {
     session: u32,
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl StreamStore for VecStore {
     type Error = ();
 

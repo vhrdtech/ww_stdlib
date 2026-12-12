@@ -96,6 +96,10 @@ mod tests {
             clippy::unused_async,
             reason = "the generated dispatch awaits every handler"
         )]
+        #[expect(
+            clippy::unused_async_trait_impl,
+            reason = "the generated dispatch awaits every handler"
+        )]
         impl Server {
             pub async fn boot(build_id: Vec<u8>, crash_pc: u32) -> Self {
                 let mut server = Self {
@@ -375,6 +379,10 @@ mod tests {
             }
         }
 
+        #[expect(
+            clippy::unused_async_trait_impl,
+            reason = "the generated process_shared_bytes and process_shared_from answer at once; the backend trait awaits them"
+        )]
         pub mod api_impl {
             wire_weaver::ww_codegen!(
                 device_report_api :: ReportTest for super::Server,

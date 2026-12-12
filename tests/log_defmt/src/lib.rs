@@ -63,6 +63,10 @@ mod tests {
             clippy::unused_async,
             reason = "the generated dispatch awaits every handler"
         )]
+        #[expect(
+            clippy::unused_async_trait_impl,
+            reason = "the generated dispatch awaits every handler"
+        )]
         impl Server {
             /// Boots: both logs start their sessions, so what is logged before a host connects is kept.
             pub async fn boot() -> Self {
@@ -227,6 +231,10 @@ mod tests {
             }
         }
 
+        #[expect(
+            clippy::unused_async_trait_impl,
+            reason = "the generated process_shared_bytes and process_shared_from answer at once; the backend trait awaits them"
+        )]
         pub mod api_impl {
             wire_weaver::ww_codegen!(
                 log_defmt_api :: LogTest for super::Server,

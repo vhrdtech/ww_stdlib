@@ -173,6 +173,10 @@ fn refused(e: impl Into<Refusal>) -> Result<(), PinError> {
     Err(PinError::Refused(e.into()))
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the trait's method is async; this fake answers at once"
+)]
 impl Pins for MockBoard {
     async fn set(&mut self, point: u16, state: PointState) -> Result<(), PinError> {
         self.call()?;
