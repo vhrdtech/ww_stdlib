@@ -43,7 +43,7 @@ exclude = ["examples_mcu", "ww_report/tests/crash_fw"]
 version = "0.5.0"
 authors = ["Roman Isaikin <romix.lab@gmail.com>"]
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.100"
 repository = "https://github.com/vhrdtech/ww_stdlib"
 license = "MIT"
 

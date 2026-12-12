@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "API of the sensor node example: a device that tells about itself through the standard library's device contract"
 publish = false
 edition.workspace = true
+rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true

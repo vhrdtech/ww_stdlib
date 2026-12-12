@@ -4,6 +4,7 @@ version.workspace = true
 authors.workspace = true
 description = "Device side of the ww_i2c and ww_spi slave modes: register map, answer queue, underrun policies, events"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 

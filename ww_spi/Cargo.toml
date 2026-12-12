@@ -4,6 +4,7 @@ version = "0.1.0"
 authors.workspace = true
 description = "SPI data types and remote bridging API"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository = "https://github.com/vhrdtech/ww_stdlib"
 

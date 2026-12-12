@@ -4,6 +4,7 @@ version.workspace = true
 authors.workspace = true
 description = "defmt global logger for WireWeaver devices: whole frames into a reliable LogDefmt stream, teed to RTT"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 

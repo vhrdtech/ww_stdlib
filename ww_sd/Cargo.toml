@@ -4,6 +4,7 @@ version = "0.1.0"
 authors.workspace = true
 description = "Raw SD card access over WireWeaver: registers, init report, raw commands with timing"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository = "https://github.com/vhrdtech/ww_stdlib"
 

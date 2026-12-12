@@ -4,6 +4,7 @@ version = "0.1.0"
 authors.workspace = true
 description = "Strings sent as an index into the firmware's string table, resolved on the host from its ELF"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository = "https://github.com/vhrdtech/ww_stdlib"
 
