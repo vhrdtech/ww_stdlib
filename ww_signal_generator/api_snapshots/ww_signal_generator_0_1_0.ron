@@ -1,6 +1,6 @@
 // ww_signal_generator 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 7ac411819b85ea45a296a3dc0aa3abbdaefcee35399f6c33dcad2ada1dc2f933
+// shrink_wrap sha256: 4b49135922a7941c319cb44e3f4dd774c372406e79cfbf44a87b4ff8fc564b23
 (magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Signal generators over WireWeaver: digital patterns on many pins at a fixed rate, and waveforms on DACs.",
     "",
@@ -47,8 +47,13 @@
         (ident: Some("rates"), default: None, since: None, ty: MaxLen(max_len: Fixed(8), ty: Vec(OutOfLine(type_idx: 15))), docs: [
             "Highest rate per channel count, ascending by count.",
         ], slot: None, series_opaque: false),
-        (ident: Some("memory"), default: None, since: None, ty: NumericAny(Base(U32)), docs: [
-            "Pattern memory in bytes.",
+        (ident: Some("memory"), default: None, since: None, ty: Instance(type_idx: 16, args: [
+            Type(OutOfLine(type_idx: 17)),
+            Type(OutOfLine(type_idx: 18)),
+            Type(NumericAny(Base(U32))),
+            Type(OutOfLine(type_idx: 11)),
+        ]), docs: [
+            "Pattern memory.",
         ], slot: None, series_opaque: false),
         (ident: Some("raw"), default: None, since: None, ty: Bool, docs: [
             "Accepts raw chunks.",
@@ -71,22 +76,22 @@
             "transitions chunks.",
         ], slot: None, series_opaque: false),
         (ident: Some("rate"), default: None, since: None, ty: Instance(type_idx: 9, args: [
-            Type(OutOfLine(type_idx: 16)),
+            Type(OutOfLine(type_idx: 19)),
             Type(OutOfLine(type_idx: 11)),
         ]), docs: [
             "Samples per second.",
         ], slot: None, series_opaque: false),
-        (ident: Some("repeat"), default: None, since: None, ty: OutOfLine(type_idx: 17), docs: [], slot: None, series_opaque: false),
+        (ident: Some("repeat"), default: None, since: None, ty: OutOfLine(type_idx: 20), docs: [], slot: None, series_opaque: false),
         (ident: Some("idle"), default: None, since: None, ty: NumericAny(Base(U32)), docs: [
             "Levels before the start and after the end, bit `i` for `channels[i]`.",
         ], slot: None, series_opaque: false),
-        (ident: Some("start"), default: None, since: None, ty: OutOfLine(type_idx: 18), docs: [], slot: None, series_opaque: false),
+        (ident: Some("start"), default: None, since: None, ty: OutOfLine(type_idx: 21), docs: [], slot: None, series_opaque: false),
     ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
     InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
         "What `PatternGenerator::configure` actually set.",
     ], ident: "PgActual", generics: [], fields: Named([
         (ident: Some("rate"), default: None, since: None, ty: Instance(type_idx: 9, args: [
-            Type(OutOfLine(type_idx: 16)),
+            Type(OutOfLine(type_idx: 19)),
             Type(OutOfLine(type_idx: 11)),
         ]), docs: [
             "Samples per second.",
@@ -140,7 +145,7 @@
         ], ident: "Running", fields: Named([
             (ident: Some("repeat"), default: None, since: None, ty: NumericAny(Base(U32)), docs: [], slot: None, series_opaque: false),
             (ident: Some("t_start"), default: None, since: None, ty: Instance(type_idx: 9, args: [
-                Type(OutOfLine(type_idx: 19)),
+                Type(OutOfLine(type_idx: 22)),
                 Type(OutOfLine(type_idx: 11)),
             ]), docs: [], slot: None, series_opaque: false),
         ]), discriminant: 3, since: None),
@@ -148,7 +153,7 @@
             "Played to the end, started at `t_start`.",
         ], ident: "Done", fields: Named([
             (ident: Some("t_start"), default: None, since: None, ty: Instance(type_idx: 9, args: [
-                Type(OutOfLine(type_idx: 19)),
+                Type(OutOfLine(type_idx: 22)),
                 Type(OutOfLine(type_idx: 11)),
             ]), docs: [], slot: None, series_opaque: false),
         ]), discriminant: 4, since: None),
@@ -159,9 +164,9 @@
     InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
         "One output\'s waveform, see `WaveformChannel::set`.",
     ], ident: "Waveform", generics: [], fields: Named([
-        (ident: Some("shape"), default: None, since: None, ty: OutOfLine(type_idx: 20), docs: [], slot: None, series_opaque: false),
+        (ident: Some("shape"), default: None, since: None, ty: OutOfLine(type_idx: 23), docs: [], slot: None, series_opaque: false),
         (ident: Some("freq"), default: None, since: None, ty: Instance(type_idx: 9, args: [
-            Type(OutOfLine(type_idx: 16)),
+            Type(OutOfLine(type_idx: 19)),
             Type(OutOfLine(type_idx: 11)),
         ]), docs: [
             "Repetitions per second (of the whole table for [Shape::Arbitrary]).",
@@ -184,7 +189,7 @@
         "What `WaveformChannel::set` actually does.",
     ], ident: "WaveformActual", generics: [], fields: Named([
         (ident: Some("freq"), default: None, since: None, ty: Instance(type_idx: 9, args: [
-            Type(OutOfLine(type_idx: 16)),
+            Type(OutOfLine(type_idx: 19)),
             Type(OutOfLine(type_idx: 11)),
         ]), docs: [], slot: None, series_opaque: false),
         (ident: Some("amplitude"), default: None, since: None, ty: Instance(type_idx: 9, args: [
@@ -282,7 +287,7 @@
     InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
         "What a device\'s DACs offer, see `WaveformGenerator::capabilities`.",
     ], ident: "WgCapabilities", generics: [], fields: Named([
-        (ident: Some("channels"), default: None, since: None, ty: MaxLen(max_len: Fixed(32), ty: Vec(OutOfLine(type_idx: 21))), docs: [
+        (ident: Some("channels"), default: None, since: None, ty: MaxLen(max_len: Fixed(32), ty: Vec(OutOfLine(type_idx: 24))), docs: [
             "`channel[n]` is `channels[n]`.",
         ], slot: None, series_opaque: false),
     ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
@@ -313,6 +318,60 @@
         234,
         117,
         156,
+    ]),
+    SkippedFullVersion(crate_idx: 3, type_name: "Fixed", signature: [
+        39,
+        178,
+        53,
+        34,
+        97,
+        14,
+        160,
+        86,
+        112,
+        38,
+        154,
+        64,
+        64,
+        128,
+        27,
+        14,
+    ]),
+    SkippedFullVersion(crate_idx: 3, type_name: "units::Byte", signature: [
+        92,
+        254,
+        131,
+        164,
+        118,
+        148,
+        166,
+        160,
+        175,
+        34,
+        240,
+        114,
+        1,
+        83,
+        167,
+        37,
+    ]),
+    SkippedFullVersion(crate_idx: 3, type_name: "prefix::One", signature: [
+        51,
+        105,
+        208,
+        177,
+        106,
+        76,
+        117,
+        160,
+        90,
+        219,
+        196,
+        81,
+        179,
+        6,
+        50,
+        131,
     ]),
     SkippedFullVersion(crate_idx: 3, type_name: "units::Hertz", signature: [
         251,
@@ -350,7 +409,7 @@
         (docs: [
             "On the external trigger input.",
         ], ident: "External", fields: Named([
-            (ident: Some("edge"), default: None, since: None, ty: OutOfLine(type_idx: 22), docs: [], slot: None, series_opaque: false),
+            (ident: Some("edge"), default: None, since: None, ty: OutOfLine(type_idx: 25), docs: [], slot: None, series_opaque: false),
         ]), discriminant: 1, since: None),
         (docs: [
             "When this device\'s `LogicAnalyzer` triggers: a stimulus and its response on one time base.",
@@ -379,9 +438,17 @@
     ], ident: "Shape", generics: [], variants: [
         (docs: [], ident: "Sine", fields: Unit, discriminant: 0, since: None),
         (docs: [
-            "`duty`: 0..=65535 = 0..100 %.",
+            "`duty`: the high part of each period.",
         ], ident: "Square", fields: Named([
-            (ident: Some("duty"), default: None, since: None, ty: NumericAny(Base(U16)), docs: [], slot: None, series_opaque: false),
+            (ident: Some("duty"), default: None, since: None, ty: Instance(type_idx: 16, args: [
+                Type(OutOfLine(type_idx: 26)),
+                Type(Instance(type_idx: 27, args: [
+                    Const(Numeric(U64(1))),
+                    Const(Numeric(U64(65535))),
+                ])),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 11)),
+            ]), docs: [], slot: None, series_opaque: false),
         ]), discriminant: 1, since: None),
         (docs: [], ident: "Triangle", fields: Unit, discriminant: 2, since: None),
         (docs: [], ident: "Sawtooth", fields: Named([
@@ -395,7 +462,7 @@
             "than it plays, a `once` table is a streamed DAC output. Amplitude and offset are ignored: the codes are the",
             "levels ([WgChannelInfo::code_to_volt]).",
         ], ident: "Arbitrary", fields: Named([
-            (ident: Some("format"), default: None, since: None, ty: OutOfLine(type_idx: 23), docs: [], slot: None, series_opaque: false),
+            (ident: Some("format"), default: None, since: None, ty: OutOfLine(type_idx: 28), docs: [], slot: None, series_opaque: false),
             (ident: Some("once"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
         ]), discriminant: 5, since: None),
     ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
@@ -418,27 +485,32 @@
             "Highest output level.",
         ], slot: None, series_opaque: false),
         (ident: Some("max_freq"), default: None, since: None, ty: Instance(type_idx: 9, args: [
-            Type(OutOfLine(type_idx: 16)),
+            Type(OutOfLine(type_idx: 19)),
             Type(OutOfLine(type_idx: 11)),
         ]), docs: [
             "Highest frequency of the built-in shapes.",
         ], slot: None, series_opaque: false),
         (ident: Some("max_sample_rate"), default: None, since: None, ty: Instance(type_idx: 9, args: [
-            Type(OutOfLine(type_idx: 16)),
+            Type(OutOfLine(type_idx: 19)),
             Type(OutOfLine(type_idx: 11)),
         ]), docs: [
             "Highest sample rate of tables.",
         ], slot: None, series_opaque: false),
-        (ident: Some("bits"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+        (ident: Some("resolution"), default: None, since: None, ty: Instance(type_idx: 16, args: [
+            Type(OutOfLine(type_idx: 29)),
+            Type(OutOfLine(type_idx: 18)),
+            Type(NumericAny(Base(U8))),
+            Type(OutOfLine(type_idx: 11)),
+        ]), docs: [
             "Converter resolution.",
         ], slot: None, series_opaque: false),
         (ident: Some("table_len"), default: None, since: None, ty: NumericAny(Base(U32)), docs: [
             "Table memory in samples.",
         ], slot: None, series_opaque: false),
-        (ident: Some("code_to_volt"), default: None, since: None, ty: OutOfLine(type_idx: 24), docs: [
+        (ident: Some("code_to_volt"), default: None, since: None, ty: OutOfLine(type_idx: 30), docs: [
             "Codes of tables to volts.",
         ], slot: None, series_opaque: false),
-        (ident: Some("formats"), default: None, since: None, ty: MaxLen(max_len: Fixed(8), ty: Vec(OutOfLine(type_idx: 23))), docs: [
+        (ident: Some("formats"), default: None, since: None, ty: MaxLen(max_len: Fixed(8), ty: Vec(OutOfLine(type_idx: 28))), docs: [
             "Table formats.",
         ], slot: None, series_opaque: false),
     ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
@@ -460,6 +532,42 @@
         122,
         4,
     ]),
+    SkippedFullVersion(crate_idx: 3, type_name: "units::Ratio", signature: [
+        200,
+        149,
+        57,
+        248,
+        123,
+        164,
+        219,
+        51,
+        87,
+        121,
+        159,
+        74,
+        35,
+        156,
+        229,
+        65,
+    ]),
+    SkippedFullVersion(crate_idx: 3, type_name: "prefix::Rational", signature: [
+        116,
+        140,
+        58,
+        188,
+        191,
+        172,
+        180,
+        119,
+        219,
+        229,
+        0,
+        174,
+        206,
+        28,
+        22,
+        97,
+    ]),
     SkippedFullVersion(crate_idx: 4, type_name: "SampleFormat", signature: [
         149,
         244,
@@ -477,6 +585,24 @@
         137,
         73,
         153,
+    ]),
+    SkippedFullVersion(crate_idx: 3, type_name: "units::Bit", signature: [
+        217,
+        188,
+        100,
+        120,
+        134,
+        25,
+        246,
+        114,
+        75,
+        64,
+        204,
+        249,
+        118,
+        3,
+        160,
+        151,
     ]),
     SkippedFullVersion(crate_idx: 4, type_name: "Linear", signature: [
         134,

@@ -34,7 +34,7 @@
 pub use ww_adc::{Linear, SampleFormat};
 use ww_api::prelude::*;
 pub use ww_logic_analyzer::{Edge, RateLimit, StreamChunk};
-pub use ww_si::{Hertz, Second, Volt};
+pub use ww_si::{Bytes, Duty16, Fixed, Hertz, Second, Volt, prefix::One, units::Bit};
 
 /// Most channels a device lists, and most channels in one pattern.
 pub const MAX_CHANNELS: usize = 32;
@@ -152,8 +152,8 @@ pub struct PgCapabilities<'i> {
     pub channels: MaxLen<RefVec<'i, PgChannelInfo<'i>>, MAX_CHANNELS>,
     /// Highest rate per channel count, ascending by count.
     pub rates: MaxLen<RefVec<'i, RateLimit>, MAX_RATE_LIMITS>,
-    /// Pattern memory in bytes.
-    pub memory: u32,
+    /// Pattern memory.
+    pub memory: Bytes<u32>,
     /// Accepts raw chunks.
     pub raw: bool,
     /// Accepts transitions chunks.
@@ -308,7 +308,7 @@ pub struct WgChannelInfo<'i> {
     /// Highest sample rate of tables.
     pub max_sample_rate: Hertz,
     /// Converter resolution.
-    pub bits: u8,
+    pub resolution: Fixed<Bit, One, u8>,
     /// Table memory in samples.
     pub table_len: u32,
     /// Codes of tables to volts.
@@ -345,9 +345,9 @@ pub struct Waveform {
 )]
 pub enum Shape {
     Sine,
-    /// `duty`: 0..=65535 = 0..100 %.
+    /// `duty`: the high part of each period.
     Square {
-        duty: u16,
+        duty: Duty16,
     },
     Triangle,
     Sawtooth {

@@ -67,7 +67,7 @@ Table codes are raw. `WgChannelInfo::code_to_volt` converts them to volts: a `Li
 
 ## Types
 
-* `PgCapabilities<'i>` - `channels: MaxLen<RefVec<'i, PgChannelInfo<'i>>, MAX_CHANNELS>`, `rates: MaxLen<RefVec<'i, RateLimit>, MAX_RATE_LIMITS>`, `memory: u32`, `raw` / `transitions: bool`, `external_start` / `analyzer_start: bool`.
+* `PgCapabilities<'i>` - `channels: MaxLen<RefVec<'i, PgChannelInfo<'i>>, MAX_CHANNELS>`, `rates: MaxLen<RefVec<'i, RateLimit>, MAX_RATE_LIMITS>`, `memory: Bytes<u32>`, `raw` / `transitions: bool`, `external_start` / `analyzer_start: bool`.
 * `PgChannelInfo<'i>` - `name`, `gpio_pin: Option<u8>` (the same pin's index in the device's `ww_gpio::Bank`).
 * `PgConfig<'i>` - `channels: MaxLen<RefVec<'i, u8>, MAX_CHANNELS>`, `rate: Hertz`, `repeat: Repeat`, `idle: u32` (bit `i` is the idle level of `channels[i]`), `start: Start`.
 * `Repeat` - `Once`, `Times(u32)`, `Forever`.
@@ -76,9 +76,9 @@ Table codes are raw. `WgChannelInfo::code_to_volt` converts them to volts: a `Li
 * `PgStatus` - `Idle`, `Loading { samples: u32 }`, `Ready`, `Running { repeat: u32, t_start: Second }`, `Done { t_start: Second }`, `Underrun`; `sized`, with a `unib32` [[discriminant]].
 * `PgError` - its own `NoSuchChannel`, beside the [common errors](../api/errors.md#common-errors). It is unsized and [[evolvable]], with a `unib32` discriminant, and `PatternGenerator` uses it.
 * `WgCapabilities<'i>` - `channels: MaxLen<RefVec<'i, WgChannelInfo<'i>>, MAX_CHANNELS>`.
-* `WgChannelInfo<'i>` - `name`, `min` / `max: Volt`, `max_freq: Hertz`, `max_sample_rate: Hertz`, `bits: u8`, `table_len: u32`, `code_to_volt: Linear`, `formats: MaxLen<RefVec<'i, SampleFormat>, MAX_FORMATS>`.
+* `WgChannelInfo<'i>` - `name`, `min` / `max: Volt`, `max_freq: Hertz`, `max_sample_rate: Hertz`, `resolution: Fixed<Bit, One, u8>`, `table_len: u32`, `code_to_volt: Linear`, `formats: MaxLen<RefVec<'i, SampleFormat>, MAX_FORMATS>`.
 * `Waveform` - `shape: Shape`, `freq: Hertz`, `amplitude: Volt`, `offset: Volt`, `phase: u16` (`0..=65535` = `0..360°`).
-* `Shape` - `Sine`, `Square { duty: u16 }` (`0..=65535` = `0..100%`), `Triangle`, `Sawtooth { rising: bool }`, `Dc`, `Arbitrary { format: SampleFormat, once: bool }`.
+* `Shape` - `Sine`, `Square { duty: Duty16 }`, `Triangle`, `Sawtooth { rising: bool }`, `Dc`, `Arbitrary { format: SampleFormat, once: bool }`.
 * `WaveformActual` - `freq: Hertz`, `amplitude: Volt`, `offset: Volt`.
 * `WaveformState` - `Stopped { level: Volt }`, `Held { waveform: Waveform }`, `Running { waveform: Waveform, actual: WaveformActual }`; `sized`, with a `unib32` discriminant.
 * `WgError` - its own `NoSuchChannel`, beside the [common errors](../api/errors.md#common-errors). It is unsized and evolvable, with a `unib32` discriminant, and `WaveformGenerator` and `WaveformChannel` share it.
