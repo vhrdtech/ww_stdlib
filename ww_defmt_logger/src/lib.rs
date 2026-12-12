@@ -86,11 +86,11 @@ macro_rules! global_logger {
             }
             unsafe fn flush() {}
             unsafe fn release() {
-                // safety: defmt calls it once after each acquire
+                // SAFETY: defmt calls it once after each acquire
                 unsafe { $name.release() }
             }
             unsafe fn write(bytes: &[u8]) {
-                // safety: defmt calls it only between acquire and release
+                // SAFETY: defmt calls it only between acquire and release
                 unsafe { $name.write(bytes) }
             }
         }
@@ -176,12 +176,12 @@ struct Consumer {
     ser: [u8; SER_LEN],
 }
 
-// safety: the producer state is only touched inside a critical section with `taken` set, the consumer state only
-// with `pumping` set; the ring between them is split by `write` / `read` with release / acquire ordering.
 #[expect(
     unsafe_code,
     reason = "the ring is shared between the logging context and the pump"
 )]
+// SAFETY: the producer state is only touched inside a critical section with `taken` set, the consumer state only
+// with `pumping` set; the ring between them is split by `write` / `read` with release / acquire ordering.
 unsafe impl<const N: usize> Sync for DefmtLogger<N> {}
 
 impl<const N: usize> Default for DefmtLogger<N> {
@@ -247,7 +247,7 @@ impl<const N: usize> DefmtLogger<N> {
     #[cfg(feature = "rtt")]
     pub fn set_rtt_channel(&self, channel: rtt_target::UpChannel) {
         critical_section::with(|_| {
-            // safety: no log call runs inside this critical section, so nobody holds the channel
+            // SAFETY: no log call runs inside this critical section, so nobody holds the channel
             unsafe { (*self.rtt.get()).channel = Some(channel) }
         })
     }
@@ -278,13 +278,13 @@ impl<const N: usize> DefmtLogger<N> {
     ///
     /// When called again before `release` (a `defmt` macro inside a `defmt` macro).
     pub fn acquire(&self) {
-        // safety: paired with the release in `release`
+        // SAFETY: paired with the release in `release`
         let restore = unsafe { critical_section::acquire() };
         if self.taken.load(Ordering::Relaxed) {
             panic!("defmt logger taken reentrantly")
         }
         self.taken.store(true, Ordering::Relaxed);
-        // safety: inside the critical section and `taken`, nobody else touches the producer state
+        // SAFETY: inside the critical section and `taken`, nobody else touches the producer state
         unsafe {
             self.cs_restore.get().write(restore);
             let start = self.write.load(Ordering::Relaxed);
@@ -310,7 +310,7 @@ impl<const N: usize> DefmtLogger<N> {
     ///
     /// Only between [acquire](Self::acquire) and [release](Self::release).
     pub unsafe fn write(&self, bytes: &[u8]) {
-        // safety: the caller holds the logger
+        // SAFETY: the caller holds the logger
         unsafe { (*self.encoder.get()).write(bytes, |b| self.stage(b)) }
     }
 
@@ -323,7 +323,7 @@ impl<const N: usize> DefmtLogger<N> {
         if !self.taken.load(Ordering::Relaxed) {
             panic!("defmt release out of context")
         }
-        // safety: the caller holds the logger
+        // SAFETY: the caller holds the logger
         unsafe {
             (*self.encoder.get()).end_frame(|b| self.stage(b));
             let frame = &*self.frame.get();
@@ -357,7 +357,7 @@ impl<const N: usize> DefmtLogger<N> {
     /// The caller holds the logger.
     #[cfg(feature = "rtt")]
     unsafe fn tee_frame(&self) {
-        // safety: the caller holds the logger, set_rtt_channel waits for the critical section
+        // SAFETY: the caller holds the logger, set_rtt_channel waits for the critical section
         let tee = unsafe { &mut *self.rtt.get() };
         let Some(channel) = tee.channel.as_mut() else {
             return;
@@ -384,7 +384,7 @@ impl<const N: usize> DefmtLogger<N> {
     unsafe fn stage(&self, bytes: &[u8]) {
         #[cfg(feature = "rtt")]
         {
-            // safety: the caller holds the logger
+            // SAFETY: the caller holds the logger
             let tee = unsafe { &mut *self.rtt.get() };
             if tee.channel.is_some() && !tee.too_long {
                 match tee.frame.get_mut(tee.len..tee.len + bytes.len()) {
@@ -396,7 +396,7 @@ impl<const N: usize> DefmtLogger<N> {
                 }
             }
         }
-        // safety: the caller holds the logger
+        // SAFETY: the caller holds the logger
         let frame = unsafe { &mut *self.frame.get() };
         if frame.dropped {
             return;
@@ -414,7 +414,7 @@ impl<const N: usize> DefmtLogger<N> {
                 return;
             }
         }
-        // safety: [cursor, end) is free: the consumer doesn't read past `write`, and `end - read <= N`
+        // SAFETY: [cursor, end) is free: the consumer doesn't read past `write`, and `end - read <= N`
         unsafe { self.copy_in(frame.cursor, bytes) };
         frame.cursor = end;
     }
@@ -426,7 +426,7 @@ impl<const N: usize> DefmtLogger<N> {
         let ring = self.ring.get().cast::<u8>();
         let i = pos & Self::MASK;
         let first = bytes.len().min(N - i);
-        // safety: both pieces are inside the ring and owned by the caller
+        // SAFETY: both pieces are inside the ring and owned by the caller
         unsafe {
             core::ptr::copy_nonoverlapping(bytes.as_ptr(), ring.add(i), first);
             core::ptr::copy_nonoverlapping(bytes[first..].as_ptr(), ring, bytes.len() - first);
@@ -440,7 +440,7 @@ impl<const N: usize> DefmtLogger<N> {
         let ring = self.ring.get().cast::<u8>().cast_const();
         let i = pos & Self::MASK;
         let first = out.len().min(N - i);
-        // safety: both pieces are inside the ring and committed
+        // SAFETY: both pieces are inside the ring and committed
         unsafe {
             core::ptr::copy_nonoverlapping(ring.add(i), out.as_mut_ptr(), first);
             core::ptr::copy_nonoverlapping(ring, out[first..].as_mut_ptr(), out.len() - first);
@@ -477,7 +477,7 @@ impl<const N: usize> DefmtLogger<N> {
             return Ok(0);
         }
         let _unlock = Unlock(&self.pumping);
-        // safety: `pumping` is ours until `_unlock` drops
+        // SAFETY: `pumping` is ours until `_unlock` drops
         let consumer = unsafe { &mut *self.consumer.get() };
         self.pump_locked(consumer, stream).await
     }
@@ -497,7 +497,7 @@ impl<const N: usize> DefmtLogger<N> {
                 break;
             }
             let mut header = [0u8; FRAME_OVERHEAD];
-            // safety: a committed frame starts at `read`
+            // SAFETY: a committed frame starts at `read`
             unsafe { self.copy_out(read, &mut header) };
             let len = u16::from_le_bytes([header[0], header[1]]) as usize;
             let dropped = u32::from_le_bytes([header[2], header[3], header[4], header[5]]);
@@ -511,7 +511,7 @@ impl<const N: usize> DefmtLogger<N> {
                 stream.lost(lost as u64);
                 consumer.dropped_seen = dropped;
             }
-            // safety: the frame is committed, `len <= MAX_FRAMES_LEN - packed`
+            // SAFETY: the frame is committed, `len <= MAX_FRAMES_LEN - packed`
             unsafe {
                 self.copy_out(
                     read.wrapping_add(FRAME_OVERHEAD),

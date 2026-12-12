@@ -94,7 +94,7 @@ mod tests {
             )]
             pub fn log_frame(&self, index: u16, value: u32) {
                 self.logger.acquire();
-                // safety: between acquire and release
+                // SAFETY: between acquire and release
                 unsafe {
                     self.logger.write(&index.to_le_bytes());
                     self.logger.write(&(value * 10).to_le_bytes());

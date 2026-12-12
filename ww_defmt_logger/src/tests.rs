@@ -76,7 +76,7 @@ fn stream() -> Reliable<VecStore> {
 )]
 fn log<const N: usize>(logger: &DefmtLogger<N>, payload: &[u8]) {
     logger.acquire();
-    // safety: between acquire and release
+    // SAFETY: between acquire and release
     unsafe {
         logger.write(payload);
         logger.release();
