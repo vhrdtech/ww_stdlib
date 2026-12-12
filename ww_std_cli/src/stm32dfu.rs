@@ -1,7 +1,7 @@
 //! `ww dfu stm32`: the STM32 system bootloader in DFU mode (ROM DFU, DfuSe), over `ww_stm32_dfu`, and following a device
 //! into it and back (CLT-34).
 
-use crate::rework_check::{ReworkCheckArgs, Rom, RomWait, Titles, before_rom_flash, in_rom};
+use crate::rework_check::{ReworkCheckArgs, Titles, in_rom};
 use anyhow::{Context, Result, anyhow, bail};
 use clap::{Args, Subcommand, ValueHint};
 use console::style;
@@ -10,12 +10,12 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use wire_weaver_cli::device::Selection;
 use wire_weaver_cli::untrusted::escape;
-use wire_weaver_client::follow::UsbBus;
+use wire_weaver_client::follow::Follow;
 use ww_boot_rom::ww_stm32_dfu::layout::MemoryLayout;
 use ww_boot_rom::ww_stm32_dfu::proto::ROM_ID_ADDR;
 use ww_boot_rom::ww_stm32_dfu::usb::{self, NusbIo};
 use ww_boot_rom::ww_stm32_dfu::{Dfuse, FlashOptions, Image, Stage};
-use ww_boot_rom::{Kind, Timeouts, back_in_stm32_dfu, is_stm32_dfu, open_retrying};
+use ww_boot_rom::{Timeouts, open_retrying};
 
 use crate::rom::{self, DfuseRom, STM32_FLASH, STM32_SCAN};
 
@@ -283,33 +283,13 @@ async fn erase(args: EraseArgs, serial: Option<&str>) -> Result<()> {
 }
 
 /// The bar of [`Dfuse::flash`]'s stages, hidden when stderr is not a terminal.
-fn stage_bar() -> Result<ProgressBar> {
-    let bar = ProgressBar::new(0);
-    bar.set_style(
-        ProgressStyle::with_template(
-            "{msg:7} [{bar:40.cyan/blue}] {bytes}/{total_bytes} ({bytes_per_sec}, {eta})",
-        )?
-        .progress_chars("#>-"),
-    );
-    if !console::Term::stderr().is_term() {
-        bar.set_draw_target(indicatif::ProgressDrawTarget::hidden());
-    }
-    Ok(bar)
-}
-
-/// `done` of `total` bytes of `stage` on `bar`, which starts over at a new stage.
-fn show_stage(bar: &ProgressBar, stage: Stage, done: u64, total: u64) {
-    let msg = match stage {
+/// The bar's name of `stage`.
+fn stage_name(stage: Stage) -> &'static str {
+    match stage {
         Stage::Erase => "erase",
         Stage::Write => "write",
         Stage::Verify => "verify",
-    };
-    if bar.message() != msg {
-        bar.set_message(msg);
-        bar.reset();
     }
-    bar.set_length(total);
-    bar.set_position(done);
 }
 
 fn progress_bar(msg: &'static str) -> Result<ProgressBar> {
@@ -353,9 +333,7 @@ fn load(args: &FlashArgs) -> Result<Image> {
 
 async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -> Result<()> {
     let image = load(&args)?;
-    if serial.is_none() && (args.wait.is_some() || args.follow) {
-        bail!("--wait and --follow need the device's full --serial");
-    }
+    rom::need_serial(serial.as_deref(), args.wait, args.follow)?;
     let base = image.segments.first().map(|s| s.addr).unwrap_or_default();
     eprintln!(
         "{} {} bytes in {} segment(s) from {:#010x}",
@@ -364,35 +342,21 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         image.segments.len(),
         base
     );
-    // a running device of the serial is rebooted into the boot ROM; the board's reworks are checked there
     let contents: Vec<u8> = image
         .segments
         .iter()
         .flat_map(|s| s.data.iter().copied())
         .collect();
-    let rebooted = before_rom_flash(Rom::Stm32, selection, serial.as_deref()).await?;
-    let RomWait {
-        wait,
-        titles,
-        follow,
-    } = RomWait::after(rebooted, serial.as_deref(), args.wait, args.follow);
-    let info = match (&follow, wait) {
-        (Some(follow), Some(secs)) => {
-            let spinner = rom::spinner(format!(
-                "waiting for {} in the STM32 bootloader",
-                follow.serial
-            ));
-            let found = back_in_stm32_dfu(follow, &mut UsbBus, Duration::from_secs(secs)).await;
-            spinner.finish_and_clear();
-            let found = found?;
-            eprintln!("{} {}", style("found").bold(), escape(&found.to_string()));
-            usb::find(found.serials.first().map(String::as_str)).await?
-        }
-        _ => usb::find(serial.as_deref()).await?,
-    };
-    let full_serial = info.serial_number().unwrap_or_default().to_owned();
+    let target = rom::find_target(
+        &rom::STM32_BOOTLOADER,
+        selection,
+        serial.as_deref(),
+        (args.wait, args.follow),
+        async |s: Option<&str>| Ok(usb::find(s).await?),
+    )
+    .await?;
     let io = open_retrying(
-        async || NusbIo::open(&info, 0).await,
+        async || NusbIo::open(&target.info, 0).await,
         Timeouts::default().open,
     )
     .await?;
@@ -402,33 +366,51 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         .unwrap_or_else(|| dfu.layout().regions[0].start);
 
     // the board's reworks against the image, the allowance stored or cleared: before anything of the image
-    check_reworks(&mut dfu, &contents, &args.reworks, &titles).await?;
+    check_reworks(&mut dfu, &contents, &args.reworks, &target.titles).await?;
     // best effort, before anything is erased: the ROM's version byte (AN2606 Table 3, 0x93 is V9.3)
     let rom_id = dfu.rom_id().await;
-    let started = Instant::now();
-    let bar = stage_bar()?;
-    let options = FlashOptions {
-        no_verify: args.no_verify,
-        ..FlashOptions::default()
-    };
-    dfu.flash(&image, &options, &mut |stage, done, total| {
-        show_stage(&bar, stage, done, total);
-    })
-    .await?;
-    bar.finish_and_clear();
-    eprintln!(
-        "{} {}: written{} in {:.1?}",
-        style("✔").green(),
-        escape(&full_serial),
-        if args.no_verify { "" } else { " and verified" },
-        started.elapsed()
-    );
+    write(&mut dfu, &image, args.no_verify, &target.full_serial).await?;
     if args.no_leave {
         return Ok(());
     }
     dfu.leave(leave_addr).await?;
     drop(dfu);
     eprintln!("{} jumped to {leave_addr:#010x}", style("✔").green());
+    let follow = target.follow.filter(|_| args.follow);
+    after_leave(rom_id, follow, &target.full_serial).await
+}
+
+/// Erases, writes and, unless `no_verify`, verifies `image`, with a bar of the stages.
+async fn write(
+    dfu: &mut Dfuse<NusbIo>,
+    image: &Image,
+    no_verify: bool,
+    full_serial: &str,
+) -> Result<()> {
+    let started = Instant::now();
+    let bar = rom::stage_bar()?;
+    let options = FlashOptions {
+        no_verify,
+        ..FlashOptions::default()
+    };
+    dfu.flash(image, &options, &mut |stage, done, total| {
+        rom::show_stage(&bar, stage_name(stage), done, total);
+    })
+    .await?;
+    bar.finish_and_clear();
+    eprintln!(
+        "{} {}: written{} in {:.1?}",
+        style("✔").green(),
+        escape(full_serial),
+        if no_verify { "" } else { " and verified" },
+        started.elapsed()
+    );
+    Ok(())
+}
+
+/// After the jump: the note of a bootloader that locks the supply configuration, then the device of `follow`
+/// followed back.
+async fn after_leave(rom_id: Option<u8>, follow: Option<Follow>, full_serial: &str) -> Result<()> {
     let locks_supply = rom_id.is_some_and(locks_pwr_cr3);
     if let Some(id) = rom_id.filter(|_| locks_supply) {
         eprintln!(
@@ -437,42 +419,23 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
             version_name(id)
         );
     }
-    if let Some(follow) = follow.filter(|_| args.follow) {
-        let (msg, secs) = if locks_supply {
-            ("waiting (replug it if it does not come) for", 120)
-        } else {
-            // about 10 s to blink the error code and reboot into the bootloader (STD-101), if it refuses to boot
-            ("waiting for", 12)
-        };
-        let spinner = rom::spinner(format!("{msg} {} to come back", follow.serial));
-        // it may come back as WireWeaver, or, if it refuses to boot on an unknown rework (STD-101), blink the error
-        // code and land back in the bootloader instead (TOOL-30)
-        // the ROM stays on the bus for a moment after the jump: judge only after it went away (bounded, a board
-        // that was never seen leaving is judged by what is there)
-        follow
-            .left(&mut UsbBus, Duration::from_secs(5), is_stm32_dfu)
-            .await?;
-        let found = follow
-            .back(&mut UsbBus, Duration::from_secs(secs), "no device", |i| {
-                matches!(Kind::of(i), Kind::WireWeaver | Kind::Stm32Dfu)
-            })
-            .await;
-        spinner.finish_and_clear();
-        let info = found.map_err(|e| anyhow!(e))?;
-        match Kind::of(&info) {
-            Kind::WireWeaver => {
-                eprintln!("{} {}", style("back").bold(), escape(&info.to_string()));
-            }
-            Kind::Stm32Dfu => eprintln!(
-                "{} it refused to boot (blink code 1: an applied rework this image doesn't know) and is back in \
-                 the bootloader; `ww info -s {}` shows it, `ww board rework allow` fixes it",
-                style("note").yellow().bold(),
-                escape(&full_serial)
-            ),
-            _ => unreachable!("back() only returns what `want` accepted"),
-        }
-    }
-    Ok(())
+    let Some(follow) = follow else {
+        return Ok(());
+    };
+    let (msg, secs) = if locks_supply {
+        ("waiting (replug it if it does not come) for", 120)
+    } else {
+        // about 10 s to blink the error code and reboot into the bootloader (STD-101), if it refuses to boot
+        ("waiting for", 12)
+    };
+    rom::follow_back(
+        &rom::STM32_BOOTLOADER,
+        &follow,
+        msg,
+        Duration::from_secs(secs),
+        full_serial,
+    )
+    .await
 }
 
 /// The rework check through the ROM (TOOL-29). A ROM that refuses to read (readout protection) can't be checked:

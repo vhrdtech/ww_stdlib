@@ -8,12 +8,17 @@ use ww_boot_rom::ww_picoboot::Picoboot;
 use ww_boot_rom::ww_picoboot::usb::NusbIo as PicobootNusbIo;
 use ww_boot_rom::ww_stm32_dfu::Dfuse;
 use ww_boot_rom::ww_stm32_dfu::usb::{self as stm32_usb, NusbIo as DfuseNusbIo};
-use ww_boot_rom::{Kind, Timeouts, open_retrying};
+use ww_boot_rom::{Kind, Timeouts, back_in_bootsel, back_in_stm32_dfu, open_retrying};
 use ww_dfu::{Offers, Profile};
 use ww_report::rework_check::{FlashOp, RomFlash};
 
+use crate::rework_check::{Rom, RomWait, Titles, before_rom_flash};
+use console::style;
+use core::time::Duration;
 use wire_weaver_cli::device::Selection;
 use wire_weaver_cli::untrusted::escape;
+use wire_weaver_client::DeviceInfo;
+use wire_weaver_client::follow::{Follow, UsbBus};
 
 /// Most of the flash the check reads looking for the table of the image in flash (RP: QSPI reads past the chip's
 /// size wrap around, an erased 64 KiB ends the search sooner).
@@ -220,6 +225,165 @@ pub(crate) fn spinner(msg: String) -> indicatif::ProgressBar {
         s.set_draw_target(indicatif::ProgressDrawTarget::hidden());
     }
     s
+}
+
+/// The boot ROM a flash waits for and follows the device back from.
+pub(crate) struct RomBus {
+    /// Which flasher writes through it.
+    pub(crate) rom: Rom,
+    /// What it is on the bus.
+    pub(crate) kind: Kind,
+    /// Its name while waiting for it.
+    pub(crate) name: &'static str,
+    /// Its name once the device came back to it.
+    pub(crate) short: &'static str,
+}
+
+/// The RP2040 / RP2350 boot ROM in BOOTSEL mode.
+pub(crate) const RP_BOOTSEL: RomBus = RomBus {
+    rom: Rom::Rp,
+    kind: Kind::RpBootsel,
+    name: "BOOTSEL",
+    short: "BOOTSEL",
+};
+
+/// The STM32 system bootloader in DFU mode.
+pub(crate) const STM32_BOOTLOADER: RomBus = RomBus {
+    rom: Rom::Stm32,
+    kind: Kind::Stm32Dfu,
+    name: "the STM32 bootloader",
+    short: "the bootloader",
+};
+
+/// `--wait` and `--follow` need the device's full `--serial`.
+pub(crate) fn need_serial(serial: Option<&str>, wait: Option<u64>, follow: bool) -> Result<()> {
+    if serial.is_none() && (wait.is_some() || follow) {
+        bail!("--wait and --follow need the device's full --serial");
+    }
+    Ok(())
+}
+
+/// The boot ROM device a flash writes, and what to follow it back with.
+pub(crate) struct FlashTarget {
+    pub(crate) info: nusb::DeviceInfo,
+    pub(crate) full_serial: String,
+    /// The titles of the board's reworks, empty when no running firmware gave them.
+    pub(crate) titles: Titles,
+    pub(crate) follow: Option<Follow>,
+}
+
+/// Finds the device a flash through `rom` writes, with `find` given its serial number: a running device of `serial`
+/// is rebooted into the boot ROM first, and the board's reworks are checked there.
+pub(crate) async fn find_target(
+    rom: &RomBus,
+    selection: &Selection,
+    serial: Option<&str>,
+    (wait, follow): (Option<u64>, bool),
+    find: impl AsyncFn(Option<&str>) -> Result<nusb::DeviceInfo>,
+) -> Result<FlashTarget> {
+    let rebooted = before_rom_flash(rom.rom, selection, serial).await?;
+    let RomWait {
+        wait,
+        titles,
+        follow,
+    } = RomWait::after(rebooted, serial, wait, follow);
+    let info = match wait_in_rom(rom, follow.as_ref(), wait).await? {
+        Some(found) => find(found.serials.first().map(String::as_str)).await?,
+        None => find(serial).await?,
+    };
+    let full_serial = info.serial_number().unwrap_or_default().to_owned();
+    Ok(FlashTarget {
+        info,
+        full_serial,
+        titles,
+        follow,
+    })
+}
+
+/// With a device to follow and a `wait` in seconds, waits that long for it in `rom` and returns it as found there;
+/// `None` without them.
+pub(crate) async fn wait_in_rom(
+    rom: &RomBus,
+    follow: Option<&Follow>,
+    wait: Option<u64>,
+) -> Result<Option<DeviceInfo>> {
+    let (Some(follow), Some(secs)) = (follow, wait) else {
+        return Ok(None);
+    };
+    let spinner = spinner(format!("waiting for {} in {}", follow.serial, rom.name));
+    let timeout = Duration::from_secs(secs);
+    let found = if rom.kind == Kind::RpBootsel {
+        back_in_bootsel(follow, &mut UsbBus, timeout).await
+    } else {
+        back_in_stm32_dfu(follow, &mut UsbBus, timeout).await
+    };
+    spinner.finish_and_clear();
+    let found = found?;
+    eprintln!("{} {}", style("found").bold(), escape(&found.to_string()));
+    Ok(Some(found))
+}
+
+/// After the jump out of `rom`: waits up to `timeout` for the device `follow` names to come back, and says how.
+///
+/// It may come back as WireWeaver, or, if it refuses to boot on an unknown rework (STD-101), blink the error code
+/// for about 10 s and land back in the boot ROM instead (TOOL-30). The ROM stays on the bus for a moment after the
+/// jump: judged only after it went away (bounded, a board that was never seen leaving is judged by what is there).
+pub(crate) async fn follow_back(
+    rom: &RomBus,
+    follow: &Follow,
+    waiting: &str,
+    timeout: Duration,
+    full_serial: &str,
+) -> Result<()> {
+    let spinner = spinner(format!("{waiting} {} to come back", follow.serial));
+    let in_rom = |i: &DeviceInfo| Kind::of(i) == rom.kind;
+    follow
+        .left(&mut UsbBus, Duration::from_secs(5), in_rom)
+        .await?;
+    let found = follow
+        .back(&mut UsbBus, timeout, "no device", |i| {
+            in_rom(i) || Kind::of(i) == Kind::WireWeaver
+        })
+        .await;
+    spinner.finish_and_clear();
+    let info = found?;
+    if in_rom(&info) {
+        eprintln!(
+            "{} it refused to boot (blink code 1: an applied rework this image doesn't know) and is back in \
+             {}; `ww info -s {}` shows it, `ww board rework allow` fixes it",
+            style("note").yellow().bold(),
+            rom.short,
+            escape(full_serial)
+        );
+    } else {
+        eprintln!("{} {}", style("back").bold(), escape(&info.to_string()));
+    }
+    Ok(())
+}
+
+/// The bar of a flash's erase, write and verify stages.
+pub(crate) fn stage_bar() -> Result<indicatif::ProgressBar> {
+    let bar = indicatif::ProgressBar::new(0);
+    bar.set_style(
+        indicatif::ProgressStyle::with_template(
+            "{msg:7} [{bar:40.cyan/blue}] {bytes}/{total_bytes} ({bytes_per_sec}, {eta})",
+        )?
+        .progress_chars("#>-"),
+    );
+    if !console::Term::stderr().is_term() {
+        bar.set_draw_target(indicatif::ProgressDrawTarget::hidden());
+    }
+    Ok(bar)
+}
+
+/// `done` of `total` bytes of the stage `name` on `bar`, which starts over at a new stage.
+pub(crate) fn show_stage(bar: &indicatif::ProgressBar, name: &'static str, done: u64, total: u64) {
+    if bar.message() != name {
+        bar.set_message(name);
+        bar.reset();
+    }
+    bar.set_length(total);
+    bar.set_position(done);
 }
 
 #[cfg(test)]

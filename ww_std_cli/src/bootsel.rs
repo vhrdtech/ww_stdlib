@@ -1,21 +1,18 @@
 //! `ww dfu rp`: RP2040 / RP2350 boot ROMs in BOOTSEL mode, over PICOBOOT (`ww_picoboot`), and following a device
 //! into BOOTSEL and back (CLT-21).
 
-use crate::rework_check::{ReworkCheckArgs, Rom, RomWait, Titles, before_rom_flash, in_rom};
-use anyhow::{Context, Result, anyhow, bail};
+use crate::rework_check::{ReworkCheckArgs, Titles, in_rom};
+use anyhow::{Context, Result, anyhow};
 use clap::{Args, Subcommand, ValueEnum, ValueHint};
 use console::style;
-use indicatif::{ProgressBar, ProgressStyle};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use wire_weaver_cli::device::Selection;
 use wire_weaver_cli::untrusted::escape;
-use wire_weaver_client::follow::UsbBus;
 use ww_boot_rom::ww_picoboot::image::family;
 use ww_boot_rom::ww_picoboot::proto::{FLASH_BASE, REBOOT_DELAY, Reboot2};
 use ww_boot_rom::ww_picoboot::usb::{self, NusbIo};
 use ww_boot_rom::ww_picoboot::{Image, Picoboot, Stage};
-use ww_boot_rom::{Kind, back_in_bootsel, is_rp_bootsel};
 
 use crate::rom::{self, PicobootRom, RP_SCAN};
 
@@ -188,9 +185,7 @@ fn load(args: &FlashArgs) -> Result<Image> {
 
 async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -> Result<()> {
     let image = load(&args)?;
-    if serial.is_none() && (args.wait.is_some() || args.follow) {
-        bail!("--wait and --follow need the device's full --serial");
-    }
+    rom::need_serial(serial.as_deref(), args.wait, args.follow)?;
     let base = image.segments.first().map(|s| s.addr).unwrap_or(FLASH_BASE);
     eprintln!(
         "{} {} bytes in {} segment(s) from {:#010x}",
@@ -199,66 +194,23 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         image.segments.len(),
         base
     );
-    // a running device of the serial is rebooted into BOOTSEL; the board's reworks are checked there
     let contents: Vec<u8> = image
         .segments
         .iter()
         .flat_map(|s| s.data.iter().copied())
         .collect();
-    let rebooted = before_rom_flash(Rom::Rp, selection, serial.as_deref()).await?;
-    let RomWait {
-        wait,
-        titles,
-        follow,
-    } = RomWait::after(rebooted, serial.as_deref(), args.wait, args.follow);
-    let info = match (&follow, wait) {
-        (Some(follow), Some(secs)) => {
-            let spinner = rom::spinner(format!("waiting for {} in BOOTSEL", follow.serial));
-            let found = back_in_bootsel(follow, &mut UsbBus, Duration::from_secs(secs)).await;
-            spinner.finish_and_clear();
-            let found = found?;
-            eprintln!("{} {}", style("found").bold(), escape(&found.to_string()));
-            find(found.serials.first().map(String::as_str)).await?
-        }
-        _ => find(serial.as_deref()).await?,
-    };
-    let full_serial = info.serial_number().unwrap_or_default().to_owned();
-    let mut pb = crate::rom::open_picoboot(&info).await?;
-    // the board's reworks against the image, the allowance stored or cleared: before anything of the image
-    check_reworks(&mut pb, &contents, &args.reworks, &titles).await?;
-
-    let started = Instant::now();
-    let bar = ProgressBar::new(0);
-    bar.set_style(
-        ProgressStyle::with_template(
-            "{msg:7} [{bar:40.cyan/blue}] {bytes}/{total_bytes} ({bytes_per_sec}, {eta})",
-        )?
-        .progress_chars("#>-"),
-    );
-    if !console::Term::stderr().is_term() {
-        bar.set_draw_target(indicatif::ProgressDrawTarget::hidden());
-    }
-    pb.flash(&image, &mut |stage: Stage, done: usize, total: usize| {
-        let msg = match stage {
-            Stage::Erase => "erase",
-            Stage::Write => "write",
-            Stage::Verify => "verify",
-        };
-        if bar.message() != msg {
-            bar.set_message(msg);
-            bar.reset();
-        }
-        bar.set_length(total as u64);
-        bar.set_position(done as u64);
-    })
+    let target = rom::find_target(
+        &rom::RP_BOOTSEL,
+        selection,
+        serial.as_deref(),
+        (args.wait, args.follow),
+        find,
+    )
     .await?;
-    bar.finish_and_clear();
-    eprintln!(
-        "{} {}: written and verified in {:.1?}",
-        style("✔").green(),
-        escape(&full_serial),
-        started.elapsed()
-    );
+    let mut pb = crate::rom::open_picoboot(&target.info).await?;
+    // the board's reworks against the image, the allowance stored or cleared: before anything of the image
+    check_reworks(&mut pb, &contents, &args.reworks, &target.titles).await?;
+    write(&mut pb, &image, &target.full_serial).await?;
     if args.no_reboot {
         return Ok(());
     }
@@ -266,36 +218,44 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
     pb.reboot2(Reboot2::FlashUpdate { base }, REBOOT_DELAY)
         .await?;
     drop(pb);
-    if let Some(follow) = follow.filter(|_| args.follow) {
-        let spinner = rom::spinner(format!("waiting for {} to come back", follow.serial));
-        // it may come back as WireWeaver, or, if it refuses to boot on an unknown rework (STD-101), blink the error
-        // code for about 10 s and land back in BOOTSEL instead (TOOL-30)
-        // the boot ROM stays on the bus for the reboot delay: judge only after BOOTSEL went away (bounded, a board
-        // that was never seen leaving is judged by what is there)
-        follow
-            .left(&mut UsbBus, Duration::from_secs(5), is_rp_bootsel)
-            .await?;
-        let found = follow
-            .back(&mut UsbBus, Duration::from_secs(12), "no device", |i| {
-                matches!(Kind::of(i), Kind::WireWeaver | Kind::RpBootsel)
-            })
-            .await;
-        spinner.finish_and_clear();
-        let info = found?;
-        match Kind::of(&info) {
-            Kind::WireWeaver => {
-                eprintln!("{} {}", style("back").bold(), escape(&info.to_string()));
-            }
-            Kind::RpBootsel => eprintln!(
-                "{} it refused to boot (blink code 1: an applied rework this image doesn't know) and is back in \
-                 BOOTSEL; `ww info -s {}` shows it, `ww board rework allow` fixes it",
-                style("note").yellow().bold(),
-                escape(&full_serial)
-            ),
-            _ => unreachable!("back() only returns what `want` accepted"),
-        }
+    if let Some(follow) = target.follow.filter(|_| args.follow) {
+        rom::follow_back(
+            &rom::RP_BOOTSEL,
+            &follow,
+            "waiting for",
+            Duration::from_secs(12),
+            &target.full_serial,
+        )
+        .await?;
     }
     Ok(())
+}
+
+/// Erases, writes and verifies `image`, with a bar of the stages.
+async fn write(pb: &mut Picoboot<NusbIo>, image: &Image, full_serial: &str) -> Result<()> {
+    let started = Instant::now();
+    let bar = rom::stage_bar()?;
+    pb.flash(image, &mut |stage: Stage, done: usize, total: usize| {
+        rom::show_stage(&bar, stage_name(stage), done as u64, total as u64);
+    })
+    .await?;
+    bar.finish_and_clear();
+    eprintln!(
+        "{} {}: written and verified in {:.1?}",
+        style("✔").green(),
+        escape(full_serial),
+        started.elapsed()
+    );
+    Ok(())
+}
+
+/// The bar's name of `stage`.
+fn stage_name(stage: Stage) -> &'static str {
+    match stage {
+        Stage::Erase => "erase",
+        Stage::Write => "write",
+        Stage::Verify => "verify",
+    }
 }
 
 /// The rework check through PICOBOOT (TOOL-29).
