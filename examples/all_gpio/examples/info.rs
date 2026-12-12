@@ -6,7 +6,7 @@ async fn main() -> anyhow::Result<()> {
     let device = AllGpio::new().connect().await?;
 
     let available_ports = device.port_valid_indices().read().await?;
-    println!("Available ports: {:?}", available_ports);
+    println!("Available ports: {available_ports:?}");
     for port_idx in available_ports.iter() {
         let name = device.port(port_idx).name().call().await?;
         let available_pins = device.port(port_idx).pin_valid_indices().read().await?;
@@ -14,7 +14,7 @@ async fn main() -> anyhow::Result<()> {
     }
 
     let capabilities = device.port(0).capabilities().call().await?;
-    println!("Port 0 capabilities: {:#?}", capabilities);
+    println!("Port 0 capabilities: {capabilities:#?}");
 
     device.disconnect().asynch().await?;
     Ok(())

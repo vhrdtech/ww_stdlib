@@ -26,7 +26,7 @@ async fn main() -> anyhow::Result<()> {
         let port_name = &port_names[port as usize];
         for pin in 0..16 {
             let mode = modes[(port * 16 + pin) as usize];
-            println!("{port_name}{}: {:?}", pin, mode);
+            println!("{port_name}{pin}: {mode:?}");
         }
     }
 
