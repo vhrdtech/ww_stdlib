@@ -12,13 +12,14 @@
 ### Features
 
 - `PatternGenerator`, `WaveformGenerator`, `WaveformChannel`: items declare what they do with `#[effect(..)]` (API-58).
-- New crate (STD-22): `PatternGenerator` (digital channels from a pattern loaded through a `#[credit]` sink in
-  `ww_logic_analyzer`'s chunk types, so captures replay as they are; once / repeated / forever, start now, on the
-  external input or on the analyzer's trigger) and `WaveformGenerator` with `channel[]: WaveformChannel` (DAC:
-  sine, square, triangle, sawtooth, DC, arbitrary tables in `ww_adc::SampleFormat`, levels as `ww_si::Volt`,
-  phase-aligned `start_together`).
+- New crate (STD-22):
+  - `PatternGenerator`: digital channels from a pattern loaded through a `#[credit]` sink in `ww_logic_analyzer`'s
+    chunk types, so captures replay as they are. It runs once / repeated / forever, starting now, on the external input
+    or on the analyzer's trigger.
+  - `WaveformGenerator` with `channel[]: WaveformChannel` (DAC: sine, square, triangle, sawtooth, DC, arbitrary tables
+    in `ww_adc::SampleFormat`, levels as `ww_si::Volt`, phase-aligned `start_together`).
 - Docs page `docs/std_library/ww_signal_generator.md` (STD-13).
-- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
+- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`. `#[since]` in this crate names its revisions. A Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
 ### Fixes
 

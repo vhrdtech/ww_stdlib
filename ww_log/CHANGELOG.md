@@ -8,11 +8,11 @@
 - Renamed from `ww_log_bare_metal` (STD-26): depend on `ww_log`, `use ww_log::...`. Its global type id 0 goes with
   it (`ww_global::WW_LOG`).
 - Reworked for the device contract (STD-26). Same crate version: never published, nothing used it.
-    - `LogDefmt`: `stream!(data)`, `property!(ro format)`, `counters()` and `reset_counters()` go. Now
-      `const DEFMT: DefmtInfo` (`encoding: DefmtEncoding`, `build_id` of the ELF with the format strings) and
-      `#[stream(DefmtFrames, reliable)] fn frames() -> Result<(), LogError>`: whole defmt frames, unit one frame, so
-      `lost` is the exact number of dropped log messages and logs from before the host connects arrive.
-      `DefmtFormat` is renamed `DefmtEncoding`, `DefmtCounters` goes (the stream's status counts).
+    - `LogDefmt`: `stream!(data)`, `property!(ro format)`, `counters()` and `reset_counters()` go. Now `const DEFMT:
+      DefmtInfo` (`encoding: DefmtEncoding`, `build_id` of the ELF with the format strings) and `#[stream(DefmtFrames,
+      reliable)] fn frames() -> Result<(), LogError>`: whole defmt frames, unit one frame. So `lost` is the exact
+      number of dropped log messages. Logs from before the host connects arrive. `DefmtFormat` is renamed
+      `DefmtEncoding`, `DefmtCounters` goes (the stream's status counts).
     - `LogText`: `stream!(message)`, `enable_level` / `enabled_levels` and the counters go. Now
       `#[stream(LogRecord, reliable)] fn records()` and `property!(rw level: LevelFilter, LogError)`.
       `Message` becomes `LogRecord` (`severity`, `target` up to 48 bytes, `message` up to 256 bytes, `truncated`),
@@ -24,6 +24,6 @@
 
 - `LogText`: items declare what they do with `#[effect(..)]` (API-58).
 - `LogDefmt::frames`, `LogText::records` and the `LogText::level` property list their errors with `#[errors(..)]`
-  (API-32), now that stream functions and properties can carry one, instead of a hand-written `# Errors` note: rustdoc,
+  (API-32) instead of a hand-written `# Errors` note. Stream functions and properties can now carry one. Rustdoc,
   introspection and the client's warning about an unlisted error see them.
-- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
+- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`. `#[since]` in this crate names its revisions. A Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.

@@ -22,15 +22,15 @@
 ### Features
 
 - `Error::Common(CommonErrorOwned)` (STD-16): a common error the device answered with, from `CallError::Common`.
-- Async flavor `asynchronous::{Flex, PushPullOutput, Input, OpenDrainOutput, Bank}` (STD-6), for code in an async
-  task. `Flex`, `Input` and `OpenDrainOutput` implement `embedded_hal_async::digital::Wait` without a race: the
-  pin's `event` stream is opened first, then the level read, then an edge awaited; the stream is closed when the
-  wait ends or is dropped. `last_edge_time()` keeps the device time of the edge that ended the wait;
-  `set_priority()` / `urgent()` set the priority of the pin's requests (CLT-50).
+- Async flavor `asynchronous::{Flex, PushPullOutput, Input, OpenDrainOutput, Bank}` (STD-6), for code in an async task.
+  `Flex`, `Input` and `OpenDrainOutput` implement `embedded_hal_async::digital::Wait` without a race. The pin's `event`
+  stream is opened first, then the level read, then an edge awaited. The stream is closed when the wait ends or is
+  dropped. `last_edge_time()` keeps the device time of the edge that ended the wait; `set_priority()` / `urgent()` set
+  the priority of the pin's requests (CLT-50).
 - The blocking flavor implements `embedded_hal::digital::{OutputPin, StatefulOutputPin, InputPin}`
   (`FlexBlocking`, `PushPullOutputBlocking`, `InputBlocking`, `OpenDrainOutputBlocking`), `Error` implements
   `embedded_hal::digital::Error`.
-- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
+- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`. `#[since]` in this crate names its revisions. A Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
 ### Fixes
 
