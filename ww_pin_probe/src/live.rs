@@ -356,7 +356,8 @@ impl Live {
             Command::Drive(level) => self.output(level),
             Command::Toggle => {
                 let Some(id) = point else {
-                    return self.no_point();
+                    self.no_point();
+                    return Ok(());
                 };
                 let s = &self.state[id as usize];
                 let now = match s.set {
@@ -371,7 +372,8 @@ impl Live {
             }
         };
         let Some(id) = point else {
-            return self.no_point();
+            self.no_point();
+            return Ok(());
         };
         match pins.set(id, state).await {
             Ok(()) => {
@@ -421,9 +423,8 @@ impl Live {
         PointState::Output { level, drive }
     }
 
-    fn no_point(&mut self) -> Result<(), String> {
+    fn no_point(&mut self) {
         self.message = Some((true, "no point of the device here".into()));
-        Ok(())
     }
 }
 
