@@ -591,22 +591,6 @@ checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
 name = "cnt_core"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "299ee82d69635e52e9a69057da8ccfcaa36707e3b727d25467045d844fa8e7b6"
-dependencies = [
- "anyhow",
- "dirs",
- "object 0.40.0",
- "ruzstd 0.8.3",
- "serde",
- "serde_json",
- "tar",
- "toml",
-]
-
-[[package]]
-name = "cnt_core"
 version = "0.5.4"
 source = "git+https://github.com/romixlab/cnt#b6298404b164d5b646380a70fcfe8723e0d4af10"
 dependencies = [
@@ -622,15 +606,14 @@ dependencies = [
 
 [[package]]
 name = "cnt_view"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "459a8ca216866a6f2c7ffae5cb932002c5109e42da34770120a5677a3c9ba65e"
+version = "0.5.4"
+source = "git+https://github.com/romixlab/cnt#b6298404b164d5b646380a70fcfe8723e0d4af10"
 dependencies = [
  "anstream",
  "anstyle",
  "anyhow",
  "clap",
- "cnt_core 0.5.1",
+ "cnt_core",
  "crossterm",
  "ctrlc",
  "human-repr",
@@ -753,7 +736,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "book_outputs",
- "cnt_core 0.5.1",
+ "cnt_core",
  "cnt_view",
  "counters_api",
  "ratatui",
@@ -1086,7 +1069,7 @@ dependencies = [
 name = "device_report"
 version = "0.1.0"
 dependencies = [
- "cnt_core 0.5.1",
+ "cnt_core",
  "defmt-decoder",
  "device_report_api",
  "object 0.40.0",
@@ -5218,7 +5201,7 @@ dependencies = [
  "anyhow",
  "clap",
  "clap_complete",
- "cnt_core 0.5.4",
+ "cnt_core",
  "console",
  "crossterm",
  "hex",
@@ -5508,7 +5491,7 @@ name = "ww_counters"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "cnt_core 0.5.1",
+ "cnt_core",
  "defmt",
  "ww_api",
  "ww_error",
@@ -5821,7 +5804,7 @@ name = "ww_pin_probe"
 version = "0.5.0"
 dependencies = [
  "anyhow",
- "cnt_core 0.5.1",
+ "cnt_core",
  "exact_units",
  "serde",
  "serde_json",
@@ -5886,7 +5869,7 @@ version = "0.5.0"
 dependencies = [
  "addr2line",
  "anyhow",
- "cnt_core 0.5.1",
+ "cnt_core",
  "defmt-decoder",
  "embassy-futures",
  "gimli 0.34.0",
@@ -6019,7 +6002,7 @@ dependencies = [
  "book_outputs",
  "clap",
  "clap_complete",
- "cnt_core 0.5.1",
+ "cnt_core",
  "cnt_view",
  "console",
  "crossterm",
