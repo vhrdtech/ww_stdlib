@@ -62,7 +62,7 @@ pub struct Recorder(Arc<Mutex<Vec<Rec>>>);
 impl Recorder {
     /// A line of commentary in both views: a reboot, a power cut, what the bootloader does, what the host does.
     pub fn note(&self, note: &str) {
-        self.push(Rec::Note(note.to_string()));
+        self.push(Rec::Note(note.to_owned()));
     }
 
     pub fn boot(&self, fw: Firmware) {
@@ -308,7 +308,7 @@ impl Decoder {
         match self.fw {
             Some(fw) => {
                 let b = bundle(fw);
-                b.root.crate_name(b).unwrap_or("?").to_string()
+                b.root.crate_name(b).unwrap_or("?").to_owned()
             }
             None => "?".into(),
         }
@@ -559,7 +559,7 @@ fn fmt_fields(fields: &FieldsValueOwned, braces_always: bool) -> String {
                 .collect();
             format!(" {{ {} }}", f.join(", "))
                 .trim_start_matches(if braces_always { " " } else { "" })
-                .to_string()
+                .to_owned()
         }
         FieldsValueOwned::Unnamed(f) => {
             let f: Vec<String> = f.iter().map(fmt_value).collect();

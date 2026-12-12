@@ -57,7 +57,7 @@ impl DevicePins {
         let all = locations(device)?;
         let names = || {
             all.iter()
-                .map(|a| location_name(a).to_string())
+                .map(|a| location_name(a).to_owned())
                 .collect::<Vec<_>>()
                 .join(", ")
         };

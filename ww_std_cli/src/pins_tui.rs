@@ -139,7 +139,7 @@ impl App {
         let held = self.live.held();
         let mut top = format!("{} · {} points · ", self.title, self.live.points.len());
         top += &if self.paused {
-            "reading paused".to_string()
+            "reading paused".to_owned()
         } else {
             format!("read every {} ms", self.interval.as_millis())
         };
@@ -458,7 +458,7 @@ impl App {
             }
             parts.push(s);
             if let Some(info) = self.board.as_ref().and_then(|b| b.pin_info(pad)) {
-                let mut s = info.role.as_str().to_string();
+                let mut s = info.role.as_str().to_owned();
                 if !info.short.is_empty() {
                     s += &format!(" {}", info.short);
                 }
@@ -591,7 +591,7 @@ mod tests {
         (0..h)
             .map(|y| {
                 let line: String = (0..w).map(|x| buf[(x, y)].symbol()).collect();
-                line.trim_end().to_string()
+                line.trim_end().to_owned()
             })
             .collect::<Vec<_>>()
             .join("\n")

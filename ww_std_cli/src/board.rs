@@ -285,14 +285,14 @@ async fn set_reworks(args: ReworkArgs, applied: bool, device: &DynClient) -> Res
 /// The numbers the firmware's own table knows, from `REWORKS` (`title` is `Some` for those), `1-5, 8` or `none`.
 async fn known_rework_ids(client: &BoardInfoClient) -> String {
     let Ok(list) = client.read_REWORKS().read().await else {
-        return "unknown".to_string();
+        return "unknown".to_owned();
     };
     let set = list
         .iter()
         .filter(|r| r.title.is_some())
         .fold(ReworkSet::EMPTY, |s, r| s.with(r.id, true));
     if set.is_empty() {
-        "none".to_string()
+        "none".to_owned()
     } else {
         IdRanges(set).to_string()
     }

@@ -59,7 +59,7 @@ mod tests {
                 if std::mem::take(&mut st.fail_next) {
                     return SetError(ww_error::CommonError::Fault { code: 7 }.into());
                 }
-                *field(&mut st) = value.to_string();
+                *field(&mut st) = value.to_owned();
                 st.flash_writes += 1;
                 Set
             }
@@ -204,13 +204,13 @@ mod tests {
 
         client
             .user()
-            .write_name(MaxLen::new("bench rePort".to_string()).unwrap())
+            .write_name(MaxLen::new("bench rePort".to_owned()).unwrap())
             .write()
             .await
             .unwrap();
         client
             .user()
-            .write_notes(MaxLen::new("left USB port".to_string()).unwrap())
+            .write_notes(MaxLen::new("left USB port".to_owned()).unwrap())
             .write()
             .await
             .unwrap();
@@ -231,7 +231,7 @@ mod tests {
         let client = connect(&device).await;
         let r = client
             .user()
-            .write_name(MaxLen::new("0123456789".to_string()).unwrap())
+            .write_name(MaxLen::new("0123456789".to_owned()).unwrap())
             .write()
             .await;
         assert!(
@@ -250,7 +250,7 @@ mod tests {
         );
         client
             .user()
-            .write_name(MaxLen::new("01234567".to_string()).unwrap())
+            .write_name(MaxLen::new("01234567".to_owned()).unwrap())
             .write()
             .await
             .unwrap();
@@ -260,14 +260,14 @@ mod tests {
     async fn flash_is_written_only_when_the_value_changed() {
         let (device, storage) = start("user_info/wear", 32);
         let client = connect(&device).await;
-        let name = || MaxLen::new("unit 7".to_string()).unwrap();
+        let name = || MaxLen::new("unit 7".to_owned()).unwrap();
         client.user().write_name(name()).write().await.unwrap();
         client.user().write_name(name()).write().await.unwrap();
         client.user().write_name(name()).write().await.unwrap();
         assert_eq!(storage.lock().unwrap().flash_writes, 1);
         client
             .user()
-            .write_name(MaxLen::new("unit 8".to_string()).unwrap())
+            .write_name(MaxLen::new("unit 8".to_owned()).unwrap())
             .write()
             .await
             .unwrap();
@@ -281,7 +281,7 @@ mod tests {
         let client = connect(&device).await;
         client
             .user()
-            .write_name(MaxLen::new("old".to_string()).unwrap())
+            .write_name(MaxLen::new("old".to_owned()).unwrap())
             .write()
             .await
             .unwrap();
@@ -289,7 +289,7 @@ mod tests {
         storage.lock().unwrap().busy = true;
         let r = client
             .user()
-            .write_name(MaxLen::new("new".to_string()).unwrap())
+            .write_name(MaxLen::new("new".to_owned()).unwrap())
             .write()
             .await;
         assert!(
@@ -301,7 +301,7 @@ mod tests {
         storage.lock().unwrap().fail_next = true;
         let r = client
             .user()
-            .write_name(MaxLen::new("new".to_string()).unwrap())
+            .write_name(MaxLen::new("new".to_owned()).unwrap())
             .write()
             .await;
         assert!(

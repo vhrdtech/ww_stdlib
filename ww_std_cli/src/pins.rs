@@ -224,9 +224,9 @@ fn caps_list(c: PointCaps) -> Vec<&'static str> {
 fn list_table(points: &[Point]) -> String {
     let yes = |b: bool| {
         if b {
-            style("✓".to_string()).green().to_string()
+            style("✓".to_owned()).green().to_string()
         } else {
-            style("·".to_string()).dim().to_string()
+            style("·".to_owned()).dim().to_string()
         }
     };
     let rows = points
@@ -336,17 +336,17 @@ fn name(points: &[Point], id: u16) -> String {
 }
 
 fn not_checked() -> String {
-    style("not checked".to_string()).dim().to_string()
+    style("not checked".to_owned()).dim().to_string()
 }
 
 fn refused() -> String {
-    style("refused".to_string()).yellow().to_string()
+    style("refused".to_owned()).yellow().to_string()
 }
 
 fn rail(c: &Check<bool>) -> String {
     match c {
-        Check::Done(false) => style("ok".to_string()).green().to_string(),
-        Check::Done(true) => style("SHORT".to_string()).red().bold().to_string(),
+        Check::Done(false) => style("ok".to_owned()).green().to_string(),
+        Check::Done(true) => style("SHORT".to_owned()).red().bold().to_string(),
         Check::NotChecked(_) => not_checked(),
         Check::Refused(_) => refused(),
     }
@@ -373,10 +373,10 @@ fn test_table(points: &[Point], report: &Report) -> String {
                 None => class.to_string(),
             },
             (None, Check::NotChecked(_)) if t.expect.is_some() => {
-                style("not checked ✗".to_string()).red().to_string()
+                style("not checked ✗".to_owned()).red().to_string()
             }
             (None, Check::Refused(_)) if t.expect.is_some() => {
-                style("refused ✗".to_string()).red().to_string()
+                style("refused ✗".to_owned()).red().to_string()
             }
             (None, Check::NotChecked(_)) => not_checked(),
             (None, Check::Refused(_)) => refused(),
@@ -401,7 +401,7 @@ fn test_table(points: &[Point], report: &Report) -> String {
             })
             .collect();
         let between = match &p.between {
-            Check::Done(()) if partners.is_empty() => style("ok".to_string()).green().to_string(),
+            Check::Done(()) if partners.is_empty() => style("ok".to_owned()).green().to_string(),
             Check::Done(()) => partners.join(" "),
             Check::NotChecked(_) => not_checked(),
             Check::Refused(_) => refused(),

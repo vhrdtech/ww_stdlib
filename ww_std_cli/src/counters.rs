@@ -166,7 +166,7 @@ fn show(
 
 fn print_info(info: &ww_counters::CountersInfoOwned, counters: &Counters) {
     let id = if info.build_id.is_empty() {
-        style("none".to_string()).yellow()
+        style("none".to_owned()).yellow()
     } else {
         style(elf::hex(&info.build_id))
     };

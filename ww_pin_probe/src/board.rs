@@ -446,7 +446,7 @@ impl Bridges {
         while let Some(p) = self.parent.get(n) {
             n = p;
         }
-        n.to_string()
+        n.to_owned()
     }
 
     /// The other nets in `net`'s group, sorted.

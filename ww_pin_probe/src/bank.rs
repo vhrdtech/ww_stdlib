@@ -119,7 +119,7 @@ impl BankPins {
                 Point {
                     id: id as u16,
                     name: if unique {
-                        own.to_string()
+                        own.to_owned()
                     } else {
                         format!("{bank}{i}")
                     },

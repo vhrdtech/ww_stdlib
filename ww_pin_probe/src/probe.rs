@@ -421,7 +421,7 @@ impl<P: Pins, F: FnMut(usize, usize)> Tester<'_, P, F> {
     async fn per_point(&mut self, i: usize) -> Result<(), PinError> {
         let c = self.caps(i);
         if !c.read {
-            let why = "can't be read".to_string();
+            let why = "can't be read".to_owned();
             let p = &mut self.report.points[i];
             p.pulls = Check::NotChecked(why.clone());
             p.gnd = Check::NotChecked(why.clone());

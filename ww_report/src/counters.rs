@@ -84,8 +84,8 @@ pub async fn read(
         for (c, value) in block.values() {
             out.push(CounterValue {
                 buffer: match block.storage() {
-                    Storage::Ram => "RAM".to_string(),
-                    Storage::Bkp => "BKP".to_string(),
+                    Storage::Ram => "RAM".to_owned(),
+                    Storage::Bkp => "BKP".to_owned(),
                 },
                 name: c.qualified_name(),
                 value: value.to_u64(),

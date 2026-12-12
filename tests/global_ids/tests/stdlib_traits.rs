@@ -56,7 +56,7 @@ fn stdlib_traits() -> (BTreeSet<String>, BTreeSet<String>) {
             continue;
         };
         let manifest: toml::Table = manifest.parse().unwrap();
-        let crate_name = manifest["package"]["name"].as_str().unwrap().to_string();
+        let crate_name = manifest["package"]["name"].as_str().unwrap().to_owned();
         let mut files = vec![];
         rs_files(&dir.join("src"), &mut files);
         for file in files {

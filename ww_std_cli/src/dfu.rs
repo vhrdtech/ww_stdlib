@@ -116,10 +116,10 @@ pub(crate) async fn dfu(
 ) -> Result<()> {
     let purpose = match &cmd {
         DeviceDfu::Status => None,
-        DeviceDfu::Reboot { .. } => Some("ww dfu reboot".to_string()),
+        DeviceDfu::Reboot { .. } => Some("ww dfu reboot".to_owned()),
         DeviceDfu::Flash { .. } => unreachable!("flash runs `chunky flash`"),
-        DeviceDfu::Confirm => Some("ww dfu confirm".to_string()),
-        DeviceDfu::Revert => Some("ww dfu revert".to_string()),
+        DeviceDfu::Confirm => Some("ww dfu confirm".to_owned()),
+        DeviceDfu::Revert => Some("ww dfu revert".to_owned()),
     };
     let exclusive = match &purpose {
         Some(purpose) => wire_weaver_cli::plugin::take_exclusive(selection, meta, purpose).await?,

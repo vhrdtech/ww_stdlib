@@ -202,8 +202,8 @@ async fn firmware(client: &FirmwareInfoClient) -> Part<Firmware> {
         format!("{short}{}", if g.dirty { "-dirty" } else { "" })
     });
     let profile = match &summary.profile {
-        ww_firmware_info::BuildProfileOwned::Release => "release".to_string(),
-        ww_firmware_info::BuildProfileOwned::Debug => "debug".to_string(),
+        ww_firmware_info::BuildProfileOwned::Release => "release".to_owned(),
+        ww_firmware_info::BuildProfileOwned::Debug => "debug".to_owned(),
         ww_firmware_info::BuildProfileOwned::Other(name) => name.to_string(),
         other => format!("{other:?}"),
     };
@@ -251,10 +251,10 @@ async fn board(client: &BoardInfoClient) -> Part<Board> {
                 name: b.name.to_string(),
                 revision: b.revision.to_string(),
                 revision_source: match b.revision_source {
-                    Source::Record => "record".to_string(),
+                    Source::Record => "record".to_owned(),
                     Source::Strap { value } => format!("strap {value}"),
-                    Source::Assumed => "assumed".to_string(),
-                    Source::Provisional => "provisional record".to_string(),
+                    Source::Assumed => "assumed".to_owned(),
+                    Source::Provisional => "provisional record".to_owned(),
                     other => format!("{other:?}"),
                 },
                 variant: b.variant.to_string(),
@@ -276,18 +276,18 @@ async fn ids(client: &UidClient) -> Part<Vec<UnitId>> {
             ids.iter()
                 .map(|id| UnitId {
                     kind: match &id.kind {
-                        Kind::ChipUnique => "chip".to_string(),
-                        Kind::Mac48 => "mac48".to_string(),
-                        Kind::Eui64 => "eui64".to_string(),
-                        Kind::Uuid => "uuid".to_string(),
+                        Kind::ChipUnique => "chip".to_owned(),
+                        Kind::Mac48 => "mac48".to_owned(),
+                        Kind::Eui64 => "eui64".to_owned(),
+                        Kind::Uuid => "uuid".to_owned(),
                         Kind::Other(name) => name.to_string(),
                         other => format!("{other:?}"),
                     },
                     source: match &id.source {
-                        Source::InternalIc => "internal".to_string(),
-                        Source::ExternalIc => "external".to_string(),
-                        Source::Firmware => "firmware".to_string(),
-                        Source::HardwareStraps => "straps".to_string(),
+                        Source::InternalIc => "internal".to_owned(),
+                        Source::ExternalIc => "external".to_owned(),
+                        Source::Firmware => "firmware".to_owned(),
+                        Source::HardwareStraps => "straps".to_owned(),
                         Source::Other(name) => name.to_string(),
                         other => format!("{other:?}"),
                     },

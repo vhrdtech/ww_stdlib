@@ -197,7 +197,7 @@ mod tests {
         );
         assert_eq!(
             fw.profile,
-            ww_firmware_info::BuildProfileOwned::Other(MaxLen::new_unchecked("size".to_string()))
+            ww_firmware_info::BuildProfileOwned::Other(MaxLen::new_unchecked("size".to_owned()))
         );
 
         let id = client.firmware().read_BUILD_ID().read().await.unwrap();

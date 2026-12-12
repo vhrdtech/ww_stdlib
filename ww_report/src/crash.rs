@@ -269,7 +269,7 @@ impl Symbolizer {
                 frames.push(Frame {
                     kind: kind_of(function.as_deref()),
                     function,
-                    short_file: file.as_deref().map(|f| short_path(f).to_string()),
+                    short_file: file.as_deref().map(|f| short_path(f).to_owned()),
                     file,
                     line,
                     column,
@@ -421,7 +421,7 @@ impl CrashFrames {
             };
             if site.stale && !sites_stale {
                 sites_stale = true;
-                lines.push("(possibly stale, past the entry point:)".to_string());
+                lines.push("(possibly stale, past the entry point:)".to_owned());
             }
             for (fi, f) in site.frames.iter().enumerate() {
                 let mut line = if fi == 0 {
@@ -459,7 +459,7 @@ impl CrashFrames {
             ));
         }
         if self.no_debug_info {
-            lines.push("(the ELF has no debug info: functions only, no files)".to_string());
+            lines.push("(the ELF has no debug info: functions only, no files)".to_owned());
         }
         lines
     }
@@ -516,7 +516,7 @@ pub fn short_function(name: &str) -> String {
 
 /// `<a::B>::c` as `a::B::c`: angle brackets around a path without `as` are only there for generic types.
 fn unwrap_plain_paths(name: &str) -> String {
-    let mut out = name.to_string();
+    let mut out = name.to_owned();
     while let Some(start) = out.find('<') {
         let Some(len) = out[start + 1..].find(['<', '>']) else {
             break;

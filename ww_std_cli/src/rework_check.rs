@@ -223,7 +223,7 @@ pub(crate) async fn in_rom(
             &board.revision
         },
         if board.applied.is_empty() {
-            "none".to_string()
+            "none".to_owned()
         } else {
             IdRanges(board.applied).to_string()
         },

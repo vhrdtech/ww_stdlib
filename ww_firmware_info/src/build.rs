@@ -15,7 +15,7 @@ pub fn facts() -> Vec<(&'static str, String)> {
         let out = Command::new("git").args(args).output().ok()?;
         out.status
             .success()
-            .then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+            .then(|| String::from_utf8_lossy(&out.stdout).trim().to_owned())
     };
     let commit = git(&["rev-parse", "HEAD"]).unwrap_or_default();
     let dirty = git(&["status", "--porcelain"]).is_some_and(|s| !s.is_empty());
@@ -56,7 +56,7 @@ pub fn emit(mut out: impl Write) -> io::Result<()> {
         .ok()
         .filter(|o| o.status.success())
     {
-        let dir = String::from_utf8_lossy(&git_dir.stdout).trim().to_string();
+        let dir = String::from_utf8_lossy(&git_dir.stdout).trim().to_owned();
         writeln!(out, "cargo:rerun-if-changed={dir}/HEAD")?;
         writeln!(out, "cargo:rerun-if-changed={dir}/index")?;
     }

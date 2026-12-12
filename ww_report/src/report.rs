@@ -168,8 +168,7 @@ async fn log_part(
     if !contract.defmt_absolute {
         return Part::Error(
             "the stored log is a stream, which is opened on the device's own API path: connect without \
-             traits-only so its introspection data is read"
-                .to_string(),
+             traits-only so its introspection data is read".to_owned(),
         );
     }
     match log::read(&contract.defmt, &table).await {

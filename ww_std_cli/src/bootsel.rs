@@ -258,7 +258,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         }
         _ => find(serial.as_deref()).await?,
     };
-    let full_serial = info.serial_number().unwrap_or_default().to_string();
+    let full_serial = info.serial_number().unwrap_or_default().to_owned();
     let mut pb = crate::rom::open_picoboot(&info).await?;
     // the board's reworks against the image, the allowance stored or cleared: before anything of the image
     check_reworks(&mut pb, &contents, &args.reworks, &titles).await?;

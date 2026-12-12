@@ -317,10 +317,10 @@ mod tests {
         assert_eq!(
             first,
             [
-                ("RAM:boots".to_string(), 3),
-                ("RAM:loops".to_string(), (1 << 32) + 5),
-                ("RAM:uart/CrcError".to_string(), 2),
-                ("BKP:radio/RxBytes".to_string(), 100),
+                ("RAM:boots".to_owned(), 3),
+                ("RAM:loops".to_owned(), (1 << 32) + 5),
+                ("RAM:uart/CrcError".to_owned(), 2),
+                ("BKP:radio/RxBytes".to_owned(), 100),
             ]
         );
         assert_eq!(changes.len(), 3);
@@ -328,7 +328,7 @@ mod tests {
             changes.iter().all(|(_, e)| *e == cnt_core::Event::Reset),
             "{changes:?}"
         );
-        assert_eq!(after_reset, [("BKP:radio/RxBytes".to_string(), 100)]);
+        assert_eq!(after_reset, [("BKP:radio/RxBytes".to_owned(), 100)]);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

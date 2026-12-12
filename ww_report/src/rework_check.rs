@@ -218,7 +218,7 @@ pub fn board_name(
     new: Option<&ImageReworks>,
 ) -> Result<String, NameError> {
     if let Some(name) = given {
-        return Ok(name.to_string());
+        return Ok(name.to_owned());
     }
     let mut names = vec![];
     for image in [installed, new].into_iter().flatten() {
@@ -252,7 +252,7 @@ pub async fn read_board(
     let name = board_name(given_name, installed, Some(new))?;
     Ok(Some(BoardReworks {
         name,
-        revision: bench.revision_str().to_string(),
+        revision: bench.revision_str().to_owned(),
         applied: bench.reworks,
         allowance: bench.allowance,
         locator,
@@ -369,7 +369,7 @@ impl fmt::Display for Verdict {
 /// The allowance, one line: `none`, `rework(s) 9 for image 3fa2..`.
 pub fn allowance_line(allowance: &StoredAllowance) -> String {
     match allowance.image_id() {
-        None => "none".to_string(),
+        None => "none".to_owned(),
         Some(id) => format!("rework(s) {} for image {id}", IdRanges(allowance.reworks)),
     }
 }
@@ -378,7 +378,7 @@ pub fn allowance_line(allowance: &StoredAllowance) -> String {
 /// [`rom_info_text`].
 pub fn guard_line(guard: &Guard) -> String {
     match guard {
-        Guard::Run => "runs: every applied rework is known".to_string(),
+        Guard::Run => "runs: every applied rework is known".to_owned(),
         Guard::RunAllowed { unknown } => format!(
             "runs: rework(s) {} unknown to this image, allowed for it",
             IdRanges(*unknown)
@@ -409,7 +409,7 @@ pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> Stri
             "Image      {}",
             match image.id {
                 Some(id) => format!("build id {id}"),
-                None => "no build id (the image keeps none)".to_string(),
+                None => "no build id (the image keeps none)".to_owned(),
             }
         );
         let boards = image.boards();
@@ -440,7 +440,7 @@ pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> Stri
             &board.revision
         },
         if board.applied.is_empty() {
-            "none".to_string()
+            "none".to_owned()
         } else {
             IdRanges(board.applied).to_string()
         },

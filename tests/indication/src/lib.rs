@@ -270,7 +270,7 @@ mod tests {
         let (device, _storage) = start_full("indication/names");
         let client = connect(&device).await;
         let names = client.indication().read_NAMES().read().await.unwrap();
-        assert_eq!(names, vec!["status".to_string(), "power".to_string()]);
+        assert_eq!(names, vec!["status".to_owned(), "power".to_owned()]);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

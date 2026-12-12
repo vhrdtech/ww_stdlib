@@ -547,7 +547,7 @@ mod tests {
 
         let label = info.label.value().expect("label");
         assert_eq!(label.name, "bench 2");
-        assert_eq!(label.notes, Part::Value("DUT of the CAN test".to_string()));
+        assert_eq!(label.notes, Part::Value("DUT of the CAN test".to_owned()));
         assert!(label.persistent);
 
         let reset = info.last_reset.value().expect("last reset");
@@ -570,7 +570,7 @@ mod tests {
             &ReportOptions {
                 elf: Some(fixture()),
                 defmt_table: Some(defmt_table()),
-                tool: "ww test".to_string(),
+                tool: "ww test".to_owned(),
                 ..Default::default()
             },
         )

@@ -397,7 +397,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         }
         _ => usb::find(serial.as_deref()).await?,
     };
-    let full_serial = info.serial_number().unwrap_or_default().to_string();
+    let full_serial = info.serial_number().unwrap_or_default().to_owned();
     let io = open_retrying(
         async || NusbIo::open(&info, 0).await,
         Timeouts::default().open,
