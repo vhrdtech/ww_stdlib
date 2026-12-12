@@ -31,6 +31,26 @@ enum Merged {
 /// `ww_i2c` puts one before every operation) and picks the call. Refuses, without sending anything, what the
 /// device doesn't take in one call: splitting it would put a stop and a start where the driver expects none.
 pub(crate) fn plan(operations: &[Operation<'_>], limits: &I2cLimits) -> Result<Plan, Error> {
+    let mut merged = merge(operations);
+    check_lengths(&merged, limits)?;
+
+    // check_lengths held the total read to max_read_len, a u16
+    Ok(match merged.as_mut_slice() {
+        [] => Plan::Nothing,
+        [Merged::Write(w)] => Plan::Write(core::mem::take(w)),
+        [Merged::Read(n)] => Plan::Read(*n as u16),
+        [Merged::Write(w), Merged::Read(n)] if w.len() <= limits.max_write_read_len as usize => {
+            Plan::WriteRead {
+                write: w.clone(),
+                read: *n as u16,
+            }
+        }
+        _ => transaction(merged, limits)?,
+    })
+}
+
+/// Contiguous operations of the same direction as one; reads of nothing left out.
+fn merge(operations: &[Operation<'_>]) -> Vec<Merged> {
     let mut merged: Vec<Merged> = Vec::new();
     for op in operations {
         match (op, merged.last_mut()) {
@@ -42,7 +62,11 @@ pub(crate) fn plan(operations: &[Operation<'_>], limits: &I2cLimits) -> Result<P
             (Operation::Read(buf), _) => merged.push(Merged::Read(buf.len())),
         }
     }
+    merged
+}
 
+/// Refuses a total read over `max_read_len` and a write over `max_write_len`.
+fn check_lengths(merged: &[Merged], limits: &I2cLimits) -> Result<(), Error> {
     let read_total: usize = merged
         .iter()
         .map(|m| match m {
@@ -56,7 +80,7 @@ pub(crate) fn plan(operations: &[Operation<'_>], limits: &I2cLimits) -> Result<P
             max: limits.max_read_len,
         });
     }
-    for m in &merged {
+    for m in merged {
         if let Merged::Write(w) = m
             && w.len() > limits.max_write_len as usize
         {
@@ -66,37 +90,27 @@ pub(crate) fn plan(operations: &[Operation<'_>], limits: &I2cLimits) -> Result<P
             });
         }
     }
+    Ok(())
+}
 
-    // read_total fits max_read_len, a u16
-    Ok(match merged.as_mut_slice() {
-        [] => Plan::Nothing,
-        [Merged::Write(w)] => Plan::Write(core::mem::take(w)),
-        [Merged::Read(n)] => Plan::Read(*n as u16),
-        [Merged::Write(w), Merged::Read(n)] if w.len() <= limits.max_write_read_len as usize => {
-            Plan::WriteRead {
-                write: w.clone(),
-                read: *n as u16,
-            }
-        }
-        _ => {
-            let max = limits.max_ops.min(MAX_OPS as u16);
-            if merged.len() > max as usize {
-                return Err(Error::TooManyOps {
-                    ops: merged.len(),
-                    max,
-                });
-            }
-            Plan::Transaction(
-                merged
-                    .into_iter()
-                    .map(|m| match m {
-                        Merged::Write(w) => I2cOpOwned::Write(MaxLen::new_unchecked(w)),
-                        Merged::Read(n) => I2cOpOwned::Read((n as u16).into()),
-                    })
-                    .collect(),
-            )
-        }
-    })
+/// The operations as one `I2c::i2c_transaction`, refused past `max_ops`.
+fn transaction(merged: Vec<Merged>, limits: &I2cLimits) -> Result<Plan, Error> {
+    let max = limits.max_ops.min(MAX_OPS as u16);
+    if merged.len() > max as usize {
+        return Err(Error::TooManyOps {
+            ops: merged.len(),
+            max,
+        });
+    }
+    Ok(Plan::Transaction(
+        merged
+            .into_iter()
+            .map(|m| match m {
+                Merged::Write(w) => I2cOpOwned::Write(MaxLen::new_unchecked(w)),
+                Merged::Read(n) => I2cOpOwned::Read((n as u16).into()),
+            })
+            .collect(),
+    ))
 }
 
 impl Plan {
