@@ -256,7 +256,11 @@ pub(crate) const STM32_BOOTLOADER: RomBus = RomBus {
 };
 
 /// `--wait` and `--follow` need the device's full `--serial`.
-pub(crate) fn need_serial(serial: Option<&str>, wait: Option<u64>, follow: bool) -> Result<()> {
+pub(crate) fn need_serial(
+    serial: Option<&str>,
+    wait: Option<Duration>,
+    follow: bool,
+) -> Result<()> {
     if serial.is_none() && (wait.is_some() || follow) {
         bail!("--wait and --follow need the device's full --serial");
     }
@@ -278,7 +282,7 @@ pub(crate) async fn find_target(
     rom: &RomBus,
     selection: &Selection,
     serial: Option<&str>,
-    (wait, follow): (Option<u64>, bool),
+    (wait, follow): (Option<Duration>, bool),
     find: impl AsyncFn(Option<&str>) -> Result<nusb::DeviceInfo>,
 ) -> Result<FlashTarget> {
     let rebooted = before_rom_flash(rom.rom, selection, serial).await?;
@@ -300,18 +304,17 @@ pub(crate) async fn find_target(
     })
 }
 
-/// With a device to follow and a `wait` in seconds, waits that long for it in `rom` and returns it as found there;
+/// With a device to follow and a `wait`, waits that long for it in `rom` and returns it as found there;
 /// `None` without them.
 pub(crate) async fn wait_in_rom(
     rom: &RomBus,
     follow: Option<&Follow>,
-    wait: Option<u64>,
+    wait: Option<Duration>,
 ) -> Result<Option<DeviceInfo>> {
-    let (Some(follow), Some(secs)) = (follow, wait) else {
+    let (Some(follow), Some(timeout)) = (follow, wait) else {
         return Ok(None);
     };
     let spinner = spinner(format!("waiting for {} in {}", follow.serial, rom.name));
-    let timeout = Duration::from_secs(secs);
     let found = if rom.kind == Kind::RpBootsel {
         back_in_bootsel(follow, &mut UsbBus, timeout).await
     } else {

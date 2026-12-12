@@ -6,6 +6,7 @@
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, IsTerminal, Write};
+use std::time::Duration;
 
 use anyhow::{Result, bail};
 use clap::Args;
@@ -82,8 +83,8 @@ pub(crate) type Titles = BTreeMap<ReworkId, String>;
 
 /// What a flash through the boot ROM waits for, after [`before_rom_flash`].
 pub(crate) struct RomWait {
-    /// Seconds to wait for the boot ROM: 10 when the device was rebooted into it, `--wait` otherwise.
-    pub(crate) wait: Option<u64>,
+    /// How long to wait for the boot ROM: 10 s when the device was rebooted into it, `--wait` otherwise.
+    pub(crate) wait: Option<Duration>,
     /// The titles of the board's reworks, empty when no running firmware gave them.
     pub(crate) titles: Titles,
     /// The device to wait for by its full serial number: the rebooted one, or the `serial` given with `--wait` or
@@ -95,12 +96,12 @@ impl RomWait {
     pub(crate) fn after(
         rebooted: Option<(String, Titles)>,
         serial: Option<&str>,
-        wait: Option<u64>,
+        wait: Option<Duration>,
         follow: bool,
     ) -> Self {
         match (rebooted, serial) {
             (Some((full, titles)), _) => Self {
-                wait: Some(wait.unwrap_or(10)),
+                wait: Some(wait.unwrap_or(Duration::from_secs(10))),
                 titles,
                 follow: Some(Follow::new(full)),
             },
@@ -408,7 +409,7 @@ mod tests {
         );
         assert_eq!(
             (w.wait, followed(&w), &w.titles),
-            (Some(10), Some("E661"), &titles)
+            (Some(Duration::from_secs(10)), Some("E661"), &titles)
         );
     }
 
@@ -416,11 +417,12 @@ mod tests {
     fn a_device_in_the_rom_is_followed_only_with_wait_or_follow() {
         let w = RomWait::after(None, Some("E661"), None, false);
         assert_eq!((w.wait, followed(&w)), (None, None));
-        let w = RomWait::after(None, Some("E661"), Some(5), false);
-        assert_eq!((w.wait, followed(&w)), (Some(5), Some("E661")));
+        let five = Some(Duration::from_secs(5));
+        let w = RomWait::after(None, Some("E661"), five, false);
+        assert_eq!((w.wait, followed(&w)), (five, Some("E661")));
         let w = RomWait::after(None, Some("E661"), None, true);
         assert_eq!((w.wait, followed(&w)), (None, Some("E661")));
-        assert!(RomWait::after(None, None, Some(5), true).follow.is_none());
+        assert!(RomWait::after(None, None, five, true).follow.is_none());
     }
     use ww_board_info::image::ImageTableError;
 

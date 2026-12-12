@@ -21,19 +21,27 @@ mod rework_check;
 mod rom;
 mod stm32dfu;
 
-/// A command-line argument in whole milliseconds, as a duration.
-fn parse_millis(arg: &str) -> Result<std::time::Duration, std::num::ParseIntError> {
-    arg.parse().map(std::time::Duration::from_millis)
+/// The parser of a command-line argument in whole units of `unit` (`Duration::from_millis`, ...), as a duration.
+fn duration_in(
+    unit: fn(u64) -> std::time::Duration,
+) -> impl Fn(&str) -> Result<std::time::Duration, std::num::ParseIntError> + Clone + Send + Sync + 'static
+{
+    move |arg| arg.parse().map(unit)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::parse_millis;
+    use super::duration_in;
     use std::time::Duration;
 
     #[test]
-    fn millis_argument_is_a_duration() {
-        assert_eq!(parse_millis("250"), Ok(Duration::from_millis(250)));
-        assert!(parse_millis("1s").is_err(), "the unit is fixed: ms");
+    fn whole_units_argument_is_a_duration() {
+        let millis = duration_in(Duration::from_millis);
+        assert_eq!(millis("250"), Ok(Duration::from_millis(250)));
+        assert!(millis("1s").is_err(), "the unit is fixed: ms");
+        assert_eq!(
+            duration_in(Duration::from_secs)("5"),
+            Ok(Duration::from_secs(5))
+        );
     }
 }

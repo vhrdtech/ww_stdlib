@@ -95,8 +95,8 @@ pub(crate) struct FlashArgs {
     leave_addr: Option<u32>,
 
     /// Wait this many seconds for the bootloader with the --serial to appear (10 after rebooting a running device)
-    #[arg(long, value_name = "SECONDS")]
-    wait: Option<u64>,
+    #[arg(long, value_name = "SECONDS", value_parser = crate::duration_in(std::time::Duration::from_secs))]
+    wait: Option<std::time::Duration>,
 
     /// After leaving DFU, wait for a WireWeaver device with the same serial number and show it
     #[arg(long)]

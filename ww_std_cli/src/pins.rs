@@ -81,7 +81,7 @@ pub(crate) struct TuiArgs {
     at: Option<String>,
 
     /// How often all points are read, ms (10 at least)
-    #[arg(long = "interval-ms", value_name = "INTERVAL_MS", default_value = "250", value_parser = crate::parse_millis)]
+    #[arg(long = "interval-ms", value_name = "INTERVAL_MS", default_value = "250", value_parser = crate::duration_in(std::time::Duration::from_millis))]
     interval: std::time::Duration,
 
     /// The pins of the device's `ww_gpio` banks, also when it serves `PinDiag` (without `PinDiag` they are used anyway)

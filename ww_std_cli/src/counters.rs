@@ -48,7 +48,7 @@ pub(crate) enum CountersCommand {
     /// non-zero counters of a buffer went down, `decrease` when only some did)
     Watch {
         /// Time between reads, in milliseconds
-        #[arg(long, default_value = "100", value_parser = crate::parse_millis)]
+        #[arg(long, default_value = "100", value_parser = crate::duration_in(std::time::Duration::from_millis))]
         interval: Duration,
     },
     /// Terminal UI: a table per buffer, values highlighted as they change, r / R reset RAM / backup counters
