@@ -983,7 +983,7 @@ mod tests {
     async fn slave_registers_read_and_write_with_rw_bit() {
         let device = start_slave("io_spi_slave/registers");
         let mut client = connect_slave(&device).await;
-        let (_, mut frames) = client
+        let ((), mut frames) = client
             .spi()
             .slave_frames(registers_config(
                 1,
@@ -1034,7 +1034,7 @@ mod tests {
     async fn slave_host_map_write_applies_between_frames_not_inside() {
         let device = start_slave("io_spi_slave/host_update");
         let mut client = connect_slave(&device).await;
-        let (_, _frames) = client
+        let ((), _frames) = client
             .spi()
             .slave_frames(registers_config(1, ww_spi::SpiRwBit::ReadOnly, 0, 64, 0xEE))
             .call()
@@ -1100,7 +1100,7 @@ mod tests {
     async fn slave_answer_queue_one_per_frame_idle_for_rest() {
         let device = start_slave("io_spi_slave/answer_queue");
         let mut client = connect_slave(&device).await;
-        let (_, mut frames) = client
+        let ((), mut frames) = client
             .spi()
             .slave_frames(queue_slave_config(0x5A, false))
             .call()
@@ -1137,7 +1137,7 @@ mod tests {
     async fn slave_answer_queue_repeat_last() {
         let device = start_slave("io_spi_slave/repeat_last");
         let mut client = connect_slave(&device).await;
-        let (_, mut frames) = client
+        let ((), mut frames) = client
             .spi()
             .slave_frames(queue_slave_config(0, true))
             .call()
@@ -1169,7 +1169,7 @@ mod tests {
     async fn slave_clear_answers_drops_only_waiting() {
         let device = start_slave("io_spi_slave/clear_answers");
         let mut client = connect_slave(&device).await;
-        let (_, _frames) = client
+        let ((), _frames) = client
             .spi()
             .slave_frames(queue_slave_config(0xEE, false))
             .call()
@@ -1211,7 +1211,7 @@ mod tests {
     async fn slave_dropped_frames_are_counted() {
         let device = start_slave("io_spi_slave/dropped");
         let mut client = connect_slave(&device).await;
-        let (_, mut frames) = client
+        let ((), mut frames) = client
             .spi()
             .slave_frames(registers_config(0, ww_spi::SpiRwBit::ReadOnly, 0, 4, 0))
             .call()

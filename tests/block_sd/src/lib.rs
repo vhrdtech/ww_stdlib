@@ -787,7 +787,7 @@ mod tests {
         }
 
         // read 3 blocks back as runs on the stream, one block each
-        let (_, mut read) = client
+        let ((), mut read) = client
             .card()
             .read_runs(Index::new(20), Count::new(3))
             .call()

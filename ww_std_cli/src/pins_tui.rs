@@ -554,7 +554,7 @@ pub(crate) async fn run(app: &mut App, pins: &mut impl Pins, mut stop: StopSigna
                     None => return Ok(()),
                 },
                 _ = tick.tick() => app.refresh(pins).await?,
-                _ = stop.wait() => return Ok(()),
+                () = stop.wait() => return Ok(()),
             }
         }
     }

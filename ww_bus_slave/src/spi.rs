@@ -135,11 +135,8 @@ impl<
 
     /// Off until [configure](Self::configure), with the map zeroed; a `const fn`, for a `static`.
     pub const fn new() -> Self {
-        #[expect(
-            clippy::let_unit_value,
-            reason = "naming the constant evaluates its compile-time size check"
-        )]
-        let _ = Self::SIZES_OK;
+        // naming the constant evaluates its compile-time size check
+        let () = Self::SIZES_OK;
         Self {
             map: RegisterMap::new(),
             queue: AnswerQueue::new(),

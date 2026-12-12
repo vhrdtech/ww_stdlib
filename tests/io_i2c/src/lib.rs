@@ -378,7 +378,7 @@ mod tests {
                 if let Err(e) = m
                     .start(key, 0)
                     .map_err(Into::into)
-                    .and_then(|_| m.write_data(key, 0, data.len()))
+                    .and_then(|()| m.write_data(key, 0, data.len()))
                 {
                     return Ready(Err(e));
                 }
@@ -437,7 +437,7 @@ mod tests {
                 let start = m.tick();
                 let key = addr_key(addr);
                 let result = if m.pointer_devices.contains_key(&key) {
-                    m.start(key, 0).map(|_| {
+                    m.start(key, 0).map(|()| {
                         let dev = m.pointer_devices.get_mut(&key).unwrap();
                         if let I2cReadKind::RepeatedStart { write } = &kind {
                             dev.write(write.as_slice());
@@ -1967,7 +1967,7 @@ mod tests {
     async fn slave_host_map_write_applies_between_transactions_not_inside() {
         let device = start_slave("io_i2c_slave/host_update");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(registers_config(0x50, 1, 64, None, false))
             .call()
@@ -2026,7 +2026,7 @@ mod tests {
     async fn slave_answer_queue_one_per_read_fill_for_longer_rest_dropped() {
         let device = start_slave("io_i2c_slave/answer_queue");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(queue_config(0x50, ww_i2c::I2cSlaveUnderrun::Fill(0xEE)))
             .call()
@@ -2167,7 +2167,7 @@ mod tests {
     async fn slave_stretch_past_deadline_sends_fill_then_late_answer_goes_to_next_read() {
         let device = start_slave("io_i2c_slave/stretch_late");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(queue_config(
                 0x50,
@@ -2231,7 +2231,7 @@ mod tests {
     async fn slave_nack_while_empty() {
         let device = start_slave("io_i2c_slave/nack");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(queue_config(0x50, ww_i2c::I2cSlaveUnderrun::Nack))
             .call()
@@ -2288,7 +2288,7 @@ mod tests {
     async fn slave_clear_answers_drops_only_waiting() {
         let device = start_slave("io_i2c_slave/clear_answers");
         let mut client = connect_slave(&device).await;
-        let (_, _events) = client
+        let ((), _events) = client
             .i2c()
             .slave_events(queue_config(0x50, ww_i2c::I2cSlaveUnderrun::Fill(0xEE)))
             .call()
