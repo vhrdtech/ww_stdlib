@@ -13,7 +13,7 @@
 > devices and the hosts that talk to them.
 
 Instead of designing its own GPIO, logging or firmware update API, a device picks the crates it needs and puts their
-traits into its API; a host (driver, CLI, GUI) gets a matching typed client from the same codegen, and generic tools
+traits into its API. A host (driver, CLI, GUI) gets a matching typed client from the same codegen. Generic tools
 (`ww`, Python, the dynamic client) understand the device because they know the same traits.
 
 ## Crates
@@ -193,7 +193,7 @@ a host with the defaults.
 
 The pages in [`docs/`](docs) describe each crate: what its traits are for, how a device implements them and how a
 host uses them. They are published as the Standard library section of the
-[WireWeaver book](https://ww.vhrd.tech/std_library/overview/), which assembles them from this repository, so their
+[WireWeaver book](https://ww.vhrd.tech/std_library/overview/), which assembles them from this repository. Their
 links to other parts of the book work there. `FEATURES.md` tracks what is done and what is planned.
 
 ## Repository layout

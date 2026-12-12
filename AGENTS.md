@@ -5,18 +5,19 @@ Guidance for AI code assistants working in this repository.
 ## What this is
 
 ww_stdlib is the standard library of [WireWeaver](https://github.com/vhrdtech/wire_weaver): ready-made API traits and
-types (GPIO, UART, I2C, SPI, CAN, 1-Wire, ADC, PWM, logic analyzer, memory, block devices, SD cards, firmware info,
-board info, unique ids, logs, counters, indication, firmware update, recorder control) that a device puts into its
-own API, with their device helpers (`ww_bus_slave`, `ww_defmt_logger`), the shared `ww_rework_guard`, host helpers
-(`ww_gpio_hl`, `ww_i2c_hl`, `ww_report`, `ww_pin_probe`, `ww_boot_rom`) and the `ww` commands of these APIs
-(`ww_std_cli`). It stands on WireWeaver's framework (`wire_weaver`, `ww_api`, the client), the base crates of
-`ww_base` (`ww_si`, `ww_numeric`, `ww_version`, `ww_global`, `ww_error`, `ww_date_time`, `ww_crc`), `exact_units`
-and `shrink_wrap`, all taken by git. The `ww` binary that ships compiles these crates in and lives above this
-repository.
+types that a device puts into its own API. They cover buses and signals: GPIO, UART, I2C, SPI, CAN, 1-Wire, ADC, PWM
+and a logic analyzer. They also cover memory, block devices, SD cards, firmware info, board info, unique ids, logs,
+counters, indication, firmware update and recorder control. Beside them sit the device helpers (`ww_bus_slave`,
+`ww_defmt_logger`), the shared `ww_rework_guard`, the host helpers (`ww_gpio_hl`, `ww_i2c_hl`, `ww_report`,
+`ww_pin_probe`, `ww_boot_rom`) and the `ww` commands of these APIs (`ww_std_cli`).
+
+The library stands on WireWeaver's framework (`wire_weaver`, `ww_api`, the client), the base crates of `ww_base`
+(`ww_si`, `ww_numeric`, `ww_version`, `ww_global`, `ww_error`, `ww_date_time`, `ww_crc`), `exact_units` and
+`shrink_wrap`, all taken by git. The `ww` binary that ships compiles these crates in and lives above this repository.
 
 Read `docs/overview.md`, `docs/io_family.md` and `docs/device_contract.md` first, then the page of the crate at hand.
 The docs are published as the Standard library section of the WireWeaver book, which assembles them from this
-repository: links to other pages of the book (`../api/..`, `../cli_reference.md`, `../evolution/..`) only resolve
+repository. Links to other pages of the book (`../api/..`, `../cli_reference.md`, `../evolution/..`) only resolve
 there. WireWeaver's `AGENTS.md` and docs (`docs/api/`, `docs/evolution/`, `docs/serdes/`) hold the rules every API
 crate follows: typed numbers (never a bare integer with its unit in the name), evolvable types, versions.
 
@@ -100,9 +101,12 @@ of `wire_weaver_cli` plus this repository's. It is never installed.
 ## Firmware: stack, cycles and flash
 
 API types and device helpers run on small MCUs, often in interrupts. A change to them is checked for stack, cycles
-and flash, not only correctness: big state in a `static` set up in place, measure at the profile firmware ships with
-(`opt-level = "z"`, fat LTO) and say which, instruction counts with WireWeaver's `examples_mcu/qemu_icount` on
-`qemu-bus-slave`, no wide number type or optional feature turned on for every firmware.
+and flash, not only correctness:
+
+- Big state lives in a `static` set up in place.
+- Measure at the profile firmware ships with (`opt-level = "z"`, fat LTO) and say which.
+- Count instructions with WireWeaver's `examples_mcu/qemu_icount` on `qemu-bus-slave`.
+- No wide number type or optional feature is turned on for every firmware.
 
 ## Native code in the graph
 
@@ -116,18 +120,19 @@ only for its reason, listed in `spirit_level.toml` (`no-sys-crates`):
 
 ## Developing with the other repositories
 
-Dependencies outside this repository come by git with no `rev` or `tag`: `Cargo.lock` pins each commit and `cargo
+Dependencies outside this repository come by git with no `rev` or `tag`. `Cargo.lock` pins each commit, and `cargo
 update -p NAME` moves it. To develop against a local checkout of `wire_weaver`, `ww_base`, `exact_units` or
-`shrink_wrap`, put a `[patch."https://github.com/..."]` in a `.cargo/config.toml` above this checkout, never
-committed, and commit no `Cargo.lock` that names a patched path.
+`shrink_wrap`, put a `[patch."https://github.com/..."]` in a `.cargo/config.toml` above this checkout. Never commit
+that file, nor a `Cargo.lock` that names a patched path.
 
 ## Changelogs, commits and versions
 
 - Every user-visible change gets an entry under `## Unreleased` in the `CHANGELOG.md` of each affected crate, in the
-  same change (`### Breaking`, `### Features`, `### Fixes`; name the public items; for breaking changes say what
-  users must change). The root `CHANGELOG.md` gets one summary line per change.
-- Commits use Conventional Commits with a scope (`feat(ww_i2c): ...`): a short imperative subject, a blank line, a
-  body of at most 5 lines saying what and why, and a `Tested:` line. A move is never edited in the same commit.
+  same change. Use `### Breaking`, `### Features` and `### Fixes`, name the public items, and for breaking changes
+  say what users must change. The root `CHANGELOG.md` gets one summary line per change.
+- Commits use Conventional Commits with a scope (`feat(ww_i2c): ...`). A commit has a short imperative subject, a
+  blank line, a body of at most 5 lines saying what and why, and a `Tested:` line. A move is never edited in the same
+  commit.
 - Work commits never bump versions; the release commit does.
 - Dependencies live in the root `[workspace.dependencies]`; crates inherit `authors`, `edition`, `license` and
   `repository` from `[workspace.package]`.

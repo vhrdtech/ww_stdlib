@@ -1,7 +1,7 @@
 # ww_stdlib changelog
 
-The standard API crates were developed inside the wire_weaver repository from 2024 (under `ww_stdlib/` there) and
-moved to their own repository, vhrdtech/ww_stdlib, in November 2026 with their history, helpers, host tools, tests,
+The standard API crates were developed inside the wire_weaver repository from 2024, under `ww_stdlib/` there. In
+November 2026 they moved to their own repository, vhrdtech/ww_stdlib, with their history, helpers, host tools, tests,
 examples, board examples and docs pages. Each crate keeps its own `CHANGELOG.md`; this file summarizes changes to
 the repository.
 
@@ -18,7 +18,7 @@ the repository.
 - Locks take serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and replace yanked serde 1.0.229, pin-project-lite 0.2.17.
 - `deny.toml`: cargo-deny allows git sources only from the vhrdtech and romixlab orgs, permissive licences and MPL-2.0.
 - Every crate inherits `rust-version = "1.100"`, the oldest Rust that builds the workspace (was 1.88, undeclared by most).
-- Builds on typed common-error details (STD-139): helpers take any detail type, host helpers keep `CommonReply`; new test pair `tests/gpio_detail` mounts `ww_gpio::Bank` with a detail type of its own; trait snapshots are unchanged.
+- Builds on typed common-error details (STD-139): helpers take any detail type, and host helpers keep `CommonReply`. New test pair `tests/gpio_detail` mounts `ww_gpio::Bank` with a detail type of its own; trait snapshots are unchanged.
 - Requires wire_weaver 0.7.0 and its siblings; examples and the DFU scenarios follow SRV-66 (`process_bytes` takes an `EventQueue`, `type Lock`).
 - New crate `ww_boot_rom`: updates through the RP2040/RP2350 and STM32 boot ROMs, moved from `wire_weaver_client::follow` (CLT-21); `ww_std_cli` uses it.
 - Book: the crate pages include their code from compiled and tested sources; several examples that did not compile are fixed.
@@ -32,7 +32,7 @@ the repository.
 - Book: counters chapter, with code and a terminal view from the tests (STD-25).
 - Book: logic analyzer capture chapter; new test pair `tests/logic_analyzer` serving the analyzer in process (STD-21).
 - Book: analog, block device and SD card chapters, and the bus slave page as a chapter, with code from the tests (STD-13).
-- Locks (the workspace and every `examples_mcu/*`) take wire_weaver 3b59cb59 with mount slots, model format 0.7.0 (SRV-76); the 0.6.0 snapshots still read, so none is re-saved.
+- Locks (the workspace and every `examples_mcu/*`) take wire_weaver 3b59cb59 with mount slots, model format 0.7.0 (SRV-76). The 0.6.0 snapshots still read, so none is re-saved.
 
 ### Breaking
 
