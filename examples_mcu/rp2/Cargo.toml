@@ -41,7 +41,15 @@ ww_firmware_info = { path = "../../ww_firmware_info", features = ["build"] }
 
 [features]
 # defmt over USB (ww_log::LogDefmt) and RTT at once, through ww_defmt_logger instead of defmt-rtt
-usb_log = ["usb", "dep:rtt-target", "dep:defmt_log_api", "dep:ww_defmt_logger", "dep:ww_log", "dep:ww_stream", "dep:ww_firmware_info"]
+usb_log = [
+    "usb",
+    "dep:rtt-target",
+    "dep:defmt_log_api",
+    "dep:ww_defmt_logger",
+    "dep:ww_log",
+    "dep:ww_stream",
+    "dep:ww_firmware_info",
+]
 usb = ["dep:embassy-usb", "dep:wire_weaver_usb_embassy"]
 # the rework guard and `FirmwareInfo` constants the crate pages show
 rework_guard = [
