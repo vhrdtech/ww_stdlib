@@ -27,5 +27,10 @@ critical-section = { workspace = true, features = ["std"] }
 # the tests cover the RTT tee too (`cargo test` without --features)
 ww_defmt_logger = { workspace = true, features = ["rtt"] }
 
-[lints]
-workspace = true
+# the workspace's lints, but unsafe code denied instead of forbidden: the unsafe sites are expected one by one
+[lints.rust]
+unsafe_code = "deny"
+unused_lifetimes = "warn"
+
+[lints.clippy]
+dbg_macro = "warn"

@@ -197,6 +197,8 @@ uid_api = { version = "0.1.0", path = "./tests/uid_api" }
 user_info_api = { version = "0.1.0", path = "./tests/user_info_api" }
 
 [workspace.lints.rust]
+# unsafe code only in the crates whose own [lints] table allows it (deny, with #[expect] at each use)
+unsafe_code = "forbid"
 unused_lifetimes = "warn"
 
 [workspace.lints.clippy]

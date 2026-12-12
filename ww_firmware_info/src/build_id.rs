@@ -45,6 +45,10 @@ pub fn find_build_id(image: &[u8]) -> Option<&[u8]> {
 /// Needs the `__build_id_start` / `__build_id_end` symbols from the firmware's linker script, see the
 /// [crate] documentation.
 #[cfg(all(feature = "build-id", not(feature = "std")))]
+#[expect(
+    unsafe_code,
+    reason = "reads the build note between two linker-script symbols"
+)]
 pub fn build_id() -> &'static [u8] {
     unsafe extern "C" {
         static __build_id_start: u8;

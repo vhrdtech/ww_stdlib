@@ -46,5 +46,10 @@ ww_date_time = { workspace = true, default-features = false }
 ww_si = { workspace = true, default-features = false, features = ["time", "counting"] }
 ww_version = { workspace = true, default-features = false }
 
-[lints]
-workspace = true
+# the workspace's lints, but unsafe code denied instead of forbidden: the unsafe sites are expected one by one
+[lints.rust]
+unsafe_code = "deny"
+unused_lifetimes = "warn"
+
+[lints.clippy]
+dbg_macro = "warn"

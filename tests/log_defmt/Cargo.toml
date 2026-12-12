@@ -28,5 +28,10 @@ ww_defmt_logger.workspace = true
 ww_log = { workspace = true, features = ["std"] }
 ww_stream = { workspace = true, features = ["std"] }
 
-[lints]
-workspace = true
+# the workspace's lints, but unsafe code denied instead of forbidden: the unsafe sites are expected one by one
+[lints.rust]
+unsafe_code = "deny"
+unused_lifetimes = "warn"
+
+[lints.clippy]
+dbg_macro = "warn"
