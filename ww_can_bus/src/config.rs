@@ -118,10 +118,13 @@ impl BitTiming {
     }
 
     /// Sample point, a share of the bit.
+    ///
+    /// # Panics
+    ///
+    /// Never: `seg2 >= 0` keeps the sample point within the bit.
     pub fn sample_point(&self) -> Share {
         let sp = (1 + self.seg1.get() as u32) * 1000 / self.quanta().get();
-        // seg2 >= 0, so the sample point is at most the whole bit
-        Share::try_new(sp as u16).unwrap_or(Share::try_new(1000).unwrap())
+        Share::try_new(sp as u16).expect("seg2 >= 0, so the sample point is at most the whole bit")
     }
 }
 

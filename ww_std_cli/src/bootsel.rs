@@ -160,7 +160,7 @@ async fn find(serial: Option<&str>) -> Result<nusb::DeviceInfo> {
         })
         .collect();
     match matching.len() {
-        1 => Ok(matching.into_iter().next().unwrap()),
+        1 => Ok(matching.into_iter().next().expect("one device matches")),
         0 => Err(anyhow!(
             "no BOOTSEL device{} found, run 'ww dfu rp list'",
             serial

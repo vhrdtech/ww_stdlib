@@ -284,12 +284,20 @@ impl Board {
 
     /// Connectors in groups of those one above the other on the board, groups left to right: the order a view
     /// lays them out in. Without positions, each connector on its own, as the preset lists them.
+    ///
+    /// # Panics
+    ///
+    /// Never: the spans are read only when every connector has one.
     pub fn columns(&self) -> Vec<Vec<usize>> {
         let mut order: Vec<usize> = (0..self.connectors.len()).collect();
         if self.connectors.iter().any(|c| c.span.is_none()) {
             return order.into_iter().map(|i| vec![i]).collect();
         }
-        let span = |i: usize| self.connectors[i].span.unwrap();
+        let span = |i: usize| {
+            self.connectors[i]
+                .span
+                .expect("every connector has a span, checked above")
+        };
         order.sort_by(|&a, &b| span(a)[0].total_cmp(&span(b)[0]));
         let mut columns: Vec<(f64, Vec<usize>)> = vec![];
         for i in order {
@@ -365,8 +373,12 @@ fn from_footprint(r#ref: String, label: String, fp: &Footprint, bridges: &Bridge
         } else {
             (key(p.at[0]), key(p.at[1]))
         };
-        let r = rows_k.binary_search(&rk).unwrap();
-        let c = cols_k.binary_search(&ck).unwrap();
+        let r = rows_k
+            .binary_search(&rk)
+            .expect("the rows are the pads' own distinct positions");
+        let c = cols_k
+            .binary_search(&ck)
+            .expect("the columns are the pads' own distinct positions");
         rows[r][c] = Some(Pad {
             number: p.number.clone(),
             net: p.net.clone(),

@@ -92,10 +92,20 @@ pub(crate) async fn board(
 ) -> Result<()> {
     match cmd {
         BoardCommand::Rework(ReworkCommand::Set(args)) => {
-            set_reworks(args, true, device.unwrap()).await
+            set_reworks(
+                args,
+                true,
+                device.expect("`connection` asks for a device for `rework set` and `clear`"),
+            )
+            .await
         }
         BoardCommand::Rework(ReworkCommand::Clear(args)) => {
-            set_reworks(args, false, device.unwrap()).await
+            set_reworks(
+                args,
+                false,
+                device.expect("`connection` asks for a device for `rework set` and `clear`"),
+            )
+            .await
         }
         BoardCommand::Rework(ReworkCommand::Allow(args)) => {
             rom_allowance(selection, Some(&args.ids), args.dry_run).await
