@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Feature and module `host` moved to `ww_report::counters_source` (`WwSource`, `CountersDevice`): the API crate no longer pulls `cnt_core`.
 - `read_words` is generic over the device's common-error detail type: `Result<_, CommonError<'static, D>>` (STD-139).
@@ -21,7 +21,7 @@
   `host::CountersDevice::read`'s `offset` follows suit. Same bytes on the wire, no wire bump; read the number back
   with `.get()`.
 
-### 🚀 Features
+### Features
 
 - `Counters`: items declare what they do with `#[effect(..)]` (API-58).
 - `Counters::watch` lists its errors with `#[errors(..)]` (API-32), now that stream functions and properties can carry

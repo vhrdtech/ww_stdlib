@@ -1,13 +1,13 @@
 ## Unreleased
 
-### 🚀 Features
+### Features
 
 - `Uart`: items declare what they do with `#[effect(..)]` (API-58).
 - `Uart` is `#[claim(exclusive)]` (SRV-34): a client can claim a port through the hub. Wire compatible, only the introspection data changes.
 - `UartConfig` and `MonitorConfig` derive `PartialEq`, so a device can keep a default config in a `ww_settings` group (STD-32), whose fields are compared with their default.
 - Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w2.0` (STD-16): `UartError` is gone, it held only the common errors: `configure`, `set_pin_level` and the others have no error type, `monitor` returns `MonitorConfig`; a device refuses with a `CommonError`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -58,7 +58,7 @@
   (`stream_rx`), implement `new_stream_session` and send with `rx_send(&mut counted, &chunk, len, t, out)`.
 - `RxChunk::bytes` is bounded (`UART_CHUNK_MAX`); `Error` gains `InUse`, `NoIoLevel`, `Refused`, `Timeout`.
 
-### 🚀 Features
+### Features
 
 - `Uart::monitor` lists its errors with `#[errors(..)]` (API-32), now that stream functions and properties can carry
   one, instead of a hand-written `# Errors` note: rustdoc, introspection and the client's warning about an unlisted

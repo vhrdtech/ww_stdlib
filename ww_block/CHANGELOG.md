@@ -1,12 +1,12 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w2.0` (STD-16): `BlockError` lost its `Common` variant and `busy()`; handlers return `Result<T, wire_weaver::Error<'_, BlockError<'_>>>`, clients get a common error as `CallError::Common`.
 - `crc32`/`crc32_update` compute with `ww_crc::CRC32_ISO_HDLC`, the table `ww_link` shares; the features `crc-table-256` and `crc-table-slice16` are gone: turn on `ww_crc`'s `table-256` or `table-slice16` instead (TR-31).
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
 
-### 🚀 Features
+### Features
 
 - `BlockDevice`: items declare what they do with `#[effect(..)]` (API-58).
 - `crc32`/`crc32_update` (STD-39) are table-driven on the [crc](https://docs.rs/crc) crate (already used by

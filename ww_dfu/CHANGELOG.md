@@ -1,16 +1,16 @@
 ## Unreleased
 
-### ⚙️ Miscellaneous Tasks
+### Miscellaneous Tasks
 
 - `src/lib.rs` split into topic modules: `update_node`, `boot_control`, `inventory`, `stage` (`Stage`, `StageBulk` and their shared types stay together, since `MAX_PIECE_LEN`/`MAX_HEADER_LEN` bound fields and request data in both traits), `error` (P2401#13nov-0647b). Every public path stays the same via re-exports; no API or wire change.
 
-### 🚀 Features
+### Features
 
 - `BootControl`, `Inventory`, `Stage`, `UpdateNode`: items declare what they do with `#[effect(..)]` (API-58).
 - `api_error!(Error)` (STD-16): a handler `?`s `ww_dfu::Error` into `wire_weaver::Error<'_, Error>`, beside the common errors.
 - `StageLimits::max_piece` is `Bytes<u16, Range<1, { MAX_PIECE_LEN as i64 }>>` (P2401#13nov-0531): the bound names `MAX_PIECE_LEN` instead of repeating 1024. The same type, bytes and wire line (`w2.0`); the 0.1.0 snapshot is saved again for the changed docs.
 
-### ⚠️ Breaking
+### Breaking
 
 - `Inventory` has global id 147 instead of 18 (API-20): a rare read whose payload outweighs the id.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -37,7 +37,7 @@
   (`<METHOD>_REQUEST_MAX_LEN` / `_RESPONSE_MAX_LEN`), so a firmware checks its buffer at compile time. A node's own
   `StageLimits::max_piece` stays, at most `MAX_PIECE_LEN`. Raising a bound later is compatible.
 
-### 🚀 Features
+### Features
 
 - `BootControl`, `Stage` and `StageBulk` are `#[claim(exclusive)]` (SRV-34): an updater can claim them through the hub (a whole update claims the device's root). Wire compatible, only the introspection data changes.
 - Every fallible method of `BootControl`, `Inventory`, `Stage` and `StageBulk` now lists its `Error` variants with

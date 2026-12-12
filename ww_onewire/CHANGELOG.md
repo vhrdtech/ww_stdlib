@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w3.0` (STD-16): `OneWireError` lost its `Common` variant and its lifetime (no `OneWireErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, OneWireError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -21,7 +21,7 @@
 - `OneWireConfig` gets `io_level: Option<Volt>` and `OneWire::configure` answers the actual `OneWireConfig`
   instead of `()` (STD-13); `OneWireCapabilities` lists `io_levels`, `io_level_min`, `io_level_max`.
 
-### 🚀 Features
+### Features
 
 - `OneWire`: items declare what they do with `#[effect(..)]` (API-58).
 - New crate (STD-20): `OneWire` with addressed transactions and strong pull-up, reset, paged ROM search, bit-level `triplet`. Full rustdoc, docs page (`docs/std_library/ww_onewire.md`), API snapshot, and an in-process test (`tests/io_onewire`) with a mock bus running the real Dallas/Maxim search algorithm.

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### 🐛 Bug Fixes
+### Fixes
 
 - A failed frame serialization in the pump panics through a plain `panic!` instead of `expect`, which linked the error's `Debug` (`core::fmt`) into the firmware; behaviour is the same (100 bytes of `.text` less in `rp2` `usb_log` together with `ww_stream`'s same fix).
 
@@ -12,7 +12,7 @@
   with the mode forced to `NoBlockSkip`, whole or skipped and counted (`rtt_skipped()`), so the host never decodes
   half a frame either. 512 bytes more RAM with the `rtt` feature.
 
-### 🚀 Features
+### Features
 
 - Turns on `ww_stream`'s new `streams` feature, which holds the reliable streams it sends logs on (SRV-60).
 - First version (STD-26): the `defmt` global logger of a WireWeaver device. `global_logger!(NAME, SIZE)` makes a

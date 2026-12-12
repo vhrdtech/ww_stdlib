@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - `LogText` has global id 2^30 instead of 14 (API-20): a `GlobalCompact` call to it takes 5.5 bytes for the id.
 - Wire `w2.0` (STD-16): `LogError` is gone, it held only the common errors: `level` is `property!(rw level: LevelFilter)`, a device refuses a write with `CommonError::Unsupported`.
@@ -20,7 +20,7 @@
     - `Severity::User` goes, `Severity` is `no_future_version` (`Unknown` goes too).
     - New `LogError` with `#[common] Common(CommonError)`; `ww_si` is no longer a dependency.
 
-### 🚀 Features
+### Features
 
 - `LogText`: items declare what they do with `#[effect(..)]` (API-58).
 - `LogDefmt::frames`, `LogText::records` and the `LogText::level` property list their errors with `#[errors(..)]`

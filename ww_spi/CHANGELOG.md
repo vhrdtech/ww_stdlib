@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w4.0` (STD-16): `SpiError` lost its `Common` variant and its lifetime (no `SpiErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, SpiError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -39,7 +39,7 @@
   `Spi::configure` answers the actual `SpiConfig` instead of `SpiActual` (removed) (STD-13). `SpiMonitorConfig` gets
   `io_level`; `SpiCapabilities::io_levels` is bounded by `MAX_IO_LEVELS` and gets `io_level_min` / `io_level_max`.
 
-### 🚀 Features
+### Features
 
 - `Spi`: items declare what they do with `#[effect(..)]` (API-58).
 - `SpiMode` derives `defmt::Format` under the `defmt` feature (requested by `ww_logic_analyzer` to embed it in its

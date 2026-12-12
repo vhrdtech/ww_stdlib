@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w3.0` (STD-16): `CanError` lost its `Common` variant and its lifetime (no `CanErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, CanError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -51,7 +51,7 @@
   `CanError`, `Mode`, `Capabilities`, `Termination`, `Status` / `BusError` / `ProtocolStatus` and `ProtocolError`.
 - No dependency on `ww_numeric` and `ww_version` any more, `ww_si` instead (`Baud`, `Hertz`, `Ohm`, `Second`).
 
-### 🚀 Features
+### Features
 
 - `Can`, `CanGroup`, `CanTimeTriggered`, `CanXl`: items declare what they do with `#[effect(..)]` (API-58).
 - `Can`, `CanGroup`, `CanTimeTriggered` and `CanXl` are `#[claim(exclusive)]` (SRV-34): a client can claim a controller or group through the hub. Wire compatible, only the introspection data changes.
@@ -61,12 +61,12 @@
   `tests/io_can_group` (group, TTCAN, XL).
 - Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
-### ⚙️ Miscellaneous Tasks
+### Miscellaneous Tasks
 
 - Split the single `lib.rs` into topic modules (`capabilities`, `config`, `error`, `filter`, `frame`, `group`,
   `status`, `time_triggered`, `transceiver`, `xl`), each re-exported at the crate root so every public path stays
   the same; `ww api check` reports no change.
 
-### 🐛 Fixes
+### Fixes
 
 - The `defmt` feature enabled `ww_numeric/std` and pulled `std` into `no_std` builds; it now enables `ww_si/defmt`.

@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - `guard::boot_check`, `read_bench`, `BenchRecord`, `ReadError`, `AllowanceGroup` moved to `ww_rework_guard`; the crate drops `ww_settings` (STD-101).
 - Module `record` and feature `host` moved to `ww_report::rework_record` (STD-101).
@@ -13,7 +13,7 @@
   first plan's `GUARD`, `allow_unknown_reworks`, `clear_unknown_reworks_allowance`, `ReworkError::Guarded`,
   `GuardSummary`, `GuardState` and `Allowance` went before any release. Still 0.3.0 (never published).
 
-### 🚀 Features
+### Features
 
 - `BoardInfo`: items declare what they do with `#[effect(..)]` (API-58).
 - Module `guard` (STD-101, `no_std`): `boot_check(table, flash, name, own) -> (Guard, BenchRecord)`, the check every
@@ -51,13 +51,13 @@
   in flash, standing in for the production record. Wire-compatible: older readers get the `future_version` variant.
 - Wire version `w1.2` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.2"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed. Its markers name these revisions: `RevisionSource::Provisional` `w1.1`, `BoardInfo::REWORKS` and `set_reworks` `w1.2`; a host compares them with the device's `ww_board_info` wire version, no longer with the API root's.
 
-### ⚠️ Breaking
+### Breaking
 
 - Reworked (STD-24, never published): the six string properties are replaced by the const item
   `BOARD: BoardSummary`, which adds `revision_source: RevisionSource` (`Record`, `Strap { value }`, `Assumed`).
   Strings are bounded with `MaxLen`.
 
-### 🚀 Features
+### Features
 
 - Page `docs/std_library/ww_board_info.md`, test pair `tests/board_info`.
 

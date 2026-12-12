@@ -2,22 +2,22 @@
 
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - `Error::Common` holds `wire_weaver_client::CommonReply`, which keeps a typed detail of the device (STD-139): `reply.common()` is the error as sent, `reply.typed::<D>()` decodes the detail.
 - `Error::I2c` holds `ww_i2c::I2cError` (STD-16): the enum lost its lifetime, `I2cErrorOwned` is gone; a common error comes as `CallError::Common` and maps to `Error::Common`.
 
-### 🚀 Features
+### Features
 
 - `Error::Common(CommonErrorOwned)` (STD-16): a common error the device answered with, from `CallError::Common`.
 - `I2cLimits::from(&I2cCapabilitiesOwned)` takes the device's limits as they are: `ww_i2c` bounds them by its consts on the wire now (EVO-72), so the clamp to `I2cLimits::default()` is gone. Same values as before.
 
-### 🐛 Fixes
+### Fixes
 
 - Follows `ww_i2c`'s typed numbers (P2401#11nov-0948g): `I2cLimits` stays plain `u16` for `embedded-hal`, so only
   `From<&I2cCapabilitiesOwned>` and `plan.rs`'s internal `Plan::Read` / `I2cOpOwned::Read` conversions change.
 
-### 🚀 Features
+### Features
 
 - New crate (STD-76): `I2cMaster` implements `embedded_hal::i2c::I2c` and `embedded_hal_async::i2c::I2c` (7-bit and
   10-bit addresses) over any client serving `ww_i2c::I2c`, so a stock embedded-hal driver runs unchanged on the host.

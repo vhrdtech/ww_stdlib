@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w2.0` (STD-16): `identify(duration)` returns nothing; a device refuses with a `CommonError` (`#[errors(CommonError(Unsupported, Busy))]`).
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -14,7 +14,7 @@
   level, a new mode), and a host built against an older `ww_indication` reads it as `Unknown(u32)` (SW-47) instead
   of failing. Not `no_future_version`, unlike `ww_client_server`'s closed sets.
 
-### 🚀 Features
+### Features
 
 - `Indication`: items declare what they do with `#[effect(..)]` (API-58).
 - Animations in phase (STD-50): a device with a shared clock (`ww_timebase` host sync or a sync line) aligns its
@@ -23,7 +23,7 @@
   nothing.
 - Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
-### 🐛 Fixes
+### Fixes
 
 - `Indication::identify` was missing its `#[errors(..)]` list (only a hand-written note); it now has
   `#[errors(Unsupported, Busy)]`.

@@ -2,7 +2,7 @@
 
 Draft of the IO trait family (STD-13), under review; not published yet, so no version bump.
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w3.0` (STD-16): `I2cError` lost its `Common` variant and its lifetime (no `I2cErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, I2cError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -82,7 +82,7 @@ Draft of the IO trait family (STD-13), under review; not published yet, so no ve
 - `I2cCapabilities` lists IO levels as `Volt`s, bounds `driver_name`, adds `ten_bit_addresses`, `pullups`,
   `bus_recovery`.
 
-### 🚀 Features
+### Features
 
 - `I2c`, `I2cWatch`: items declare what they do with `#[effect(..)]` (API-58).
 - Master errors and limits (STD-52), besides the breaking changes above:
@@ -127,7 +127,7 @@ Draft of the IO trait family (STD-13), under review; not published yet, so no ve
   `docs/std_library/ww_i2c.md`.
 - Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
-### ⚙️ Miscellaneous Tasks
+### Miscellaneous Tasks
 
 - The API snapshot is re-saved after the split into topic modules: the same traits and types, in source order only.
 - Split the single `lib.rs` into topic modules (`error`, `monitor`, `watch`), each re-exported at the crate root

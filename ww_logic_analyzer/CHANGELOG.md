@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w3.0` (STD-16): `LaError` lost its `Common` variant and its lifetime (no `LaErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, LaError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -30,7 +30,7 @@
   the same; `ww_si` gains the `information` and `counting` features it was missing for a standalone build (it
   built only through feature unification with another crate before).
 
-### 🚀 Features
+### Features
 
 - `LogicAnalyzer`: items declare what they do with `#[effect(..)]` (API-58).
 - `LogicStream::data` lists its errors with `#[errors(..)]` (API-32), now that stream functions and properties can carry
@@ -47,6 +47,6 @@
   variant; the crate's other `Unsized` enums have one.
 - Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
-### 🐛 Fixes
+### Fixes
 
 - Takes `ww_si` with the features it uses (`time`, `electrical`), so it builds alone without default features; it built only where another crate turned them on.

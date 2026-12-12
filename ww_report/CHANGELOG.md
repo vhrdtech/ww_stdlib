@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - `path::TraitAt::path` and `path::find_trait` are `Vec<ResourceIndex>` (`wire_weaver_client::ww_client_server::ResourceIndex`, STD-115), and the defmt log client's `at_path` takes one.
 - `report::Report::reset_symbols: Part<Vec<Located>>` is replaced by `crash: Part<CrashFrames>` (CLT-59), also in
@@ -10,7 +10,7 @@
   `line`, `column`, `inlined`, `kind`), the panic site from `crash.panic_site`.
 - `symbols::Symbols` names functions without the crate disambiguator and hash (`crash_fw::ratio`).
 
-### 🚀 Features
+### Features
 
 - `rework_record`: the bench record and the allowance through a boot ROM, moved from `ww_board_info::record` (STD-101).
 - `counters_source::{WwSource, CountersDevice}`: a device's counters as a `cnt_core::Source`, moved from `ww_counters::host`.
@@ -46,7 +46,7 @@
   (absolute path of a trait in a device's introspection data, which the log stream needs) (CLT-25). The last reset shows `boots_since_crash` (STD-27).
 - `find_all_traits`: every place a trait is implemented at, with the path's names (`diag.pins`), for `ww pins` (TOOL-15).
 
-### 🐛 Fixes
+### Fixes
 
 - Declares `wire = "w1.0"`, which wire_weaver requires for the settings record its tests store (EVO-99).
 - `crash`: the panic site or fault place is the first frame that is not `core` / `alloc` / `std`: a HardFault in an inlined `core::ptr::read_volatile` names its caller, the full chain stays (CLT-59).

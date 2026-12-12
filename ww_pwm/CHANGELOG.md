@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w2.0` (STD-16): `PwmError` lost its `Common` variant and its lifetime (no `PwmErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, PwmError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -16,7 +16,7 @@
   hosts), has `Display` from its doc lines, and every method lists its variants with `#[errors(..)]`. Devices return
   `CommonError::Unsupported.into()` (or `?` a helper returning `CommonError`).
 
-### 🚀 Features
+### Features
 
 - `PwmChannel`, `PwmCaptureChannel`: items declare what they do with `#[effect(..)]` (API-58).
 - `PwmCaptureChannel::capture` lists its errors with `#[errors(..)]` (API-32), now that stream functions and properties

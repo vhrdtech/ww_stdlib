@@ -1,6 +1,6 @@
 ## Unreleased
 
-### 🚀 Features
+### Features
 
 - `Recorder`, `Track`: items declare what they do with `#[effect(..)]` (API-58).
 - New crate (STD-34): `Recorder` to control a recorder that logs tracks to an SD card or flash, and `Track`, the array
@@ -27,7 +27,7 @@
   round-trips a server that omits every group.
 - Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w3.0` (STD-16): `RecorderError` lost its `Common` variant and `unsupported()`; handlers return `Result<T, wire_weaver::Error<'_, RecorderError<'_>>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -57,13 +57,13 @@
     instead of a magic number a reader has to know, same bytes.
   - `ww_si` features gained `information`, `counting`, `dimensionless` next to `time`.
 
-### ⚙️ Miscellaneous Tasks
+### Miscellaneous Tasks
 
 - Split the single `lib.rs` into topic modules (`card`, `counters`, `error`, `recording`, `settings`, `status`,
   `track`), each re-exported at the crate root so every public path stays the same; `ww api check` reports no
   change.
 
-### 📝 Docs
+### Docs
 
 - What a track is said plainly (Roman asked how a trait can be on a track): a track is one stream
   declared in some trait of the device's own API (a `stream!(..)` such as `can[1].rx`), identified by its numeric

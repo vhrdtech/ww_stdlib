@@ -1,11 +1,11 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w2.0` (STD-16): `SdError` lost its `Common` variant and its lifetime (no `SdErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, SdError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
 
-### 🚀 Features
+### Features
 
 - `SdCard`: items declare what they do with `#[effect(..)]` (API-58).
 - New crate (STD-40): `SdCard`, raw access to an SD card over WireWeaver.

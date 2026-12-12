@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w3.0` (STD-16): `GpioError` lost its `Common` variant and its lifetime (no `GpioErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, GpioError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -29,7 +29,7 @@
   `close_pin_event` / `stream_pin_event` (a `ww_stream::tx::Counted`) and `new_stream_session` instead of
   `pin_configure_events`, and send with `stream_data_ser()...event_send(&mut counted, &event, 1, t, out)`.
 
-### 🚀 Features
+### Features
 
 - `Bank`, `Pin`: items declare what they do with `#[effect(..)]` (API-58).
 - `Bank` is `#[claim(exclusive)]` (SRV-34): a client can claim a bank through the hub. Wire compatible, only the introspection data changes.
@@ -39,7 +39,7 @@
 - `Pin::capabilities` returns `PinCapabilities`: modes, pulls, speeds, events, the pin's name.
 - Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
-### 🐛 Fixes
+### Fixes
 
 - `Bank` is `pub` (DOC-6: `#[ww_trait]` now leaves a real Rust trait, which must be visible for `ww_impl!` to use
   it from another crate).

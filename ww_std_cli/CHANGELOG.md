@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### 🐛 Fixes
+### Fixes
 
 - `ww dfu rp flash` and `ww dfu reboot` take an in-place node without staging to its boot ROM.
 - `ww dfu rp` retries opening PICOBOOT for 3 s, as udev can grant access after the boot ROM shows up.
@@ -12,7 +12,7 @@
 - `ww dfu rp` and `ww dfu stm32` flash through `ww_boot_rom`; `-s` completes boot ROM serials through `SerialSource` (CLT-21).
 - The tap test of global trait naming moved to vhrdtech/ww_tools with the tap decoder (TR-14); `ww monitor`, `stats`, `capture` are gone.
 
-### 🚀 Features
+### Features
 
 - The help of every command of this crate is a golden file in `docs/generated/cli/`; `ww pins tui` help names the book page (DOC-17).
 - `ww dfu flash` runs `ww chunky flash` in process when the binary links `chunky_ww_cli`, else the `ww-chunky` plugin (TOOL-39).

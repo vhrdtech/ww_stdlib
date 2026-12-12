@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w2.0` (STD-16): `PinDiagError` lost its `Common` variant; handlers return `Result<T, wire_weaver::Error<'_, PinDiagError<'_>>>`, clients get `InUse` as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -10,7 +10,7 @@
   that is the struct describing one entry of `POINTS`) instead of a bare `u16` (AGENTS.md "Numbers are typed").
   Wire-compatible (`Index` is exactly its `u16` on the wire).
 
-### 🚀 Features
+### Features
 
 - `PinDiag`: items declare what they do with `#[effect(..)]` (API-58).
 - `PinDiag` is `#[claim(exclusive)]` (SRV-34): a client can claim pin diagnostics through the hub. Wire compatible, only the introspection data changes.

@@ -1,19 +1,19 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - `LastReset` has global id 144 instead of 9 (API-20): a rare read whose payload outweighs the id.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
 - Wire line follows `ww_date_time` `w2.0`, EVO-58: `DateTime` has bounded calendar fields (`w1.x` -> `w2.0`).
 
-### 🚀 Features
+### Features
 
 - `LastReset`: items declare what they do with `#[effect(..)]` (API-58).
 - `find_build_id(image)` (STD-101): the GNU build id inside an image's bytes (raw binary, an ELF's or UF2's flash
   contents), found by its note header; `None` for none or two. A flasher binds a rework allowance to it.
 - Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
-### ⚠️ Breaking
+### Breaking
 
 - Reworked (STD-24, never published): `crc`, `sha256` and the `bedrock_build_info` stream are gone. `FirmwareInfo` is
   now the const items `FIRMWARE: FirmwareSummary`, `BUILD_ID` (GNU build id, the firmware's identity) and
@@ -27,7 +27,7 @@
   (never published): a boot counter, not a plain number. Same bytes on the wire, no wire bump; read the number back
   with `.get()`.
 
-### 🚀 Features
+### Features
 
 - `firmware_summary!()` evaluates at compile time: `const FIRMWARE_FIRMWARE: FirmwareSummary<'static> =
   firmware_summary!();` in the server's consts impl (API-36). `bounded_str` is a `const fn`.
