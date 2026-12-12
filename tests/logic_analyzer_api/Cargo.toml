@@ -15,6 +15,7 @@ wire = "w1.0"
 
 [features]
 default = ["std"]
+# Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
 std = ["ww_api/std", "ww_logic_analyzer/std"]
 
 [dependencies]

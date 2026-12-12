@@ -14,7 +14,9 @@ wire = "w2.0"
 
 [features]
 default = ["std"]
+# Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
 std = ["ww_api/std", "ww_gpio/std", "ww_interned/std", "ww_si/std"]
+# `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
 defmt = [
     "dep:defmt",
     "ww_api/defmt",
