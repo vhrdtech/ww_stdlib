@@ -137,10 +137,13 @@ fn slot<T: for<'a> ww_settings::shrink_wrap::DeserializeShrinkWrap<'a>, E>(
     }
 }
 
-/// The boot check every guarding firmware runs first thing in `main`: read the bench record and the allowance from
-/// `flash` (the board's flash, offsets as its driver counts: a `ww_settings::mapped::MappedFlash` before any
-/// driver is up) where the image table's locator says, and [decide] for the board `name` with the image's own
-/// [`ImageId`]. `Err` when the record can't be read: refuse as for [`Guard::Refuse`].
+/// The boot check every guarding firmware runs first thing in `main`.
+///
+/// It reads the bench record and the allowance from `flash` (the board's flash, offsets as its driver counts: a
+/// `ww_settings::mapped::MappedFlash` before any driver is up) where the image table's locator says, and runs [decide]
+/// for the board `name` with the image's own [`ImageId`].
+///
+/// `Err` when the record can't be read: refuse as for [`Guard::Refuse`].
 pub async fn boot_check<S: NorFlash>(
     table: &ImageTable<'_>,
     flash: S,

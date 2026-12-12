@@ -1,7 +1,10 @@
-//! Records what goes over the link on the device side, at two levels: `ww_link` messages (decoded into method calls
-//! and replies with the API model of the firmware that runs) and the wire units of the medium (USB packets, UDP
-//! datagrams, WebSocket frames). [`Recorder::transcript`] renders both as the markdown the docs include, and
-//! [`check_or_update`] compares it with the golden file (or writes it with `DFU_TRANSCRIPTS=update`).
+//! Records what goes over the link on the device side, at two levels.
+//!
+//! `ww_link` messages (decoded into method calls and replies with the API model of the firmware that runs) and the wire
+//! units of the medium (USB packets, UDP datagrams, WebSocket frames).
+//!
+//! [`Recorder::transcript`] renders both as the markdown the docs include, and [`check_or_update`] compares it with the
+//! golden file (or writes it with `DFU_TRANSCRIPTS=update`).
 //!
 //! Link setup (`Nop`, `Hello`, `LinkSetup`, `LinkReady`, the WebSocket upgrade) is the same on every
 //! connection and carries crate versions that change with every release, so it is summarized in one line and its
@@ -805,8 +808,10 @@ fn ws_payload(frame: &[u8]) -> Option<&[u8]> {
 // ---- golden files
 
 /// Compare `transcript` with `tests/dfu_scenarios/transcripts/<code>.md`, or write it when `DFU_TRANSCRIPTS=update`
-/// (`just dfu-transcripts`). The docs include these files, so a change of the exchange fails here until the
-/// transcripts are regenerated and the change is looked at.
+/// (`just dfu-transcripts`).
+///
+/// The docs include these files, so a change of the exchange fails here until the transcripts are regenerated and the
+/// change is looked at.
 // --8<-- [start:golden]
 pub fn check_or_update(code: &str, transcript: &str) {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))

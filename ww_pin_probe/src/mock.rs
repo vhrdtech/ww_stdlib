@@ -1,5 +1,7 @@
 //! A simulated board for tests: points on nets, nets with external pulls or shorted to a rail, points held by a
-//! function, pairs of outputs that must never both be high. Answers like a firmware serving `PinDiag` would.
+//! function, pairs of outputs that must never both be high.
+//!
+//! Answers like a firmware serving `PinDiag` would.
 
 use crate::{
     Drive, Level, PinDiagErrorOwned, PinError, Pins, Point, PointCaps, PointState, Pull, Refusal,

@@ -1,6 +1,7 @@
-//! The simulated device: a task that boots (the bootloader runs on [Flash]), runs a firmware on one link until it
-//! resets (a reboot request or a power cut), and boots again, always on the same link endpoint, as a real device
-//! comes back under the same USB serial, IP address and port.
+//! The simulated device: a task that boots, runs a firmware on one link until it resets, and boots again.
+//!
+//! The bootloader runs on [Flash]; a reset is a reboot request or a power cut. The device always comes back on the same
+//! link endpoint, as a real device comes back under the same USB serial, IP address and port.
 //!
 //! The link is a one-line choice per scenario ([Link]). Every medium is the real one, from the `ww_device` side up:
 //! - USB: `ww_device`'s `FramedTx` / `FramedRx` with the USB framer configuration over the simulated USB of

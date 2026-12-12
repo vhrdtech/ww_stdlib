@@ -1,7 +1,9 @@
 //! A small stand-in for the chunky plan format: flash geometry, firmware images, the plan header, the steps and their
-//! byte form, and a planner. The real formats are defined in octets by the chunky protocol spec (`SPEC.md` in
-//! `chunky_mcu_updater`); `ww_dfu` only carries them, so any byte layout works for the scenarios as long as host and
-//! device agree. This one is kept simple enough to read in a transcript.
+//! byte form, and a planner.
+//!
+//! The real formats are defined in octets by the chunky protocol spec (`SPEC.md` in `chunky_mcu_updater`); `ww_dfu`
+//! only carries them, so any byte layout works for the scenarios as long as host and device agree. This one is kept
+//! simple enough to read in a transcript.
 //!
 //! Header, 35 bytes, little endian:
 //!

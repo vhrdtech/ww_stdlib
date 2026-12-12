@@ -40,9 +40,10 @@ use crate::table::ReworkSet;
 #[cfg(doc)]
 use crate::table::ReworkTable;
 
-/// Which image an allowance is for: the first 8 bytes of its GNU build id (`ww_firmware_info::build_id`), the same
-/// in the image file (`ww_firmware_info::find_build_id`) and in the running firmware. Not a security boundary:
-/// whoever can store an allowance can also change the record.
+/// Which image an allowance is for: the first 8 bytes of its GNU build id (`ww_firmware_info::build_id`), the same in
+/// the image file (`ww_firmware_info::find_build_id`) and in the running firmware.
+///
+/// Not a security boundary: whoever can store an allowance can also change the record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct ImageId(pub [u8; 8]);
@@ -150,9 +151,11 @@ impl Guard {
     }
 }
 
-/// The decision. `known`: the reworks the image knows for the board revision ([`ReworkTable::known`]; in firmware
-/// [`crate::image::ImageReworks::known`], empty for a revision the image doesn't list). `own` is the running image's
-/// id ([`ImageId::from_build_id`] of `ww_firmware_info::build_id()`); `None` (no build-id note) never matches an
+/// The decision.
+///
+/// `known`: the reworks the image knows for the board revision ([`ReworkTable::known`]; in firmware
+/// [`crate::image::ImageReworks::known`], empty for a revision the image doesn't list). `own` is the running image's id
+/// ([`ImageId::from_build_id`] of `ww_firmware_info::build_id()`); `None` (no build-id note) never matches an
 /// allowance, so such an image refuses an unknown rework whatever is stored.
 pub fn decide(
     known: ReworkSet,

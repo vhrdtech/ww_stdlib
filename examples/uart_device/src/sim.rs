@@ -27,9 +27,12 @@ const SENTENCE_MAX: usize = 96;
 const LOOPBACK_MAX: usize = 512;
 
 // --8<-- [start:sim]
-/// A board with two serial ports. A GPS receiver on port 0 sends one NMEA sentence per second at 9600 Bd, 8N1: a
-/// GGA fix whose time counts up from 12:00:00. At any other baud rate its bytes arrive garbled and flagged as framing
-/// errors. Configuring port 0 restarts the receiver: its first sentence, 12:00:01, comes one second later. Port 1 has a jumper from its TX to its RX, so every byte sent arrives back one character time later.
+/// A board with two serial ports.
+///
+/// A GPS receiver on port 0 sends one NMEA sentence per second at 9600 Bd, 8N1: a GGA fix whose time counts up from
+/// 12:00:00. At any other baud rate its bytes arrive garbled and flagged as framing errors. Configuring port 0 restarts
+/// the receiver: its first sentence, 12:00:01, comes one second later. Port 1 has a jumper from its TX to its RX, so
+/// every byte sent arrives back one character time later.
 // --8<-- [end:sim]
 #[derive(Debug, Clone)]
 pub struct SimBoard {

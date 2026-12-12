@@ -47,10 +47,11 @@ pub const UART_TX_MAX: usize = 256;
 /// Largest chunk of received bytes.
 pub const UART_CHUNK_MAX: usize = 512;
 
-/// Suggested [`UartConfig::idle_chars`]: a gap of more than two character times ends a chunk. One would split the
-/// output of senders that leave a short pause between characters (a CPU feeding its UART byte by byte, a USB-serial
-/// bridge between its USB packets), more would merge frames of protocols that keep only a short gap between them
-/// (Modbus RTU separates frames by 3.5 character times, this still splits them).
+/// Suggested [`UartConfig::idle_chars`]: a gap of more than two character times ends a chunk.
+///
+/// One would split the output of senders that leave a short pause between characters (a CPU feeding its UART byte by
+/// byte, a USB-serial bridge between its USB packets), more would merge frames of protocols that keep only a short gap
+/// between them (Modbus RTU separates frames by 3.5 character times, this still splits them).
 pub const IDLE_CHARS_DEFAULT: u8 = 2;
 
 /// Most discrete IO levels a device lists in [`Capabilities::io_levels`].

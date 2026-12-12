@@ -143,9 +143,10 @@ async fn scan_bytes(rom: &mut impl RomFlash, flash_base: u32, max_len: u32) -> R
     Ok(bytes)
 }
 
-/// Find the table of the image in flash from `flash_base`: read chunk by chunk until the table is found, a chunk
-/// reads all erased (the image ended) or `max_len` is read. `None`: no table (an erased chip, an image from before
-/// the guard).
+/// Find the table of the image in flash from `flash_base`: read chunk by chunk until the table is found, a chunk reads
+/// all erased (the image ended) or `max_len` is read.
+///
+/// `None`: no table (an erased chip, an image from before the guard).
 pub async fn scan_installed(
     rom: &mut impl RomFlash,
     flash_base: u32,
@@ -398,9 +399,11 @@ pub fn guard_line(guard: &Guard) -> String {
     }
 }
 
-/// What `ww info` shows for a device sitting in its boot ROM (TOOL-30): the image in flash, the board's bench
-/// record and the allowance, and the verdict a reboot would reach right now. Pure text from what [`scan_installed_image`]
-/// and [`read_board`] answered, so it is tested without a device (`RamRom` below, test-only).
+/// What `ww info` shows for a device sitting in its boot ROM (TOOL-30): the image in flash, the board's bench record
+/// and the allowance, and the verdict a reboot would reach right now.
+///
+/// Pure text from what [`scan_installed_image`] and [`read_board`] answered, so it is tested without a device (`RamRom`
+/// below, test-only).
 pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> String {
     let mut out = String::new();
     write_rom_info(&mut out, image, board).expect("writing to a String cannot fail");

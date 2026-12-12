@@ -274,9 +274,10 @@ impl Display for Stopped {
 
 impl std::error::Error for Stopped {}
 
-/// Runs the tests of `setup` and gives every point back with `release_all`, also when `cancel` finishes first
-/// (pass `tokio::signal::ctrl_c()`, or `std::future::pending()`) or a call fails. `progress` gets the steps done
-/// and the steps in all.
+/// Runs the tests of `setup` and gives every point back with `release_all`, also when `cancel` finishes first (pass
+/// `tokio::signal::ctrl_c()`, or `std::future::pending()`) or a call fails.
+///
+/// `progress` gets the steps done and the steps in all.
 pub async fn run<P: Pins>(
     pins: &mut P,
     setup: &Setup,

@@ -18,8 +18,10 @@ pub const MAX_PIECE_LEN: usize = 1024;
 )]
 pub(crate) const MAX_PIECE_LEN_BOUND: i64 = MAX_PIECE_LEN as i64;
 
-/// Largest plan header in bytes, as `Stage::begin` and `StageBulk::begin_bulk` take it. The header's real length is
-/// fixed by the protocol spec and is far smaller; this only bounds the message. Raising it is compatible.
+/// Largest plan header in bytes, as `Stage::begin` and `StageBulk::begin_bulk` take it.
+///
+/// The header's real length is fixed by the protocol spec and is far smaller; this only bounds the message. Raising it
+/// is compatible.
 pub const MAX_HEADER_LEN: usize = 256;
 
 // --8<-- [start:trait]

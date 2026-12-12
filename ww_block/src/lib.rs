@@ -29,7 +29,9 @@ use ww_si::{Bytes, Count, Index, Secs};
 
 // --8<-- [start:max_transfer]
 /// Most bytes one [`BlockDevice::read`], [`BlockDevice::write`] or bulk run carries: 8 blocks of 512 bytes, or one
-/// 4 KiB flash sector. A device with smaller messages or buffers takes less, see [`Geometry::max_blocks`].
+/// 4 KiB flash sector.
+///
+/// A device with smaller messages or buffers takes less, see [`Geometry::max_blocks`].
 pub const MAX_TRANSFER: usize = 4096;
 // --8<-- [end:max_transfer]
 
@@ -321,9 +323,11 @@ ww_api::api_error!(BlockError<'i>);
 #[cfg(feature = "std")]
 ww_api::api_error!(BlockErrorOwned);
 
-/// CRC-32 of `data` as [`BlockDevice::crc`], [`BlockDevice::write`] and [`WriteRun`] use it: CRC-32/ISO-HDLC, the one of
-/// zip, PNG and Ethernet (polynomial `0x04c11db7` reflected, init and final xor `0xffffffff`; `crc32(b"123456789")`
-/// is `0xcbf43926`). The same as an STM32 CRC unit set to reflect input and output, with the result inverted.
+/// CRC-32 of `data` as [`BlockDevice::crc`], [`BlockDevice::write`] and [`WriteRun`] use it: CRC-32/ISO-HDLC.
+///
+/// The one of zip, PNG and Ethernet (polynomial `0x04c11db7` reflected, init and final xor `0xffffffff`;
+/// `crc32(b"123456789")` is `0xcbf43926`). The same as an STM32 CRC unit set to reflect input and output, with the
+/// result inverted.
 ///
 /// Computed by [`ww_crc::CRC32_ISO_HDLC`], the table `ww_link`'s UDP framing uses too, its size picked by `ww_crc`'s
 /// `table-*` features: none by default (bitwise, smallest flash), `table-256` (1 KiB) or `table-slice16` (16 KiB,

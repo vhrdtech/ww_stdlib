@@ -1,6 +1,8 @@
-//! The live view of every point (`ww pins tui`, TOOL-21) without the terminal: where each point is shown
-//! ([Layout], from a [Board] preset or per group), the cursor moving over it ([Cursor]), and what the view knows of
-//! each point and does to it ([Live]: read all, set one, release all), over [Pins] so it runs on a mock board too.
+//! The live view of every point (`ww pins tui`, TOOL-21) without the terminal.
+//!
+//! Where each point is shown ([Layout], from a [Board] preset or per group), the cursor moving over it ([Cursor]), and
+//! what the view knows of each point and does to it ([Live]: read all, set one, release all), over [Pins] so it runs on
+//! a mock board too.
 
 use crate::board::{Board, Pad};
 use crate::{Drive, Level, PinError, Pins, Point, PointState, Pull, refusal};

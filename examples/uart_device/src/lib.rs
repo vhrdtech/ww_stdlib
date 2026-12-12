@@ -316,8 +316,9 @@ impl WireWeaverAsyncApiBackend for UartBridge {
 
 // --8<-- [start:serve]
 /// Serves `bridge` on `server` until `stop` resolves: the one event loop of the simulated device and the firmware.
-/// Between requests it sleeps until the board's next received chunk is complete. A firmware that never stops
-/// passes [`core::future::pending`].
+///
+/// Between requests it sleeps until the board's next received chunk is complete. A firmware that never stops passes
+/// [`core::future::pending`].
 pub async fn serve<Tx: MessageTx, Rx: MessageRx, C: Clock>(
     server: &mut Server<'_, Tx, Rx, C>,
     bridge: &mut UartBridge,

@@ -86,13 +86,14 @@ pub const fn record_len(count: usize) -> usize {
     HEADER_LEN + count * ENTRY_LEN
 }
 
-/// Where the board's bench record and the allowance live in flash, so a flasher reads them through the ROM
-/// bootloader without asking the firmware (STD-101). A `ww_settings` store: `store_start..store_start +
-/// store_len` in flash offsets (as the board's flash driver counts, the range its `Store` takes), at memory address
-/// `flash_base + offset` (what PICOBOOT and DfuSe read: `0x1000_0000` on the RP2350, `0x0800_0000` on an STM32).
-/// The record is the group under `record_key`, its revision in slot `revision_slot` (`u8`, ASCII, 0: not set)
-/// and its reworks in slot `reworks_slot` (`u32` or `u64`, `reworks_width` bytes, bit n = rework n; absent: 0).
-/// The allowance is `ww_rework_guard::AllowanceGroup` under `allowance_key`.
+/// Where the board's bench record and the allowance live in flash, so a flasher reads them through the ROM bootloader
+/// without asking the firmware (STD-101).
+///
+/// A `ww_settings` store: `store_start..store_start + store_len` in flash offsets (as the board's flash driver counts,
+/// the range its `Store` takes), at memory address `flash_base + offset` (what PICOBOOT and DfuSe read: `0x1000_0000`
+/// on the RP2350, `0x0800_0000` on an STM32). The record is the group under `record_key`, its revision in slot
+/// `revision_slot` (`u8`, ASCII, 0: not set) and its reworks in slot `reworks_slot` (`u32` or `u64`, `reworks_width`
+/// bytes, bit n = rework n; absent: 0). The allowance is `ww_rework_guard::AllowanceGroup` under `allowance_key`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Locator {
     pub flash_base: u32,
@@ -294,9 +295,10 @@ impl<const N: usize> ImageReworks<N> {
     }
 }
 
-/// Build the image's rework record as a `static`, see the [module](self) docs:
+/// Build the image's rework record as a `static`, see the [module](self) docs.
+///
+/// A [Locator], then board name and revision as `BOARD` reports them with a [`ReworkTable`]:
 /// `image_reworks!(pub static IMAGE_REWORKS = LOCATOR, [("B200", "A", REWORKS_B200A), ("B200", "B", NO_REWORKS)]);`
-/// (a [Locator], then board name and revision as `BOARD` reports them with a [`ReworkTable`]).
 #[macro_export]
 macro_rules! image_reworks {
     ($vis:vis static $name:ident = $locator:expr, [$(($board:expr, $revision:expr, $table:expr)),* $(,)?]) => {

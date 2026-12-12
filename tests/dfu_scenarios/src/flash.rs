@@ -1,6 +1,7 @@
-//! What survives a reset or a power cut: the flash of the simulated device (two banks, NOR semantics), its boot
-//! record, the plan area with its apply journal and the live session record of the updater. The bootloader runs on it
-//! between two firmware runs.
+//! What survives a reset or a power cut: the flash of the simulated device (two banks, NOR semantics), its boot record,
+//! the plan area with its apply journal and the live session record of the updater.
+//!
+//! The bootloader runs on it between two firmware runs.
 
 use ww_dfu::{
     BootState, Error, ImageVersion, LastResult, Outcome, Profile, SecurityCounter, SlotSwitch,

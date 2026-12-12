@@ -234,10 +234,11 @@ pub struct Saved {
     pub skipped: Vec<u16>,
 }
 
-/// Writes the pull class every tested point showed into `expect` of the plan at `path`, created with `target` when
-/// it doesn't exist. Comments and the rest of an existing plan stay. A point named exactly by an entry gets its
-/// `expect` there (taken out of a `names` list whose `expect` differs, into its own entry); others get a new
-/// `[[point]]` entry.
+/// Writes the pull class every tested point showed into `expect` of the plan at `path`, created with `target` when it
+/// doesn't exist.
+///
+/// Comments and the rest of an existing plan stay. A point named exactly by an entry gets its `expect` there (taken out
+/// of a `names` list whose `expect` differs, into its own entry); others get a new `[[point]]` entry.
 pub fn save(path: &Path, target: &str, points: &[Point], report: &Report) -> Result<Saved> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,

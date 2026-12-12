@@ -59,7 +59,9 @@ mod api_client {
 }
 
 /// Serves a GPIO expander on a [`SimBoard`] to the WebSocket clients `incoming` yields, one at a time, until `stop`
-/// resolves. The device's futures are not `Send`: run it on a current-thread runtime or in a `LocalSet`.
+/// resolves.
+///
+/// The device's futures are not `Send`: run it on a current-thread runtime or in a `LocalSet`.
 pub async fn simulated<I, S>(incoming: I, stop: impl Future<Output = ()>)
 where
     I: Stream<Item = S> + Unpin,

@@ -496,8 +496,10 @@ impl RawCommandOwned {
     }
 }
 
-/// The access rule of the crate docs for a device's [`SdCard::command`] handler: `lease_ok` is whether the call
-/// carries the current `ww_block` lease. Restricted commands pass only in a build with `raw-sd-unrestricted`.
+/// The access rule of the crate docs for a device's [`SdCard::command`] handler: `lease_ok` is whether the call carries
+/// the current `ww_block` lease.
+///
+/// Restricted commands pass only in a build with `raw-sd-unrestricted`.
 pub fn check_access(cmd: &RawCommand<'_>, lease_ok: bool) -> Result<(), SdError> {
     match cmd.access() {
         Access::Free => Ok(()),

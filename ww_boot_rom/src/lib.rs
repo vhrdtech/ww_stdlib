@@ -72,8 +72,9 @@ pub fn is_stm32_dfu(info: &DeviceInfo) -> bool {
 }
 
 /// The serial number the STM32 system bootloader reports for a chip with unique id words `uid`, see
-/// [`ww_stm32_dfu::rom_serial`] (not yet checked on an H72x). A firmware that reports the same serial number can be
-/// followed into the bootloader and back.
+/// [`ww_stm32_dfu::rom_serial`] (not yet checked on an H72x).
+///
+/// A firmware that reports the same serial number can be followed into the bootloader and back.
 pub fn stm32_serial(uid: [u32; 3]) -> String {
     ww_stm32_dfu::rom_serial(uid)
 }
