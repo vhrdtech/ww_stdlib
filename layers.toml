@@ -112,6 +112,7 @@ allow = [
 licence = "MIT"
 
 [layers.tests]
+test = true
 desc = "Integration tests with their fixture API crates, the snapshot, id and book checks"
 allow = [
     "wire_format",
