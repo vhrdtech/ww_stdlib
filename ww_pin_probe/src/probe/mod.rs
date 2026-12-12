@@ -558,65 +558,90 @@ impl<P: Pins, F: FnMut(usize, usize)> Tester<'_, P, F> {
     async fn between(&mut self) -> Result<(), PinError> {
         let among = self.among();
         let sources = self.sources();
-        let mut connected = BTreeSet::new();
-        let mut tested = BTreeSet::new();
-        let mut took_part = vec![false; self.setup.targets.len()];
+        let mut found = Found {
+            connected: BTreeSet::new(),
+            tested: BTreeSet::new(),
+            took_part: vec![false; self.setup.targets.len()],
+        };
         for level in [Level::Low, Level::High] {
-            // everyone at rest, then the levels at rest
-            let mut usable = vec![];
-            for &i in &among {
-                if let Some(state) = self.rest(i, level)
-                    && let Err(why) = self.set(i, state).await?
-                {
-                    self.note(i, why);
-                    continue;
-                }
-                if !self.caps(i).read {
-                    continue;
-                }
-                match self.read(i).await? {
-                    Ok(at_rest) if at_rest != level => usable.push(i),
-                    Ok(_) => {}
-                    Err(why) => self.note(i, why),
-                }
-            }
+            let usable = self.at_rest(&among, level).await?;
             for &s in &sources {
-                let c = self.caps(s);
-                let can = match level {
-                    Level::Low => c.drive_low && c.read,
-                    Level::High => c.drive_high,
-                };
-                if !can {
-                    self.step();
-                    continue;
-                }
-                if let Err(why) = self.set(s, output(level, Drive::Normal)).await? {
-                    self.note(s, why);
-                    self.step();
-                    continue;
-                }
-                for &t in usable.iter().filter(|&&t| t != s) {
-                    let pair = pair(self.id(s), self.id(t));
-                    tested.insert(pair);
-                    took_part[s] = true;
-                    took_part[t] = true;
-                    match self.read(t).await? {
-                        Ok(read) if read == level => {
-                            connected.insert(pair);
-                        }
-                        Ok(_) => {}
-                        Err(why) => self.note(t, why),
-                    }
-                }
-                if let Some(state) = self.rest(s, level)
-                    && let Err(why) = self.set(s, state).await?
-                {
-                    self.note(s, why);
-                }
+                self.drive_against(s, level, &usable, &mut found).await?;
                 self.step();
             }
         }
-        for &i in &among {
+        self.conclude_between(&among, &found.took_part);
+        self.connections(&found);
+        Ok(())
+    }
+
+    /// Everyone at rest for `level`, then the points that read the other level at rest: those a drive to `level` can
+    /// move.
+    async fn at_rest(&mut self, among: &[usize], level: Level) -> Result<Vec<usize>, PinError> {
+        let mut usable = vec![];
+        for &i in among {
+            if let Some(state) = self.rest(i, level)
+                && let Err(why) = self.set(i, state).await?
+            {
+                self.note(i, why);
+                continue;
+            }
+            if !self.caps(i).read {
+                continue;
+            }
+            match self.read(i).await? {
+                Ok(at_rest) if at_rest != level => usable.push(i),
+                Ok(_) => {}
+                Err(why) => self.note(i, why),
+            }
+        }
+        Ok(usable)
+    }
+
+    /// Source `s` drives `level`, every `usable` point is read: one that follows is connected to it.
+    async fn drive_against(
+        &mut self,
+        s: usize,
+        level: Level,
+        usable: &[usize],
+        found: &mut Found,
+    ) -> Result<(), PinError> {
+        let c = self.caps(s);
+        let can = match level {
+            Level::Low => c.drive_low && c.read,
+            Level::High => c.drive_high,
+        };
+        if !can {
+            return Ok(());
+        }
+        if let Err(why) = self.set(s, output(level, Drive::Normal)).await? {
+            self.note(s, why);
+            return Ok(());
+        }
+        for &t in usable.iter().filter(|&&t| t != s) {
+            let pair = pair(self.id(s), self.id(t));
+            found.tested.insert(pair);
+            found.took_part[s] = true;
+            found.took_part[t] = true;
+            match self.read(t).await? {
+                Ok(read) if read == level => {
+                    found.connected.insert(pair);
+                }
+                Ok(_) => {}
+                Err(why) => self.note(t, why),
+            }
+        }
+        if let Some(state) = self.rest(s, level)
+            && let Err(why) = self.set(s, state).await?
+        {
+            self.note(s, why);
+        }
+        Ok(())
+    }
+
+    /// The between check of each point: done when it took part in a pair, else why not.
+    fn conclude_between(&mut self, among: &[usize], took_part: &[bool]) {
+        for &i in among {
             let c = self.caps(i);
             let p = &mut self.report.points[i];
             p.between = if took_part[i] {
@@ -631,13 +656,19 @@ impl<P: Pins, F: FnMut(usize, usize)> Tester<'_, P, F> {
                 Check::NotChecked("no pair it could tell".into())
             };
         }
+    }
+
+    /// The connections found, each marked expected when the plan puts both on one net, and the pairs of a net that
+    /// were tested and not found.
+    fn connections(&mut self, found: &Found) {
         let same_net = |a: u16, b: u16| {
             self.setup
                 .same_net
                 .iter()
                 .any(|net| net.contains(&a) && net.contains(&b))
         };
-        self.report.connections = connected
+        self.report.connections = found
+            .connected
             .iter()
             .map(|&(a, b)| Connection {
                 a,
@@ -649,14 +680,21 @@ impl<P: Pins, F: FnMut(usize, usize)> Tester<'_, P, F> {
             for (k, &a) in net.iter().enumerate() {
                 for &b in &net[k + 1..] {
                     let p = pair(a, b);
-                    if tested.contains(&p) && !connected.contains(&p) {
+                    if found.tested.contains(&p) && !found.connected.contains(&p) {
                         self.report.missing.push(p);
                     }
                 }
             }
         }
-        Ok(())
     }
+}
+
+/// What the between test found so far: pairs connected and pairs tested (by their ids), and the points that took
+/// part in a pair.
+struct Found {
+    connected: BTreeSet<(u16, u16)>,
+    tested: BTreeSet<(u16, u16)>,
+    took_part: Vec<bool>,
 }
 
 fn pair(a: u16, b: u16) -> (u16, u16) {
