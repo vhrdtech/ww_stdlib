@@ -5,7 +5,7 @@ moved to their own repository, vhrdtech/ww_stdlib, in November 2026 with their h
 examples, board examples and docs pages. Each crate keeps its own `CHANGELOG.md`; this file summarizes changes to
 the repository.
 
-## Unreleased
+## [Unreleased]
 
 ### Changed
 

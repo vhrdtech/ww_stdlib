@@ -25,6 +25,45 @@ allow = [
 ]
 reason = "each crate allowed has its reason beside it and in AGENTS.md"
 
+# The crates meant for publishing (none is on crates.io yet); a crate one of them depends on stays publishable
+[lints.publish-false]
+reason = "the library crates are the published API; nothing is on crates.io yet"
+published = [
+    "ww_adc",
+    "ww_block",
+    "ww_board_info",
+    "ww_boot_rom",
+    "ww_bus_slave",
+    "ww_can_bus",
+    "ww_counters",
+    "ww_defmt_logger",
+    "ww_dfu",
+    "ww_firmware_info",
+    "ww_gpio",
+    "ww_gpio_hl",
+    "ww_i2c",
+    "ww_i2c_hl",
+    "ww_indication",
+    "ww_interned",
+    "ww_log",
+    "ww_logic_analyzer",
+    "ww_memory",
+    "ww_onewire",
+    "ww_pin_diag",
+    "ww_pin_probe",
+    "ww_pwm",
+    "ww_recorder",
+    "ww_report",
+    "ww_rework_guard",
+    "ww_sd",
+    "ww_signal_generator",
+    "ww_spi",
+    "ww_std_cli",
+    "ww_uart",
+    "ww_uid",
+    "ww_user_info",
+]
+
 # WireWeaver API crates: the package version is the contract's version and `ww api save` writes its snapshot. A
 # snapshot of a version not yet released may be saved again, so only the newest release tag fixes them.
 [lints.contract-snapshot]
@@ -68,4 +107,18 @@ paths = [
 ]
 level = "allow"
 reason = "a standalone firmware package the map marks unsafe: spl still asks its own [lints.rust] to forbid unsafe code, which it needs"
+expires = "2027-06-30"
+
+[[exceptions]]
+lint = "hakari-generate"
+paths = ["Cargo.toml"]
+level = "allow"
+reason = "a workspace-hack crate unifies features across the workspace and would turn on std and host features in no_std firmware builds"
+expires = "2027-06-30"
+
+[[exceptions]]
+lint = "hakari-manage-deps"
+paths = ["Cargo.toml"]
+level = "allow"
+reason = "a workspace-hack crate unifies features across the workspace and would turn on std and host features in no_std firmware builds"
 expires = "2027-06-30"
