@@ -1,6 +1,7 @@
 [package]
 name = "dfu_api"
 version = "0.1.0"
+description = "Test API root offering every ww_dfu trait"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

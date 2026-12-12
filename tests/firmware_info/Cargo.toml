@@ -1,6 +1,7 @@
 [package]
 name = "firmware_info"
 version = "0.1.0"
+description = "End-to-end tests of ww_firmware_info on a simulated device"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

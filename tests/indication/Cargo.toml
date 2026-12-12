@@ -1,6 +1,7 @@
 [package]
 name = "indication"
 version = "0.1.0"
+description = "End-to-end tests of ww_indication on simulated devices"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

@@ -1,6 +1,7 @@
 [package]
 name = "dfu_scenarios"
 version = "0.1.0"
+description = "End-to-end ww_dfu update scenarios on simulated devices"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

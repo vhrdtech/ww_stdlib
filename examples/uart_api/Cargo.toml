@@ -1,6 +1,7 @@
 [package]
 name = "uart_api"
 version = "0.1.0"
+description = "API of the UART bridge example: the serial ports of a board as ww_uart::Uart"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

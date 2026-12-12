@@ -1,6 +1,7 @@
 [package]
 name = "logic_analyzer"
 version = "0.1.0"
+description = "End-to-end tests of ww_logic_analyzer on a simulated analyzer"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

@@ -1,6 +1,7 @@
 [package]
 name = "recorder_groups"
 version = "0.1.0"
+description = "Tests that a firmware can leave every optional group of ww_recorder::Recorder out"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

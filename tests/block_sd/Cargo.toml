@@ -1,6 +1,7 @@
 [package]
 name = "block_sd"
 version = "0.1.0"
+description = "End-to-end tests of ww_block and ww_sd on a simulated card"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

@@ -1,6 +1,7 @@
 [package]
 name = "device_report_api"
 version = "0.1.0"
+description = "Test API root with every device contract trait, for `ww info` and `ww report`"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

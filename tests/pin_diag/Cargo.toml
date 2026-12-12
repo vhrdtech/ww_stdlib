@@ -1,6 +1,7 @@
 [package]
 name = "pin_diag"
 version = "0.1.0"
+description = "End-to-end tests of ww_pin_diag and ww_pin_probe on a simulated board"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

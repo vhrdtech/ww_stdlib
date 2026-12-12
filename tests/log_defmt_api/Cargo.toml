@@ -1,6 +1,7 @@
 [package]
 name = "log_defmt_api"
 version = "0.1.0"
+description = "Test API root for ww_log"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

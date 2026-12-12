@@ -1,6 +1,7 @@
 [package]
 name = "pin_diag_api"
 version = "0.1.0"
+description = "Test API root for ww_pin_diag"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

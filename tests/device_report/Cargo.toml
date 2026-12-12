@@ -1,6 +1,7 @@
 [package]
 name = "device_report"
 version = "0.1.0"
+description = "End-to-end tests of `ww info` and `ww report` on a simulated device"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

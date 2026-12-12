@@ -1,6 +1,7 @@
 [package]
 name = "log_defmt"
 version = "0.1.0"
+description = "End-to-end tests of ww_log and ww_defmt_logger on a simulated device"
 publish = false
 edition.workspace = true
 rust-version.workspace = true
