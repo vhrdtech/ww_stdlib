@@ -508,7 +508,12 @@ mod tests {
         assert_eq!(fw.built.as_deref(), Some("2026-10-03 18:20"));
         assert_eq!(fw.profile, "release");
         assert_eq!(fw.build_id, ww_report::info::hex(&fixture_build_id()));
-        assert_eq!(fw.build_record_bytes, Some(8));
+        assert_eq!(fw.build_record, Some(ww_si::Bytes::new(8)));
+        let json = serde_json::to_value(fw).unwrap();
+        assert_eq!(
+            json["build_record_bytes"], 8,
+            "JSON keeps the size in bytes"
+        );
 
         let board = info.board.value().expect("board");
         assert_eq!(board.name, "rePort");

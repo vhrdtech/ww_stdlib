@@ -8,6 +8,7 @@ use serde::{Serialize, Serializer};
 use std::time::Duration;
 use wire_weaver_client::Error;
 use wire_weaver_client::ww_client_server::ErrorKindOwned;
+use ww_si::Bytes;
 
 /// One part of the info: what the device answered, that it doesn't implement the trait, or why asking failed.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -68,8 +69,9 @@ pub struct Firmware {
     pub profile: String,
     /// Lower-case hex, empty when the firmware didn't keep the note
     pub build_id: String,
-    /// Bytes of the compact build record the device holds, when it has one
-    pub build_record_bytes: Option<usize>,
+    /// Size of the compact build record the device holds, when it has one; bytes in JSON
+    #[serde(rename = "build_record_bytes", serialize_with = "byte_count")]
+    pub build_record: Option<Bytes<u64>>,
 }
 
 /// `ww_board_info::BoardInfo`, ready to print.
@@ -183,12 +185,12 @@ async fn firmware(client: &FirmwareInfoClient) -> Part<Firmware> {
         Ok(id) => id.as_slice().to_vec(),
         Err(_) => vec![],
     };
-    let build_record_bytes = client
+    let build_record = client
         .read_BUILD_RECORD()
         .read()
         .await
         .ok()
-        .map(|r| r.as_slice().len());
+        .map(|r| Bytes::new(r.as_slice().len() as u64));
     let v = &summary.version;
     let mut version = format!("{}.{}.{}", v.major.0, v.minor.0, v.patch.0);
     if let Some(pre) = &v.pre {
@@ -217,7 +219,7 @@ async fn firmware(client: &FirmwareInfoClient) -> Part<Firmware> {
         built: summary.built.as_ref().map(date_time),
         profile,
         build_id: hex(&build_id),
-        build_record_bytes,
+        build_record,
     })
 }
 
@@ -375,4 +377,13 @@ async fn last_reset(client: &LastResetClient) -> Part<LastReset> {
 )]
 fn secs_f64<S: Serializer>(d: &Option<Duration>, s: S) -> Result<S::Ok, S::Error> {
     d.map(|d| d.as_secs_f64()).serialize(s)
+}
+
+/// A byte count as a plain number, the JSON form of [`Firmware::build_record`].
+#[expect(
+    clippy::ref_option,
+    reason = "serde's serialize_with passes the field by reference"
+)]
+fn byte_count<S: Serializer>(n: &Option<Bytes<u64>>, s: S) -> Result<S::Ok, S::Error> {
+    n.map(Bytes::get).serialize(s)
 }
