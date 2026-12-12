@@ -25,6 +25,14 @@ allow = [
 ]
 reason = "each crate allowed has its reason beside it and in AGENTS.md"
 
+# WireWeaver API crates: the package version is the contract's version and `ww api save` writes its snapshot. A
+# snapshot of a version not yet released may be saved again, so only the newest release tag fixes them.
+[lints.contract-snapshot]
+version = "package"
+snapshot = "api_snapshots/{crate}_{major}_{minor}_{patch}.ron"
+base = "v*"
+reason = "WireWeaver crates keep their contract as the package version and api_snapshots/, fixed at release"
+
 # The pages in docs/ are the Standard library section of the WireWeaver book, which copies them into docs/std_library.
 [docs.book]
 dir = "docs"
