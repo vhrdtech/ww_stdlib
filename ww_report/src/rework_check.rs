@@ -247,7 +247,7 @@ pub async fn read_board(
         return Ok(None);
     };
     let addr = locator.store_addr();
-    let store = rom.read(addr.start, locator.store_len).await?;
+    let store = rom.read(addr.start, locator.store_len.get()).await?;
     let bench: BenchRecord = record::read(&locator, &store)
         .map_err(|e| anyhow!("reading the board's record at {:#010x}: {e}", addr.start))?;
     let name = board_name(given_name, installed, Some(new))?;
@@ -275,7 +275,7 @@ pub async fn set_allowance(
     rom.apply(&change.ops).await?;
     // read back: the ROM wrote what the store would have
     let addr = board.locator.store_addr();
-    let read = rom.read(addr.start, board.locator.store_len).await?;
+    let read = rom.read(addr.start, board.locator.store_len.get()).await?;
     if read != change.image {
         bail!(
             "the board's settings store reads back different after writing the allowance ({:#010x})",
@@ -519,14 +519,15 @@ mod tests {
     use super::*;
     use ww_board_info::ReworkId;
     use ww_board_info::table::{ReworkDef, ReworkTable};
+    use ww_si::Bytes;
 
     const BASE: u32 = 0x1000_0000;
     const LOC: Locator = Locator {
         flash_base: BASE,
         store_start: 0x7c000,
-        store_len: 0x4000,
-        page_size: 4096,
-        word_size: 1,
+        store_len: Bytes::new(0x4000),
+        page_size: Bytes::new(4096),
+        word_size: Bytes::new(1),
         record_key: 1,
         revision_slot: 0,
         reworks_slot: 1,

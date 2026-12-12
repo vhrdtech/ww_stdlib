@@ -5414,6 +5414,7 @@ dependencies = [
  "defmt",
  "ww_api",
  "ww_date_time",
+ "ww_si",
 ]
 
 [[package]]

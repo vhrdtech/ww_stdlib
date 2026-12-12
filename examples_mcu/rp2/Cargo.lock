@@ -1556,6 +1556,7 @@ dependencies = [
  "ww_log",
  "ww_rework_guard",
  "ww_settings",
+ "ww_si",
  "ww_stream",
 ]
 
@@ -2333,6 +2334,7 @@ dependencies = [
  "defmt 1.1.1",
  "ww_api",
  "ww_date_time",
+ "ww_si",
 ]
 
 [[package]]

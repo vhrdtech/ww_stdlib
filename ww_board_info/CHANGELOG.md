@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `image::Locator` fields `store_len`, `page_size` and `word_size` are `ww_si::Bytes`; wrap literals in `Bytes::new`.
 - `guard::boot_check`, `read_bench`, `BenchRecord`, `ReadError`, `AllowanceGroup` moved to `ww_rework_guard`; the crate drops `ww_settings` (STD-101).
 - Module `record` and feature `host` moved to `ww_report::rework_record` (STD-101).
 - Wire `w3.0` (STD-16): `ReworkError` lost its `Common` variant and its lifetime (no `ReworkErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, ReworkError>>`, clients get a common error as `CallError::Common`.

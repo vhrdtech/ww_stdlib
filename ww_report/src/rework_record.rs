@@ -10,9 +10,11 @@
 //! ```
 //! use ww_board_info::{guard::{ImageId, StoredAllowance}, image::Locator, table::ReworkSet};
 //! use ww_report::rework_record as record;
+//! use ww_si::Bytes;
 //!
 //! let locator = Locator {
-//!     flash_base: 0x1000_0000, store_start: 0x3f_0000, store_len: 0x2000, page_size: 4096, word_size: 1,
+//!     flash_base: 0x1000_0000, store_start: 0x3f_0000, store_len: Bytes::new(0x2000),
+//!     page_size: Bytes::new(4096), word_size: Bytes::new(1),
 //!     record_key: 1, revision_slot: 0, reworks_slot: 1, reworks_width: 4, allowance_key: 2,
 //! };
 //! let erased = vec![0xff; 0x2000]; // what the ROM read
@@ -146,15 +148,15 @@ fn run<J: StoreJob>(
     store: &[u8],
     job: J,
 ) -> Result<ww_settings::dump::Edited<J::Output>, RecordError> {
-    if store.len() != locator.store_len as usize {
+    if store.len() != locator.store_len.get() as usize {
         return Err(RecordError::Dump(DumpError::BadImageLen {
             len: store.len(),
-            page_size: locator.page_size as usize,
+            page_size: locator.page_size.get() as usize,
         }));
     }
     run_on_image(
-        locator.word_size as usize,
-        locator.page_size as usize,
+        usize::from(locator.word_size.get()),
+        locator.page_size.get() as usize,
         locator.store_start,
         store,
         job,
@@ -178,13 +180,14 @@ mod tests {
     use ww_board_info::guard::ImageId;
     use ww_board_info::table::ReworkSet;
     use ww_settings::fake_flash::FakeFlash;
+    use ww_si::Bytes;
 
     const LOC: Locator = Locator {
         flash_base: 0x1000_0000,
         store_start: 0x3f_0000,
-        store_len: 0x2000,
-        page_size: 4096,
-        word_size: 1,
+        store_len: Bytes::new(0x2000),
+        page_size: Bytes::new(4096),
+        word_size: Bytes::new(1),
         record_key: 1,
         revision_slot: 0,
         reworks_slot: 1,

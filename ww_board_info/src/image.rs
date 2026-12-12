@@ -12,12 +12,14 @@
 //!
 //! ```
 //! use ww_board_info::{ReworkId, image::{ImageTable, Locator, check, Check}, table::{ReworkDef, ReworkSet, ReworkTable}};
+//! use ww_si::Bytes;
 //!
 //! const B200A: ReworkTable = ReworkTable::new(&[ReworkDef::new(1, "analog buffer supply"), ReworkDef::new(5, "SD full swap")], &[]);
 //! const NONE: ReworkTable = ReworkTable::new(&[], &[]);
 //! // the board's settings store: 4 KiB sectors at the end of 4 MiB of QSPI flash, the `board` group under key 1
 //! const RECORD: Locator = Locator {
-//!     flash_base: 0x1000_0000, store_start: 0x3f_0000, store_len: 0x1_0000, page_size: 4096, word_size: 1,
+//!     flash_base: 0x1000_0000, store_start: 0x3f_0000, store_len: Bytes::new(0x1_0000),
+//!     page_size: Bytes::new(4096), word_size: Bytes::new(1),
 //!     record_key: 1, revision_slot: 0, reworks_slot: 1, reworks_width: 4, allowance_key: 2,
 //! };
 //! ww_board_info::image_reworks!(static IMAGE_REWORKS = RECORD, [("B200", "A", B200A), ("B200", "B", NONE)]);
@@ -65,6 +67,7 @@
 //! skip what they don't know. Format 1 (no locator) is not read: it never left the bench.
 
 use core::fmt;
+use ww_si::Bytes;
 
 use crate::table::{ReworkSet, ReworkTable};
 
@@ -98,10 +101,11 @@ pub const fn record_len(count: usize) -> usize {
 pub struct Locator {
     pub flash_base: u32,
     pub store_start: u32,
-    pub store_len: u32,
-    pub page_size: u32,
+    pub store_len: Bytes<u32>,
+    /// Flash page: the erase unit.
+    pub page_size: Bytes<u32>,
     /// Flash word: the larger of its write and read size, as the store lays out items.
-    pub word_size: u8,
+    pub word_size: Bytes<u8>,
     pub record_key: u8,
     pub revision_slot: u8,
     pub reworks_slot: u8,
@@ -114,9 +118,9 @@ impl Locator {
     pub const NONE: Self = Self {
         flash_base: 0,
         store_start: 0,
-        store_len: 0,
-        page_size: 0,
-        word_size: 0,
+        store_len: Bytes::new(0),
+        page_size: Bytes::new(0),
+        word_size: Bytes::new(0),
         record_key: 0,
         revision_slot: 0,
         reworks_slot: 0,
@@ -126,24 +130,25 @@ impl Locator {
 
     /// There is a bench record to read.
     pub const fn has_record(&self) -> bool {
-        self.word_size != 0
+        self.word_size.get() != 0
     }
 
     /// The store's range in flash offsets.
     pub const fn store(&self) -> core::ops::Range<u32> {
-        self.store_start..self.store_start + self.store_len
+        self.store_start..self.store_start + self.store_len.get()
     }
 
     /// The store's range in memory addresses: what a boot ROM reads.
     pub const fn store_addr(&self) -> core::ops::Range<u32> {
-        self.flash_base + self.store_start..self.flash_base + self.store_start + self.store_len
+        self.flash_base + self.store_start
+            ..self.flash_base + self.store_start + self.store_len.get()
     }
 
     /// Panics (at compile time in a `static`) on an inconsistent locator.
     const fn check(&self) {
         if !self.has_record() {
             assert!(
-                self.store_len == 0,
+                self.store_len.get() == 0,
                 "a locator without a word size has no store"
             );
             return;
@@ -161,10 +166,10 @@ impl Locator {
             "record and allowance under one key"
         );
         assert!(
-            self.page_size != 0
-                && self.store_start.is_multiple_of(self.page_size)
-                && self.store_len.is_multiple_of(self.page_size)
-                && self.store_len / self.page_size >= 2,
+            self.page_size.get() != 0
+                && self.store_start.is_multiple_of(self.page_size.get())
+                && self.store_len.get().is_multiple_of(self.page_size.get())
+                && self.store_len.get() / self.page_size.get() >= 2,
             "the store is whole pages, at least 2"
         );
     }
@@ -172,12 +177,12 @@ impl Locator {
     fn read(h: &[u8]) -> Self {
         let u32_at = |at: usize| u32::from_le_bytes([h[at], h[at + 1], h[at + 2], h[at + 3]]);
         Self {
-            word_size: h[18],
+            word_size: Bytes::new(h[18]),
             record_key: h[19],
             flash_base: u32_at(20),
             store_start: u32_at(24),
-            store_len: u32_at(28),
-            page_size: u32_at(32),
+            store_len: Bytes::new(u32_at(28)),
+            page_size: Bytes::new(u32_at(32)),
             revision_slot: h[36],
             reworks_slot: h[37],
             reworks_width: h[38],
@@ -186,12 +191,12 @@ impl Locator {
     }
 
     const fn write(&self, bytes: &mut [u8]) {
-        bytes[18] = self.word_size;
+        bytes[18] = self.word_size.get();
         bytes[19] = self.record_key;
         copy(bytes, 20, &self.flash_base.to_le_bytes());
         copy(bytes, 24, &self.store_start.to_le_bytes());
-        copy(bytes, 28, &self.store_len.to_le_bytes());
-        copy(bytes, 32, &self.page_size.to_le_bytes());
+        copy(bytes, 28, &self.store_len.get().to_le_bytes());
+        copy(bytes, 32, &self.page_size.get().to_le_bytes());
         bytes[36] = self.revision_slot;
         bytes[37] = self.reworks_slot;
         bytes[38] = self.reworks_width;
@@ -562,9 +567,9 @@ mod tests {
     const LOC: Locator = Locator {
         flash_base: 0x1000_0000,
         store_start: 0x3f_0000,
-        store_len: 0x2000,
-        page_size: 4096,
-        word_size: 1,
+        store_len: Bytes::new(0x2000),
+        page_size: Bytes::new(4096),
+        word_size: Bytes::new(1),
         record_key: 1,
         revision_slot: 0,
         reworks_slot: 1,

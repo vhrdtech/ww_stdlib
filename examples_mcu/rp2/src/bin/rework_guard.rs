@@ -31,6 +31,7 @@ mod board {
     use ww_board_info::guard::Guard;
     use ww_board_info::image::Locator;
     use ww_settings::mapped::MappedFlash;
+    use ww_si::Bytes;
 
     const REWORKS_B200A: ReworkTable = REWORKS;
     const NO_REWORKS: ReworkTable = ReworkTable::new(&[], &[]);
@@ -41,9 +42,9 @@ mod board {
     const RECORD: Locator = Locator {
         flash_base: 0x1000_0000, // flash offset 0 in memory (RP2350 XIP)
         store_start: 0x7c000,
-        store_len: 0x4000, // the settings store, as the flash driver counts
-        page_size: 4096,
-        word_size: 1,
+        store_len: Bytes::new(0x4000), // the settings store, as the flash driver counts
+        page_size: Bytes::new(4096),
+        word_size: Bytes::new(1),
         record_key: 1,
         revision_slot: 0,
         reworks_slot: 1,
