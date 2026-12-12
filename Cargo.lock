@@ -591,13 +591,13 @@ checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
 name = "cnt_core"
-version = "0.5.4"
-source = "git+https://github.com/romixlab/cnt#b6298404b164d5b646380a70fcfe8723e0d4af10"
+version = "0.5.5"
+source = "git+https://github.com/romixlab/cnt#b8116fe4fe80ae1871c1445201503f84cde3fa12"
 dependencies = [
  "anyhow",
  "dirs",
  "object 0.40.0",
- "ruzstd 0.8.3",
+ "ruzstd",
  "serde",
  "serde_json",
  "tar",
@@ -606,8 +606,8 @@ dependencies = [
 
 [[package]]
 name = "cnt_view"
-version = "0.5.4"
-source = "git+https://github.com/romixlab/cnt#b6298404b164d5b646380a70fcfe8723e0d4af10"
+version = "0.5.5"
+source = "git+https://github.com/romixlab/cnt#b8116fe4fe80ae1871c1445201503f84cde3fa12"
 dependencies = [
  "anstream",
  "anstyle",
@@ -937,7 +937,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c54e03a951783e8b327515db3f2a2fd0e3bed362a96b066f341ce66ed49b4ead"
 dependencies = [
  "data-encoding",
- "syn 1.0.109",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1490,7 +1490,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2914,7 +2914,7 @@ checksum = "dd229a0361b9d0d4396176e02d65897f487eebeab7caa6d443855ee152ca0b9c"
 dependencies = [
  "flate2",
  "memchr",
- "ruzstd 0.9.1",
+ "ruzstd",
 ]
 
 [[package]]
@@ -3699,7 +3699,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3742,15 +3742,6 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
-
-[[package]]
-name = "ruzstd"
-version = "0.8.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7c1c839d570d835527c9a5e4db7cb2198683a988cb9d7293fc8674e6bd58fc8"
-dependencies = [
- "twox-hash",
-]
 
 [[package]]
 name = "ruzstd"

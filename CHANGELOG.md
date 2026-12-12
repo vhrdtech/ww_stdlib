@@ -10,6 +10,7 @@ the repository.
 ### Changed
 
 - `deny.toml` refuses duplicate crate versions; each third-party duplicate is listed with the crates that pull it.
+- Locks take cnt 0.5.5 with ruzstd 0.9.1 (RUSTSEC-2026-0344) and a cap on decompressed release archives.
 - Locks take serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and replace yanked serde 1.0.229, pin-project-lite 0.2.17.
 - `deny.toml`: cargo-deny allows git sources only from the vhrdtech and romixlab orgs, permissive licences and MPL-2.0.
 - Every crate inherits `rust-version = "1.100"`, the oldest Rust that builds the workspace (was 1.88, undeclared by most).

@@ -5,9 +5,6 @@ all-features = true
 
 [advisories]
 ignore = [
-  # fixed in ruzstd 0.9.1, but cnt_core 0.5 (crates.io and romixlab/cnt) takes ruzstd 0.8; it decodes only in
-  # `ww elf add`, on an archive the user names
-  { id = "RUSTSEC-2026-0344", reason = "ruzstd 0.8 through cnt_core 0.5; fixed in romixlab/cnt, which moves to ruzstd 0.9" },
   # unmaintained, no fixed version: probe-rs 0.32, the newest release, decodes its target descriptions with bincode 2;
   # probe-rs master replaced it with postcard (probe-rs/probe-rs#4813)
   { id = "RUSTSEC-2025-0141", reason = "bincode 2 through wire_weaver_client and probe-rs 0.32; goes once wire_weaver takes the probe-rs release after 0.32" },
@@ -59,7 +56,6 @@ skip = [
   { crate = "nix@0.26.4", reason = "serialport 4.10 (probe-rs)" },
   { crate = "object@0.36.7", reason = "defmt-decoder 1.2" },
   { crate = "object@0.39.1", reason = "probe-rs 0.32" },
-  { crate = "ruzstd@0.8.3", reason = "cnt_core 0.5 (romixlab/cnt) takes 0.8; object 0.40 takes 0.9" },
   { crate = "syn@1.0.109", reason = "data-encoding-macro-internal 0.1, manyhow 0.11 and maybe-async-cfg 0.2" },
   { crate = "syn@2.0.119", reason = "proc macros of dependencies (derive_more, pyo3, strum, tracing, ...); the workspace takes syn 3" },
   { crate = "windows-sys@0.52.0", reason = "colored 2.2, errno 0.3, ring 0.17, rustix 1.1 and serialport 4.10" },
