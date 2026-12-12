@@ -33,6 +33,39 @@ snapshot = "api_snapshots/{crate}_{major}_{minor}_{patch}.ron"
 base = "v*"
 reason = "WireWeaver crates keep their contract as the package version and api_snapshots/, fixed at release"
 
+# Pages looked up, not read through: the ones the WireWeaver book puts under Reference (CLI reference and Standard
+# library). The book's guides (Getting started, Standard library in depth, Tools in depth) stay judged as guides.
+[docs]
+reference = [
+    "docs/cli_*.md", # one `ww` command each, looked up by command
+    "docs/*_reference.md", # every item of a crate's API
+    # per-crate API pages: traits, types and errors, looked up by crate
+    "docs/device_contract.md",
+    "docs/io_family.md",
+    "docs/overview.md",
+    "docs/ww_adc.md",
+    "docs/ww_block.md",
+    "docs/ww_board_info.md",
+    "docs/ww_can_bus.md",
+    "docs/ww_firmware_info.md",
+    "docs/ww_gpio.md",
+    "docs/ww_i2c.md",
+    "docs/ww_i2c_hl.md",
+    "docs/ww_indication.md",
+    "docs/ww_log.md",
+    "docs/ww_logic_analyzer.md",
+    "docs/ww_memory.md",
+    "docs/ww_onewire.md",
+    "docs/ww_pin_diag.md",
+    "docs/ww_pwm.md",
+    "docs/ww_sd.md",
+    "docs/ww_signal_generator.md",
+    "docs/ww_spi.md",
+    "docs/ww_uart.md",
+    "docs/ww_uid.md",
+    "docs/ww_user_info.md",
+]
+
 # The pages in docs/ are the Standard library section of the WireWeaver book, which copies them into docs/std_library.
 [docs.book]
 dir = "docs"
