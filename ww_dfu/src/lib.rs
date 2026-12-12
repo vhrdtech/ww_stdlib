@@ -156,7 +156,7 @@ mod tests {
         assert_eq!(bytes(&Index::<Step, u32>::new(x)), bytes(&x));
         assert_eq!(bytes(&Bytes::<u32>::new(x)), bytes(&x));
         assert_eq!(bytes(&Count::<Chunk, u16>::new(7)), bytes(&7u16));
-        let max_piece: Bytes<u16, Range<1, { MAX_PIECE_LEN as i64 }>> =
+        let max_piece: Bytes<u16, Range<1, { stage::MAX_PIECE_LEN_BOUND }>> =
             Fixed::try_new(1024).unwrap();
         assert_eq!(bytes(&max_piece), bytes(&1024u16));
     }

@@ -11,6 +11,12 @@ use crate::{BootState, Error};
 /// A node takes at most its own [`StageLimits::max_piece`], which may be smaller. Raising this bound later is a
 /// compatible change (old nodes and hosts keep working, the wire form doesn't change); lowering it is breaking.
 pub const MAX_PIECE_LEN: usize = 1024;
+/// [`MAX_PIECE_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+pub(crate) const MAX_PIECE_LEN_BOUND: i64 = MAX_PIECE_LEN as i64;
 
 /// Largest plan header in bytes, as `Stage::begin` and `StageBulk::begin_bulk` take it. The header's real length is
 /// fixed by the protocol spec and is far smaller; this only bounds the message. Raising it is compatible.
@@ -258,7 +264,7 @@ pub enum Target {
 pub struct StageLimits {
     /// Largest data payload in one `Stage::write` or [PlanSegment], 1 to [MAX_PIECE_LEN] bytes. Chosen to fit the
     /// node's receive buffer.
-    pub max_piece: Bytes<u16, Range<1, { MAX_PIECE_LEN as i64 }>>,
+    pub max_piece: Bytes<u16, Range<1, MAX_PIECE_LEN_BOUND>>,
     /// How many step calls the host may have outstanding at once, at least 1. `1` on a node that blocks while it
     /// writes flash.
     pub in_flight: Fixed<Request, One, u8, Range<1, 255>>,

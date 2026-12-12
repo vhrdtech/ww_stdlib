@@ -13,13 +13,25 @@ pub use ww_si::{Bytes, Range, units::Byte};
 
 /// Longest name any device keeps, in bytes.
 pub const MAX_NAME_LEN: usize = 32;
+/// [`MAX_NAME_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_NAME_LEN_BOUND: i64 = MAX_NAME_LEN as i64;
 /// Longest notes any device keeps, in bytes.
 pub const MAX_NOTES_LEN: usize = 256;
+/// [`MAX_NOTES_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_NOTES_LEN_BOUND: i64 = MAX_NOTES_LEN as i64;
 
 /// A device's name length cap, 0 to [`MAX_NAME_LEN`] bytes.
-pub type NameMax = Bytes<u8, Range<0, { MAX_NAME_LEN as i64 }>>;
+pub type NameMax = Bytes<u8, Range<0, MAX_NAME_LEN_BOUND>>;
 /// A device's notes length cap, 0 to [`MAX_NOTES_LEN`] bytes (0 when notes are left out).
-pub type NotesMax = Bytes<u16, Range<0, { MAX_NOTES_LEN as i64 }>>;
+pub type NotesMax = Bytes<u16, Range<0, MAX_NOTES_LEN_BOUND>>;
 
 // --8<-- [start:user_info]
 /// A name and notes the user gives this unit.

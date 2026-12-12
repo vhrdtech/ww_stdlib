@@ -216,8 +216,10 @@ pub const fn parse_built(s: &str) -> Option<DateTime> {
     ) else {
         return None;
     };
+    #[expect(clippy::cast_possible_wrap, reason = "four digits, at most 9999")]
+    let year = year as i32;
     DateTime::from_ymd_hms_utc_opt(
-        year as i32,
+        year,
         month as u8,
         day as u8,
         hour as u8,

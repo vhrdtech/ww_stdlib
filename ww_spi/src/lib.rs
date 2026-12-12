@@ -60,6 +60,12 @@ pub use ww_si::{Bytes, Count, Fixed, Hertz, Index, Range, Second};
 /// Largest data of one `Spi::transfer` or `Spi::write`, and of the reads of one `Spi::transaction` concatenated,
 /// in bytes.
 pub const SPI_MAX: usize = 512;
+/// [`SPI_MAX`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const SPI_MAX_BOUND: i64 = SPI_MAX as i64;
 
 /// Most operations in one `Spi::transaction`.
 pub const MAX_OPS: usize = 16;
@@ -327,7 +333,7 @@ pub struct SpiCapabilities<'i> {
     /// Highest IO level of an adjustable supply, if the adapter has one.
     pub io_level_max: Option<Fixed<Volt, Milli, u16>>,
     /// Largest transfer this device does, 0 to [SPI_MAX] bytes.
-    pub max_len: Bytes<u16, Range<0, { SPI_MAX as i64 }>>,
+    pub max_len: Bytes<u16, Range<0, SPI_MAX_BOUND>>,
 }
 
 /// Slave mode, see `Spi::slave_frames`.

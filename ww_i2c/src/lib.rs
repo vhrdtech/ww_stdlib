@@ -102,15 +102,39 @@ pub use watch::{I2cWatchConfigOwned, I2cWatchEventOwned, I2cWatchReportOwned};
 
 /// Largest data of one `I2c::i2c_write`, in bytes.
 pub const MAX_WRITE_LEN: usize = 512;
+/// [`MAX_WRITE_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_WRITE_LEN_BOUND: i64 = MAX_WRITE_LEN as i64;
 
 /// Largest data of one read (`I2c::i2c_read`, the reads of an `I2c::i2c_transaction` together), in bytes.
 pub const MAX_READ_LEN: usize = 512;
+/// [`MAX_READ_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_READ_LEN_BOUND: i64 = MAX_READ_LEN as i64;
 
 /// Largest write part of a write-read ([`I2cReadKind::RepeatedStart`]), usually a register address of 1-2 bytes.
 pub const MAX_WRITE_READ_LEN: usize = 64;
+/// [`MAX_WRITE_READ_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_WRITE_READ_LEN_BOUND: i64 = MAX_WRITE_READ_LEN as i64;
 
 /// Most operations in one `I2c::i2c_transaction`.
 pub const MAX_OPS: usize = 16;
+/// [`MAX_OPS`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+const MAX_OPS_BOUND: i64 = MAX_OPS as i64;
 
 /// Most addresses one `I2c::i2c_scan` returns: every 7-bit address.
 pub const MAX_SCAN: usize = 128;
@@ -523,14 +547,14 @@ pub struct I2cCapabilities<'i> {
     pub stretch_timeout: Option<I2cTimeRange>,
 
     /// Largest write this device takes, 0 to [MAX_WRITE_LEN] bytes.
-    pub max_write_len: Bytes<u16, Range<0, { MAX_WRITE_LEN as i64 }>>,
+    pub max_write_len: Bytes<u16, Range<0, MAX_WRITE_LEN_BOUND>>,
     /// Largest read this device does, 0 to [MAX_READ_LEN] bytes.
-    pub max_read_len: Bytes<u16, Range<0, { MAX_READ_LEN as i64 }>>,
+    pub max_read_len: Bytes<u16, Range<0, MAX_READ_LEN_BOUND>>,
     /// Longest write part of an [I2cReadKind::RepeatedStart] read this device takes, 0 to [MAX_WRITE_READ_LEN]
     /// bytes (0 without a master).
-    pub max_write_read_len: Bytes<u8, Range<0, { MAX_WRITE_READ_LEN as i64 }>>,
+    pub max_write_read_len: Bytes<u8, Range<0, MAX_WRITE_READ_LEN_BOUND>>,
     /// Most operations of one `I2c::i2c_transaction` this device takes, 0 to [MAX_OPS] (0 without a master).
-    pub max_ops: Count<Op, u8, Range<0, { MAX_OPS as i64 }>>,
+    pub max_ops: Count<Op, u8, Range<0, MAX_OPS_BOUND>>,
 
     /// 10-bit addresses work.
     pub ten_bit_addresses: bool,
@@ -765,8 +789,8 @@ mod tests {
         };
         let back = I2cWatchCapabilities::from_ww_bytes(&bytes_of(&caps)).unwrap();
         assert_eq!((back.max_watches.get(), back.max_len.get()), (512, 32));
-        assert!(Count::<Watch, u16, Range<1, { MAX_WATCHES as i64 }>>::try_new(0).is_err());
-        assert!(Count::<Watch, u16, Range<1, { MAX_WATCHES as i64 }>>::try_new(513).is_err());
-        assert!(Bytes::<u8, Range<1, { MAX_WATCH_LEN as i64 }>>::try_new(33).is_err());
+        assert!(Count::<Watch, u16, Range<1, { watch::MAX_WATCHES_BOUND }>>::try_new(0).is_err());
+        assert!(Count::<Watch, u16, Range<1, { watch::MAX_WATCHES_BOUND }>>::try_new(513).is_err());
+        assert!(Bytes::<u8, Range<1, { watch::MAX_WATCH_LEN_BOUND }>>::try_new(33).is_err());
     }
 }

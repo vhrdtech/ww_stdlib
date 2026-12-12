@@ -7,9 +7,21 @@ use crate::{I2cAddress, I2cError, I2cReadKind, Watch};
 
 /// Most watches one `I2cWatch` device holds at once (it may hold fewer, see [`I2cWatchCapabilities`]).
 pub const MAX_WATCHES: usize = 512;
+/// [`MAX_WATCHES`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+pub(crate) const MAX_WATCHES_BOUND: i64 = MAX_WATCHES as i64;
 
 /// Longest read of one watch, in bytes.
 pub const MAX_WATCH_LEN: usize = 32;
+/// [`MAX_WATCH_LEN`] as the bound of a range.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
+)]
+pub(crate) const MAX_WATCH_LEN_BOUND: i64 = MAX_WATCH_LEN as i64;
 
 // --8<-- [start:i2c_watch]
 /// Autonomous reads: the device repeats configured reads on its own and reports only what the host asked for
@@ -82,9 +94,9 @@ pub struct WatchSlot(pub u32);
 )]
 pub struct I2cWatchCapabilities {
     /// Watches held at once, 1 to [MAX_WATCHES].
-    pub max_watches: Count<Watch, u16, Range<1, { MAX_WATCHES as i64 }>>,
+    pub max_watches: Count<Watch, u16, Range<1, MAX_WATCHES_BOUND>>,
     /// Longest read of one watch, 1 to [MAX_WATCH_LEN] bytes.
-    pub max_len: Bytes<u8, Range<1, { MAX_WATCH_LEN as i64 }>>,
+    pub max_len: Bytes<u8, Range<1, MAX_WATCH_LEN_BOUND>>,
     /// Shortest period of one watch.
     pub min_period: Second,
 }
@@ -100,7 +112,7 @@ pub struct I2cWatchConfig<'i> {
     /// Plain read, or a register read (write the register address, repeated start, read).
     pub kind: I2cReadKind<'i>,
     /// Bytes to read, 1 to [MAX_WATCH_LEN] (and at most [I2cWatchCapabilities::max_len]).
-    pub len: Bytes<u8, Range<1, { MAX_WATCH_LEN as i64 }>>,
+    pub len: Bytes<u8, Range<1, MAX_WATCH_LEN_BOUND>>,
     /// How often to read.
     pub period: Second,
     /// When to send a result.
