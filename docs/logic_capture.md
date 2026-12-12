@@ -89,6 +89,11 @@ The clock toggles every 4 samples. `DATA` rises at sample 20 and stays high.
 
 A capture of interest usually starts at a trigger condition, such as a rising edge on a chip-select line. You also want to see what happened just before it. A `Trigger::Stages` list names the condition, and `pre_trigger` says how many samples before it the device keeps. The device samples continuously, discards the oldest samples while it waits, and keeps the last `pre_trigger` ones when the condition is met.
 
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/logic_pre_trigger.svg"
+<figcaption>A capture with 8 samples before the trigger. Older samples are gone; sample 0 of the capture is the first kept one.</figcaption>
+</figure>
+
 The test triggers on a rising edge of `DATA` and keeps 8 samples before it. The status then says where the trigger fell:
 
 ```rust
