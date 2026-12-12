@@ -165,12 +165,19 @@ impl Locator {
             self.record_key != self.allowance_key,
             "record and allowance under one key"
         );
+        let page = self.page_size.get();
+        assert!(page != 0, "a store has a page size");
         assert!(
-            self.page_size.get() != 0
-                && self.store_start.is_multiple_of(self.page_size.get())
-                && self.store_len.get().is_multiple_of(self.page_size.get())
-                && self.store_len.get() / self.page_size.get() >= 2,
-            "the store is whole pages, at least 2"
+            self.store_start.is_multiple_of(page),
+            "the store starts on a page"
+        );
+        assert!(
+            self.store_len.get().is_multiple_of(page),
+            "the store is whole pages"
+        );
+        assert!(
+            self.store_len.get() / page >= 2,
+            "the store is at least 2 pages"
         );
     }
 
@@ -240,10 +247,8 @@ impl<const N: usize> ImageReworks<N> {
         let mut i = 0;
         while i < boards.len() {
             let b = &boards[i];
-            assert!(
-                !b.name.is_empty() && b.name.len() <= NAME_LEN,
-                "board name empty or longer than 32 bytes"
-            );
+            assert!(!b.name.is_empty(), "board name empty");
+            assert!(b.name.len() <= NAME_LEN, "board name longer than 32 bytes");
             assert!(
                 b.revision.len() <= REVISION_LEN,
                 "revision longer than 8 bytes"

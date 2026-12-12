@@ -196,10 +196,14 @@ impl<const N: usize> Default for DefmtLogger<N> {
     reason = "a lock-free ring under a critical section: raw access to the cells the comments name"
 )]
 impl<const N: usize> DefmtLogger<N> {
-    const CHECK: () = assert!(
-        N.is_power_of_two() && N >= FRAME_OVERHEAD + 16 && N <= (1 << 30),
-        "DefmtLogger: N must be a power of two of at least 32 bytes"
-    );
+    const CHECK: () = {
+        assert!(N.is_power_of_two(), "DefmtLogger: N must be a power of two");
+        assert!(
+            N >= FRAME_OVERHEAD + 16,
+            "DefmtLogger: N must be at least 32 bytes"
+        );
+        assert!(N <= (1 << 30), "DefmtLogger: N must be at most 2^30 bytes");
+    };
     const MASK: usize = N - 1;
 
     /// An empty ring.

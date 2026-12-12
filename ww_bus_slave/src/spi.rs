@@ -130,7 +130,10 @@ impl<
         assert!(REC <= SPI_MAX, "REC above ww_spi::SPI_MAX");
         assert!(EV > 0, "EV: at least one event");
         assert!(A <= u16::MAX as usize, "A: answers up to 65535 bytes");
-        assert!(MAP <= u32::MAX as usize);
+        assert!(
+            MAP <= u32::MAX as usize,
+            "MAP: a map of up to 2^32 - 1 bytes"
+        );
     };
 
     /// Off until [configure](Self::configure), with the map zeroed; a `const fn`, for a `static`.
