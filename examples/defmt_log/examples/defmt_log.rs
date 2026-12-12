@@ -13,6 +13,7 @@ use clap::Parser;
 use defmt_decoder::{DecodeError, Table};
 use defmt_log::DefmtLog;
 use object::Object;
+use std::fmt::Write as _;
 use std::path::PathBuf;
 use wire_weaver::shrink_wrap::UVlq64;
 use wire_weaver_client::{StreamCursor, StreamEvent};
@@ -119,5 +120,8 @@ async fn main() -> Result<()> {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+    bytes.iter().fold(String::new(), |mut s, b| {
+        write!(s, "{b:02x}").expect("writing to a String cannot fail");
+        s
+    })
 }

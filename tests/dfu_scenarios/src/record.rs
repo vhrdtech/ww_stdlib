@@ -586,7 +586,10 @@ fn as_bytes(items: &[ValueOwned]) -> Option<Vec<u8>> {
 /// Hashes (8-byte arrays) in full, longer byte strings shortened.
 fn fmt_bytes(bytes: &[u8], array: bool) -> String {
     if array && bytes.len() <= 8 {
-        return bytes.iter().map(|b| format!("{b:02x}")).collect();
+        return bytes.iter().fold(String::new(), |mut s, b| {
+            write!(s, "{b:02x}").unwrap();
+            s
+        });
     }
     format!("[{} B: {}]", bytes.len(), short_hex(bytes, 6))
 }

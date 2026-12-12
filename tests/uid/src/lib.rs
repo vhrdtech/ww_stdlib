@@ -3,6 +3,7 @@
 
 #[cfg(test)]
 mod tests {
+    use std::fmt::Write as _;
     use tests_common::TestDevice;
     use wire_weaver::prelude::*;
     use ww_uid::{UidKind, UidKindOwned, UidSource, UidSourceOwned, UniqueId};
@@ -151,7 +152,10 @@ mod tests {
         let device = start("uid/serial", all_ids());
         let client = connect(&device).await;
         let ids = client.uid().read_IDS().read().await.unwrap();
-        let serial: String = ids[0].value.iter().map(|b| format!("{b:02x}")).collect();
+        let serial = ids[0].value.iter().fold(String::new(), |mut s, b| {
+            write!(s, "{b:02x}").unwrap();
+            s
+        });
         assert_eq!(serial, "e661a410431b6d2f");
     }
 }

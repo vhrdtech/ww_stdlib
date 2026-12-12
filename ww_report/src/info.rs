@@ -168,9 +168,7 @@ pub async fn collect_info(contract: &Contract) -> DeviceInfo {
     }
 }
 
-pub fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
-}
+pub use cnt_core::elf::hex;
 
 async fn firmware(client: &FirmwareInfoClient) -> Part<Firmware> {
     let summary = match Part::from_result(client.read_FIRMWARE().read().await) {
