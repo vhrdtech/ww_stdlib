@@ -1,5 +1,7 @@
 //! A board that exists only in software, for the simulated device and the tests.
 
+use core::time::Duration;
+
 use wire_weaver::prelude::CommonError;
 use ww_device::Instant;
 use ww_gpio::{Level, Mode, Pull};
@@ -15,9 +17,9 @@ const LED: PinId = PinId { bank: 0, pin: 5 };
 /// The button: PC13, pulled up on the board, low while pressed.
 const BUTTON: PinId = PinId { bank: 2, pin: 13 };
 /// The button is pressed for the first second of every three.
-const BUTTON_PERIOD_US: u64 = 3_000_000;
+const BUTTON_PERIOD: Duration = Duration::from_secs(3);
 /// How long each press lasts.
-const BUTTON_PRESSED_US: u64 = 1_000_000;
+const BUTTON_PRESSED: Duration = Duration::from_secs(1);
 
 /// What the board knows of one pin.
 #[derive(Debug, Clone, Copy)]
@@ -65,7 +67,8 @@ impl SimBoard {
 
     /// Whether the button on PC13 is pressed at `now`.
     pub fn button_pressed(now: Instant) -> bool {
-        now.as_micros() % BUTTON_PERIOD_US < BUTTON_PRESSED_US
+        let since_boot = Duration::from_micros(now.as_micros());
+        since_boot.as_nanos() % BUTTON_PERIOD.as_nanos() < BUTTON_PRESSED.as_nanos()
     }
 
     fn state(&self, pin: PinId) -> &PinState {
