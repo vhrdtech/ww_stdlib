@@ -2528,7 +2528,10 @@ mod tests {
             "{err:?}"
         );
         assert_eq!(err.kind(), ErrorKind::Other);
-        assert!(calls(&model).is_empty());
+        assert_eq!(
+            calls(&model),
+            [] as [(Call, wire_weaver_client::Priority); 0]
+        );
 
         // a 10-bit address goes as one
         <I2cMaster as I2cAsync<TenBitAddress>>::write(&mut i2c, 0x350, &[1])

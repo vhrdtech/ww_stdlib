@@ -898,7 +898,10 @@ mod tests {
         client.can().interface(0).config().call().await.unwrap();
         let got = rx1.recv().await.unwrap();
         assert_eq!(got.frame.id, CanId::standard(0x55).unwrap());
-        assert!(m.lock().unwrap().controllers[0].sent.is_empty());
+        assert_eq!(
+            m.lock().unwrap().controllers[0].sent,
+            [] as [(ww_can_bus::CanId, std::vec::Vec<u8>); 0]
+        );
         // nothing on controller 0
         assert!(
             tokio::time::timeout(Duration::from_millis(50), rx0.recv())

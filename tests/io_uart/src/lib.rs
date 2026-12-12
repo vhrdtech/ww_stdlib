@@ -469,7 +469,10 @@ mod tests {
             r.unwrap_err().common(),
             Some(CommonErrorOwned::WrongState { .. })
         ));
-        assert!(m.lock().unwrap().pin_levels.is_empty());
+        assert_eq!(
+            m.lock().unwrap().pin_levels,
+            [] as [(ww_uart::Pin, bool); 0]
+        );
 
         let test_mode = UartConfig {
             mode: Mode::Test,

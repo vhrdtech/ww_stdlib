@@ -205,7 +205,7 @@ async fn plan_points_are_tested_next_to_watched_ones() {
     // without a plan, --watch alone only reads
     let mut b = board();
     let r = test_on(&mut b, &[], &["GPIO1"], None).await;
-    assert!(b.sets.is_empty());
+    assert_eq!(b.sets, [] as [(u16, ww_pin_diag::PointState); 0]);
     assert_eq!(r.points.len(), 1);
 }
 

@@ -262,24 +262,22 @@ mod tests {
         }));
 
         // the same allowance again: nothing to do; clearing it: a write
-        assert!(
-            set_allowance(&LOC, &change.image, a)
-                .unwrap()
-                .ops
-                .is_empty()
+        assert_eq!(
+            set_allowance(&LOC, &change.image, a).unwrap().ops,
+            [] as [ww_settings::fake_flash::FlashOp; 0]
         );
         let cleared = set_allowance(&LOC, &change.image, StoredAllowance::NONE).unwrap();
-        assert!(!cleared.ops.is_empty());
+        assert_ne!(cleared.ops, [] as [ww_settings::fake_flash::FlashOp; 0]);
         assert_eq!(
             read(&LOC, &cleared.image).unwrap().allowance,
             StoredAllowance::NONE
         );
         // clearing where there is none: nothing
-        assert!(
+        assert_eq!(
             set_allowance(&LOC, &before, StoredAllowance::NONE)
                 .unwrap()
-                .ops
-                .is_empty()
+                .ops,
+            [] as [ww_settings::fake_flash::FlashOp; 0]
         );
     }
 
