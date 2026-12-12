@@ -25,6 +25,7 @@ members = [
     "ww_onewire",
     "ww_pin_diag",
     "ww_pin_probe",
+    "ww_pixels",
     "ww_pwm",
     "ww_recorder",
     "ww_report",
@@ -151,6 +152,7 @@ ww_logic_analyzer = { version = "0.1.0", path = "./ww_logic_analyzer", default-f
 ww_onewire = { version = "0.1.0", path = "./ww_onewire", default-features = false }
 ww_pin_diag = { version = "0.1.0", path = "./ww_pin_diag", default-features = false }
 ww_pin_probe = { version = "0.5.0", path = "./ww_pin_probe" }
+ww_pixels = { version = "0.1.0", path = "./ww_pixels", default-features = false }
 ww_pwm = { version = "0.1.0", path = "./ww_pwm", default-features = false }
 ww_recorder = { version = "0.1.0", path = "./ww_recorder", default-features = false }
 ww_report = { version = "0.5.0", path = "./ww_report" }
@@ -192,6 +194,7 @@ logic_analyzer_api = { version = "0.1.0", path = "./tests/logic_analyzer_api" }
 node_api = { version = "0.1.0", path = "./examples/node_api" }
 node_device = { version = "0.1.0", path = "./examples/node_device" }
 pin_diag_api = { version = "0.1.0", path = "./tests/pin_diag_api" }
+pixels_api = { version = "0.1.0", path = "./tests/pixels_api" }
 recorder_groups_api = { version = "0.1.0", path = "./tests/recorder_groups_api" }
 uart_api = { version = "0.1.0", path = "./examples/uart_api" }
 uart_device = { version = "0.1.0", path = "./examples/uart_device" }

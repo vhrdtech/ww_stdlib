@@ -17,6 +17,7 @@ the repository.
 - `ww_board_info::image::Locator` holds its store, page and word sizes as `Bytes`.
 - `ww_firmware_info::build::format_utc` and `ww_report`'s `LastReset::uptime` take typed times; JSON unchanged.
 - `ww_bus_slave` hooks take the device clock as `DeviceMicros` (wrapping `u32` µs) instead of a bare `u32`.
+- New API crate `ww_pixels`: an addressable pixel strip's effect, colour, period, brightness and host-drawn frames (STD-142).
 - `ww_firmware_info::build::emit` takes the writer of the cargo directives; `ww_gpio_hl` no longer prints in `wait_for_edge`.
 - `picoboot_host` comes by plain git, pinned by `Cargo.lock`, no longer by the `v0.1.3` tag.
 - New shared helper `ww_rework_guard` (firmware and host) holds the rework guard's boot check; `ww_board_info` drops `ww_settings`.

@@ -148,6 +148,7 @@ ww_logic_analyzer = { layer = "api", no_std = true, contract = true }
 ww_memory = { layer = "api", no_std = true, contract = true }
 ww_onewire = { layer = "api", no_std = true, contract = true }
 ww_pin_diag = { layer = "api", no_std = true, contract = true }
+ww_pixels = { layer = "api", no_std = true, contract = true }
 ww_pwm = { layer = "api", no_std = true, contract = true }
 ww_recorder = { layer = "api", no_std = true, contract = true }
 ww_sd = { layer = "api", no_std = true, contract = true }
@@ -237,6 +238,8 @@ logic_analyzer_api = { layer = "tests", no_std = true }
 nucleo_g0b1re_fixture = { layer = "tests" }
 pin_diag = { layer = "tests" }
 pin_diag_api = { layer = "tests", no_std = true }
+pixels = { layer = "tests" }
+pixels_api = { layer = "tests", no_std = true }
 recorder_groups = { layer = "tests" }
 recorder_groups_api = { layer = "tests", no_std = true }
 stdlib_evolution = { layer = "tests" }
@@ -263,6 +266,7 @@ ww_logic_analyzer = ["wire_weaver", "wire_weaver_client"]
 ww_memory = ["wire_weaver", "wire_weaver_client"]
 ww_onewire = ["wire_weaver", "wire_weaver_client"]
 ww_pin_diag = ["wire_weaver", "wire_weaver_client"]
+ww_pixels = ["wire_weaver", "wire_weaver_client"]
 ww_pwm = ["wire_weaver", "wire_weaver_client"]
 ww_recorder = ["wire_weaver", "wire_weaver_client"]
 ww_sd = ["wire_weaver", "wire_weaver_client"]

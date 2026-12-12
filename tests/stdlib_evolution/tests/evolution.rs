@@ -188,6 +188,11 @@ fn ww_pin_diag() {
 }
 
 #[test]
+fn ww_pixels() {
+    check("ww_pixels");
+}
+
+#[test]
 fn ww_pwm() {
     check("ww_pwm");
 }

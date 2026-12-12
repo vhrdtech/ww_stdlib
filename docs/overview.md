@@ -37,6 +37,8 @@ values and [[counted streams]].
 * [`ww_adc`](ww_adc.md) — `Adc`, `AdcStream`, `AdcCapture`: one calibrated reading, continuous streaming, triggered
   block capture
 * [`ww_pwm`](ww_pwm.md) — `Pwm`, `PwmCapture`: PWM outputs, pulse and frequency measurement
+* [`ww_pixels`](ww_pixels.md) — `PixelStrip`: an addressable pixel strip (WS2812, SK6812): effect, colour, period and
+  brightness kept as settings, frames drawn by the host
 * [`ww_onewire`](ww_onewire.md) — `OneWire`: reset, ROM search, addressed transactions, strong pull-up
 * [`ww_timebase`](ww_timebase.md) — `Clock`: device time, clock sync (master/slave), time of day (in
   `wire_weaver`)
