@@ -12,7 +12,7 @@ repository.workspace = true
 [dependencies]
 defmt_log_api = { workspace = true, features = ["std"] }
 wire_weaver = { workspace = true, features = ["std"] }
-wire_weaver_client.workspace = true
+wire_weaver_client = { workspace = true, features = ["clock_sync", "usb"] }
 ww_log = { workspace = true, features = ["std"] }
 
 [dev-dependencies]

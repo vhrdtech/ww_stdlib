@@ -31,7 +31,7 @@ tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "
 tracing.workspace = true
 wire_weaver.workspace = true
 wire_weaver_cli.workspace = true
-wire_weaver_client = { workspace = true, features = ["hub"] }
+wire_weaver_client = { workspace = true, features = ["clock_sync", "hub", "usb"] }
 ww_board_info = { workspace = true, features = ["std"] }
 ww_boot_rom.workspace = true
 ww_counters = { workspace = true, features = ["std", "host"] }

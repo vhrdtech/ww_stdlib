@@ -15,7 +15,7 @@ tokio = { workspace = true, features = ["sync", "rt"] }
 uart_api = { workspace = true, features = ["std"] }
 uart_device = { workspace = true, features = ["std"] }
 wire_weaver.workspace = true
-wire_weaver_client = { workspace = true, features = ["in_process", "usb", "ws"] }
+wire_weaver_client = { workspace = true, features = ["clock_sync", "in_process", "usb", "ws"] }
 ww_device = { workspace = true, features = ["futures-io"] }
 ww_si = { workspace = true, features = ["std"] }
 ww_uart = { workspace = true, features = ["std"] }
