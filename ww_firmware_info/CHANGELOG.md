@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `build::format_utc` takes a `UnixSecs<i64>` (exact_units POSIX time) instead of bare `i64` seconds.
 - `build::emit(out)` writes the cargo directives to `out` and returns `io::Result`: `build.rs` passes `std::io::stdout().lock()`.
 - `LastReset` has global id 144 instead of 9 (API-20): a rare read whose payload outweighs the id.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

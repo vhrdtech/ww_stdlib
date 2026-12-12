@@ -7,6 +7,7 @@
 use std::io::{self, Write};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
+use ww_si::exact_units::origins::UnixSecs;
 
 /// The facts `emit` sets as `cargo:rustc-env` lines, as `(name, value)` pairs.
 pub fn facts() -> Vec<(&'static str, String)> {
@@ -38,7 +39,7 @@ pub fn facts() -> Vec<(&'static str, String)> {
             "WW_FW_GIT_DIRTY",
             if dirty { "1".into() } else { String::new() },
         ),
-        ("WW_FW_BUILT", format_utc(secs)),
+        ("WW_FW_BUILT", format_utc(UnixSecs::from_raw(secs))),
         ("WW_FW_PROFILE", env("PROFILE")),
     ]
 }
@@ -63,8 +64,9 @@ pub fn emit(mut out: impl Write) -> io::Result<()> {
     writeln!(out, "cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH")
 }
 
-/// `YYYY-MM-DDTHH:MM:SS` of Unix seconds, UTC.
-pub fn format_utc(secs: i64) -> String {
+/// `YYYY-MM-DDTHH:MM:SS` of a POSIX time, UTC.
+pub fn format_utc(at: UnixSecs<i64>) -> String {
+    let secs = at.raw();
     let (days, rem) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
     // civil-from-days (Howard Hinnant)
     let z = days + 719_468;
@@ -86,13 +88,14 @@ pub fn format_utc(secs: i64) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{emit, format_utc};
+    use super::{UnixSecs, emit, format_utc};
 
     #[test]
     fn dates() {
-        assert_eq!(format_utc(0), "1970-01-01T00:00:00");
-        assert_eq!(format_utc(1_760_552_100), "2025-10-15T18:15:00");
-        assert_eq!(format_utc(951_782_400), "2000-02-29T00:00:00");
+        let utc = |secs| format_utc(UnixSecs::from_raw(secs));
+        assert_eq!(utc(0), "1970-01-01T00:00:00");
+        assert_eq!(utc(1_760_552_100), "2025-10-15T18:15:00");
+        assert_eq!(utc(951_782_400), "2000-02-29T00:00:00");
     }
 
     #[test]
