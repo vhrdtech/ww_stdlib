@@ -566,7 +566,9 @@ mod tests {
         assert_eq!(reset.cause, "Panic");
         assert_eq!(reset.message, "index out of bounds");
         assert_eq!(reset.boot_count, Part::Value(3));
-        assert_eq!(reset.uptime_s, Some(2.5));
+        assert_eq!(reset.uptime, Some(std::time::Duration::from_millis(2500)));
+        let json = serde_json::to_value(reset).unwrap();
+        assert_eq!(json["uptime_s"], 2.5, "JSON keeps uptime in seconds");
         assert_eq!(reset.stack.len(), 3);
         assert_eq!(reset.boots_since_crash, 2);
     }

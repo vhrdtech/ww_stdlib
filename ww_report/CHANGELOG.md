@@ -4,6 +4,7 @@
 
 ### Breaking
 
+- `info::LastReset::uptime` is a `Duration` (was `uptime_s: Option<f64>`); the JSON keeps `uptime_s` in seconds.
 - `path::TraitAt::path` and `path::find_trait` are `Vec<ResourceIndex>` (`wire_weaver_client::ww_client_server::ResourceIndex`, STD-115), and the defmt log client's `at_path` takes one.
 - `report::Report::reset_symbols: Part<Vec<Located>>` is replaced by `crash: Part<CrashFrames>` (CLT-59), also in
   `ww report --format json`: read the frames from `crash.sites[].frames[]` (`function`, `file`, `short_file`,

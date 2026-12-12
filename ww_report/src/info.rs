@@ -4,7 +4,8 @@
 use crate::clients::{
     BoardInfoClient, Contract, FirmwareInfoClient, LastResetClient, UidClient, UserInfoClient,
 };
-use serde::Serialize;
+use serde::{Serialize, Serializer};
+use std::time::Duration;
 use wire_weaver_client::Error;
 use wire_weaver_client::ww_client_server::ErrorKindOwned;
 
@@ -124,7 +125,9 @@ pub struct LastReset {
     pub cause: String,
     /// Build id of the firmware that was running, lower-case hex, empty when unknown
     pub build_id: String,
-    pub uptime_s: Option<f64>,
+    /// How long the firmware had run; seconds in JSON
+    #[serde(rename = "uptime_s", serialize_with = "secs_f64")]
+    pub uptime: Option<Duration>,
     /// Debug text of the fault registers
     pub fault: Option<String>,
     /// Program counter and link register of a Cortex-M fault, or `mepc` and `ra` of a RISC-V trap
@@ -352,7 +355,10 @@ async fn last_reset(client: &LastResetClient) -> Part<LastReset> {
     Part::Value(LastReset {
         cause: format!("{:?}", record.cause),
         build_id: hex(record.build_id.as_slice()),
-        uptime_s: record.uptime.as_ref().map(|s| s.to_f64()),
+        uptime: record
+            .uptime
+            .as_ref()
+            .and_then(|s| Duration::try_from_secs_f64(s.to_f64()).ok()),
         fault,
         fault_addresses,
         stack: record.stack.as_slice().to_vec(),
@@ -360,4 +366,13 @@ async fn last_reset(client: &LastResetClient) -> Part<LastReset> {
         boots_since_crash: record.boots_since_crash.get(),
         boot_count,
     })
+}
+
+/// A duration as seconds, the JSON form of [`LastReset::uptime`].
+#[expect(
+    clippy::ref_option,
+    reason = "serde's serialize_with passes the field by reference"
+)]
+fn secs_f64<S: Serializer>(d: &Option<Duration>, s: S) -> Result<S::Ok, S::Error> {
+    d.map(|d| d.as_secs_f64()).serialize(s)
 }

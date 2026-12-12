@@ -338,8 +338,8 @@ fn write_contract(out: &mut String, info: &DeviceInfo) -> fmt::Result {
         if r.boots_since_crash > 0 {
             write!(o, ", crash data {} boots old", r.boots_since_crash)?;
         }
-        if let Some(up) = r.uptime_s {
-            write!(o, ", ran {up:.1} s")?;
+        if let Some(up) = r.uptime {
+            write!(o, ", ran {:.1} s", up.as_secs_f64())?;
         }
         o.push('\n');
         if !r.message.is_empty() {
