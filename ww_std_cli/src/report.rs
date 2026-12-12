@@ -43,7 +43,7 @@ pub(crate) struct ReportArgs {
 }
 
 /// What the device says about itself: firmware, board, ids, label, last reset (the device contract traits).
-fn info<'a>(device: &'a DynClient) -> BoxFuture<'a, Result<Section>> {
+fn info(device: &DynClient) -> BoxFuture<'_, Result<Section>> {
     Box::pin(async move {
         let info = ww_report::info::collect_info(&Contract::new(device)).await;
         // the command line prints the API and hello facts itself, before this section
@@ -54,7 +54,7 @@ fn info<'a>(device: &'a DynClient) -> BoxFuture<'a, Result<Section>> {
 /// `ww info` on a device already in its boot ROM: the image in flash, the board's bench record and the verdict a
 /// reboot would reach right now ([`ww_report::rework_check`], TOOL-30). `None` when no device of the selection sits
 /// in a boot ROM.
-fn info_rom<'a>(selection: &'a Selection) -> BoxFuture<'a, Result<Option<Section>>> {
+fn info_rom(selection: &Selection) -> BoxFuture<'_, Result<Option<Section>>> {
     Box::pin(async move {
         match rom::find_rom(selection).await? {
             Some(target) => rom_section(&target).await.map(Some),
