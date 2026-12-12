@@ -64,6 +64,11 @@ The host sends the plan on the `plan` [[credit sink]] of `StageBulk`. The device
 buffer, so the host never sends more than fits. A lost segment is sent again from the position that the device
 reports.
 
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/dfu_freight_credit.svg"
+<figcaption>The host sends only as many bytes as the device has granted, and gets one acknowledgement at the end.</figcaption>
+</figure>
+
 1. The host calls `UpdateNode::node`, and `Stage::limits` unless it knows the device.
 2. The host calls `StageBulk::begin_bulk` with the header, the length of the plan after the header and `ack_every`.
    `None` asks for one acknowledgement at the end.
