@@ -185,35 +185,49 @@ mod tests {
     use super::updater_is_boot_rom;
     use ww_dfu::{Offers, Profile, SlotSwitch};
 
-    fn offers(stage: bool, stage_bulk: bool) -> Offers {
+    /// How the device takes an image: no staging, `Stage` or `StageBulk`.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Staging {
+        None,
+        Stage,
+        Bulk,
+    }
+
+    fn offers(staging: Staging) -> Offers {
         Offers {
             boot_control: true,
-            inventory: stage || stage_bulk,
-            stage,
-            stage_bulk,
+            inventory: staging != Staging::None,
+            stage: staging == Staging::Stage,
+            stage_bulk: staging == Staging::Bulk,
         }
     }
 
     #[test]
     fn in_place_with_staging_has_its_own_updater() {
-        assert!(!updater_is_boot_rom(Profile::InPlace, offers(true, false)));
-        assert!(!updater_is_boot_rom(Profile::InPlace, offers(false, true)));
+        assert!(!updater_is_boot_rom(
+            Profile::InPlace,
+            offers(Staging::Stage)
+        ));
+        assert!(!updater_is_boot_rom(
+            Profile::InPlace,
+            offers(Staging::Bulk)
+        ));
     }
 
     #[test]
     fn in_place_without_staging_is_written_by_the_boot_rom() {
-        assert!(updater_is_boot_rom(Profile::InPlace, offers(false, false)));
+        assert!(updater_is_boot_rom(Profile::InPlace, offers(Staging::None)));
     }
 
     #[test]
     fn a_b_reboots_into_the_boot_rom() {
         assert!(updater_is_boot_rom(
             Profile::AB(SlotSwitch::Remap),
-            offers(true, false)
+            offers(Staging::Stage)
         ));
         assert!(updater_is_boot_rom(
             Profile::AB(SlotSwitch::Copy),
-            offers(false, false)
+            offers(Staging::None)
         ));
     }
 }
