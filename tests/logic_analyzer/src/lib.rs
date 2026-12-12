@@ -40,6 +40,10 @@ mod tests {
             pub last: Option<CaptureActual>,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             pub fn new() -> Self {
                 let channel = |name: &'static str, pin: u8| ChannelInfo {

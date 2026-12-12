@@ -33,6 +33,10 @@ pub mod server {
         }
     }
 
+    #[expect(
+        clippy::unused_self,
+        reason = "the generated dispatch calls every handler as a method"
+    )]
     impl Server {
         // --8<-- [start:claim]
         /// The device's pin claim rule: who holds a pin, or why it is not for the host to drive.

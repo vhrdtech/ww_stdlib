@@ -6,6 +6,10 @@ pub struct Server {
     pub stream_sessions: u32,
 }
 
+#[expect(
+    clippy::unused_self,
+    reason = "the generated dispatch calls every handler as a method"
+)]
 impl Server {
     // ---- book_api::SpiAdapter at root ----
 

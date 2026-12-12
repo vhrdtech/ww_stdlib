@@ -100,6 +100,10 @@ mod tests {
             pub plan_credit: ww_stream::sink::SinkCredit,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl DfuServer {
             fn node_node(
                 &mut self,

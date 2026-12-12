@@ -84,6 +84,10 @@ mod tests {
             pub start: std::time::Instant,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             pub fn new(banks: Arc<Mutex<Vec<BankModel>>>) -> Self {
                 let events = banks

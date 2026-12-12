@@ -159,6 +159,10 @@ mod tests {
             chain[0].get().0 as usize
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let (pending, state) = {

@@ -128,6 +128,10 @@ mod tests {
             pub bus: Arc<RwLock<Bus>>,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl OneWireServer {
             fn onewire_transaction(
                 &mut self,

@@ -66,6 +66,10 @@ mod tests {
             lba.checked_add(count).is_some_and(|end| end <= BLOCKS)
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             /// The mock's card: it answers CMD13 and CMD17, and times out on anything else.
             fn run_command(&mut self, cmd: ww_sd::RawCommand<'_>) -> ww_sd::RawResponse<'_> {
@@ -954,6 +958,10 @@ mod lean {
             pub card: [u8; 512],
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             fn card_geometry(
                 &mut self,

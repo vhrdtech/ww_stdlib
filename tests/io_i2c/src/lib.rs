@@ -280,6 +280,10 @@ mod tests {
             stream_sessions: u32,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             pub fn new(model: Arc<Mutex<Model>>) -> Self {
                 Self {
@@ -1480,6 +1484,10 @@ mod tests {
             stream_sessions: u32,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             pub fn new() -> Self {
                 Self {

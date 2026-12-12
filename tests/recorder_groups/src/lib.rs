@@ -48,6 +48,10 @@ mod tests {
             pub data: Arc<Mutex<SharedTestData>>,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             fn valid_indices_root_recorder_track(&mut self) -> ValidIndices<'_> {
                 ValidIndices::range_u32(0..2)

@@ -440,6 +440,10 @@ mod tests {
             pub start: std::time::Instant,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             /// The event loop's producer: frames received, TX events, bus errors and status changes.
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
@@ -987,6 +991,10 @@ mod tests {
             pub stream_sessions: u32,
         }
 
+        #[expect(
+            clippy::unused_self,
+            reason = "the generated dispatch calls every handler as a method"
+        )]
         impl Server {
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let pending = std::mem::take(&mut self.m.lock().unwrap().pending);
