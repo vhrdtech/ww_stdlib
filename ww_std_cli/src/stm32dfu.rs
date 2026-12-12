@@ -17,7 +17,7 @@ use ww_boot_rom::ww_stm32_dfu::usb::{self, NusbIo};
 use ww_boot_rom::ww_stm32_dfu::{Dfuse, FlashOptions, Image, Stage};
 use ww_boot_rom::{Kind, Timeouts, back_in_stm32_dfu, is_stm32_dfu, open_retrying};
 
-use crate::rom::{DfuseRom, STM32_FLASH, STM32_SCAN};
+use crate::rom::{self, DfuseRom, STM32_FLASH, STM32_SCAN};
 
 #[derive(Subcommand)]
 pub(crate) enum Stm32DfuCommand {
@@ -56,11 +56,11 @@ pub(crate) enum Stm32DfuCommand {
 #[derive(Args)]
 pub(crate) struct ReadArgs {
     /// Start address
-    #[arg(value_parser = parse_addr)]
+    #[arg(value_parser = rom::parse_addr)]
     addr: u32,
 
     /// Number of bytes
-    #[arg(value_parser = parse_addr)]
+    #[arg(value_parser = rom::parse_addr)]
     len: u32,
 
     /// Write the raw bytes into this file instead of printing a hexdump
@@ -71,7 +71,7 @@ pub(crate) struct ReadArgs {
 #[derive(Args)]
 pub(crate) struct EraseArgs {
     /// Erase the sector containing this address
-    #[arg(value_parser = parse_addr, required_unless_present = "sectors", conflicts_with = "sectors")]
+    #[arg(value_parser = rom::parse_addr, required_unless_present = "sectors", conflicts_with = "sectors")]
     addr: Option<u32>,
 
     /// Sector indices A..B or A..=B
@@ -87,11 +87,11 @@ pub(crate) struct FlashArgs {
     file: PathBuf,
 
     /// Address of a raw binary
-    #[arg(long, default_value = "0x08000000", value_parser = parse_addr)]
+    #[arg(long, default_value = "0x08000000", value_parser = rom::parse_addr)]
     addr: u32,
 
     /// Jump to this address when leaving DFU (default: the start of flash, where the bootloader lives)
-    #[arg(long, value_parser = parse_addr)]
+    #[arg(long, value_parser = rom::parse_addr)]
     leave_addr: Option<u32>,
 
     /// Wait this many seconds for the bootloader with the --serial to appear (10 after rebooting a running device)
@@ -114,14 +114,6 @@ pub(crate) struct FlashArgs {
     reworks: ReworkCheckArgs,
 }
 
-fn parse_addr(s: &str) -> Result<u32, String> {
-    let r = match s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")) {
-        Some(hex) => u32::from_str_radix(hex, 16),
-        None => s.parse(),
-    };
-    r.map_err(|e| e.to_string())
-}
-
 pub(crate) async fn stm32dfu(cmd: Stm32DfuCommand, selection: &Selection) -> Result<()> {
     let serial = selection
         .settings
@@ -129,35 +121,15 @@ pub(crate) async fn stm32dfu(cmd: Stm32DfuCommand, selection: &Selection) -> Res
         .find(|s| s.key == "serial")
         .map(|s| s.value.clone());
     match cmd {
-        Stm32DfuCommand::List => list().await,
+        Stm32DfuCommand::List => {
+            rom::print_devices(usb::list().await?, "No STM32 DFU devices found");
+            Ok(())
+        }
         Stm32DfuCommand::Info => info(serial.as_deref()).await,
         Stm32DfuCommand::Flash(args) => flash(args, selection, serial).await,
         Stm32DfuCommand::Read(args) => read(args, serial.as_deref()).await,
         Stm32DfuCommand::Erase(args) => erase(args, serial.as_deref()).await,
     }
-}
-
-async fn list() -> Result<()> {
-    let devices = usb::list().await?;
-    if devices.is_empty() {
-        eprintln!("No STM32 DFU devices found");
-    }
-    for d in devices {
-        println!(
-            "usb {}-{} {:04x}:{:04x} \"{}\" serial={}",
-            d.bus_id(),
-            d.port_chain()
-                .iter()
-                .map(|p| p.to_string())
-                .collect::<Vec<_>>()
-                .join("."),
-            d.vendor_id(),
-            d.product_id(),
-            escape(d.product_string().unwrap_or_default()),
-            escape(d.serial_number().unwrap_or_default()),
-        );
-    }
-    Ok(())
 }
 
 async fn info(serial: Option<&str>) -> Result<()> {
@@ -406,7 +378,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
     } = RomWait::after(rebooted, serial.as_deref(), args.wait, args.follow);
     let info = match (&follow, wait) {
         (Some(follow), Some(secs)) => {
-            let spinner = spinner(format!(
+            let spinner = rom::spinner(format!(
                 "waiting for {} in the STM32 bootloader",
                 follow.serial
             ));
@@ -472,7 +444,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
             // about 10 s to blink the error code and reboot into the bootloader (STD-101), if it refuses to boot
             ("waiting for", 12)
         };
-        let spinner = spinner(format!("{msg} {} to come back", follow.serial));
+        let spinner = rom::spinner(format!("{msg} {} to come back", follow.serial));
         // it may come back as WireWeaver, or, if it refuses to boot on an unknown rework (STD-101), blink the error
         // code and land back in the bootloader instead (TOOL-30)
         // the ROM stays on the bus for a moment after the jump: judge only after it went away (bounded, a board
@@ -501,16 +473,6 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         }
     }
     Ok(())
-}
-
-fn spinner(msg: String) -> ProgressBar {
-    let s = ProgressBar::new_spinner().with_message(msg);
-    if console::Term::stderr().is_term() {
-        s.enable_steady_tick(Duration::from_millis(100));
-    } else {
-        s.set_draw_target(indicatif::ProgressDrawTarget::hidden());
-    }
-    s
 }
 
 /// The rework check through the ROM (TOOL-29). A ROM that refuses to read (readout protection) can't be checked:

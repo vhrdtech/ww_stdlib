@@ -180,6 +180,48 @@ pub(crate) async fn open_stm32(serial: &str) -> Result<Dfuse<DfuseNusbIo>> {
     Ok(Dfuse::new(io)?)
 }
 
+/// An address on the command line: decimal, or hex after `0x`.
+pub(crate) fn parse_addr(s: &str) -> Result<u32, String> {
+    let r = match s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")) {
+        Some(hex) => u32::from_str_radix(hex, 16),
+        None => s.parse(),
+    };
+    r.map_err(|e| e.to_string())
+}
+
+/// Prints one line per boot ROM device found, or `none_found` on stderr when there is none.
+pub(crate) fn print_devices(devices: Vec<nusb::DeviceInfo>, none_found: &str) {
+    if devices.is_empty() {
+        eprintln!("{none_found}");
+    }
+    for d in devices {
+        println!(
+            "usb {}-{} {:04x}:{:04x} \"{}\" serial={}",
+            d.bus_id(),
+            d.port_chain()
+                .iter()
+                .map(|p| p.to_string())
+                .collect::<Vec<_>>()
+                .join("."),
+            d.vendor_id(),
+            d.product_id(),
+            escape(d.product_string().unwrap_or_default()),
+            escape(d.serial_number().unwrap_or_default()),
+        );
+    }
+}
+
+/// A spinner on stderr while waiting for a device; hidden when stderr is not a terminal.
+pub(crate) fn spinner(msg: String) -> indicatif::ProgressBar {
+    let s = indicatif::ProgressBar::new_spinner().with_message(msg);
+    if console::Term::stderr().is_term() {
+        s.enable_steady_tick(core::time::Duration::from_millis(100));
+    } else {
+        s.set_draw_target(indicatif::ProgressDrawTarget::hidden());
+    }
+    s
+}
+
 #[cfg(test)]
 mod tests {
     use super::updater_is_boot_rom;

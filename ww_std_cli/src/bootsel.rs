@@ -17,7 +17,7 @@ use ww_boot_rom::ww_picoboot::usb::{self, NusbIo};
 use ww_boot_rom::ww_picoboot::{Image, Picoboot, Stage};
 use ww_boot_rom::{Kind, back_in_bootsel, is_rp_bootsel};
 
-use crate::rom::{PicobootRom, RP_SCAN};
+use crate::rom::{self, PicobootRom, RP_SCAN};
 
 #[derive(Subcommand)]
 pub(crate) enum BootselCommand {
@@ -56,7 +56,7 @@ pub(crate) struct FlashArgs {
     file: PathBuf,
 
     /// Flash address of a raw binary
-    #[arg(long, default_value = "0x10000000", value_parser = parse_addr)]
+    #[arg(long, default_value = "0x10000000", value_parser = rom::parse_addr)]
     addr: u32,
 
     /// UF2 family to take blocks of
@@ -88,14 +88,6 @@ pub(crate) enum Family {
     Any,
 }
 
-fn parse_addr(s: &str) -> Result<u32, String> {
-    let r = match s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")) {
-        Some(hex) => u32::from_str_radix(hex, 16),
-        None => s.parse(),
-    };
-    r.map_err(|e| e.to_string())
-}
-
 pub(crate) async fn bootsel(cmd: BootselCommand, selection: &Selection) -> Result<()> {
     let serial = selection
         .settings
@@ -103,7 +95,10 @@ pub(crate) async fn bootsel(cmd: BootselCommand, selection: &Selection) -> Resul
         .find(|s| s.key == "serial")
         .map(|s| s.value.clone());
     match cmd {
-        BootselCommand::List => list().await,
+        BootselCommand::List => {
+            rom::print_devices(usb::list().await?, "No BOOTSEL devices found");
+            Ok(())
+        }
         BootselCommand::Info => {
             let mut pb = open(serial.as_deref()).await?;
             let id = pb.chip_id().await?;
@@ -122,29 +117,6 @@ pub(crate) async fn bootsel(cmd: BootselCommand, selection: &Selection) -> Resul
             Ok(())
         }
     }
-}
-
-async fn list() -> Result<()> {
-    let devices = usb::list().await?;
-    if devices.is_empty() {
-        eprintln!("No BOOTSEL devices found");
-    }
-    for d in devices {
-        println!(
-            "usb {}-{} {:04x}:{:04x} \"{}\" serial={}",
-            d.bus_id(),
-            d.port_chain()
-                .iter()
-                .map(|p| p.to_string())
-                .collect::<Vec<_>>()
-                .join("."),
-            d.vendor_id(),
-            d.product_id(),
-            escape(d.product_string().unwrap_or_default()),
-            escape(d.serial_number().unwrap_or_default()),
-        );
-    }
-    Ok(())
 }
 
 /// The BOOTSEL device whose serial number contains `serial`, or the only one.
@@ -241,7 +213,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
     } = RomWait::after(rebooted, serial.as_deref(), args.wait, args.follow);
     let info = match (&follow, wait) {
         (Some(follow), Some(secs)) => {
-            let spinner = spinner(format!("waiting for {} in BOOTSEL", follow.serial));
+            let spinner = rom::spinner(format!("waiting for {} in BOOTSEL", follow.serial));
             let found = back_in_bootsel(follow, &mut UsbBus, Duration::from_secs(secs)).await;
             spinner.finish_and_clear();
             let found = found?;
@@ -295,7 +267,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         .await?;
     drop(pb);
     if let Some(follow) = follow.filter(|_| args.follow) {
-        let spinner = spinner(format!("waiting for {} to come back", follow.serial));
+        let spinner = rom::spinner(format!("waiting for {} to come back", follow.serial));
         // it may come back as WireWeaver, or, if it refuses to boot on an unknown rework (STD-101), blink the error
         // code for about 10 s and land back in BOOTSEL instead (TOOL-30)
         // the boot ROM stays on the bus for the reboot delay: judge only after BOOTSEL went away (bounded, a board
@@ -324,16 +296,6 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         }
     }
     Ok(())
-}
-
-fn spinner(msg: String) -> ProgressBar {
-    let s = ProgressBar::new_spinner().with_message(msg);
-    if console::Term::stderr().is_term() {
-        s.enable_steady_tick(Duration::from_millis(100));
-    } else {
-        s.set_draw_target(indicatif::ProgressDrawTarget::hidden());
-    }
-    s
 }
 
 /// The rework check through PICOBOOT (TOOL-29).
