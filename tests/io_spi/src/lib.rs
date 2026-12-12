@@ -304,7 +304,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let data = Arc::new(Mutex::new(Model::default()));
         let server = no_std_sync_server::NoStdSyncServer {
             data: data.clone(),
@@ -905,7 +905,7 @@ mod tests {
     use slave_std_client::SlaveClient;
 
     fn start_slave(path: &str) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let server = slave_mock::Server::new();
         tests_common::start_device(
             path,

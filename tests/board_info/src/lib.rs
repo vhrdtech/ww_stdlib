@@ -216,7 +216,7 @@ mod tests {
     }
 
     fn start_server(path: &str, server: server::Server) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         tests_common::start_device(
             path,
             server,
@@ -419,7 +419,7 @@ mod tests {
     /// A device that leaves `REWORKS` out: the client reports it without asking, BOARD still works.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn device_without_reworks() {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let device = tests_common::start_device(
             "board_info/plain",
             plain_server::Server,

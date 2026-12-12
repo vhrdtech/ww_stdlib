@@ -19,7 +19,7 @@ impl TestCrate {
         let dir = repo()
             .join("target/ww_evolution_check_tests")
             .join(format!("{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::remove_dir_all(&dir).ok();
         std::fs::create_dir_all(dir.join("src")).unwrap();
         Self { dir }
     }
@@ -31,7 +31,7 @@ impl TestCrate {
 
 impl Drop for TestCrate {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.dir);
+        std::fs::remove_dir_all(&self.dir).ok();
     }
 }
 

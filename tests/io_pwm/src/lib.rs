@@ -301,7 +301,7 @@ mod tests {
     use client::Client;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Model::default()));
         let server = sync_server::Server::new(m.clone());
         let device = tests_common::start_device(

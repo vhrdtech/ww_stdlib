@@ -542,7 +542,7 @@ mod tests {
     use client::StdClient;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Shared>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Shared {
             user_running: true,
             ..Default::default()

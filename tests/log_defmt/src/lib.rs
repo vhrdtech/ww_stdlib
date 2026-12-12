@@ -284,7 +284,7 @@ mod tests {
     use client::Client;
 
     fn start(path: &str, server: server::Server) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         tests_common::start_device_async(
             path,
             server,

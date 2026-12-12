@@ -456,7 +456,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Vec<BankModel>>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let banks = Arc::new(Mutex::new(mock_banks()));
         let srv = server::Server::new(banks.clone());
         let device = tests_common::start_device(

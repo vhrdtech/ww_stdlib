@@ -36,7 +36,7 @@ fn run(scenario: impl Future<Output = ()>) {
 /// both ends' frames are the same every run. [`Link::UdpSocket`] and [`Link::WebSocketTcp`] go through real sockets the
 /// runtime can't see into, a paused clock could jump past bytes still in the kernel, so they keep the real clock.
 async fn start(code: &str, link: Link, flash: Flash, fw: Firmware) -> Device {
-    let _ = tracing_subscriber::fmt::try_init();
+    tracing_subscriber::fmt::try_init().ok();
     if matches!(
         link,
         Link::UsbFullSpeed | Link::UsbHighSpeed | Link::Udp | Link::WebSocket

@@ -728,7 +728,7 @@ mod tests {
     }
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Model::default()));
         let credit = || ww_stream::sink::SinkCredit::new(32 * 72);
         let server = server::Server {

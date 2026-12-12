@@ -22,7 +22,7 @@ pub fn pin_points() -> Vec<CompletionCandidate> {
             .ok()?;
         let mut pins = ww_pin_probe::device::DevicePins::find(&device, None).ok()?;
         let raw = pins.raw_points().await.ok();
-        let _ = device.disconnect().asynch().await;
+        device.disconnect().asynch().await.ok();
         Some(ww_pin_probe::device::Names::default().points(&raw?))
     });
     let points = points.unwrap_or_default();

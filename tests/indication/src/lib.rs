@@ -212,7 +212,7 @@ mod tests {
     }
 
     fn start_full(path: &str) -> (TestDevice, Arc<Mutex<Storage>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let storage = Arc::new(Mutex::new(Storage::default()));
         let device = tests_common::start_device(
             path,
@@ -227,7 +227,7 @@ mod tests {
     }
 
     fn start_lite(path: &str) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         tests_common::start_device(
             path,
             lite_server::Server { mode: Mode::Normal },

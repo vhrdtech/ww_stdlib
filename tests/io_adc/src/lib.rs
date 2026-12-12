@@ -463,7 +463,7 @@ mod tests {
     use client::Client;
 
     fn start(path: &str) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let server = sync_server::Server::new();
         tests_common::start_device(
             path,

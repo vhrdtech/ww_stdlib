@@ -175,7 +175,7 @@ mod tests {
     }
 
     fn start(path: &str, name_max: u8) -> (TestDevice, Arc<Mutex<Storage>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let storage = Arc::new(Mutex::new(Storage::default()));
         let device = tests_common::start_device(
             path,

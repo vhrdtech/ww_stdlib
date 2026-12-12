@@ -413,7 +413,7 @@ mod tests {
     }
 
     async fn start(path: &str, build_id: Vec<u8>, logs: u32) -> (TestDevice, u32, String) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let (pc, name) = some_function();
         let mut server = server::Server::boot(build_id, pc).await;
         set_counters(&server);

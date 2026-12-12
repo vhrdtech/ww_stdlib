@@ -1154,7 +1154,7 @@ mod tests {
     const TX_BUFFER: u32 = 32 * 72;
 
     fn start_full(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Model::default()));
         let server = full_server::Server {
             m: m.clone(),
@@ -1176,7 +1176,7 @@ mod tests {
     }
 
     fn start_minimal(path: &str) -> (TestDevice, Arc<Mutex<Model>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let m = Arc::new(Mutex::new(Model::default()));
         let server = minimal_server::Server {
             m: m.clone(),

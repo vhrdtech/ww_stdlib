@@ -330,7 +330,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str) -> TestDevice {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         tests_common::start_device(
             path,
             sync_server::Server::new(),

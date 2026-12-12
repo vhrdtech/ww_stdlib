@@ -214,7 +214,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str) -> (TestDevice, Arc<Mutex<SharedTestData>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let data = Arc::new(Mutex::new(SharedTestData::new()));
         let server = server::Server { data: data.clone() };
         let device = tests_common::start_device(

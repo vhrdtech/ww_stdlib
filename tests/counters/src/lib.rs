@@ -207,7 +207,7 @@ mod tests {
         ram_used: usize,
         bkp: bool,
     ) -> (TestDevice, Arc<Buffers>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let buffers = Arc::new(Buffers {
             ram: words(ram_used.max(16)),
             ram_used,

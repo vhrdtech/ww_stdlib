@@ -150,7 +150,7 @@ mod tests {
     use std_client::StdClient;
 
     fn start(path: &str, fault: Option<Fault>) -> (TestDevice, Arc<Mutex<Option<Crash>>>) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let crash = Arc::new(Mutex::new(fault.map(|fault| Crash { fault })));
         let srv = server::Server {
             crash: crash.clone(),

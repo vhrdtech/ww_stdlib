@@ -259,7 +259,7 @@ mod tests {
     use std_client::StdClient;
 
     async fn start(path: &str) -> (TestDevice, StdClient) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let device = tests_common::start_device(
             path,
             server::Server::new(),
@@ -417,7 +417,7 @@ mod tests {
         use ww_pin_probe::probe::{Check, Setup, run};
         use ww_pin_probe::select::select;
 
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let device = tests_common::start_device(
             "pin_diag/probe_dyn",
             server::Server::new(),

@@ -549,7 +549,7 @@ mod tests {
         Arc<RwLock<Device>>,
         tests_common::TestDevice,
     ) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let dev = Arc::new(RwLock::new(Device::default()));
         let server = server::DfuServer {
             dev: dev.clone(),

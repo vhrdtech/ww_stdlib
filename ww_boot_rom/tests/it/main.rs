@@ -52,7 +52,7 @@ fn uf2(image: &[u8]) -> Vec<u8> {
 /// reboot → app v2 under the same serial.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn update_through_rp2350_bootsel() {
-    let _ = tracing_subscriber::fmt::try_init();
+    tracing_subscriber::fmt::try_init().ok();
     let mut dev = crate::rp::start(0xE661_6408_4352_2C2F, &app_image(1, 20_000));
     assert_eq!(dev.booted().await, Mode::App(1));
     assert_eq!(dev.serial, "E661640843522C2F");

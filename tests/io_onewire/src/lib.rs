@@ -367,7 +367,7 @@ mod tests {
         Arc<RwLock<Bus>>,
         tests_common::TestDevice,
     ) {
-        let _ = tracing_subscriber::fmt::try_init();
+        tracing_subscriber::fmt::try_init().ok();
         let bus = Arc::new(RwLock::new(Bus::with_roms(roms)));
         let server = server::OneWireServer { bus: bus.clone() };
         let device = tests_common::start_device(
