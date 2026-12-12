@@ -2,7 +2,7 @@
 
 use crate::map::{MapError, RegisterMap};
 use crate::queue::{AnswerQueue, QueueError};
-use crate::{ConfigError, Ring, Slot, record_byte};
+use crate::{ConfigError, DeviceMicros, Ring, Slot, record_byte};
 use wire_weaver::shrink_wrap::{MaxLen, RefVec};
 use ww_si::Second;
 use ww_spi::{Byte, Index, SPI_MAX, SpiRwBit, SpiSlaveAnswers, SpiSlaveConfig, SpiSlaveFrame};
@@ -28,8 +28,8 @@ enum Mode {
 
 /// One frame, written in place.
 pub(crate) struct SpiRecord<const B: usize> {
-    start: u32,
-    end: u32,
+    start: DeviceMicros,
+    end: DeviceMicros,
     overrun: bool,
     underrun: bool,
     addr: Option<u32>,
@@ -41,8 +41,8 @@ pub(crate) struct SpiRecord<const B: usize> {
 
 impl<const B: usize> Slot for SpiRecord<B> {
     const EMPTY: Self = Self {
-        start: 0,
-        end: 0,
+        start: DeviceMicros::from_raw(0),
+        end: DeviceMicros::from_raw(0),
         overrun: false,
         underrun: false,
         addr: None,
@@ -287,7 +287,7 @@ impl<
         let mosi = (r.mosi_count as usize).min(REC);
         let miso = (r.miso_count as usize).min(REC);
         let frame = SpiSlaveFrame {
-            end: Second::micro(r.end),
+            end: Second::micro(r.end.raw()),
             truncated: r.mosi_count as usize > REC,
             overrun: r.overrun,
             underrun: r.underrun,
@@ -295,7 +295,7 @@ impl<
             mosi: MaxLen::new_unchecked(RefVec::new_bytes(&r.mosi[..mosi])),
             miso: MaxLen::new_unchecked(RefVec::new_bytes(&r.miso[..miso])),
         };
-        Some((Second::micro(r.start), frame))
+        Some((Second::micro(r.start.raw()), frame))
     }
 
     /// Drops the frame [`peek_event`](Self::peek_event) gave.
@@ -370,7 +370,7 @@ impl<
 
     /// CS went active.
     #[inline]
-    pub fn cs_asserted(&mut self, now: u32) {
+    pub fn cs_asserted(&mut self, now: DeviceMicros) {
         if let Mode::Off = self.mode {
             return;
         }
@@ -443,7 +443,7 @@ impl<
     /// CS was released: the frame ends (MISO bytes given past the bytes clocked are not counted as sent), staged map
     /// updates are applied. The next [miso](Self::miso) starts the next frame. Wake the task after it.
     #[inline]
-    pub fn cs_released(&mut self, now: u32) {
+    pub fn cs_released(&mut self, now: DeviceMicros) {
         if !self.framed {
             return;
         }
@@ -513,8 +513,8 @@ impl<
             Mode::Off => {}
         }
         if let Some(r) = self.events.open() {
-            r.start = 0;
-            r.end = 0;
+            r.start = DeviceMicros::from_raw(0);
+            r.end = DeviceMicros::from_raw(0);
             r.overrun = false;
             r.underrun = underrun;
             r.addr = addr;

@@ -9,8 +9,8 @@
 //!
 //! Both are sans-IO: the firmware calls byte-level hooks from its interrupt handler (an address matched, a byte
 //! came, a byte is wanted, a stop; CS edges) and the task side (the API handlers) calls `configure`, the map and
-//! queue methods, and drains the events into the `slave_events` / `slave_frames` stream. Times are `u32`
-//! microseconds of the device clock (wrapping), the unit the events carry.
+//! queue methods, and drains the events into the `slave_events` / `slave_frames` stream. Times are
+//! [`DeviceMicros`]: `u32` microseconds of the device clock, wrapping, the unit the events carry.
 //!
 //! # Sharing between the interrupt and the task
 //!
@@ -48,7 +48,16 @@ pub use queue::QueueError;
 pub use spi::SpiSlave;
 
 use ww_error::{CommonError, Detail};
-use ww_si::Index;
+use ww_si::exact_units::origins;
+use ww_si::{Index, Micros};
+
+/// A moment on the device's monotonic clock in µs, wrapping at `u32::MAX`: the time every hook takes.
+pub type DeviceMicros = origins::DeviceMicros<u32>;
+
+/// The time from `since` to `now`, across one wrap of the clock.
+fn elapsed(since: DeviceMicros, now: DeviceMicros) -> Micros<u32> {
+    Micros::new(now.raw().wrapping_sub(since.raw()))
+}
 
 /// Why a slave config was refused, convertible into the API's `I2cError` / `SpiError`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]

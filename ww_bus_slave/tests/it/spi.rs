@@ -4,7 +4,7 @@
     reason = "helpers of a test unwrap as the test does: a failure is the finding"
 )]
 
-use ww_bus_slave::{ConfigError, MapError, SpiSlave};
+use ww_bus_slave::{ConfigError, DeviceMicros, MapError, SpiSlave};
 use ww_si::{Fixed, Index, Overflow, Prefix, Rounding, Second};
 use ww_spi::{BitOrder, SpiMode, SpiRegisters, SpiRwBit, SpiSlaveAnswers, SpiSlaveConfig};
 
@@ -20,6 +20,11 @@ struct Frame {
     addr: Option<u32>,
     mosi: Vec<u8>,
     miso: Vec<u8>,
+}
+
+/// The device clock at `us` µs.
+fn at(us: u32) -> DeviceMicros {
+    DeviceMicros::from_raw(us)
 }
 
 fn us(s: Second) -> u32 {
@@ -74,7 +79,7 @@ fn regs(addr_bytes: u8, rw: SpiRwBit, dummy_bytes: u8, len: u32) -> Slave {
 /// A frame where each MISO byte is asked for just before its MOSI byte comes in: a slave without a FIFO, or one
 /// that keeps a single byte ahead.
 fn frame(s: &mut Slave, mosi: &[u8]) -> Vec<u8> {
-    s.cs_asserted(1);
+    s.cs_asserted(at(1));
     let miso = mosi
         .iter()
         .map(|&b| {
@@ -83,21 +88,21 @@ fn frame(s: &mut Slave, mosi: &[u8]) -> Vec<u8> {
             out
         })
         .collect();
-    s.cs_released(2);
+    s.cs_released(at(2));
     miso
 }
 
 /// A frame with `depth` bytes loaded into a TX FIFO ahead, before CS goes active.
 fn fifo_frame(s: &mut Slave, mosi: &[u8], depth: usize) -> Vec<u8> {
     let mut fifo: std::collections::VecDeque<u8> = (0..depth).map(|_| s.miso()).collect();
-    s.cs_asserted(1);
+    s.cs_asserted(at(1));
     let mut miso = vec![];
     for &b in mosi {
         miso.push(fifo.pop_front().unwrap());
         s.mosi(b);
         fifo.push_back(s.miso());
     }
-    s.cs_released(2);
+    s.cs_released(at(2));
     miso
 }
 
@@ -163,9 +168,9 @@ fn queue_answer_picked_at_preload_and_rewind() {
     let first = s.miso();
     assert_eq!(first, 0xFF);
     s.push_answer(&[1, 2]).unwrap();
-    s.cs_asserted(1);
+    s.cs_asserted(at(1));
     s.mosi(0);
-    s.cs_released(2);
+    s.cs_released(at(2));
     assert_eq!(fifo_frame(&mut s, &[0, 0], 2), vec![1, 2]);
     // a firmware that can empty its FIFO rewinds and the new answer goes out in this frame
     assert_eq!(s.miso(), 0xFF);
@@ -272,7 +277,7 @@ fn registers_no_address_bytes() {
 fn host_update_between_frames() {
     let mut s = regs(1, SpiRwBit::ReadOnly, 0, 64);
     s.map_write(0, &[1, 1]).unwrap();
-    s.cs_asserted(0);
+    s.cs_asserted(at(0));
     s.miso();
     s.mosi(0);
     assert!(!s.is_idle());
@@ -281,7 +286,7 @@ fn host_update_between_frames() {
     s.mosi(0);
     assert_eq!(s.miso(), 1);
     s.mosi(0);
-    s.cs_released(0);
+    s.cs_released(at(0));
     assert!(s.is_idle());
     assert_eq!(&s.map()[..2], &[2, 2]);
     // a frame loaded ahead counts as going on
@@ -296,13 +301,13 @@ fn truncated_overrun_dropped() {
         idle: 0,
         repeat_last: false,
     });
-    s.cs_asserted(0);
+    s.cs_asserted(at(0));
     for _ in 0..20 {
         s.miso();
         s.mosi(1);
     }
     s.overrun();
-    s.cs_released(0);
+    s.cs_released(at(0));
     let f = frames(&mut s);
     assert!(f[0].truncated && f[0].overrun);
     assert_eq!((f[0].mosi.len(), f[0].miso.len()), (16, 16));
@@ -317,9 +322,9 @@ fn truncated_overrun_dropped() {
 fn config_errors_and_off() {
     let mut s = Slave::new();
     assert_eq!(s.miso(), 0xFF);
-    s.cs_asserted(0);
+    s.cs_asserted(at(0));
     s.mosi(0);
-    s.cs_released(0);
+    s.cs_released(at(0));
     assert!(s.peek_event().is_none());
     let bad = |answers, word_bits| {
         let mut c = config(answers);

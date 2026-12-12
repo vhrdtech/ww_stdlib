@@ -2,13 +2,13 @@
 
 use crate::map::{MapError, RegisterMap};
 use crate::queue::{AnswerQueue, QueueError};
-use crate::{ConfigError, Ring, Slot, record_byte};
+use crate::{ConfigError, DeviceMicros, Ring, Slot, elapsed, record_byte};
 use wire_weaver::shrink_wrap::{MaxLen, RefVec};
 use ww_i2c::{
     I2cRecordKind, I2cSlaveAnswers, I2cSlaveConfig, I2cSlaveEvent, I2cSlaveTransfer,
     I2cSlaveUnderrun, Index, MAX_RECORD_LEN,
 };
-use ww_si::{Overflow, Prefix, Rounding, Second};
+use ww_si::{Micros, Overflow, Prefix, Rounding, Second};
 
 /// What to put on the bus for a byte the master reads, from [`I2cSlave::read`].
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -41,11 +41,7 @@ enum Mode {
 #[derive(Copy, Clone, PartialEq, Eq)]
 enum Underrun {
     Fill(u8),
-    /// Limit in µs.
-    Stretch {
-        max: u32,
-        fill: u8,
-    },
+    Stretch { max: Micros<u32>, fill: u8 },
     Nack,
 }
 
@@ -70,26 +66,26 @@ enum Source {
 
 /// One transfer (or a `ReadWaiting` before it), written in place.
 pub(crate) struct I2cRecord<const B: usize> {
-    start: u32,
-    end: u32,
+    start: DeviceMicros,
+    end: DeviceMicros,
     read: bool,
     kind: I2cRecordKind,
     pointer: Option<u32>,
     /// Bytes that went by; those past `B` are not kept (truncated).
     count: u32,
     filled: u16,
-    stretched: Option<u32>,
+    stretched: Option<Micros<u32>>,
     /// A `ReadWaiting` comes before this transfer and wasn't read yet.
     waiting: bool,
     /// When the stretch of that `ReadWaiting` began.
-    waiting_at: u32,
+    waiting_at: DeviceMicros,
     bytes: [u8; B],
 }
 
 impl<const B: usize> Slot for I2cRecord<B> {
     const EMPTY: Self = Self {
-        start: 0,
-        end: 0,
+        start: DeviceMicros::from_raw(0),
+        end: DeviceMicros::from_raw(0),
         read: false,
         kind: I2cRecordKind::Complete,
         pointer: None,
@@ -97,7 +93,7 @@ impl<const B: usize> Slot for I2cRecord<B> {
         filled: 0,
         stretched: None,
         waiting: false,
-        waiting_at: 0,
+        waiting_at: DeviceMicros::from_raw(0),
         bytes: [0; B],
     };
 }
@@ -141,7 +137,7 @@ pub struct I2cSlave<
     /// Bytes of this read sent as the fill byte.
     filled: u16,
     stretching: bool,
-    stretch_since: u32,
+    stretch_since: DeviceMicros,
     /// A `ReadWaiting` of a transfer the ring had no room for.
     orphan_waiting: bool,
 }
@@ -195,7 +191,7 @@ impl<
             answer_pos: 0,
             filled: 0,
             stretching: false,
-            stretch_since: 0,
+            stretch_since: DeviceMicros::from_raw(0),
             orphan_waiting: false,
         }
     }
@@ -245,7 +241,10 @@ impl<
                     I2cSlaveUnderrun::Stretch { max, fill } => {
                         match max.to_in::<u32>(Prefix::Micro, Rounding::Truncate, Overflow::Checked)
                         {
-                            Some(max) => Underrun::Stretch { max, fill },
+                            Some(max) => Underrun::Stretch {
+                                max: Micros::new(max),
+                                fill,
+                            },
                             None => {
                                 return Err(ConfigError::InvalidArgument(
                                     "stretch limit out of range",
@@ -342,7 +341,10 @@ impl<
     pub fn peek_event(&self) -> Option<(Second, I2cSlaveEvent<'_>)> {
         if let Some(r) = self.events.oldest() {
             if r.waiting {
-                return Some((Second::micro(r.waiting_at), I2cSlaveEvent::ReadWaiting));
+                return Some((
+                    Second::micro(r.waiting_at.raw()),
+                    I2cSlaveEvent::ReadWaiting,
+                ));
             }
             let kept = (r.count as usize).min(REC);
             let kind = if r.count as usize > REC && r.kind != I2cRecordKind::BusError {
@@ -351,24 +353,30 @@ impl<
                 r.kind
             };
             let transfer = I2cSlaveTransfer {
-                end: Second::micro(r.end),
+                end: Second::micro(r.end.raw()),
                 read: r.read,
                 kind,
                 pointer: r.pointer.map(Index::new),
                 bytes: MaxLen::new_unchecked(RefVec::new_bytes(&r.bytes[..kept])),
                 filled: r.filled.into(),
-                stretched: r.stretched.map(Second::micro),
+                stretched: r.stretched.map(|held| Second::micro(held.get())),
             };
-            return Some((Second::micro(r.start), I2cSlaveEvent::Transfer(transfer)));
+            return Some((
+                Second::micro(r.start.raw()),
+                I2cSlaveEvent::Transfer(transfer),
+            ));
         }
         if let Some(r) = self.events.current_ref()
             && r.waiting
         {
-            return Some((Second::micro(r.waiting_at), I2cSlaveEvent::ReadWaiting));
+            return Some((
+                Second::micro(r.waiting_at.raw()),
+                I2cSlaveEvent::ReadWaiting,
+            ));
         }
         if self.orphan_waiting {
             return Some((
-                Second::micro(self.stretch_since),
+                Second::micro(self.stretch_since.raw()),
                 I2cSlaveEvent::ReadWaiting,
             ));
         }
@@ -419,7 +427,7 @@ impl<
     /// on as a repeated start. Returns whether to acknowledge, see [`acks_address`](Self::acks_address); a NACKed
     /// address is not reported.
     #[inline]
-    pub fn address(&mut self, read: bool, now: u32) -> bool {
+    pub fn address(&mut self, read: bool, now: DeviceMicros) -> bool {
         if self.segment != Segment::None {
             self.end_segment(I2cRecordKind::RepeatedStart, now);
         }
@@ -432,7 +440,7 @@ impl<
 
     /// A repeated start the peripheral reports (`DW_apb_i2c` `RESTART_DET`): ends the transfer going on.
     #[inline]
-    pub fn restart(&mut self, now: u32) {
+    pub fn restart(&mut self, now: DeviceMicros) {
         if self.segment != Segment::None {
             self.end_segment(I2cRecordKind::RepeatedStart, now);
         }
@@ -441,7 +449,7 @@ impl<
     /// A byte the master wrote. Opens a write transfer if [address](Self::address) wasn't called (ending a read as a
     /// repeated start).
     #[inline(always)]
-    pub fn write(&mut self, byte: u8, now: u32) {
+    pub fn write(&mut self, byte: u8, now: DeviceMicros) {
         if let Mode::Off = self.mode {
             return;
         }
@@ -490,7 +498,7 @@ impl<
     /// The master reads a byte: what to send, or to stretch. Opens a read transfer if [address](Self::address)
     /// wasn't called (ending a write as a repeated start).
     #[inline(always)]
-    pub fn read(&mut self, now: u32) -> ReadByte {
+    pub fn read(&mut self, now: DeviceMicros) -> ReadByte {
         if let Mode::Off = self.mode {
             return ReadByte::Byte(0xFF);
         }
@@ -547,7 +555,7 @@ impl<
     }
 
     #[inline(never)]
-    fn start_stretch(&mut self, now: u32) {
+    fn start_stretch(&mut self, now: DeviceMicros) {
         self.stretching = true;
         self.stretch_since = now;
         match self.events.current() {
@@ -564,8 +572,8 @@ impl<
         self.stretching
     }
 
-    /// When the stretch going on has to end (wrapping µs), for a timer; `None` when not stretching.
-    pub fn stretch_deadline(&self) -> Option<u32> {
+    /// When the stretch going on has to end, for a timer; `None` when not stretching.
+    pub fn stretch_deadline(&self) -> Option<DeviceMicros> {
         match self.mode {
             Mode::Queue {
                 policy: Underrun::Stretch { max, .. },
@@ -576,7 +584,7 @@ impl<
 
     /// While stretching: the byte to send now, when an answer came (its first byte) or the limit passed (the fill
     /// byte, and the rest of this read too; the late answer goes to the next read). `None`: keep stretching.
-    pub fn resume(&mut self, now: u32) -> Option<u8> {
+    pub fn resume(&mut self, now: DeviceMicros) -> Option<u8> {
         let Mode::Queue {
             policy: policy @ Underrun::Stretch { max, .. },
         } = self.mode
@@ -588,7 +596,7 @@ impl<
         }
         if self.queue.take() {
             self.source = Source::Answer;
-        } else if now.wrapping_sub(self.stretch_since) >= max {
+        } else if elapsed(self.stretch_since, now) >= max {
             self.source = Source::Fill;
         } else {
             return None;
@@ -601,11 +609,14 @@ impl<
         Some(byte)
     }
 
-    fn end_stretch(&mut self, now: u32) {
+    fn end_stretch(&mut self, now: DeviceMicros) {
         self.stretching = false;
-        let held = now.wrapping_sub(self.stretch_since);
+        let held = elapsed(self.stretch_since, now);
         if let Some(r) = self.events.current() {
-            r.stretched = Some(r.stretched.unwrap_or(0).saturating_add(held));
+            r.stretched = Some(
+                r.stretched
+                    .map_or(held, |before| before.saturating_add(held)),
+            );
         }
     }
 
@@ -642,7 +653,7 @@ impl<
     /// The stop condition: ends the transaction, applies staged host map updates. Wake the task after it: an
     /// event is there to send.
     #[inline]
-    pub fn stop(&mut self, now: u32) {
+    pub fn stop(&mut self, now: DeviceMicros) {
         if self.segment != Segment::None {
             self.end_segment(I2cRecordKind::Complete, now);
         }
@@ -651,7 +662,7 @@ impl<
 
     /// A start or stop in the middle of a byte, or a stuck line: ends the transaction, the transfer going on is
     /// reported as `BusError`.
-    pub fn bus_error(&mut self, now: u32) {
+    pub fn bus_error(&mut self, now: DeviceMicros) {
         if self.segment != Segment::None {
             self.end_segment(I2cRecordKind::BusError, now);
         }
@@ -664,7 +675,7 @@ impl<
     }
 
     #[inline(never)]
-    fn open(&mut self, read: bool, now: u32) {
+    fn open(&mut self, read: bool, now: DeviceMicros) {
         self.segment = if read { Segment::Read } else { Segment::Write };
         self.in_transaction = true;
         let mut pointer = None;
@@ -707,7 +718,7 @@ impl<
     }
 
     #[inline]
-    fn end_segment(&mut self, kind: I2cRecordKind, now: u32) {
+    fn end_segment(&mut self, kind: I2cRecordKind, now: DeviceMicros) {
         if self.stretching {
             self.end_stretch(now);
         }

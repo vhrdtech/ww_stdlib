@@ -575,8 +575,9 @@ mod tests {
         use super::*;
         use io_spi_api::{SpiBusOp, SpiBusResult};
         use tests_common::TestProcessEvents;
-        use ww_bus_slave::SpiSlave;
+        use ww_bus_slave::{DeviceMicros, SpiSlave};
         use ww_client_server::StreamSideband;
+        use ww_si::Micros;
         use ww_spi::{SpiSlaveCapabilities, SpiSlaveConfig};
         use ww_stream::sink::SinkCredit;
 
@@ -598,7 +599,7 @@ mod tests {
 
         pub struct Server {
             engine: SpiSlave<MAP, STAGE, Q, A, EV, REC>,
-            now_us: u32,
+            now: DeviceMicros,
             frames: Counted,
             slave_answers_credit: SinkCredit,
             map_scratch: [u8; ww_spi::SPI_MAX],
@@ -613,7 +614,7 @@ mod tests {
             pub fn new() -> Self {
                 Self {
                     engine: SpiSlave::new(),
-                    now_us: 0,
+                    now: DeviceMicros::from_raw(0),
                     frames: Counted::new(),
                     slave_answers_credit: SinkCredit::new(1024),
                     map_scratch: [0u8; ww_spi::SPI_MAX],
@@ -827,10 +828,10 @@ mod tests {
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 op: SpiBusOp,
             ) -> RpcResult<SpiBusResult> {
-                let now = self.now_us;
+                let now = self.now;
                 Ready(match op {
                     SpiBusOp::Advance(us) => {
-                        self.now_us = self.now_us.wrapping_add(us);
+                        self.now = self.now.wrapping_add(Micros::new(us));
                         SpiBusResult::Advanced
                     }
                     SpiBusOp::CsAsserted => {

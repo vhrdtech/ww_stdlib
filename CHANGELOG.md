@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- `ww_bus_slave` hooks take the device clock as `DeviceMicros` (wrapping `u32` µs) instead of a bare `u32`.
 - `ww_firmware_info::build::emit` takes the writer of the cargo directives; `ww_gpio_hl` no longer prints in `wait_for_edge`.
 - `picoboot_host` comes by plain git, pinned by `Cargo.lock`, no longer by the `v0.1.3` tag.
 - New shared helper `ww_rework_guard` (firmware and host) holds the rework guard's boot check; `ww_board_info` drops `ww_settings`.

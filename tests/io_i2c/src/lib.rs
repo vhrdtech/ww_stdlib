@@ -1462,9 +1462,10 @@ mod tests {
         use super::*;
         use io_i2c_api::{SlaveBusOp, SlaveBusResult};
         use tests_common::TestProcessEvents;
-        use ww_bus_slave::{I2cSlave, ReadByte};
+        use ww_bus_slave::{DeviceMicros, I2cSlave, ReadByte};
         use ww_client_server::StreamSideband;
         use ww_i2c::{I2cSlaveCapabilities, I2cSlaveConfig};
+        use ww_si::Micros;
         use ww_stream::sink::SinkCredit;
 
         /// Same sizes as `ww_bus_slave`'s own host tests: a 64-byte map, 3 answers of up to 8 bytes, 8 events of up
@@ -1485,7 +1486,7 @@ mod tests {
 
         pub struct Server {
             engine: I2cSlave<MAP, STAGE, Q, A, EV, REC>,
-            now_us: u32,
+            now: DeviceMicros,
             events: Counted,
             slave_answers_credit: SinkCredit,
             map_scratch: [u8; MAX_READ_LEN],
@@ -1500,7 +1501,7 @@ mod tests {
             pub fn new() -> Self {
                 Self {
                     engine: I2cSlave::new(),
-                    now_us: 0,
+                    now: DeviceMicros::from_raw(0),
                     events: Counted::new(),
                     slave_answers_credit: SinkCredit::new(1024),
                     map_scratch: [0u8; MAX_READ_LEN],
@@ -1752,10 +1753,10 @@ mod tests {
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 op: SlaveBusOp,
             ) -> RpcResult<SlaveBusResult> {
-                let now = self.now_us;
+                let now = self.now;
                 Ready(match op {
                     SlaveBusOp::Advance(us) => {
-                        self.now_us = self.now_us.wrapping_add(us);
+                        self.now = self.now.wrapping_add(Micros::new(us));
                         SlaveBusResult::Advanced
                     }
                     SlaveBusOp::Address { read } => {

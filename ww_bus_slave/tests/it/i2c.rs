@@ -4,7 +4,7 @@
     reason = "helpers of a test unwrap as the test does: a failure is the finding"
 )]
 
-use ww_bus_slave::{ConfigError, I2cSlave, MapError, QueueError, ReadByte};
+use ww_bus_slave::{ConfigError, DeviceMicros, I2cSlave, MapError, QueueError, ReadByte};
 use ww_i2c::{
     I2cAddress, I2cRecordKind, I2cSlaveAnswers, I2cSlaveConfig, I2cSlaveEvent, I2cSlaveUnderrun,
 };
@@ -25,6 +25,11 @@ enum Ev {
         filled: u16,
         stretched: Option<u32>,
     },
+}
+
+/// The device clock at `us` µs.
+fn at(us: u32) -> DeviceMicros {
+    DeviceMicros::from_raw(us)
 }
 
 fn us(s: Second) -> u32 {
@@ -93,39 +98,39 @@ fn queue(empty: I2cSlaveUnderrun) -> Slave {
 }
 
 fn write(s: &mut Slave, data: &[u8]) {
-    assert!(s.address(false, 0));
+    assert!(s.address(false, at(0)));
     for &b in data {
-        s.write(b, 0);
+        s.write(b, at(0));
     }
-    s.stop(0);
+    s.stop(at(0));
 }
 
 fn read(s: &mut Slave, n: usize) -> Vec<u8> {
-    assert!(s.address(true, 0));
+    assert!(s.address(true, at(0)));
     let out = (0..n)
-        .map(|_| match s.read(0) {
+        .map(|_| match s.read(at(0)) {
             ReadByte::Byte(b) => b,
             ReadByte::Stretch => panic!("stretch"),
         })
         .collect();
-    s.stop(0);
+    s.stop(at(0));
     out
 }
 
 /// Pointer write, repeated start, read: the usual register read.
 fn write_read(s: &mut Slave, pointer: &[u8], n: usize) -> Vec<u8> {
-    assert!(s.address(false, 0));
+    assert!(s.address(false, at(0)));
     for &b in pointer {
-        s.write(b, 0);
+        s.write(b, at(0));
     }
-    assert!(s.address(true, 0));
+    assert!(s.address(true, at(0)));
     let out = (0..n)
-        .map(|_| match s.read(0) {
+        .map(|_| match s.read(at(0)) {
             ReadByte::Byte(b) => b,
             ReadByte::Stretch => panic!("stretch"),
         })
         .collect();
-    s.stop(0);
+    s.stop(at(0));
     out
 }
 
@@ -217,15 +222,15 @@ fn host_update_applied_between_transactions_not_inside() {
     let mut s = registers(1, 64, None, false);
     s.map_write(0, &[1, 1]).unwrap();
     // the master reads a 2-byte value; the host updates it between the two bytes
-    assert!(s.address(false, 0));
-    s.write(0, 0);
-    assert!(s.address(true, 0));
-    assert_eq!(s.read(0), ReadByte::Byte(1));
+    assert!(s.address(false, at(0)));
+    s.write(0, at(0));
+    assert!(s.address(true, at(0)));
+    assert_eq!(s.read(at(0)), ReadByte::Byte(1));
     assert!(!s.is_idle());
     s.map_write(0, &[2, 2]).unwrap();
     assert_eq!(s.map_read(0, &mut [0; 2]), Ok(()));
-    assert_eq!(s.read(0), ReadByte::Byte(1));
-    s.stop(0);
+    assert_eq!(s.read(at(0)), ReadByte::Byte(1));
+    s.stop(at(0));
     assert!(s.is_idle());
     assert_eq!(&s.map()[..2], &[2, 2]);
     // idle: at once
@@ -236,19 +241,19 @@ fn host_update_applied_between_transactions_not_inside() {
 #[test]
 fn staged_updates_in_order_and_busy_when_full() {
     let mut s = registers(1, 64, None, false);
-    assert!(s.address(false, 0));
+    assert!(s.address(false, at(0)));
     // 32 bytes of staging: 6 + 10 twice, then no room
     s.map_write(0, &[1; 10]).unwrap();
     s.map_write(5, &[2; 10]).unwrap();
     assert_eq!(s.map_write(0, &[3; 1]), Err(MapError::Busy));
-    s.stop(0);
+    s.stop(at(0));
     assert_eq!(
         &s.map()[..15],
         &[1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
     );
     assert_eq!(s.map_write(60, &[0; 5]), Err(MapError::OutOfRange));
     assert_eq!(s.map_write(0, &[0; 30]), Ok(()));
-    assert!(s.address(false, 0));
+    assert!(s.address(false, at(0)));
     assert_eq!(s.map_write(0, &[0; 30]), Err(MapError::OutOfRange));
 }
 
@@ -256,13 +261,13 @@ fn staged_updates_in_order_and_busy_when_full() {
 fn fifo_preload_taken_back() {
     let mut s = registers(1, 64, None, false);
     s.map_write(0, &[1, 2, 3, 4, 5, 6]).unwrap();
-    assert!(s.address(true, 0));
+    assert!(s.address(true, at(0)));
     for _ in 0..4 {
-        s.read(0);
+        s.read(at(0));
     }
     // the master took 2 of the 4 loaded
     s.unsent(2);
-    s.stop(0);
+    s.stop(at(0));
     assert_eq!(read(&mut s, 1), vec![3]);
     assert_eq!(bytes(&mut s)[0], (true, vec![1, 2]));
 }
@@ -305,11 +310,11 @@ fn queue_full_and_too_long_and_clear() {
     }
     assert_eq!(s.push_answer(&[3]), Err(QueueError::Full));
     // the answer being sent stays when the queue is cleared
-    assert!(s.address(true, 0));
-    assert_eq!(s.read(0), ReadByte::Byte(0));
+    assert!(s.address(true, at(0)));
+    assert_eq!(s.read(at(0)), ReadByte::Byte(0));
     assert_eq!(s.clear_answers(), 2);
     assert_eq!(s.free_answer_slots(), 2);
-    s.stop(0);
+    s.stop(at(0));
     assert_eq!(s.free_answer_slots(), 3);
     assert_eq!(read(&mut s, 1), vec![0xEE]);
 }
@@ -321,13 +326,13 @@ fn queue_stretch_until_answer() {
         fill: 0xFF,
     });
     // a command, then a read with nothing queued
-    assert!(s.address(false, 100));
-    s.write(0x30, 101);
-    assert!(s.address(true, 110));
-    assert_eq!(s.read(120), ReadByte::Stretch);
+    assert!(s.address(false, at(100)));
+    s.write(0x30, at(101));
+    assert!(s.address(true, at(110)));
+    assert_eq!(s.read(at(120)), ReadByte::Stretch);
     assert!(s.is_stretching());
-    assert_eq!(s.stretch_deadline(), Some(5120));
-    assert_eq!(s.read(121), ReadByte::Stretch);
+    assert_eq!(s.stretch_deadline(), Some(at(5120)));
+    assert_eq!(s.read(at(121)), ReadByte::Stretch);
     // the host sees the command, then ReadWaiting, before the read ends
     let ev = events(&mut s);
     assert!(matches!(
@@ -342,13 +347,13 @@ fn queue_stretch_until_answer() {
     ));
     assert_eq!(ev[1], Ev::Waiting(120));
     assert_eq!(ev.len(), 2);
-    assert_eq!(s.resume(2000), None);
+    assert_eq!(s.resume(at(2000)), None);
     s.push_answer(&[0xA1, 0xA2]).unwrap();
-    assert_eq!(s.resume(3120), Some(0xA1));
+    assert_eq!(s.resume(at(3120)), Some(0xA1));
     assert!(!s.is_stretching());
-    assert_eq!(s.read(3200), ReadByte::Byte(0xA2));
-    assert_eq!(s.read(3300), ReadByte::Byte(0xFF));
-    s.stop(3400);
+    assert_eq!(s.read(at(3200)), ReadByte::Byte(0xA2));
+    assert_eq!(s.read(at(3300)), ReadByte::Byte(0xFF));
+    s.stop(at(3400));
     assert_eq!(
         events(&mut s),
         vec![Ev::T {
@@ -370,14 +375,14 @@ fn queue_stretch_deadline_then_late_answer_goes_to_next_read() {
         max: Second::micro(1000u32),
         fill: 0xEE,
     });
-    assert!(s.address(true, 0));
-    assert_eq!(s.read(0), ReadByte::Stretch);
-    assert_eq!(s.resume(999), None);
-    assert_eq!(s.resume(1000), Some(0xEE));
+    assert!(s.address(true, at(0)));
+    assert_eq!(s.read(at(0)), ReadByte::Stretch);
+    assert_eq!(s.resume(at(999)), None);
+    assert_eq!(s.resume(at(1000)), Some(0xEE));
     // the rest of this read is fill even when the answer comes now
     s.push_answer(&[5]).unwrap();
-    assert_eq!(s.read(1100), ReadByte::Byte(0xEE));
-    s.stop(1200);
+    assert_eq!(s.read(at(1100)), ReadByte::Byte(0xEE));
+    s.stop(at(1200));
     assert_eq!(read(&mut s, 1), vec![5]);
     let ev = events(&mut s);
     assert_eq!(ev[0], Ev::Waiting(0));
@@ -406,11 +411,11 @@ fn stretch_deadline_across_clock_wrap() {
         fill: 0,
     });
     let t0 = u32::MAX - 10;
-    assert!(s.address(true, t0));
-    assert_eq!(s.read(t0), ReadByte::Stretch);
-    assert_eq!(s.stretch_deadline(), Some(89));
-    assert_eq!(s.resume(50), None);
-    assert_eq!(s.resume(89), Some(0));
+    assert!(s.address(true, at(t0)));
+    assert_eq!(s.read(at(t0)), ReadByte::Stretch);
+    assert_eq!(s.stretch_deadline(), Some(at(89)));
+    assert_eq!(s.resume(at(50)), None);
+    assert_eq!(s.resume(at(89)), Some(0));
 }
 
 #[test]
@@ -418,8 +423,8 @@ fn queue_nack_while_empty() {
     let mut s = queue(I2cSlaveUnderrun::Nack);
     assert!(!s.acks_address());
     // writes NACKed too, nothing reported
-    assert!(!s.address(false, 0));
-    s.stop(0);
+    assert!(!s.address(false, at(0)));
+    s.stop(at(0));
     assert_eq!(events(&mut s), [] as [Ev; 0]);
     s.push_answer(&[1, 2]).unwrap();
     assert!(s.acks_address());
@@ -437,9 +442,9 @@ fn direction_seen_from_bytes_without_address_calls() {
     // DW_apb_i2c reports bytes and a stop, no address match for writes
     let mut s = registers(1, 64, None, false);
     s.map_write(3, &[0x33]).unwrap();
-    s.write(3, 0);
-    assert_eq!(s.read(0), ReadByte::Byte(0x33));
-    s.stop(0);
+    s.write(3, at(0));
+    assert_eq!(s.read(at(0)), ReadByte::Byte(0x33));
+    s.stop(at(0));
     let ev = events(&mut s);
     assert!(matches!(
         &ev[0],
@@ -463,9 +468,9 @@ fn direction_seen_from_bytes_without_address_calls() {
 fn truncated_bus_error_and_dropped() {
     let mut s = registers(1, 64, None, false);
     write(&mut s, &[0; 20]);
-    assert!(s.address(false, 0));
-    s.write(0, 0);
-    s.bus_error(5);
+    assert!(s.address(false, at(0)));
+    s.write(0, at(0));
+    s.bus_error(at(5));
     let ev = events(&mut s);
     assert!(
         matches!(&ev[0], Ev::T { kind: I2cRecordKind::Truncated, bytes, .. } if bytes.len() == 16)
@@ -489,7 +494,7 @@ fn truncated_bus_error_and_dropped() {
 #[test]
 fn off_and_config_errors() {
     let mut s = Slave::new();
-    assert!(!s.address(false, 0));
+    assert!(!s.address(false, at(0)));
     assert!(!s.acks_address());
     let bad = |answers| Slave::new().configure(&config(answers));
     let regs = |pointer_bytes: u8, len: u32, page: Option<u16>| I2cSlaveAnswers::Registers {
@@ -526,6 +531,6 @@ fn off_and_config_errors() {
     let mut s = registers(1, 64, None, false);
     s.map_write(0, &[7]).unwrap();
     s.disable();
-    assert!(!s.address(true, 0));
+    assert!(!s.address(true, at(0)));
     assert_eq!(s.map()[0], 7);
 }

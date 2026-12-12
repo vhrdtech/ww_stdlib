@@ -60,7 +60,8 @@ The const parameters set the sizes:
 The device reports these sizes in `I2cSlaveCapabilities` or `SpiSlaveCapabilities` (`map_len`, `queue_len`). The
 capabilities also carry what the peripheral can do: the stretch limit, `Nack`, 10-bit addresses and the clock.
 
-Times are `u32` microseconds of the device clock, and they wrap around. Slave events carry times in the same unit.
+Times are `DeviceMicros`: `u32` microseconds of the device clock, which wrap around. Slave events carry times in
+the same unit.
 
 ## I2C
 

@@ -14,7 +14,7 @@ use core::fmt::Write;
 use core::hint::black_box;
 use cortex_m_rt::{ExceptionFrame, entry, exception};
 use cortex_m_semihosting::{debug, hio};
-use ww_bus_slave::{I2cSlave, ReadByte, SpiSlave};
+use ww_bus_slave::{DeviceMicros, I2cSlave, ReadByte, SpiSlave};
 use ww_i2c::{I2cAddress, I2cSlaveAnswers, I2cSlaveConfig, I2cSlaveUnderrun};
 use ww_si::{Fixed, Index};
 use ww_spi::{BitOrder, SpiMode, SpiRegisters, SpiRwBit, SpiSlaveAnswers, SpiSlaveConfig};
@@ -47,14 +47,19 @@ static mut SPI_REGS: Spi = Spi::new();
 static mut SPI_QUEUE: Spi = Spi::new();
 // --8<-- [end:engine]
 
+/// The device clock at `us` µs.
+const fn at(us: u32) -> DeviceMicros {
+    DeviceMicros::from_raw(us)
+}
+
 /// The I2C hooks behind `#[inline(never)]`, as an interrupt handler calls them.
 #[inline(never)]
-fn i2c_write(s: &mut I2c, byte: u8, now: u32) {
+fn i2c_write(s: &mut I2c, byte: u8, now: DeviceMicros) {
     s.write(byte, now)
 }
 
 #[inline(never)]
-fn i2c_read(s: &mut I2c, now: u32) -> ReadByte {
+fn i2c_read(s: &mut I2c, now: DeviceMicros) -> ReadByte {
     s.read(now)
 }
 
@@ -132,68 +137,68 @@ fn main() -> ! {
     mark_end();
 
     // I2C register map write: pointer byte, then data with page wrap
-    assert!(i2c_regs.address(false, 0));
-    i2c_write(i2c_regs, 0, 1);
+    assert!(i2c_regs.address(false, at(0)));
+    i2c_write(i2c_regs, 0, at(1));
     mark_start();
     for i in 0..BYTES {
-        i2c_write(i2c_regs, black_box(i as u8), black_box(2));
+        i2c_write(i2c_regs, black_box(i as u8), black_box(at(2)));
     }
     mark_end();
-    i2c_regs.stop(3);
+    i2c_regs.stop(at(3));
 
     // I2C register map read
-    assert!(i2c_regs.address(true, 4));
+    assert!(i2c_regs.address(true, at(4)));
     mark_start();
     for _ in 0..BYTES {
-        if let ReadByte::Byte(b) = i2c_read(i2c_regs, black_box(5)) {
+        if let ReadByte::Byte(b) = i2c_read(i2c_regs, black_box(at(5))) {
             sum += b as u32;
         }
     }
     mark_end();
-    i2c_regs.stop(6);
+    i2c_regs.stop(at(6));
 
     // I2C queue read
-    assert!(i2c_queue.address(true, 7));
+    assert!(i2c_queue.address(true, at(7)));
     mark_start();
     for _ in 0..BYTES {
-        if let ReadByte::Byte(b) = i2c_read(i2c_queue, black_box(8)) {
+        if let ReadByte::Byte(b) = i2c_read(i2c_queue, black_box(at(8))) {
             sum += b as u32;
         }
     }
     mark_end();
-    i2c_queue.stop(9);
+    i2c_queue.stop(at(9));
 
     // I2C address + stop around a one-byte write
     mark_start();
-    let acked = i2c_regs.address(black_box(false), black_box(10));
-    i2c_write(i2c_regs, 0, 11);
-    i2c_regs.stop(black_box(12));
+    let acked = i2c_regs.address(black_box(false), black_box(at(10)));
+    i2c_write(i2c_regs, 0, at(11));
+    i2c_regs.stop(black_box(at(12)));
     mark_end();
 
     // SPI register map read frame: address byte with the read bit, then data
-    spi_regs.cs_asserted(13);
+    spi_regs.cs_asserted(at(13));
     spi_byte(spi_regs, 0x80);
     mark_start();
     for _ in 0..BYTES {
         sum += spi_byte(spi_regs, black_box(0)) as u32;
     }
     mark_end();
-    spi_regs.cs_released(14);
+    spi_regs.cs_released(at(14));
 
     // SPI queue frame
-    spi_queue.cs_asserted(15);
+    spi_queue.cs_asserted(at(15));
     mark_start();
     for _ in 0..BYTES {
         sum += spi_byte(spi_queue, black_box(0)) as u32;
     }
     mark_end();
-    spi_queue.cs_released(16);
+    spi_queue.cs_released(at(16));
 
     // SPI CS edges of a one-byte frame
     mark_start();
-    spi_regs.cs_asserted(black_box(17));
+    spi_regs.cs_asserted(black_box(at(17)));
     spi_byte(spi_regs, 0x80);
-    spi_regs.cs_released(black_box(18));
+    spi_regs.cs_released(black_box(at(18)));
     mark_end();
 
     let mut events = 0;
