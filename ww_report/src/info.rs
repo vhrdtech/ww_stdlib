@@ -1,7 +1,9 @@
 //! `ww info`: what a device is, from the global info traits it implements, wherever in its API and in whatever
 //! version of it.
 
-use crate::clients::*;
+use crate::clients::{
+    BoardInfoClient, Contract, FirmwareInfoClient, LastResetClient, UidClient, UserInfoClient,
+};
 use serde::Serialize;
 use wire_weaver_client::Error;
 use wire_weaver_client::ww_client_server::ErrorKindOwned;
