@@ -2516,7 +2516,7 @@ mod tests {
         // more operations than the device takes: refused, nothing sent
         let mut bufs = [[0u8; 1]; 9];
         let mut ops: Vec<Operation<'_>> = Vec::new();
-        for buf in bufs.iter_mut() {
+        for buf in &mut bufs {
             ops.push(Operation::Write(&[0]));
             ops.push(Operation::Read(buf));
         }
