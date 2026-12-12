@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- The crate map `layers.toml` gives every crate its layer; `spl check` holds dependency edges and no_std builds to it.
 - `deny.toml` refuses duplicate crate versions; each third-party duplicate is listed with the crates that pull it.
 - Locks take cnt 0.5.5 with ruzstd 0.9.1 (RUSTSEC-2026-0344) and a cap on decompressed release archives.
 - Locks take serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and replace yanked serde 1.0.229, pin-project-lite 0.2.17.

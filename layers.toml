@@ -1,0 +1,283 @@
+# The crate map of this repository: the layer of every crate in the root workspace and in the firmware workspaces
+# beside it (examples_mcu/*, ww_report/tests/crash_fw), which layers each layer may depend on, and the crates of other
+# repositories taken by git. spirit_level reads it as its crate map (spirit_level.toml `[map-file]`).
+#
+# WireWeaver's stack in numbered layers: 0 the wire format (shrink_wrap), 1 units (exact_units), 2 the base types and
+# identity crates (ww_base), 3 storage (ww_tape), 4 API description (ww_api, codegen, snapshots), 5 the framework
+# runtime and host (wire_weaver), 6 the standard APIs (this repository) and 7 the shipped tools (the ww binary and the
+# Python wheel, vhrdtech/ww_tools). Layers 0 to 5 are other repositories, listed under `[external]`; 7 builds on this
+# one, so nothing here takes it. This repository splits layer 6 by what runs where: the API crates describe APIs and
+# never run one, device helpers run in firmware, host helpers and the `ww` commands run on a host.
+
+[layers.wire_format]
+desc = "Layer 0, the wire format: shrink_wrap (romixlab/shrink_wrap)"
+allow = ["wire_format"]
+licence = "MIT"
+
+[layers.units]
+desc = "Layer 1, units and Fixed: exact_units (romixlab/exact_units)"
+allow = ["wire_format", "units"]
+licence = "MIT"
+
+[layers.base]
+desc = "Layer 2, the base types and identity crates (vhrdtech/ww_base)"
+allow = ["wire_format", "units", "base"]
+licence = "MIT"
+
+[layers.api_description]
+desc = "Layer 4, API description: ww_api, the API model, codegen, snapshots and the evolution checker (vhrdtech/wire_weaver)"
+allow = ["wire_format", "units", "base", "api_description"]
+licence = "MIT"
+
+[layers.runtime]
+desc = "Layer 5, framework runtime and host: servers, links, the client, the generic ww commands (vhrdtech/wire_weaver)"
+allow = ["wire_format", "units", "base", "api_description", "runtime"]
+licence = "MIT"
+
+[layers.api]
+desc = "Layer 6, the standard API crates: #[ww_trait] traits and their types, no_std, on ww_api, with api_snapshots/"
+allow = ["wire_format", "units", "base", "api_description", "api"]
+licence = "MIT"
+
+[layers.device]
+desc = "Layer 6, device helpers: firmware code over the API crates and the runtime (bus slave data paths, defmt logger)"
+allow = [
+  "wire_format",
+  "units",
+  "base",
+  "api_description",
+  "runtime",
+  "api",
+  "device",
+]
+licence = "MIT"
+
+[layers.host]
+desc = "Layer 6, host helpers: typed drivers, the device report, pin probing and boot ROM updates over the client"
+allow = [
+  "wire_format",
+  "units",
+  "base",
+  "api_description",
+  "runtime",
+  "api",
+  "host",
+]
+licence = "MIT"
+
+[layers.cli]
+desc = "Layer 6, the ww commands of these APIs, registered for the layer-7 ww binary"
+allow = [
+  "wire_format",
+  "units",
+  "base",
+  "api_description",
+  "runtime",
+  "api",
+  "host",
+  "cli",
+]
+licence = "MIT"
+
+[layers.examples]
+desc = "Example API roots, devices and hosts, and the board firmware built on them"
+allow = [
+  "wire_format",
+  "units",
+  "base",
+  "api_description",
+  "runtime",
+  "api",
+  "device",
+  "host",
+  "examples",
+]
+licence = "MIT"
+
+[layers.tests]
+desc = "Integration tests with their fixture API crates, the snapshot, id and book checks"
+allow = [
+  "wire_format",
+  "units",
+  "base",
+  "api_description",
+  "runtime",
+  "api",
+  "device",
+  "host",
+  "cli",
+  "tests",
+]
+licence = "MIT"
+
+[crates]
+# the API crates; `contract`: their api_snapshots/ hold every published version's API
+ww_adc = { layer = "api", no_std = true, contract = true }
+ww_block = { layer = "api", no_std = true, contract = true }
+ww_board_info = { layer = "api", no_std = true, contract = true }
+ww_can_bus = { layer = "api", no_std = true, contract = true }
+ww_counters = { layer = "api", no_std = true, contract = true }
+ww_dfu = { layer = "api", no_std = true, contract = true }
+ww_firmware_info = { layer = "api", no_std = true, contract = true, unsafe = true }
+ww_gpio = { layer = "api", no_std = true, contract = true }
+ww_i2c = { layer = "api", no_std = true, contract = true }
+ww_indication = { layer = "api", no_std = true, contract = true }
+ww_interned = { layer = "api", no_std = true, contract = true }
+ww_log = { layer = "api", no_std = true, contract = true }
+ww_logic_analyzer = { layer = "api", no_std = true, contract = true }
+ww_memory = { layer = "api", no_std = true, contract = true }
+ww_onewire = { layer = "api", no_std = true, contract = true }
+ww_pin_diag = { layer = "api", no_std = true, contract = true }
+ww_pwm = { layer = "api", no_std = true, contract = true }
+ww_recorder = { layer = "api", no_std = true, contract = true }
+ww_sd = { layer = "api", no_std = true, contract = true }
+ww_signal_generator = { layer = "api", no_std = true, contract = true }
+ww_spi = { layer = "api", no_std = true, contract = true }
+ww_uart = { layer = "api", no_std = true, contract = true }
+ww_uid = { layer = "api", no_std = true, contract = true }
+ww_user_info = { layer = "api", no_std = true, contract = true }
+
+ww_bus_slave = { layer = "device", no_std = true }
+ww_defmt_logger = { layer = "device", no_std = true, unsafe = true }
+
+ww_boot_rom = { layer = "host" }
+ww_gpio_hl = { layer = "host", contract = true }
+ww_i2c_hl = { layer = "host", contract = true }
+ww_pin_probe = { layer = "host" }
+ww_report = { layer = "host" }
+
+ww_std_cli = { layer = "cli" }
+
+all_gpio = { layer = "examples" }
+all_gpio_api = { layer = "examples", no_std = true }
+all_gpio_device = { layer = "examples", no_std = true }
+defmt_log = { layer = "examples" }
+defmt_log_api = { layer = "examples", no_std = true }
+node = { layer = "examples" }
+node_api = { layer = "examples", no_std = true }
+node_device = { layer = "examples", no_std = true }
+stdlib_py = { layer = "examples" }
+uart = { layer = "examples" }
+uart_api = { layer = "examples", no_std = true }
+uart_device = { layer = "examples", no_std = true }
+mcu_qemu = { layer = "examples", workspace = "examples_mcu/mcu_qemu", unsafe = true }
+nucleo_h743zi2 = { layer = "examples", workspace = "examples_mcu/nucleo_h743zi2", unsafe = true }
+rp2 = { layer = "examples", workspace = "examples_mcu/rp2", unsafe = true }
+usb_fdcan_h725ig = { layer = "examples", workspace = "examples_mcu/usb_stm32h725ig", unsafe = true }
+
+block_sd = { layer = "tests" }
+block_sd_api = { layer = "tests", no_std = true }
+board_info = { layer = "tests" }
+board_info_api = { layer = "tests", no_std = true }
+book = { layer = "tests" }
+book_api = { layer = "tests", no_std = true }
+counters = { layer = "tests" }
+counters_api = { layer = "tests", no_std = true }
+crash_fw = { layer = "tests", workspace = "ww_report/tests/crash_fw", unsafe = true }
+device_report = { layer = "tests", unsafe = true }
+device_report_api = { layer = "tests", no_std = true }
+dfu = { layer = "tests" }
+dfu_api = { layer = "tests", no_std = true }
+dfu_app_api = { layer = "tests", no_std = true }
+dfu_lean_app_api = { layer = "tests", no_std = true }
+dfu_scenarios = { layer = "tests" }
+dfu_updater_api = { layer = "tests", no_std = true }
+firmware_info = { layer = "tests" }
+firmware_info_api = { layer = "tests", no_std = true }
+global_ids = { layer = "tests" }
+gpio_detail = { layer = "tests" }
+gpio_detail_api = { layer = "tests", no_std = true }
+indication = { layer = "tests" }
+indication_api = { layer = "tests", no_std = true }
+io_adc = { layer = "tests" }
+io_adc_api = { layer = "tests", no_std = true }
+io_can = { layer = "tests" }
+io_can_api = { layer = "tests", no_std = true }
+io_can_group = { layer = "tests" }
+io_can_group_api = { layer = "tests", no_std = true }
+io_gpio = { layer = "tests" }
+io_gpio_api = { layer = "tests", no_std = true }
+io_i2c = { layer = "tests" }
+io_i2c_api = { layer = "tests", no_std = true }
+io_onewire = { layer = "tests" }
+io_onewire_api = { layer = "tests", no_std = true }
+io_pwm = { layer = "tests" }
+io_pwm_api = { layer = "tests", no_std = true }
+io_spi = { layer = "tests" }
+io_spi_api = { layer = "tests", no_std = true }
+io_uart = { layer = "tests" }
+io_uart_api = { layer = "tests", no_std = true }
+log_defmt = { layer = "tests", unsafe = true }
+log_defmt_api = { layer = "tests", no_std = true }
+logic_analyzer = { layer = "tests" }
+logic_analyzer_api = { layer = "tests", no_std = true }
+nucleo_g0b1re_fixture = { layer = "tests" }
+pin_diag = { layer = "tests" }
+pin_diag_api = { layer = "tests", no_std = true }
+recorder_groups = { layer = "tests" }
+recorder_groups_api = { layer = "tests", no_std = true }
+stdlib_evolution = { layer = "tests" }
+uid = { layer = "tests" }
+uid_api = { layer = "tests", no_std = true }
+user_info = { layer = "tests" }
+user_info_api = { layer = "tests", no_std = true }
+
+# An API crate describes an API and never runs one: its closure holds no framework runtime.
+[forbid]
+ww_adc = ["wire_weaver", "wire_weaver_client"]
+ww_block = ["wire_weaver", "wire_weaver_client"]
+ww_board_info = ["wire_weaver", "wire_weaver_client"]
+ww_can_bus = ["wire_weaver", "wire_weaver_client"]
+ww_counters = ["wire_weaver", "wire_weaver_client"]
+ww_dfu = ["wire_weaver", "wire_weaver_client"]
+ww_firmware_info = ["wire_weaver", "wire_weaver_client"]
+ww_gpio = ["wire_weaver", "wire_weaver_client"]
+ww_i2c = ["wire_weaver", "wire_weaver_client"]
+ww_indication = ["wire_weaver", "wire_weaver_client"]
+ww_interned = ["wire_weaver", "wire_weaver_client"]
+ww_log = ["wire_weaver", "wire_weaver_client"]
+ww_logic_analyzer = ["wire_weaver", "wire_weaver_client"]
+ww_memory = ["wire_weaver", "wire_weaver_client"]
+ww_onewire = ["wire_weaver", "wire_weaver_client"]
+ww_pin_diag = ["wire_weaver", "wire_weaver_client"]
+ww_pwm = ["wire_weaver", "wire_weaver_client"]
+ww_recorder = ["wire_weaver", "wire_weaver_client"]
+ww_sd = ["wire_weaver", "wire_weaver_client"]
+ww_signal_generator = ["wire_weaver", "wire_weaver_client"]
+ww_spi = ["wire_weaver", "wire_weaver_client"]
+ww_uart = ["wire_weaver", "wire_weaver_client"]
+ww_uid = ["wire_weaver", "wire_weaver_client"]
+ww_user_info = ["wire_weaver", "wire_weaver_client"]
+
+# Crates of other repositories, taken by git (Cargo.lock records the commit), each with its layer.
+[external]
+exact_units = { git = "https://github.com/romixlab/exact_units", role = "units" }
+ww_crc = { git = "https://github.com/vhrdtech/ww_base", role = "base" }
+ww_date_time = { git = "https://github.com/vhrdtech/ww_base", role = "base" }
+ww_error = { git = "https://github.com/vhrdtech/ww_base", role = "base" }
+ww_global = { git = "https://github.com/vhrdtech/ww_base", role = "base" }
+ww_numeric = { git = "https://github.com/vhrdtech/ww_base", role = "base" }
+ww_si = { git = "https://github.com/vhrdtech/ww_base", role = "base" }
+ww_version = { git = "https://github.com/vhrdtech/ww_base", role = "base" }
+wire_weaver_core = { git = "https://github.com/vhrdtech/wire_weaver", role = "api_description" }
+wire_weaver_evolution = { git = "https://github.com/vhrdtech/wire_weaver", role = "api_description" }
+ww_api = { git = "https://github.com/vhrdtech/wire_weaver", role = "api_description" }
+ww_lz4 = { git = "https://github.com/vhrdtech/wire_weaver", role = "api_description" }
+ww_self = { git = "https://github.com/vhrdtech/wire_weaver", role = "api_description" }
+ww_snapshots = { git = "https://github.com/vhrdtech/wire_weaver", role = "api_description" }
+book_outputs = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+follow_reboot = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+stm32_dfu_host = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+tests_common = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+wire_weaver = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+wire_weaver_cli = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+wire_weaver_client = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+wire_weaver_py = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+ww_client_server = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+ww_device = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+ww_framer = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+ww_link = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+ww_settings = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+ww_stream = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+wire_weaver_usb_embassy = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+picoboot_host = { git = "https://github.com/vhrdtech/picoboot_host", role = "host" }

@@ -38,6 +38,7 @@ crate follows: typed numbers (never a bare integer with its unit in the name), e
 | `examples/` | paired `<name>_api` and `<name>` crates: all_gpio, defmt_log, uart |
 | `examples_mcu/` | board firmware using these APIs (QEMU Cortex-M3, Nucleo H743ZI2, STM32H725IG, RP2350): each its own workspace |
 | `docs/` | the pages of these crates |
+| `layers.toml` | the crate map: each crate's layer, no_std, unsafe and contract marks, git crates; `spl check` holds the graph to it |
 
 `examples_mcu/*` and `ww_report/tests/crash_fw` are separate workspaces (bare-metal targets): build them through
 `just`.

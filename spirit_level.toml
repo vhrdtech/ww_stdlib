@@ -1,6 +1,10 @@
 # spirit_level configuration: https://github.com/romixlab/spirit_level (book: configuration)
 extends = ["big", "ai", "embedded"]
 
+# The crate map: the layers, the layer of every crate and the crates of other repositories.
+[map-file]
+path = "layers.toml"
+
 # Override a lint: a level and/or parameters, always with a reason, optionally an expiry.
 # [lints.crate-lines]
 # level = "deny"
