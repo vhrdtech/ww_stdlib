@@ -6,7 +6,7 @@ description = "1-Wire bus data types and remote API"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
 
 # Wire version of the traits and types of this crate (EVO-26): `#[since]` in it names its revisions
 [package.metadata.wire_weaver]
@@ -15,10 +15,9 @@ wire = "w3.0"
 [features]
 default = ["std"]
 std = ["ww_api/std", "ww_si/std"]
-defmt = ["dep:defmt", "ww_api/defmt", "ww_si/defmt"]
+defmt = ["ww_api/defmt", "ww_si/defmt"]
 
 [dependencies]
-defmt = { workspace = true, optional = true }
 ww_api = { workspace = true, default-features = false }
 ww_si = { workspace = true, default-features = false, features = ["time", "electrical", "counting", "information"] }
 

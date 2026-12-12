@@ -88,6 +88,10 @@ mod tests {
             }
 
             /// One frame as `defmt::info!("sample {=u32}", value)` writes it, with a timestamp.
+            #[expect(
+                unsafe_code,
+                reason = "the logger's write and release are unsafe: called between acquire and release"
+            )]
             pub fn log_frame(&self, index: u16, value: u32) {
                 self.logger.acquire();
                 // safety: between acquire and release

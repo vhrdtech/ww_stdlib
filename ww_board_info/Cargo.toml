@@ -6,7 +6,7 @@ description = "PCB/PCBA information (name, revision, etc.) and requesting API"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
 
 # Wire version of the traits and types of this crate (EVO-26): `#[since]` in it names its revisions
 [package.metadata.wire_weaver]
@@ -28,7 +28,7 @@ ww_settings.workspace = true
 
 [dev-dependencies]
 embassy-futures.workspace = true
-ww_board_info = { path = ".", features = ["host"] }
+ww_board_info = { workspace = true, features = ["host"] }
 
 [lints]
 workspace = true

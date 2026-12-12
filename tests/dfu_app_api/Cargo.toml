@@ -1,6 +1,7 @@
 [package]
 name = "dfu_app_api"
 version = "0.1.0"
+description = "Test API root of an app that receives its own updates, for the ww_dfu scenarios"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

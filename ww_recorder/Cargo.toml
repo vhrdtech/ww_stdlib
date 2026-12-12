@@ -6,7 +6,7 @@ description = "Control a recorder (a logger writing many tracks to an SD card or
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
 
 # Wire version of the traits and types of this crate (EVO-26): `#[since]` in it names its revisions
 [package.metadata.wire_weaver]

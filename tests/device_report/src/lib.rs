@@ -119,6 +119,10 @@ mod tests {
                 server
             }
 
+            #[expect(
+                unsafe_code,
+                reason = "the logger's write and release are unsafe: called between acquire and release"
+            )]
             pub fn log_frame(&self, value: u32) {
                 self.logger.acquire();
                 // safety: between acquire and release

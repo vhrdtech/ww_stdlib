@@ -1,6 +1,7 @@
 [package]
 name = "rp2"
 edition = "2024"
+license = "MIT"
 version = "0.1.0"
 
 [dependencies]
@@ -17,14 +18,14 @@ embassy-rp = { version = "0.10.0", features = ["defmt", "unstable-pac", "time-dr
 embassy-usb = { version = "0.6.0", features = ["defmt"], optional = true }
 embassy-futures = { version = "0.1.2" }
 
-cnt = "0.4"
+cnt = { version = "0.4", optional = true }
 defmt = "1.1"
 rtt-target = { version = "0.6", optional = true }
 panic-probe = { version = "1.0", features = ["print-defmt"] }
-static_cell = "2.1"
+static_cell = { version = "2.1", optional = true }
 
 wire_weaver_usb_embassy = { git = "https://github.com/vhrdtech/wire_weaver", optional = true }
-ww_device = { git = "https://github.com/vhrdtech/wire_weaver", features = ["defmt", "embassy-time"] }
+ww_device = { git = "https://github.com/vhrdtech/wire_weaver", features = ["defmt", "embassy-time"], optional = true }
 wire_weaver = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["defmt"] }
 ww_client_server = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 defmt_log_api = { path = "../../examples/defmt_log_api", optional = true }
@@ -41,7 +42,18 @@ ww_firmware_info = { path = "../../ww_firmware_info", features = ["build"] }
 
 [features]
 # defmt over USB (ww_log::LogDefmt) and RTT at once, through ww_defmt_logger instead of defmt-rtt
-usb_log = ["usb", "dep:rtt-target", "dep:defmt_log_api", "dep:ww_defmt_logger", "dep:ww_log", "dep:ww_stream", "dep:ww_firmware_info"]
+usb_log = [
+    "usb",
+    "dep:cnt",
+    "dep:rtt-target",
+    "dep:static_cell",
+    "dep:ww_device",
+    "dep:defmt_log_api",
+    "dep:ww_defmt_logger",
+    "dep:ww_log",
+    "dep:ww_stream",
+    "dep:ww_firmware_info",
+]
 usb = ["dep:embassy-usb", "dep:wire_weaver_usb_embassy"]
 # the rework guard and `FirmwareInfo` constants the crate pages show
 rework_guard = [

@@ -178,6 +178,10 @@ struct Consumer {
 
 // safety: the producer state is only touched inside a critical section with `taken` set, the consumer state only
 // with `pumping` set; the ring between them is split by `write` / `read` with release / acquire ordering.
+#[expect(
+    unsafe_code,
+    reason = "the ring is shared between the logging context and the pump"
+)]
 unsafe impl<const N: usize> Sync for DefmtLogger<N> {}
 
 impl<const N: usize> Default for DefmtLogger<N> {
@@ -186,6 +190,10 @@ impl<const N: usize> Default for DefmtLogger<N> {
     }
 }
 
+#[expect(
+    unsafe_code,
+    reason = "a lock-free ring under a critical section: raw access to the cells the comments name"
+)]
 impl<const N: usize> DefmtLogger<N> {
     const CHECK: () = assert!(
         N.is_power_of_two() && N >= FRAME_OVERHEAD + 16 && N <= (1 << 30),

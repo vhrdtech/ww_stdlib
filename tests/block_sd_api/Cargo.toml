@@ -1,6 +1,7 @@
 [package]
 name = "block_sd_api"
 version = "0.1.0"
+description = "Test API root serving a card as a ww_block device and a raw ww_sd card"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

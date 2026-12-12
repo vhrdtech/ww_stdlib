@@ -5,6 +5,7 @@
 name = "crash_fw"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 publish = false
 
 # standalone crate: an embedded target, not part of the root workspace

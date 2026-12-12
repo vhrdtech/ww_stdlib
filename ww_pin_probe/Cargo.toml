@@ -6,7 +6,11 @@ description = "Host side of ww_pin_diag: shorts, pulls and floating pins on any 
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
+
+# the code ww_codegen! generates uses these crates; cargo-machete cannot see it
+[package.metadata.cargo-machete]
+ignored = ["exact_units"]
 
 [dependencies]
 anyhow.workspace = true
@@ -20,7 +24,6 @@ toml_edit.workspace = true
 wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client.workspace = true
 ww_gpio = { workspace = true, features = ["std"] }
-ww_interned = { workspace = true, features = ["std"] }
 ww_pin_diag = { workspace = true, features = ["std"] }
 ww_report.workspace = true
 

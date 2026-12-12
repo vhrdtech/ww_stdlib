@@ -1,6 +1,7 @@
 [package]
 name = "board_info"
 version = "0.1.0"
+description = "End-to-end tests of ww_board_info on a simulated device"
 publish = false
 edition.workspace = true
 rust-version.workspace = true
@@ -8,15 +9,21 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# the code ww_codegen! generates uses these crates; cargo-machete cannot see it
+[package.metadata.cargo-machete]
+ignored = ["ww_client_server"]
+
 [dependencies]
-board_info_api.workspace = true
-tests_common.workspace = true
 tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "time"] }
-tracing-subscriber.workspace = true
 wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client.workspace = true
 ww_board_info = { workspace = true, features = ["std"] }
 ww_client_server.workspace = true
+
+[dev-dependencies]
+board_info_api.workspace = true
+tests_common.workspace = true
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true

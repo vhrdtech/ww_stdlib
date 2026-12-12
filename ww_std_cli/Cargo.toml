@@ -5,7 +5,7 @@ authors.workspace = true
 description = "The ww commands of the WireWeaver standard library APIs: board, counters, dfu, pins, report, and the device parts of info and sync"
 edition.workspace = true
 rust-version.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
 license.workspace = true
 
 # ww_si is used by the generated code of `ww_codegen!`, which cargo machete does not see
@@ -21,7 +21,7 @@ cnt_view.workspace = true
 console.workspace = true
 # `ww pins tui`
 crossterm.workspace = true
-indicatif = "0.18"
+indicatif.workspace = true
 inventory.workspace = true
 nusb.workspace = true
 ratatui.workspace = true
@@ -31,7 +31,7 @@ tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "
 tracing.workspace = true
 wire_weaver.workspace = true
 wire_weaver_cli.workspace = true
-wire_weaver_client = { workspace = true, features = ["hub"] }
+wire_weaver_client = { workspace = true, features = ["clock_sync", "hub", "usb"] }
 ww_board_info = { workspace = true, features = ["std"] }
 ww_boot_rom.workspace = true
 ww_counters = { workspace = true, features = ["std", "host"] }

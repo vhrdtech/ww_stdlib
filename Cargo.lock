@@ -49,14 +49,12 @@ dependencies = [
  "ww_gpio",
  "ww_gpio_hl",
  "ww_self",
- "ww_si",
 ]
 
 [[package]]
 name = "all_gpio_api"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_gpio",
 ]
@@ -593,22 +591,6 @@ checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
 name = "cnt_core"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "299ee82d69635e52e9a69057da8ccfcaa36707e3b727d25467045d844fa8e7b6"
-dependencies = [
- "anyhow",
- "dirs",
- "object 0.40.0",
- "ruzstd 0.8.3",
- "serde",
- "serde_json",
- "tar",
- "toml",
-]
-
-[[package]]
-name = "cnt_core"
 version = "0.5.4"
 source = "git+https://github.com/romixlab/cnt#b6298404b164d5b646380a70fcfe8723e0d4af10"
 dependencies = [
@@ -624,15 +606,14 @@ dependencies = [
 
 [[package]]
 name = "cnt_view"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "459a8ca216866a6f2c7ffae5cb932002c5109e42da34770120a5677a3c9ba65e"
+version = "0.5.4"
+source = "git+https://github.com/romixlab/cnt#b6298404b164d5b646380a70fcfe8723e0d4af10"
 dependencies = [
  "anstream",
  "anstyle",
  "anyhow",
  "clap",
- "cnt_core 0.5.1",
+ "cnt_core",
  "crossterm",
  "ctrlc",
  "human-repr",
@@ -755,7 +736,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "book_outputs",
- "cnt_core 0.5.1",
+ "cnt_core",
  "cnt_view",
  "counters_api",
  "ratatui",
@@ -1033,7 +1014,7 @@ dependencies = [
  "clap",
  "defmt-decoder",
  "defmt_log_api",
- "object 0.36.7",
+ "object 0.40.0",
  "tokio",
  "tracing",
  "tracing-subscriber",
@@ -1088,9 +1069,7 @@ dependencies = [
 name = "device_report"
 version = "0.1.0"
 dependencies = [
- "anyhow",
- "cnt_core 0.5.1",
- "critical-section",
+ "cnt_core",
  "defmt-decoder",
  "device_report_api",
  "object 0.40.0",
@@ -1679,7 +1658,6 @@ checksum = "9a31d2a3fbaaeb2af2368bbdd904aa8e812d3c04a1ee10d3171f52d556e5d0a3"
 dependencies = [
  "futures-channel",
  "futures-core",
- "futures-executor",
  "futures-io",
  "futures-sink",
  "futures-task",
@@ -1703,17 +1681,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e"
 
 [[package]]
-name = "futures-executor"
-version = "0.3.34"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "031b47cf1a3c6cc8bc2fc76cd437f521619387907d469316e7c0bc278f1f5432"
-dependencies = [
- "futures-core",
- "futures-task",
- "futures-util",
-]
-
-[[package]]
 name = "futures-io"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1730,17 +1697,6 @@ dependencies = [
  "futures-io",
  "parking",
  "pin-project-lite",
-]
-
-[[package]]
-name = "futures-macro"
-version = "0.3.34"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.10",
 ]
 
 [[package]]
@@ -1761,10 +1717,8 @@ version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc"
 dependencies = [
- "futures-channel",
  "futures-core",
  "futures-io",
- "futures-macro",
  "futures-sink",
  "futures-task",
  "memchr",
@@ -2010,7 +1964,6 @@ dependencies = [
  "portable-atomic",
  "unicode-width",
  "unit-prefix",
- "web-time",
 ]
 
 [[package]]
@@ -2245,7 +2198,6 @@ dependencies = [
  "wire_weaver_client",
  "ww_client_server",
  "ww_onewire",
- "ww_si",
 ]
 
 [[package]]
@@ -2517,7 +2469,6 @@ dependencies = [
 name = "log_defmt"
 version = "0.1.0"
 dependencies = [
- "critical-section",
  "defmt-decoder",
  "log_defmt_api",
  "serde_json",
@@ -3230,7 +3181,6 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 name = "pin_diag"
 version = "0.1.0"
 dependencies = [
- "exact_units",
  "pin_diag_api",
  "tests_common",
  "tokio",
@@ -3239,7 +3189,6 @@ dependencies = [
  "wire_weaver_client",
  "ww_client_server",
  "ww_gpio",
- "ww_interned",
  "ww_pin_diag",
  "ww_pin_probe",
  "ww_si",
@@ -4660,7 +4609,6 @@ dependencies = [
 name = "uart_api"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_uart",
 ]
@@ -4969,16 +4917,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "web-time"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5a6580f308b1fad9207618087a65c04e7a10bc77e02c8e84e9b00dd4b12fa0bb"
-dependencies = [
- "js-sys",
- "wasm-bindgen",
-]
-
-[[package]]
 name = "webpki-roots"
 version = "1.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5263,7 +5201,7 @@ dependencies = [
  "anyhow",
  "clap",
  "clap_complete",
- "cnt_core 0.5.4",
+ "cnt_core",
  "console",
  "crossterm",
  "hex",
@@ -5533,7 +5471,6 @@ dependencies = [
 name = "ww_can_bus"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_si",
 ]
@@ -5554,7 +5491,7 @@ name = "ww_counters"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "cnt_core 0.5.1",
+ "cnt_core",
  "defmt",
  "ww_api",
  "ww_error",
@@ -5847,7 +5784,6 @@ dependencies = [
 name = "ww_onewire"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_si",
 ]
@@ -5868,7 +5804,7 @@ name = "ww_pin_probe"
 version = "0.5.0"
 dependencies = [
  "anyhow",
- "cnt_core 0.5.1",
+ "cnt_core",
  "exact_units",
  "serde",
  "serde_json",
@@ -5878,7 +5814,6 @@ dependencies = [
  "wire_weaver",
  "wire_weaver_client",
  "ww_gpio",
- "ww_interned",
  "ww_pin_diag",
  "ww_report",
 ]
@@ -5934,7 +5869,7 @@ version = "0.5.0"
 dependencies = [
  "addr2line",
  "anyhow",
- "cnt_core 0.5.1",
+ "cnt_core",
  "defmt-decoder",
  "embassy-futures",
  "gimli 0.34.0",
@@ -6067,7 +6002,7 @@ dependencies = [
  "book_outputs",
  "clap",
  "clap_complete",
- "cnt_core 0.5.1",
+ "cnt_core",
  "cnt_view",
  "console",
  "crossterm",
@@ -6136,7 +6071,6 @@ dependencies = [
 name = "ww_uart"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_si",
 ]

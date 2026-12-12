@@ -6,13 +6,13 @@ description = "Firmware updates through a chip's boot ROM, following the device 
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
 
 [dependencies]
 thiserror.workspace = true
 tokio = { workspace = true, features = ["time"] }
 tracing.workspace = true
-wire_weaver_client.workspace = true
+wire_weaver_client = { workspace = true, features = ["usb"] }
 ww_picoboot = { workspace = true, features = ["elf", "usb"] }
 ww_stm32_dfu = { workspace = true, features = ["elf", "usb"] }
 

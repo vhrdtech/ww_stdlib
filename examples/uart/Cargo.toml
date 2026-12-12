@@ -9,13 +9,17 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# ww_codegen! names the API crate and its generated code uses these crates; cargo-machete cannot see either
+[package.metadata.cargo-machete]
+ignored = ["uart_api", "ww_si"]
+
 [dependencies]
 futures-util.workspace = true
 tokio = { workspace = true, features = ["sync", "rt"] }
 uart_api = { workspace = true, features = ["std"] }
 uart_device = { workspace = true, features = ["std"] }
 wire_weaver.workspace = true
-wire_weaver_client = { workspace = true, features = ["in_process", "usb", "ws"] }
+wire_weaver_client = { workspace = true, features = ["clock_sync", "in_process", "usb", "ws"] }
 ww_device = { workspace = true, features = ["futures-io"] }
 ww_si = { workspace = true, features = ["std"] }
 ww_uart = { workspace = true, features = ["std"] }
@@ -27,7 +31,7 @@ clap = { workspace = true, features = ["derive"] }
 console.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "net", "signal", "test-util"] }
 tokio-util.workspace = true
-tracing = "0.1"
+tracing.workspace = true
 tracing-subscriber.workspace = true
 wire_weaver_cli.workspace = true
 

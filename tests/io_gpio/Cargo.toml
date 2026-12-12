@@ -1,6 +1,7 @@
 [package]
 name = "io_gpio"
 version = "0.1.0"
+description = "End-to-end tests of ww_gpio on a simulated device"
 publish = false
 edition.workspace = true
 rust-version.workspace = true
@@ -11,18 +12,20 @@ repository.workspace = true
 [dependencies]
 embedded-hal.workspace = true
 embedded-hal-async.workspace = true
-io_gpio_api.workspace = true
-tests_common.workspace = true
 tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "time"] }
-tracing-subscriber.workspace = true
 wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client.workspace = true
 ww_client_server.workspace = true
 ww_gpio = { workspace = true, features = ["std"] }
-ww_gpio_hl.workspace = true
-ww_pin_probe.workspace = true
 ww_si = { workspace = true, features = ["std"] }
 ww_stream = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+io_gpio_api.workspace = true
+tests_common.workspace = true
+tracing-subscriber.workspace = true
+ww_gpio_hl.workspace = true
+ww_pin_probe.workspace = true
 
 [lints]
 workspace = true

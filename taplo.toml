@@ -1,0 +1,12 @@
+# taplo, run by spirit_level's taplo-fmt lint; `cargo sort -w -g` (just lint) orders the manifests' keys
+
+exclude = ["target/**", "**/target/**"]
+
+[formatting]
+# as wide as the Rust code
+column_width = 120
+indent_string = "    "
+# keep the hand-chosen layout of arrays, comments and long inline tables
+array_auto_collapse = false
+align_comments = false
+inline_table_expand = false

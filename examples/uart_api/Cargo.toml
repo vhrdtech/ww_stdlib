@@ -1,6 +1,7 @@
 [package]
 name = "uart_api"
 version = "0.1.0"
+description = "API of the UART bridge example: the serial ports of a board as ww_uart::Uart"
 publish = false
 edition.workspace = true
 rust-version.workspace = true
@@ -14,10 +15,9 @@ wire = "w1.0"
 
 [features]
 std = ["ww_api/std"]
-defmt = ["ww_api/defmt", "dep:defmt"]
+defmt = ["ww_api/defmt"]
 
 [dependencies]
-defmt = { workspace = true, optional = true }
 ww_api = { workspace = true }
 ww_uart.workspace = true
 

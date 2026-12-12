@@ -6,7 +6,7 @@ description = "Firmware information (name, version, git, build time, build id) a
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
 
 # Wire version of the traits and types of this crate (EVO-26): `#[since]` in it names its revisions
 [package.metadata.wire_weaver]
@@ -46,5 +46,10 @@ ww_date_time = { workspace = true, default-features = false }
 ww_si = { workspace = true, default-features = false, features = ["time", "counting"] }
 ww_version = { workspace = true, default-features = false }
 
-[lints]
-workspace = true
+# the workspace's lints, but unsafe code denied instead of forbidden: the unsafe sites are expected one by one
+[lints.rust]
+unsafe_code = "deny"
+unused_lifetimes = "warn"
+
+[lints.clippy]
+dbg_macro = "warn"

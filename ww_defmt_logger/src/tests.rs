@@ -70,6 +70,10 @@ fn stream() -> Reliable<VecStore> {
     stream
 }
 
+#[expect(
+    unsafe_code,
+    reason = "write and release are unsafe: called between acquire and release"
+)]
 fn log<const N: usize>(logger: &DefmtLogger<N>, payload: &[u8]) {
     logger.acquire();
     // safety: between acquire and release

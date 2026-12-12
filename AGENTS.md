@@ -101,6 +101,16 @@ and flash, not only correctness: big state in a `static` set up in place, measur
 (`opt-level = "z"`, fat LTO) and say which, instruction counts with WireWeaver's `examples_mcu/qemu_icount` on
 `qemu-bus-slave`, no wide number type or optional feature turned on for every firmware.
 
+## Native code in the graph
+
+Dependencies are pure Rust, taken with `default-features = false`. A crate with a `links` key or a C build step stays
+only for its reason, listed in `spirit_level.toml` (`no-sys-crates`):
+
+- `io-kit-sys`: macOS IOKit, the system framework nusb's USB backend calls. `pyo3`, `pyo3-ffi`: `stdlib_py` links the
+  Python interpreter.
+- `ring`: rustls' crypto provider for `ww_snapshots`' snapshot fetch; no pure-Rust provider is ready.
+- `defmt`, `wasm-bindgen-shared`: `links` only guards against two versions. `cc`: `iana-time-zone-haiku`, Haiku only.
+
 ## Developing with the other repositories
 
 Dependencies outside this repository come by git with no `rev` or `tag`: `Cargo.lock` pins each commit and `cargo

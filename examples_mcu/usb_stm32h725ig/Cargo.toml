@@ -2,6 +2,7 @@
 name = "usb_fdcan_h725ig"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 
 [features]
 # counted streams and credit sinks (ww_gpio's `event`, ww_uart's `rx` and `tx`): the all-gpio and uart bins
@@ -31,7 +32,7 @@ embassy-executor = { version = "0.10", features = [
     "platform-cortex-m",
     "executor-thread",
     "executor-interrupt",
-    "defmt"
+    "defmt",
 ] }
 embassy-time = { version = "0.5.0", features = ["defmt", "defmt-timestamp-uptime", "tick-hz-32_768"] }
 embassy-sync = { version = "0.8", features = ["defmt"] }
@@ -123,4 +124,3 @@ debug = false
 debug-assertions = false
 opt-level = 0
 overflow-checks = false
-

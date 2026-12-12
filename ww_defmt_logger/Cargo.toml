@@ -14,18 +14,23 @@ default = []
 rtt = ["dep:rtt-target"]
 
 [dependencies]
-critical-section = "1.2"
+critical-section.workspace = true
 defmt.workspace = true
-rtt-target = { version = "0.6", optional = true }
+rtt-target = { workspace = true, optional = true }
 wire_weaver.workspace = true
 ww_log.workspace = true
 # logs go out on a reliable stream (`ww_stream::tx::Reliable`)
 ww_stream = { workspace = true, features = ["streams"] }
 
 [dev-dependencies]
-critical-section = { version = "1.2", features = ["std"] }
+critical-section = { workspace = true, features = ["std"] }
 # the tests cover the RTT tee too (`cargo test` without --features)
-ww_defmt_logger = { path = ".", features = ["rtt"] }
+ww_defmt_logger = { workspace = true, features = ["rtt"] }
 
-[lints]
-workspace = true
+# the workspace's lints, but unsafe code denied instead of forbidden: the unsafe sites are expected one by one
+[lints.rust]
+unsafe_code = "deny"
+unused_lifetimes = "warn"
+
+[lints.clippy]
+dbg_macro = "warn"

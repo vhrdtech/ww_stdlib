@@ -6,20 +6,24 @@ description = "Device info and bug report of any WireWeaver device: firmware, bo
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
 
 # Wire version of the settings records this crate's tests write (EVO-99)
 [package.metadata.wire_weaver]
 wire = "w1.0"
 
+# the code ww_codegen! generates uses these crates; cargo-machete cannot see it
+[package.metadata.cargo-machete]
+ignored = ["ww_si"]
+
 [dependencies]
-addr2line = { version = "0.27", default-features = false, features = ["std"] }
+addr2line.workspace = true
 anyhow.workspace = true
 cnt_core.workspace = true
 defmt-decoder.workspace = true
-gimli = { version = "0.34", default-features = false, features = ["endian-reader", "read", "std"] }
-object = { version = "0.40", default-features = false, features = ["read_core", "elf", "std"] }
-rustc-demangle = "0.1"
+gimli.workspace = true
+object.workspace = true
+rustc-demangle.workspace = true
 serde = { workspace = true, features = ["std"] }
 tokio = { workspace = true, features = ["time", "rt", "sync"] }
 wire_weaver = { workspace = true, features = ["std"] }
