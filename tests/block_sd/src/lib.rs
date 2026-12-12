@@ -70,9 +70,13 @@ mod tests {
             clippy::unused_self,
             reason = "the generated dispatch calls every handler as a method"
         )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             /// The mock's card: it answers CMD13 and CMD17, and times out on anything else.
-            fn run_command(&mut self, cmd: ww_sd::RawCommand<'_>) -> ww_sd::RawResponse<'_> {
+            fn run_command(&mut self, cmd: &ww_sd::RawCommand<'_>) -> ww_sd::RawResponse<'_> {
                 self.m.lock().unwrap().commands.push((cmd.app, cmd.index));
                 let tran = CardStatus {
                     bits: (4 << 9) | CardStatus::READY_FOR_DATA,
@@ -461,7 +465,7 @@ mod tests {
                     return Ready(Err(e.into()));
                 }
                 // hand the command to the driver
-                Ready(Ok(self.run_command(cmd)))
+                Ready(Ok(self.run_command(&cmd)))
             }
             // --8<-- [end:command_access]
         }

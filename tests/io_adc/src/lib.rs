@@ -106,6 +106,10 @@ mod tests {
             clippy::unused_self,
             reason = "the generated dispatch calls every handler as a method"
         )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             pub fn new() -> Self {
                 Self {

@@ -345,7 +345,7 @@ mod tests {
     /// `configure` of both mocks: rates to segments, then the checks against `caps`.
     fn configure(
         caps: &Capabilities<'_>,
-        config: CanConfig,
+        config: &CanConfig,
     ) -> Result<CanConfig, wire_weaver::Error<'static, CanError>> {
         let unsupported = || Err(CommonError::Unsupported.into());
         let resolve = |t: Timing| match t {
@@ -397,7 +397,7 @@ mod tests {
         Ok(CanConfig {
             nominal,
             fd,
-            ..config
+            ..*config
         })
     }
 
@@ -443,6 +443,10 @@ mod tests {
         #[expect(
             clippy::unused_self,
             reason = "the generated dispatch calls every handler as a method"
+        )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
         )]
         impl Server {
             /// The event loop's producer: frames received, TX events, bus errors and status changes.
@@ -524,7 +528,7 @@ mod tests {
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 config: CanConfig,
             ) -> RpcResult<Result<CanConfig, wire_weaver::Error<'_, CanError>>> {
-                let r = configure(&capabilities(true), config);
+                let r = configure(&capabilities(true), &config);
                 if let Ok(actual) = &r {
                     let mut m = self.m.lock().unwrap();
                     m.config = actual.clone();
@@ -614,7 +618,7 @@ mod tests {
                 let mut config = self.m.lock().unwrap().config.clone();
                 config.mode = mode;
                 // the same checks as `configure`, the timing stays
-                if let Err(e) = configure(&caps, config) {
+                if let Err(e) = configure(&caps, &config) {
                     return Ready(Err(e));
                 }
                 let mut m = self.m.lock().unwrap();
@@ -995,6 +999,10 @@ mod tests {
             clippy::unused_self,
             reason = "the generated dispatch calls every handler as a method"
         )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let pending = std::mem::take(&mut self.m.lock().unwrap().pending);
@@ -1038,7 +1046,7 @@ mod tests {
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 config: CanConfig,
             ) -> RpcResult<Result<CanConfig, wire_weaver::Error<'_, CanError>>> {
-                let r = configure(&capabilities(false), config);
+                let r = configure(&capabilities(false), &config);
                 if let Ok(actual) = &r {
                     let mut m = self.m.lock().unwrap();
                     m.config = actual.clone();

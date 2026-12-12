@@ -135,6 +135,10 @@ mod tests {
             clippy::unused_self,
             reason = "the generated dispatch calls every handler as a method"
         )]
+        #[expect(
+            clippy::needless_pass_by_value,
+            reason = "the generated dispatch hands every argument over by value"
+        )]
         impl Server {
             /// The event loop's producer: bytes the lines received, as chunks of the open streams.
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
