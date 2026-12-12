@@ -1,6 +1,6 @@
 //! Build-script helper: gathers git, version and time facts for `firmware_summary!`.
 //!
-//! Call [emit] from the firmware's `build.rs` with its stdout. It runs `git` (like our CLIs' `--version` does) and sets the
+//! Call [emit] from the firmware's `build.rs` with its stdout. It runs `git` and sets the
 //! `WW_FW_*` variables with `cargo:rustc-env`. `rerun-if-changed` covers `.git/HEAD` and `.git/index`, so the commit
 //! and dirty flag stay fresh. Outside git the commit is empty and the summary has `git: None`.
 
