@@ -43,6 +43,11 @@ size of the plan area.
 5. The host calls `BootControl::reboot(BootTarget::App)`. The bootloader applies the plan, checks the new image
    against its descriptor and starts it. There is no trial: `LastResult` reports `Confirmed`.
 
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/dfu_stored_plan.svg"
+<figcaption>The application only fills the plan area. The bootloader rewrites the application slot after the reset and records each finished plan step in its journal.</figcaption>
+</figure>
+
 On one sink, the host calls `StageBulk::begin_bulk(Target::Stored, ..)` and sends the plan on the `plan`
 [[credit sink]]. The bytes after the header are the content of the plan area, unchanged. The application answers other
 calls in the meantime. With `ack_every`, it reports its position every so many bytes during a very long download.
@@ -75,6 +80,11 @@ The application only needs `UpdateNode` and `BootControl`, often only to reboot 
    plan step has overwritten.
 6. The host calls `Stage::finish`. The updater checks the new image against its descriptor and marks it bootable.
 7. The host calls `BootControl::reboot(BootTarget::App)`, and the new application runs.
+
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/dfu_live_plan.svg"
+<figcaption>From <code>begin</code> until <code>finish</code>, only the updater can run on the device.</figcaption>
+</figure>
 
 The test shows how the host gets from the application to the updater:
 
