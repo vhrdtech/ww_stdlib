@@ -256,7 +256,6 @@ mod tests {
                 omit = ["spi.slave"],
                 method_model = "_=immediate",
                 property_model = "_=get_set",
-                // debug_to_file = "../../target/tests_io_spi_server.rs"
             );
         }
 
@@ -298,7 +297,6 @@ mod tests {
             wire_weaver::ww_codegen!(
                 io_spi_api :: IoSpiTest for super::StdClient,
                 client = "std_client",
-                // debug_to_file = "../../target/tests_io_spi_client.rs"
             );
         }
     }
@@ -861,7 +859,6 @@ mod tests {
                 omit = ["spi.monitor"],
                 method_model = "_=immediate",
                 property_model = "_=get_set",
-                // debug_to_file = "../../target/tests_io_spi_slave_server.rs"
             );
         }
 

@@ -274,7 +274,10 @@ impl App {
             .unwrap_or_default()
     }
 
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the drawing context of one cell is passed as is"
+    )]
     fn draw_panel(
         &self,
         buf: &mut Buffer,
@@ -329,7 +332,10 @@ impl App {
     }
 
     /// One slot: `marks number name`, or mirrored `name number marks`, the level mark next to the pad.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the drawing context of one cell is passed as is"
+    )]
     fn draw_slot(
         &self,
         buf: &mut Buffer,

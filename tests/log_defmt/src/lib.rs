@@ -230,7 +230,6 @@ mod tests {
                 method_model = "_=immediate",
                 property_model = "_=get_set",
                 const_model = "DEFMT=fn",
-                // debug_to_file = "../../target/tests_log_defmt_server.rs"
             );
         }
 
@@ -278,7 +277,6 @@ mod tests {
             wire_weaver::ww_codegen!(
                 log_defmt_api :: LogTest for super::Client,
                 client = "std_client",
-                // debug_to_file = "../../target/tests_log_defmt_client.rs"
             );
         }
     }

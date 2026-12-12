@@ -203,7 +203,6 @@ impl<const N: usize> DefmtLogger<N> {
 
     /// An empty ring.
     pub const fn new() -> Self {
-        #[allow(clippy::let_unit_value)]
         let () = Self::CHECK;
         DefmtLogger {
             taken: AtomicBool::new(false),

@@ -5,6 +5,7 @@ use defmt_decoder::{DecodeError, Table};
 use serde::Serialize;
 use std::time::Duration;
 use wire_weaver::prelude::UVlq64;
+use wire_weaver_client::ww_client_server::stream::StreamStatus;
 use wire_weaver_client::{StreamCursor, StreamEvent};
 
 use crate::clients::LogDefmtClient;
@@ -23,11 +24,11 @@ const IDLE: Duration = Duration::from_millis(1500);
 /// Resume the log session the device started at boot from its start, collect what the store holds and decode it.
 /// Opening it this way leaves the store as it is.
 pub async fn read(client: &LogDefmtClient, table: &Table) -> Result<LogReport> {
-    let status = client.frames_status().read().await?;
-    let Some(session) = status.session else {
+    let StreamStatus { session, next, .. } = client.frames_status().read().await?;
+    let Some(session) = session else {
         bail!("the device has no log session");
     };
-    let end = status.next.0;
+    let end = next.0;
     let mut lines = vec![];
     let mut lost = 0;
     if end == 0 {

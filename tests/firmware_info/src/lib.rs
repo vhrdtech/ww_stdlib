@@ -33,7 +33,6 @@ mod tests {
             pub boots: Arc<Mutex<u32>>,
         }
 
-        #[allow(non_snake_case)]
         impl Server {
             fn reset_last_reset(
                 &mut self,

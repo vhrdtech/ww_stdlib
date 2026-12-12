@@ -102,8 +102,10 @@ pub fn refusal(e: &Refusal) -> String {
 
 /// Access to a board's points: what [probe::run] needs, implemented by [device::DevicePins] for a device and by a
 /// mock board in tests.
-// The tests are generic over this and awaited in place, never spawned, so the futures need not be Send.
-#[allow(async_fn_in_trait)]
+#[expect(
+    async_fn_in_trait,
+    reason = "callers are generic over it and await in place, never spawned, so the futures need not be Send"
+)]
 pub trait Pins {
     /// Sets one point, see `PinDiag::set`.
     async fn set(&mut self, point: u16, state: PointState) -> Result<(), PinError>;

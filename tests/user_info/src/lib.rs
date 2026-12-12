@@ -65,7 +65,6 @@ mod tests {
             }
         }
 
-        #[allow(non_snake_case)]
         impl Server {
             fn set_user_name(
                 &mut self,

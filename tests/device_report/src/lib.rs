@@ -108,7 +108,7 @@ mod tests {
                     bkp: (0..8).map(|_| AtomicU32::new(0)).collect(),
                     scratch: [UVlq32(0); MAX_WORDS],
                 };
-                // boots = 3
+                // The boot counter in RAM word 0: the third boot.
                 server.ram[0].store(3, Ordering::Relaxed);
                 let session = server.new_stream_session();
                 server

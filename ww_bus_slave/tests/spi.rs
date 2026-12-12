@@ -224,7 +224,7 @@ fn registers_two_address_bytes_dummy_and_wrap() {
     let mut s = regs(2, SpiRwBit::ReadOnly, 1, 40);
     s.map_write(38, &[0xA, 0xB]).unwrap();
     s.map_write(0, &[0xC]).unwrap();
-    // 0x0126 = 294 % 40 = 14; 0x0026 = 38
+    // Address 0x0026 is 38; address 0x0126 is 294, which wraps to 14 in a 40-byte map.
     assert_eq!(
         frame(&mut s, &[0x00, 0x26, 0, 0, 0, 0]),
         vec![0xEE, 0xEE, 0xEE, 0xA, 0xB, 0xC]
