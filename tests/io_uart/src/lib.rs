@@ -446,7 +446,7 @@ mod tests {
         // 0 idle characters is taken as 1
         assert_eq!(actual.idle_chars.get(), 1);
         // start + 7 data + parity + 2 stop
-        assert_eq!(actual.frame_bits(), Some(ww_si::Fixed::new(11)));
+        assert_eq!(actual.frame_len(), Some(ww_si::Fixed::new(11)));
         assert!(matches!(actual.mode, Mode::HardwareFlowControl));
         assert!(matches!(m.lock().unwrap().config.parity, Parity::Even));
 
@@ -532,7 +532,7 @@ mod tests {
         // any request lets the mock's event loop send them
         client.uart().tx_pending().call().await.unwrap();
         let config = m.lock().unwrap().config.clone();
-        let char_time_us = config.frame_bits().unwrap().get() as i128 * 1_000_000
+        let char_time_us = config.frame_len().unwrap().get() as i128 * 1_000_000
             / config
                 .baud_rate
                 .to_in::<i128>(
@@ -733,7 +733,7 @@ mod tests {
         ) -> Result<(), Box<dyn Error>> {
             // --8<-- [start:receive]
             let actual = client.uart().configure(config).call().await?;
-            let char_time = actual.frame_bits().unwrap().get() as f64 / actual.baud_rate.to_f64();
+            let char_time = actual.frame_len().unwrap().get() as f64 / actual.baud_rate.to_f64();
             let mut rx = client.uart().rx().call().await?;
             loop {
                 match rx.recv_event().await? {

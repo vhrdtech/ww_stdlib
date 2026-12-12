@@ -1,6 +1,6 @@
 // ww_adc 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 5f7398e6174cd60a64e982a55a8f06572572e403ed8c32eb8b592d720fa806d2
+// shrink_wrap sha256: c61720309c4d527896f99e8b5fc861d622e0b1d204874c16baaa21fa7afde5b9
 (magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Analog inputs over WireWeaver: single calibrated readings, continuous sampling, and lossless captures into device",
     "RAM.",
@@ -154,7 +154,7 @@
         ]), docs: [
             "Highest sample rate of all channels together (samples per second).",
         ], slot: None, series_opaque: false),
-        (ident: Some("max_bytes"), default: None, since: None, ty: Instance(type_idx: 11, args: [
+        (ident: Some("memory"), default: None, since: None, ty: Instance(type_idx: 11, args: [
             Type(OutOfLine(type_idx: 10)),
             Type(OutOfLine(type_idx: 12)),
             Type(NumericAny(Base(U32))),

@@ -2382,6 +2382,7 @@ dependencies = [
  "rtt-target",
  "wire_weaver",
  "ww_log",
+ "ww_si",
  "ww_stream",
 ]
 

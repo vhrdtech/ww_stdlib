@@ -164,9 +164,9 @@ pub struct FormatOffer<'i> {
     pub has_ring_data: bool,
     pub has_rw_files: bool,
     /// Read-write region size: the default and the limits.
-    pub rw_mb_default: Mebibytes<u32>,
-    pub rw_mb_min: Mebibytes<u32>,
-    pub rw_mb_max: Mebibytes<u32>,
+    pub rw_size_default: Mebibytes<u32>,
+    pub rw_size_min: Mebibytes<u32>,
+    pub rw_size_max: Mebibytes<u32>,
     /// What the ring gets with the default region.
     pub ring: Bytes<u64>,
 }

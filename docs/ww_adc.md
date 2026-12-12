@@ -82,7 +82,7 @@ The [[stream unit]] is a sample set. The framework adds a [[stream head]] to eac
 * `StreamConfig<'i>` - `channels: MaxLen<RefVec<'i, u8>, MAX_CHANNELS>` (the interleave order), `rate: Hertz`, `format: SampleFormat`, `flush_interval: Option<Second>`. The device sends a partial block at least once per `flush_interval`. `None` lets the device choose, around 10 ms.
 * `StreamActual` - `rate: Hertz`, what opening `samples` actually set.
 * `SampleBlock<'i>` - `data: MaxLen<RefVec<'i, u8>, MAX_BLOCK_LEN>`, the raw bytes of the stream.
-* `CaptureCapabilities<'i>` - `max_total_rate: Hertz`, `max_bytes: u32`, `simultaneous: bool` (the channels of one sample set are taken at the same instant), `level_trigger` / `external_trigger: bool`, `formats: MaxLen<RefVec<'i, SampleFormat>, MAX_FORMATS>`.
+* `CaptureCapabilities<'i>` - `max_total_rate: Hertz`, `memory: Bytes<u32>`, `simultaneous: bool` (the channels of one sample set are taken at the same instant), `level_trigger` / `external_trigger: bool`, `formats: MaxLen<RefVec<'i, SampleFormat>, MAX_FORMATS>`.
 * `CaptureConfig<'i>` - `channels`, `rate: Hertz`, `sets: u32` (the total, `pre_trigger` included), `pre_trigger: u32`, `trigger: Trigger`, `format: SampleFormat`.
 * `Trigger` - `Now`, `Rising { channel, level: NumericValue }`, `Falling { channel, level }`, `External`; `sized`, with a `unib32` discriminant.
 * `CaptureActual` - `rate: Hertz`, `bytes: u32` (the size of the data once done).

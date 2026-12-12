@@ -1,6 +1,6 @@
 // ww_i2c 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: af6aa28de61019c3f6550290921589d69ab6e2dce41321e3289a4d8e6b1c4b98
+// shrink_wrap sha256: 413fa6c003c0d87d5d1da8db332e936cc0c3cfcc19e297c058bbb97c15164a2c
 (magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "I2C over WireWeaver: a device (a USB adapter, a dev board, an instrument) lets a host talk to the I2C devices on",
     "its bus, get a stuck bus free, or watch the bus.",
@@ -492,7 +492,7 @@
         ]), docs: [
             "Size of the register map in bytes, 0 if there is none ([I2cSlaveAnswers::Registers] unsupported).",
         ], slot: None, series_opaque: false),
-        (ident: Some("max_pointer_bytes"), default: None, since: None, ty: Instance(type_idx: 9, args: [
+        (ident: Some("max_pointer_len"), default: None, since: None, ty: Instance(type_idx: 9, args: [
             Type(OutOfLine(type_idx: 10)),
             Type(OutOfLine(type_idx: 11)),
             Type(NumericAny(Base(U8))),
@@ -849,13 +849,13 @@
         "Where a slave\'s answers come from, see [I2cSlaveConfig::answers].",
     ], ident: "I2cSlaveAnswers", generics: [], variants: [
         (docs: [
-            "The register map (`I2c::slave_map_write`): the first `pointer_bytes` bytes of each master write set the",
+            "The register map (`I2c::slave_map_write`): the first `pointer_len` bytes of each master write set the",
             "pointer (big-endian, 0 for a chip without one: the pointer then only moves by reading and writing), the",
             "rest are stored from it. Reads come from the pointer. Both go up by one per byte and wrap at `len` (the",
             "first `len` bytes of the map); with `page`, writes wrap within their page of that many bytes, as in an",
             "EEPROM. With `read_only` the master\'s data bytes are acknowledged but not stored (they are still reported).",
         ], ident: "Registers", fields: Named([
-            (ident: Some("pointer_bytes"), default: None, since: None, ty: Instance(type_idx: 9, args: [
+            (ident: Some("pointer_len"), default: None, since: None, ty: Instance(type_idx: 9, args: [
                 Type(OutOfLine(type_idx: 10)),
                 Type(OutOfLine(type_idx: 11)),
                 Type(NumericAny(Base(U8))),

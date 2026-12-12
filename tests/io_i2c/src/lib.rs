@@ -1657,7 +1657,7 @@ mod tests {
             ) -> RpcResult<I2cSlaveCapabilities> {
                 Ready(I2cSlaveCapabilities {
                     map_len: Bytes::new(MAP as u32),
-                    max_pointer_bytes: Bytes::new(4),
+                    max_pointer_len: Bytes::new(4),
                     queue_len: Count::new(Q as u32),
                     max_stretch: Some(secs(1_000_000)),
                     nack_when_empty: true,
@@ -1872,7 +1872,7 @@ mod tests {
 
     fn registers_config(
         addr: u8,
-        pointer_bytes: u8,
+        pointer_len: u8,
         len: u32,
         page: Option<u16>,
         read_only: bool,
@@ -1881,7 +1881,7 @@ mod tests {
             addr: I2cAddress::seven(addr).unwrap(),
             io_level: None,
             answers: ww_i2c::I2cSlaveAnswers::Registers {
-                pointer_bytes: pointer_bytes.into(),
+                pointer_len: pointer_len.into(),
                 len: len.into(),
                 page: page.map(Into::into),
                 read_only,

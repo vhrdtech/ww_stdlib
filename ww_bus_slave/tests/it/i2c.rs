@@ -78,10 +78,10 @@ fn config(answers: I2cSlaveAnswers) -> I2cSlaveConfig {
     }
 }
 
-fn registers(pointer_bytes: u8, len: u32, page: Option<u16>, read_only: bool) -> Slave {
+fn registers(pointer_len: u8, len: u32, page: Option<u16>, read_only: bool) -> Slave {
     let mut s = Slave::new();
     s.configure(&config(I2cSlaveAnswers::Registers {
-        pointer_bytes: pointer_bytes.into(),
+        pointer_len: pointer_len.into(),
         len: len.into(),
         page: page.map(Into::into),
         read_only,
@@ -497,8 +497,8 @@ fn off_and_config_errors() {
     assert!(!s.address(false, at(0)));
     assert!(!s.acks_address());
     let bad = |answers| Slave::new().configure(&config(answers));
-    let regs = |pointer_bytes: u8, len: u32, page: Option<u16>| I2cSlaveAnswers::Registers {
-        pointer_bytes: pointer_bytes.into(),
+    let regs = |pointer_len: u8, len: u32, page: Option<u16>| I2cSlaveAnswers::Registers {
+        pointer_len: pointer_len.into(),
         len: len.into(),
         page: page.map(Into::into),
         read_only: false,

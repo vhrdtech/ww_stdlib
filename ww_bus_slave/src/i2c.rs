@@ -205,14 +205,14 @@ impl<
     pub fn configure(&mut self, config: &I2cSlaveConfig) -> Result<(), ConfigError> {
         let mode = match config.answers {
             I2cSlaveAnswers::Registers {
-                pointer_bytes,
+                pointer_len,
                 len,
                 page,
                 read_only,
             } => {
                 let len = len.get();
                 let page = page.map(|p| p.get());
-                if MAP == 0 || pointer_bytes.get() > 4 {
+                if MAP == 0 || pointer_len.get() > 4 {
                     return Err(ConfigError::Unsupported);
                 }
                 if len as usize > MAP {
@@ -225,7 +225,7 @@ impl<
                     return Err(ConfigError::InvalidArgument("page of 0 bytes"));
                 }
                 Mode::Registers {
-                    pointer_len: pointer_bytes,
+                    pointer_len,
                     len,
                     page: page.unwrap_or(0) as u32,
                     read_only,

@@ -1,6 +1,6 @@
 // ww_pwm 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 6ab601bf7a671511017198078bca97f8a9ad98106f0e849156e7c5cf01732d1e
+// shrink_wrap sha256: 2e96d258a96c0021b8c4bbdc69923530f2c8c948b002e477dda01245fd5bbda1
 (magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "PWM outputs and pulse measurement over WireWeaver.",
     "",
@@ -66,7 +66,7 @@
         ]), docs: [
             "Highest frequency any channel can be set to.",
         ], slot: None, series_opaque: false),
-        (ident: Some("duty_bits"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+        (ident: Some("duty_resolution"), default: None, since: None, ty: Instance(type_idx: 7, args: [
             Type(OutOfLine(type_idx: 15)),
             Type(OutOfLine(type_idx: 16)),
             Type(NumericAny(Base(U8))),

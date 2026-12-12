@@ -80,9 +80,9 @@ of `n` bytes arrived at:
 - `first + i * (end - first) / (n - 1)` when `end` is set. This takes up the sender's baud rate error. UARTs accept
   2-3 % off the nominal rate, which adds up to milliseconds over a long burst. A device that can time the last byte
   therefore does.
-- `first + i * frame_bits / baud` when it isn't: `frame_bits` is start + data + parity + stop bits
-  (`UartConfig::frame_bits()`, 10 for 8N1) and `baud` the rate `configure` answered. The last byte is then at
-  `first + (n - 1) * frame_bits / baud`.
+- `first + i * frame_len / baud` when it isn't: `frame_len` is start + data + parity + stop bits
+  (`UartConfig::frame_len()`, 10 for 8N1) and `baud` the rate `configure` answered. The last byte is then at
+  `first + (n - 1) * frame_len / baud`.
 
 All are `ww_si::Second`s since the device's clock started, in the [[prefix]] and number type the device picks. That
 is usually a `u32` of microseconds, which wraps every 71.6 minutes, and the host unwraps it around `Clock::now()`. With them a host:
@@ -130,7 +130,7 @@ frames by 3.5 character times, which 2 still splits. A protocol with its own rul
 * `RxFlags` - `parity_error`, `framing_error`, `overrun`, `break_detected`, seen while receiving a chunk.
 * `UartConfig` - `baud_rate: Baud`, `data_bits`, `parity`, `stop_bits`, `mode`, `prevent_back_feed: bool`,
   `io_level: Option<Volt>`, `idle_chars: Count<Char, u8>` (idle character times that end a chunk); the argument and
-  the answer of `configure`. `frame_bits()` is the bits of one character on the line (start + data + parity + stop),
+  the answer of `configure`. `frame_len()` is the bits of one character on the line (start + data + parity + stop),
   as `Option<Fixed<Bit, One, u32>>` (`None` for a setting from a newer crate version).
 * `MonitorConfig` - `baud_rate`, `data_bits`, `parity`, `stop_bits`, `io_level`, `idle_chars` of the link `Uart::monitor`
   watches; the argument and the answer of `monitor`.

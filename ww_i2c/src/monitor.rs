@@ -89,13 +89,13 @@ pub struct I2cSlaveConfig {
     ww_repr = unib32
 )]
 pub enum I2cSlaveAnswers {
-    /// The register map (`I2c::slave_map_write`): the first `pointer_bytes` bytes of each master write set the
+    /// The register map (`I2c::slave_map_write`): the first `pointer_len` bytes of each master write set the
     /// pointer (big-endian, 0 for a chip without one: the pointer then only moves by reading and writing), the
     /// rest are stored from it. Reads come from the pointer. Both go up by one per byte and wrap at `len` (the
     /// first `len` bytes of the map); with `page`, writes wrap within their page of that many bytes, as in an
     /// EEPROM. With `read_only` the master's data bytes are acknowledged but not stored (they are still reported).
     Registers {
-        pointer_bytes: Bytes<u8>,
+        pointer_len: Bytes<u8>,
         len: Bytes<u32>,
         page: Option<Bytes<u16>>,
         read_only: bool,
@@ -179,7 +179,7 @@ pub struct I2cSlaveCapabilities {
     /// Size of the register map in bytes, 0 if there is none ([I2cSlaveAnswers::Registers] unsupported).
     pub map_len: Bytes<u32>,
     /// Widest register pointer, in bytes.
-    pub max_pointer_bytes: Bytes<u8>,
+    pub max_pointer_len: Bytes<u8>,
     /// Answers the queue holds, 0 if there is none ([I2cSlaveAnswers::Queue] unsupported).
     pub queue_len: Count<Item, u32>,
     /// Longest [I2cSlaveUnderrun::Stretch], `None` if the device can't stretch while it waits for the host.

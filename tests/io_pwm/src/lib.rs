@@ -127,7 +127,7 @@ mod tests {
                     channels: MaxLen::new(RefVec::Slice { slice: &CHANNELS }).unwrap(),
                     min_freq: MIN_FREQ,
                     max_freq: MAX_FREQ,
-                    duty_bits: Fixed::<units::Bit, One, u8>::new(16),
+                    duty_resolution: Fixed::<units::Bit, One, u8>::new(16),
                 })
             }
 
@@ -342,7 +342,7 @@ mod tests {
         assert!(caps.channels[0].capture);
         assert_eq!(caps.channels[1].name.as_str(), "ch1");
         assert!(!caps.channels[1].capture);
-        assert_eq!(caps.duty_bits, Fixed::<units::Bit, One, u8>::new(16));
+        assert_eq!(caps.duty_resolution, Fixed::<units::Bit, One, u8>::new(16));
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

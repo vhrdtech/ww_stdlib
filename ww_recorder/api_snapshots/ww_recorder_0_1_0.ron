@@ -1,6 +1,6 @@
 // ww_recorder 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: f7a8165cc1dead3b10d1202aa6f3e3a7caf9a74cb80cb08743e19adf28f909ca
+// shrink_wrap sha256: 2537c5775480a5193363d5a59976dab3cd1bd2f50fd74610586386fcb03a36b0
 (magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Control a recorder over WireWeaver (STD-34): a device that logs many tracks (streams of any type) to an SD card",
     "or flash on its own, with sessions, recordings and markers.",
@@ -171,7 +171,7 @@
             "Whether the card holds a ring with data, and files in its read-write region. A UI warns on these.",
         ], slot: None, series_opaque: false),
         (ident: Some("has_rw_files"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
-        (ident: Some("rw_mb_default"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+        (ident: Some("rw_size_default"), default: None, since: None, ty: Instance(type_idx: 6, args: [
             Type(OutOfLine(type_idx: 7)),
             Type(OutOfLine(type_idx: 8)),
             Type(NumericAny(Base(U32))),
@@ -179,13 +179,13 @@
         ]), docs: [
             "Read-write region size: the default and the limits.",
         ], slot: None, series_opaque: false),
-        (ident: Some("rw_mb_min"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+        (ident: Some("rw_size_min"), default: None, since: None, ty: Instance(type_idx: 6, args: [
             Type(OutOfLine(type_idx: 7)),
             Type(OutOfLine(type_idx: 8)),
             Type(NumericAny(Base(U32))),
             Type(OutOfLine(type_idx: 9)),
         ]), docs: [], slot: None, series_opaque: false),
-        (ident: Some("rw_mb_max"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+        (ident: Some("rw_size_max"), default: None, since: None, ty: Instance(type_idx: 6, args: [
             Type(OutOfLine(type_idx: 7)),
             Type(OutOfLine(type_idx: 8)),
             Type(NumericAny(Base(U32))),
@@ -1149,7 +1149,7 @@
         ], optional: Some((group: Some("formatting"))), meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
         (id: 4, kind: Method(args: [
             (ident: "token", ty: OutOfLine(type_idx: 5), default: None, flatten: false),
-            (ident: "rw_mb", ty: Option(some_ty: Instance(type_idx: 6, args: [
+            (ident: "rw_size", ty: Option(some_ty: Instance(type_idx: 6, args: [
                 Type(OutOfLine(type_idx: 7)),
                 Type(OutOfLine(type_idx: 8)),
                 Type(NumericAny(Base(U32))),
@@ -1164,14 +1164,14 @@
             (ident: "BadToken", nested: None),
             (ident: "CardFailed", nested: None),
         ])), multiplicity: Flat, since: None, ident: "format", docs: [
-            "Second step: carries out the offer. `rw_mb` is the size of the read-write region for a full format (`None`:",
+            "Second step: carries out the offer. `rw_size` is the size of the read-write region for a full format (`None`:",
             "the offer\'s default; ignored when re-creating the ring file). The token is valid for one call, only for the",
             "card the offer was made for, and expires after [`FormatOffer::valid_for`]. Stops logging, runs the",
             "card check (aliasing test, sequential write speed, worst stall, best flush size: it overwrites the card, which",
             "is why it waits for the token), then erases and writes the new layout. Takes as long as the card needs:",
             "progress is [`State::Formatting`] in [`Recorder::status`], the check\'s result [`CardFacts::check`].",
             "",
-            "`BadToken` for an expired, used or other card\'s token, `Common(InvalidArgument)` for an `rw_mb` outside the",
+            "`BadToken` for an expired, used or other card\'s token, `Common(InvalidArgument)` for an `rw_size` outside the",
             "offer\'s limits, `CardFailed` when the check finds a fake or broken card (nothing is formatted then).",
         ], optional: Some((group: Some("formatting"))), meta: Some((claim: None, shares: [], labels: [], effects: (12), track: None)), identity: None),
         (id: 5, kind: Method(args: [

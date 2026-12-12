@@ -187,7 +187,7 @@ group is [optional](../api/optional_items.md) and left out with `omit = ["i2c.sl
 Opening `slave_events` with an `I2cSlaveConfig { addr, io_level, answers }` starts the slave. Closing the stream stops
 it, and the address is not acknowledged any more. `answers` picks where the bytes of the master's reads come from:
 
-* `I2cSlaveAnswers::Registers { pointer_bytes, len, page, read_only }` is a register map on the device. See
+* `I2cSlaveAnswers::Registers { pointer_len, len, page, read_only }` is a register map on the device. See
   [The register map](#the-register-map). It suits EEPROMs, sensors, PMICs, and anything else register-based.
 * `I2cSlaveAnswers::Queue { empty }` takes answers that the host sends on the `slave_answers` [credit
   sink](../nomicon/sink_credit.md), one per master read. A shorter read leaves the rest unsent, and a longer one gets
@@ -204,7 +204,7 @@ and sends it on `slave_answers`.
 The host fills the map and reads it back with `slave_map_write` and `slave_map_read`, before and while the slave runs.
 The map works like an EEPROM:
 
-1. The first `pointer_bytes` bytes of each master write set the pointer (big-endian).
+1. The first `pointer_len` bytes of each master write set the pointer (big-endian).
 2. The rest of the write is stored from the pointer.
 3. Reads come from the pointer.
 4. Both go up by one per byte and wrap at `len`; writes wrap within their `page`.
@@ -287,11 +287,11 @@ The stretch timeout is the longest a slave may hold SCL low at once before the m
 | Type | Fields and meaning |
 |---|---|
 | `I2cSlaveConfig` | `addr: I2cAddress`, `io_level: Option<Volt>`, `answers: I2cSlaveAnswers`. |
-| `I2cSlaveAnswers` | `Registers { pointer_bytes: u8, len: u32, page: Option<u16>, read_only: bool }` or `Queue { empty: I2cSlaveUnderrun }`, see [slave mode](#slave-mode). |
+| `I2cSlaveAnswers` | `Registers { pointer_len: u8, len: u32, page: Option<u16>, read_only: bool }` or `Queue { empty: I2cSlaveUnderrun }`, see [slave mode](#slave-mode). |
 | `I2cSlaveUnderrun` | `Fill(u8)`, `Stretch { max: Second, fill: u8 }`, or `Nack`. |
 | `I2cSlaveEvent<'i>` | `Transfer(I2cSlaveTransfer)` or `ReadWaiting`. |
 | `I2cSlaveTransfer<'i>` | `end: Second`, `read: bool`, `kind: I2cRecordKind`, `pointer: Option<u32>`, `bytes` (bounded by `MAX_RECORD_LEN`), `filled: u16`, `stretched: Option<Second>`. |
-| `I2cSlaveCapabilities` | `map_len`, `max_pointer_bytes`, `queue_len`, `max_stretch: Option<Second>`, `nack_when_empty`, `ten_bit_addresses`, `max_freq: Hertz`. |
+| `I2cSlaveCapabilities` | `map_len`, `max_pointer_len`, `queue_len`, `max_stretch: Option<Second>`, `nack_when_empty`, `ten_bit_addresses`, `max_freq: Hertz`. |
 
 ### Transfers
 

@@ -1,6 +1,6 @@
 // ww_uart 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 7b8face8ed9689d8b9763cceaf4dfdb1f0a7be81b3fabf57cd2f1e505b85ddd5
+// shrink_wrap sha256: 6a515b0fec7412d69ab01904e02f796fe90fbc7502e8ef23a81e03f1c2beadbb
 (magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "UART over WireWeaver: a device bridges a serial port to the host, or watches the two lines of a serial link.",
     "",
@@ -27,9 +27,9 @@
     "",
     "- `first + i * (end - first) / (n - 1)` when `end` is set (this takes up the sender\'s baud rate error: 2-3 % off",
     "  the nominal rate, which UARTs accept, adds up to milliseconds over a long burst);",
-    "- `first + i * frame_bits / baud` when it isn\'t, `frame_bits` being start + data + parity + stop bits",
-    "  ([`UartConfig::frame_bits`]) and `baud` the rate `configure` answered. The chunk\'s last byte is then at",
-    "  `first + (n - 1) * frame_bits / baud`.",
+    "- `first + i * frame_len / baud` when it isn\'t, `frame_len` being start + data + parity + stop bits",
+    "  ([`UartConfig::frame_len`]) and `baud` the rate `configure` answered. The chunk\'s last byte is then at",
+    "  `first + (n - 1) * frame_len / baud`.",
     "",
     "All are [Second]s since the device\'s clock started, in the prefix and number type the device picks (usually a",
     "`u32` of microseconds, which wraps every 71.6 minutes; the host unwraps it around `Clock::now()`). So a host lines up",
@@ -50,7 +50,7 @@
         ])), docs: [
             "Device time when the chunk\'s last byte arrived (the end of its stop bit), on the same clock as the head\'s time",
             "of its first byte; the same as the head\'s for a one-byte chunk. `None` from a device that doesn\'t measure it:",
-            "the last byte is then `(n - 1) * frame_bits / baud` after the first (see the crate docs, \"Time\").",
+            "the last byte is then `(n - 1) * frame_len / baud` after the first (see the crate docs, \"Time\").",
         ], slot: None, series_opaque: false),
         (ident: Some("flags"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 12)), docs: [
             "Line errors seen while receiving this chunk, if any.",
@@ -156,7 +156,7 @@
             Type(NumericAny(Base(U8))),
             Type(OutOfLine(type_idx: 6)),
         ]), docs: [
-            "Idle time on RX that ends a chunk, in character times (`frame_bits / baud` each): a gap longer than this ends",
+            "Idle time on RX that ends a chunk, in character times (`frame_len / baud` each): a gap longer than this ends",
             "the chunk, a shorter one doesn\'t. [IDLE_CHARS_DEFAULT] (2) unless a protocol asks for another; 0 is taken as 1.",
         ], slot: None, series_opaque: false),
     ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),

@@ -250,7 +250,7 @@ pub struct PwmCapabilities<'i> {
     /// Highest frequency any channel can be set to.
     pub max_freq: Hertz,
     /// Duty resolution of the hardware: a `Duty16` is rounded to this many bits.
-    pub duty_bits: Fixed<units::Bit, One, u8>,
+    pub duty_resolution: Fixed<units::Bit, One, u8>,
 }
 
 /// One PWM channel, see [PwmCapabilities::channels].

@@ -107,19 +107,20 @@ pub trait Recorder {
     #[effect(read)]
     fn prepare_format(action: FormatAction) -> Result<FormatOffer<'i>, RecorderError<'i>>;
 
-    /// Second step: carries out the offer. `rw_mb` is the size of the read-write region for a full format (`None`:
+    /// Second step: carries out the offer. `rw_size` is the size of the read-write region for a full format (`None`:
     /// the offer's default; ignored when re-creating the ring file). The token is valid for one call, only for the
     /// card the offer was made for, and expires after [`FormatOffer::valid_for`]. Stops logging, runs the
     /// card check (aliasing test, sequential write speed, worst stall, best flush size: it overwrites the card, which
     /// is why it waits for the token), then erases and writes the new layout. Takes as long as the card needs:
     /// progress is [`State::Formatting`] in [`Recorder::status`], the check's result [`CardFacts::check`].
     ///
-    /// `BadToken` for an expired, used or other card's token, `Common(InvalidArgument)` for an `rw_mb` outside the
+    /// `BadToken` for an expired, used or other card's token, `Common(InvalidArgument)` for an `rw_size` outside the
     /// offer's limits, `CardFailed` when the check finds a fake or broken card (nothing is formatted then).
     #[optional(formatting)]
     #[errors(CommonError(Busy, InvalidArgument), NoCard, BadToken, CardFailed)]
     #[effect(persist, destructive)]
-    fn format(token: FormatToken, rw_mb: Option<Mebibytes<u32>>) -> Result<(), RecorderError<'i>>;
+    fn format(token: FormatToken, rw_size: Option<Mebibytes<u32>>)
+    -> Result<(), RecorderError<'i>>;
     // --8<-- [end:format]
 
     // --8<-- [start:recording]

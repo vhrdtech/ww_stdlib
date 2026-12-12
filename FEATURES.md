@@ -77,7 +77,7 @@ and what is planned. It serves humans and AI agents alike.
     `w1.0` -> `w2.0`.
   - `ww_uart`'s `tx_pending()`, `Capabilities::rx_buffer` / `tx_buffer: u32` are `ww_si::Bytes<u32>`.
   - `UartConfig` / `MonitorConfig::idle_chars: u8` are `ww_si::Count<ww_si::units::Char, u8>`.
-  - `UartConfig::frame_bits()` / `MonitorConfig::frame_bits()` return
+  - `UartConfig::frame_len()` / `MonitorConfig::frame_len()` return
     `Option<ww_si::Fixed<ww_si::units::Bit, ww_si::prefix::One, u32>>`.
   - The `ww_uart` changes are all the same bytes, no wire bump.
   - `strong_pullup`, `send_break`'s durations and `io_level` (both crates) stay `Quantity` for now (P2401 Q2, a

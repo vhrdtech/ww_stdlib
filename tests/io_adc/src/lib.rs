@@ -281,7 +281,7 @@ mod tests {
             ) -> RpcResult<CaptureCapabilities<'_>> {
                 Ready(CaptureCapabilities {
                     max_total_rate: Hertz::from_parts(Prefix::Kilo, NumericValue::U32(500)),
-                    max_bytes: Bytes::new(4096),
+                    memory: Bytes::new(4096),
                     simultaneous: true,
                     level_trigger: true,
                     external_trigger: true,

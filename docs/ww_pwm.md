@@ -55,7 +55,7 @@ Measuring pulses is a trait of its own, not a mode of the channels of `Pwm`. It 
 * `PwmOutput` - what to set: `freq: Hertz`, `duty: Duty16`, `inverted: bool`, `phase_correct: bool`. `Duty16` is the alias of `exact_units` that maps 0..=65535 to 0..100 %. `phase_correct` selects center-aligned counting instead of edge-aligned counting.
 * `PwmActual` - what the device actually set: `freq: Hertz`, `duty: Duty16`.
 * `PwmState` - `Idle` or `Output(PwmActual)`, with a `unib32` [[discriminant]].
-* `PwmCapabilities<'i>` - `channels: MaxLen<RefVec<'i, PwmChannelInfo<'i>>, MAX_CHANNELS>`, `min_freq` / `max_freq: Hertz`, `duty_bits: Fixed<Bit, One, u8>`. `duty_bits` is the duty resolution of the hardware. It keeps its name because the `Duty16` fields already read as "duty".
+* `PwmCapabilities<'i>` - `channels: MaxLen<RefVec<'i, PwmChannelInfo<'i>>, MAX_CHANNELS>`, `min_freq` / `max_freq: Hertz`, `duty_resolution: Fixed<Bit, One, u8>`. `duty_resolution` is the duty resolution of the hardware. It keeps its name because the `Duty16` fields already read as "duty".
 * `PwmChannelInfo<'i>` - `name: MaxLen<&'i str, MAX_NAME_LEN>`, `group: TimerGroup`, `capture: bool`. `TimerGroup` is a newtype of `u8`, equal for channels that share a timer. `capture` says that the channel is also reachable through `PwmCapture`, at the same index.
 * `CaptureConfig` - `mode: CaptureMode`, `gate: Second`. The gate is the measurement window, or for `PulseWidth` how long the device waits for a pulse to start.
 * `CaptureMode` - `Off`, `Frequency`, `DutyCycle`, `PulseWidth`, `EdgeCount`; `sized`, with a `unib32` discriminant.

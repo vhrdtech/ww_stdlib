@@ -76,7 +76,7 @@ impl SimBoard {
     /// One character time of `port`'s line, rounded up to a whole µs.
     fn char_time(&self, port: u8) -> Duration {
         let config = &self.config[port as usize];
-        let bits = config.frame_bits().map_or(10, |bits| u64::from(bits.get()));
+        let bits = config.frame_len().map_or(10, |bits| u64::from(bits.get()));
         let baud = (config.baud_rate.to_f64() as u64).max(1);
         Duration::from_micros((bits * 1_000_000).div_ceil(baud))
     }
@@ -118,7 +118,7 @@ impl Board for SimBoard {
             || config.mode != Mode::Asynchronous
             || config.prevent_back_feed
             || config.io_level.is_some()
-            || config.frame_bits().is_none()
+            || config.frame_len().is_none()
         {
             return Err(CommonError::Unsupported);
         }

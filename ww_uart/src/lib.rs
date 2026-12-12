@@ -23,9 +23,9 @@
 //!
 //! - `first + i * (end - first) / (n - 1)` when `end` is set (this takes up the sender's baud rate error: 2-3 % off
 //!   the nominal rate, which UARTs accept, adds up to milliseconds over a long burst);
-//! - `first + i * frame_bits / baud` when it isn't, `frame_bits` being start + data + parity + stop bits
-//!   ([`UartConfig::frame_bits`]) and `baud` the rate `configure` answered. The chunk's last byte is then at
-//!   `first + (n - 1) * frame_bits / baud`.
+//! - `first + i * frame_len / baud` when it isn't, `frame_len` being start + data + parity + stop bits
+//!   ([`UartConfig::frame_len`]) and `baud` the rate `configure` answered. The chunk's last byte is then at
+//!   `first + (n - 1) * frame_len / baud`.
 //!
 //! All are [Second]s since the device's clock started, in the prefix and number type the device picks (usually a
 //! `u32` of microseconds, which wraps every 71.6 minutes; the host unwraps it around `Clock::now()`). So a host lines up
@@ -126,7 +126,7 @@ pub trait Uart {
 pub struct RxChunk<'i> {
     /// Device time when the chunk's last byte arrived (the end of its stop bit), on the same clock as the head's time
     /// of its first byte; the same as the head's for a one-byte chunk. `None` from a device that doesn't measure it:
-    /// the last byte is then `(n - 1) * frame_bits / baud` after the first (see the crate docs, "Time").
+    /// the last byte is then `(n - 1) * frame_len / baud` after the first (see the crate docs, "Time").
     pub end: Option<Second>,
     /// Line errors seen while receiving this chunk, if any.
     pub flags: Option<RxFlags>,
@@ -185,7 +185,7 @@ pub struct UartConfig {
     /// Voltage of the lines on adapters with level translators ([Capabilities::io_levels]); `None` leaves it as it
     /// is going in (the only choice on a device without them), and is the answer of a device without them.
     pub io_level: Option<Volt>,
-    /// Idle time on RX that ends a chunk, in character times (`frame_bits / baud` each): a gap longer than this ends
+    /// Idle time on RX that ends a chunk, in character times (`frame_len / baud` each): a gap longer than this ends
     /// the chunk, a shorter one doesn't. [IDLE_CHARS_DEFAULT] (2) unless a protocol asks for another; 0 is taken as 1.
     pub idle_chars: Count<Char, u8>,
 }
@@ -209,20 +209,20 @@ pub struct MonitorConfig {
 
 impl UartConfig {
     /// Bits of one character on the line: start + data + parity + stop; `None` for a setting from a newer version of
-    /// this crate. A character takes `frame_bits / baud_rate` seconds.
-    pub fn frame_bits(&self) -> Option<Fixed<Bit, One, u32>> {
-        frame_bits(self.data_bits, self.parity, self.stop_bits)
+    /// this crate. A character takes `frame_len / baud_rate` seconds.
+    pub fn frame_len(&self) -> Option<Fixed<Bit, One, u32>> {
+        frame_len(self.data_bits, self.parity, self.stop_bits)
     }
 }
 
 impl MonitorConfig {
-    /// Bits of one character of the watched link, as [`UartConfig::frame_bits`].
-    pub fn frame_bits(&self) -> Option<Fixed<Bit, One, u32>> {
-        frame_bits(self.data_bits, self.parity, self.stop_bits)
+    /// Bits of one character of the watched link, as [`UartConfig::frame_len`].
+    pub fn frame_len(&self) -> Option<Fixed<Bit, One, u32>> {
+        frame_len(self.data_bits, self.parity, self.stop_bits)
     }
 }
 
-fn frame_bits(
+fn frame_len(
     data_bits: DataBits,
     parity: Parity,
     stop_bits: StopBits,

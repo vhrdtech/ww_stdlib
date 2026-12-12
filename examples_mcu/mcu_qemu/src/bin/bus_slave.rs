@@ -84,7 +84,7 @@ fn main() -> ! {
             addr,
             io_level: None,
             answers: I2cSlaveAnswers::Registers {
-                pointer_bytes: Fixed::new(1),
+                pointer_len: Fixed::new(1),
                 len: Fixed::new(256),
                 page: Some(Fixed::new(16)),
                 read_only: false,

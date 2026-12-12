@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- Typed fields no longer repeat their unit: `ww_i2c`, `ww_adc`, `ww_pwm`, `ww_recorder` and `ww_uart` renames; same wire.
 - `ww_report` holds the build record size as `Bytes`; `ww info --format json` is unchanged.
 - `ww_defmt_logger::DefmtLogger::pending` returns `Bytes<u32>` (was `pending_bytes() -> usize`).
 - `ww_signal_generator` types its resolution, square duty and pattern memory with units; the wire is unchanged.

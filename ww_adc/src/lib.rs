@@ -310,7 +310,7 @@ pub struct CaptureCapabilities<'i> {
     /// Highest sample rate of all channels together (samples per second).
     pub max_total_rate: Hertz,
     /// Capture memory in bytes.
-    pub max_bytes: Bytes<u32>,
+    pub memory: Bytes<u32>,
     /// Whether the channels of one sample set are sampled at the same instant (simultaneous sampling ADCs, or
     /// several ADCs triggered together).
     pub simultaneous: bool,
