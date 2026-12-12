@@ -279,12 +279,13 @@ impl Pins for BankPins {
                 errors.push(format!("P{id} mode: {e}"));
             }
         }
-        match errors.is_empty() {
-            true => Ok(()),
-            false => Err(PinError::Failed(format!(
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(PinError::Failed(format!(
                 "not all pins put back: {}",
                 errors.join("; ")
-            ))),
+            )))
         }
     }
 }

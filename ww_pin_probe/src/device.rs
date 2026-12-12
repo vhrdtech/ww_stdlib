@@ -67,9 +67,12 @@ impl DevicePins {
                 all.iter()
                     .find(|a| a.name == at || (at == "(root)" && a.name.is_empty()))
                     .cloned()
-                    .ok_or_else(|| match all.is_empty() {
-                        true => anyhow!("the device doesn't serve ww_pin_diag::PinDiag"),
-                        false => anyhow!("no PinDiag at '{at}', the device has it at: {}", names()),
+                    .ok_or_else(|| {
+                        if all.is_empty() {
+                            anyhow!("the device doesn't serve ww_pin_diag::PinDiag")
+                        } else {
+                            anyhow!("no PinDiag at '{at}', the device has it at: {}", names())
+                        }
                     })?
             }
             None => match all.as_slice() {

@@ -333,10 +333,10 @@ fn command() -> clap::Command {
 
 fn connection(matches: &clap::ArgMatches) -> Result<Connection> {
     let cmd = DfuCommand::from_arg_matches(matches)?;
-    Ok(match cmd.needs_device() {
-        true => Connection::Device(DeviceUse::TRAITS_ONLY),
-        // the boot ROMs are found by their own USB ids; `flash` hands the selection to `chunky flash`
-        false => Connection::SELECTION,
+    Ok(if cmd.needs_device() {
+        Connection::Device(DeviceUse::TRAITS_ONLY)
+    } else {
+        Connection::SELECTION
     })
 }
 

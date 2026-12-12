@@ -331,9 +331,10 @@ fn parse_superseded(path: &Path) -> (ApiBundleOwned, Kind, String, Vec<u8>) {
     let signature = ww_snapshots::ww_self::signature::signatures_of(&bytes)
         .unwrap()
         .with_docs;
-    let kind = match file_name.contains("-trait-") {
-        true => Kind::Trait,
-        false => Kind::Type,
+    let kind = if file_name.contains("-trait-") {
+        Kind::Trait
+    } else {
+        Kind::Type
     };
     let name = file_name
         .rsplit_once('-')

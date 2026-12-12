@@ -280,9 +280,10 @@ pub fn save_to(
             continue;
         };
         let name = point.name.as_str();
-        match write_expect(entries, name, class) {
-            true => saved.written.push(id),
-            false => saved.unchanged.push(id),
+        if write_expect(entries, name, class) {
+            saved.written.push(id)
+        } else {
+            saved.unchanged.push(id)
         }
     }
     Ok((doc.to_string(), saved))
