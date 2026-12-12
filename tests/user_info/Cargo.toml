@@ -14,15 +14,17 @@ repository.workspace = true
 ignored = ["ww_client_server"]
 
 [dependencies]
-tests_common.workspace = true
 tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "time"] }
-tracing-subscriber.workspace = true
-user_info_api.workspace = true
 wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client.workspace = true
 ww_client_server.workspace = true
 ww_error = { workspace = true, features = ["std"] }
 ww_user_info = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+tests_common.workspace = true
+tracing-subscriber.workspace = true
+user_info_api.workspace = true
 
 [lints]
 workspace = true

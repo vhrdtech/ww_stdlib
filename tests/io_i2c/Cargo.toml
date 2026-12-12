@@ -10,23 +10,25 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-eeprom24x.workspace = true
 embedded-hal.workspace = true
 embedded-hal-async.workspace = true
-io_i2c_api.workspace = true
-tests_common.workspace = true
-# stock embedded-hal drivers (blocking, async), run unchanged over ww_i2c_hl
-tmp1x2 = { workspace = true, features = ["async"] }
 tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "time"] }
-tracing-subscriber.workspace = true
 wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client.workspace = true
-ww_bus_slave.workspace = true
 ww_client_server.workspace = true
 ww_i2c = { workspace = true, features = ["std"] }
-ww_i2c_hl.workspace = true
 ww_si = { workspace = true, features = ["std"] }
 ww_stream = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+# stock embedded-hal drivers (blocking, async), run unchanged over ww_i2c_hl
+eeprom24x.workspace = true
+io_i2c_api.workspace = true
+tests_common.workspace = true
+tmp1x2 = { workspace = true, features = ["async"] }
+tracing-subscriber.workspace = true
+ww_bus_slave.workspace = true
+ww_i2c_hl.workspace = true
 
 [lints]
 workspace = true
