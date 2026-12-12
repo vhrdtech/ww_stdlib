@@ -60,6 +60,7 @@ mod api_client {
 
 /// Serves a UART bridge on a [`SimBoard`] to the WebSocket clients `incoming` yields, one at a time, until `stop`
 /// resolves. The device's futures are not `Send`: run it on a current-thread runtime or in a `LocalSet`.
+// spirit-level: allow(A0008) each example crate stands alone; all_gpio's serves another device the same way
 pub async fn simulated<I, S>(incoming: I, stop: impl Future<Output = ()>)
 where
     I: Stream<Item = S> + Unpin,

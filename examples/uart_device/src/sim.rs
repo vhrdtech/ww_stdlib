@@ -222,6 +222,7 @@ struct Buf<'a> {
 }
 
 impl core::fmt::Write for Buf<'_> {
+    // spirit-level: allow(A0008) each example crate stands alone; node_device's log message writes the same way
     fn write_str(&mut self, s: &str) -> core::fmt::Result {
         let end = self.len + s.len();
         let into = self.buf.get_mut(self.len..end).ok_or(core::fmt::Error)?;

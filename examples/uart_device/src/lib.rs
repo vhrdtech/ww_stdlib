@@ -311,6 +311,7 @@ impl WireWeaverAsyncApiBackend for UartBridge {
     type Medium = ();
     type Lock = wire_weaver::CriticalSectionRawMutex;
 
+    // spirit-level: allow(A0008) the backend trait's one-line forward that every device crate writes
     async fn process_bytes<'a>(
         &mut self,
         out: &mut wire_weaver::EventQueue<'_, Self::Lock>,

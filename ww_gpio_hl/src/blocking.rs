@@ -469,6 +469,7 @@ impl BankBlocking {
     /// The intended use is to immediately call one of the into_ methods to save on one remote call.
     ///
     /// Returns [`Error::Usage`] if `pin_idx` is not one of [`Self::available_pins`].
+    // spirit-level: allow(A0008) the blocking twin of Bank::pin: one call into the shared BankClient::pin_checked
     pub fn pin(&self, pin_idx: PinIndex) -> Result<FlexBlocking, Error> {
         FlexBlocking::new_ignore_mode(self.bank.pin_checked(&self.available_pins, pin_idx)?)
     }
