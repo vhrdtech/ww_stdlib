@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
 ### Changed
 
 - ww_pin_probe: `mock::MockBoard` builds only with the `fakes` feature.
@@ -69,4 +71,3 @@ the repository.
 ### Fixes
 
 - `ww_std_cli`: follows `wire_weaver_cli` dropping the global `--monitor` / `--capture` flags and `GlobalFlags::DeviceAndTap`.
-

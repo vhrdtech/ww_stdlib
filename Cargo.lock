@@ -5443,7 +5443,7 @@ dependencies = [
 
 [[package]]
 name = "ww_boot_rom"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "follow_reboot",
@@ -5458,7 +5458,7 @@ dependencies = [
 
 [[package]]
 name = "ww_bus_slave"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "defmt",
  "wire_weaver",
@@ -5529,7 +5529,7 @@ dependencies = [
 
 [[package]]
 name = "ww_defmt_logger"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "critical-section",
  "defmt",
@@ -5813,7 +5813,7 @@ dependencies = [
 
 [[package]]
 name = "ww_pin_probe"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "cnt_core",
@@ -5886,7 +5886,7 @@ dependencies = [
 
 [[package]]
 name = "ww_report"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "addr2line",
  "anyhow",
@@ -5915,7 +5915,7 @@ dependencies = [
 
 [[package]]
 name = "ww_rework_guard"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "defmt",
  "embedded-storage-async",
@@ -6029,7 +6029,7 @@ dependencies = [
 
 [[package]]
 name = "ww_std_cli"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "book_outputs",
