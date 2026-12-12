@@ -1,4 +1,5 @@
-use crate::Error;
+use crate::{Error, PinIndex};
+use wire_weaver::ValidIndicesOwned;
 use wire_weaver::prelude::*;
 use wire_weaver_client::{Attachment, Commander, Priority};
 
@@ -19,6 +20,30 @@ impl BankClient {
         }
         let cmd = attachment.cmd_tx_take();
         Ok(Self { cmd })
+    }
+
+    /// The attachment of pin `pin_idx`, or [`Error::Usage`] when `available` does not hold it.
+    pub(crate) fn pin_checked(
+        &self,
+        available: &ValidIndicesOwned,
+        pin_idx: PinIndex,
+    ) -> Result<Attachment, Error> {
+        if !available.contains(pin_idx.get()) {
+            return Err(Error::Usage(format!(
+                "Pin index {pin_idx} is not valid for this bank"
+            )));
+        }
+        Ok(self.pin(pin_idx.get()).attachment())
+    }
+
+    /// The attachments of every pin `available` holds.
+    pub(crate) fn pins<'a>(
+        &'a self,
+        available: &'a ValidIndicesOwned,
+    ) -> impl Iterator<Item = Attachment> + 'a {
+        available
+            .iter()
+            .map(|pin_idx| self.pin(pin_idx).attachment())
     }
 }
 

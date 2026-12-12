@@ -470,33 +470,22 @@ impl BankBlocking {
     ///
     /// Returns [`Error::Usage`] if `pin_idx` is not one of [`Self::available_pins`].
     pub fn pin(&self, pin_idx: PinIndex) -> Result<FlexBlocking, Error> {
-        self.check_idx(pin_idx)?;
-        FlexBlocking::new_ignore_mode(self.bank.pin(pin_idx.get()).attachment())
+        FlexBlocking::new_ignore_mode(self.bank.pin_checked(&self.available_pins, pin_idx)?)
     }
 
     /// Get pin at `pin_idx` as a [`FlexBlocking`] and send a request to get its mode right away.
     ///
     /// Returns [`Error::Usage`] if `pin_idx` is not one of [`Self::available_pins`].
     pub fn pin_get_mode(&self, pin_idx: PinIndex) -> Result<FlexBlocking, Error> {
-        self.check_idx(pin_idx)?;
-        FlexBlocking::new_get_mode(self.bank.pin(pin_idx.get()).attachment())
+        FlexBlocking::new_get_mode(self.bank.pin_checked(&self.available_pins, pin_idx)?)
     }
 
     /// Get all available pins on this bank as [`FlexBlocking`], assuming unknown mode.
     pub fn all_pins(&self) -> Result<Vec<FlexBlocking>, Error> {
-        self.available_pins
-            .iter()
-            .map(|pin_idx| FlexBlocking::new_ignore_mode(self.bank.pin(pin_idx).attachment()))
+        self.bank
+            .pins(&self.available_pins)
+            .map(FlexBlocking::new_ignore_mode)
             .collect()
-    }
-
-    fn check_idx(&self, pin_idx: PinIndex) -> Result<(), Error> {
-        if !self.available_pins.contains(pin_idx.get()) {
-            return Err(Error::Usage(format!(
-                "Pin index {pin_idx} is not valid for this bank"
-            )));
-        }
-        Ok(())
     }
 }
 
