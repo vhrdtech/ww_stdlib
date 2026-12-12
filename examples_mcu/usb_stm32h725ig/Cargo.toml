@@ -2,6 +2,7 @@
 name = "usb_fdcan_h725ig"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 
 [features]
 # counted streams and credit sinks (ww_gpio's `event`, ww_uart's `rx` and `tx`): the all-gpio and uart bins

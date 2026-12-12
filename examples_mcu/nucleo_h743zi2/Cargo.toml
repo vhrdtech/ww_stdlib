@@ -2,6 +2,7 @@
 name = "nucleo_h743zi2"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
 cortex-m-rt = "0.7"

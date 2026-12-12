@@ -1,6 +1,7 @@
 [package]
 name = "rp2"
 edition = "2024"
+license = "MIT"
 version = "0.1.0"
 
 [dependencies]
