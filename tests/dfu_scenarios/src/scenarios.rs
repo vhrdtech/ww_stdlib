@@ -420,6 +420,10 @@ fn parcel_freight_1s_app_bulk_over_udp_sockets() {
 }
 
 /// The 1S-APP-BULK scenario on `link`, until the new image runs confirmed.
+#[expect(
+    clippy::cognitive_complexity,
+    reason = "a scenario is one linear script, as its transcript reads; the count comes from the macros it expands"
+)]
 async fn parcel_freight(code: &str, link: Link) -> Device {
     let mut dev = start(
         code,
@@ -605,6 +609,10 @@ fn pit_stop_freight_1l_upd_bulk_over_tcp() {
 }
 
 /// The 1L-UPD-BULK scenario on `link`, until the new image runs confirmed.
+#[expect(
+    clippy::cognitive_complexity,
+    reason = "a scenario is one linear script, as its transcript reads; the count comes from the macros it expands"
+)]
 async fn pit_stop_freight(code: &str, link: Link) -> Device {
     let mut dev = start(
         code,
