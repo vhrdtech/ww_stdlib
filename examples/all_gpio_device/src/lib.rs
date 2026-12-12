@@ -151,6 +151,10 @@ mod name {
 }
 
 /// The handlers of `ww_gpio::Bank`: `port_` and the item's name.
+#[expect(
+    clippy::unused_async,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl AllGpio {
     fn valid_indices_root_port(&mut self) -> ValidIndices<'_> {
         ValidIndices::range_u32(0..self.board.banks().len() as u32)
@@ -203,6 +207,10 @@ impl AllGpio {
 }
 
 /// The handlers of `ww_gpio::Pin`: `port_pin_` and the item's name.
+#[expect(
+    clippy::unused_async,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl AllGpio {
     fn valid_indices_root_port_pin(&mut self, index: [ResourceIndex; 1]) -> ValidIndices<'_> {
         let bank = index[0].get().0 as u8;

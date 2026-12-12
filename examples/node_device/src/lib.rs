@@ -158,6 +158,10 @@ impl api_impl::NodeConsts for Node {
 // --8<-- [end:consts]
 
 /// The handlers.
+#[expect(
+    clippy::unused_async,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl Node {
     // --8<-- [start:measure]
     async fn measure(&mut self, _cx: &mut Context<'_, impl EventOut>) -> RpcResult<()> {

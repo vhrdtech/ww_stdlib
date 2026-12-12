@@ -153,6 +153,10 @@ impl UartBridge {
 }
 
 /// The handlers of `ww_uart::Uart`: `uart_` and the item's name.
+#[expect(
+    clippy::unused_async,
+    reason = "the generated dispatch awaits every handler"
+)]
 impl UartBridge {
     fn valid_indices_root_uart(&mut self) -> ValidIndices<'_> {
         ValidIndices::range_u32(0..u32::from(self.board.ports()))

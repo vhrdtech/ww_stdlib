@@ -59,6 +59,10 @@ mod tests {
             pub buf: [u8; 512],
         }
 
+        #[expect(
+            clippy::unused_async,
+            reason = "the generated dispatch awaits every handler"
+        )]
         impl Server {
             /// Boots: both logs start their sessions, so what is logged before a host connects is kept.
             pub async fn boot() -> Self {

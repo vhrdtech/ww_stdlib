@@ -92,6 +92,10 @@ mod tests {
             pub scratch: [UVlq32; MAX_WORDS],
         }
 
+        #[expect(
+            clippy::unused_async,
+            reason = "the generated dispatch awaits every handler"
+        )]
         impl Server {
             pub async fn boot(build_id: Vec<u8>, crash_pc: u32) -> Self {
                 let mut server = Self {
