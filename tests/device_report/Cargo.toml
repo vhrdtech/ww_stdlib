@@ -12,11 +12,11 @@ repository.workspace = true
 [dependencies]
 anyhow.workspace = true
 cnt_core.workspace = true
-critical-section = { version = "1.2", features = ["std"] }
+critical-section = { workspace = true, features = ["std"] }
 defmt-decoder.workspace = true
 device_report_api.workspace = true
-object = { version = "0.40", default-features = false, features = ["read_core", "elf", "std"] }
-rustc-demangle = "0.1"
+object.workspace = true
+rustc-demangle.workspace = true
 serde_json.workspace = true
 tests_common.workspace = true
 tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "time"] }

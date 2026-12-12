@@ -10,13 +10,13 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-eeprom24x = "0.7"
+eeprom24x.workspace = true
 embedded-hal.workspace = true
 embedded-hal-async.workspace = true
 io_i2c_api.workspace = true
 tests_common.workspace = true
 # stock embedded-hal drivers (blocking, async), run unchanged over ww_i2c_hl
-tmp1x2 = { version = "1.1", features = ["async"] }
+tmp1x2 = { workspace = true, features = ["async"] }
 tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "time"] }
 tracing-subscriber.workspace = true
 wire_weaver = { workspace = true, features = ["std"] }

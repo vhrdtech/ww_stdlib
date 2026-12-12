@@ -19,9 +19,9 @@ ww_log = { workspace = true, features = ["std"] }
 anyhow.workspace = true
 clap = { workspace = true, features = ["derive"] }
 defmt-decoder.workspace = true
-object = { version = "0.36", default-features = false, features = ["read_core", "elf", "std"] }
+object.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
-tracing = "0.1"
+tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [[example]]

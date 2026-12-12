@@ -1033,7 +1033,7 @@ dependencies = [
  "clap",
  "defmt-decoder",
  "defmt_log_api",
- "object 0.36.7",
+ "object 0.40.0",
  "tokio",
  "tracing",
  "tracing-subscriber",

@@ -21,7 +21,7 @@ cnt_view.workspace = true
 console.workspace = true
 # `ww pins tui`
 crossterm.workspace = true
-indicatif = "0.18"
+indicatif.workspace = true
 inventory.workspace = true
 nusb.workspace = true
 ratatui.workspace = true
