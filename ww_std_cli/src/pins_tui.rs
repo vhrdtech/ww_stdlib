@@ -328,27 +328,27 @@ impl App {
                         row: r,
                         col: c,
                     });
-                self.draw_slot(buf, body, cx, l, widths, slot, mirrored, selected);
+                let cell = Cell {
+                    x: cx,
+                    y: l,
+                    widths,
+                    mirrored,
+                    selected,
+                };
+                self.draw_slot(buf, body, &cell, slot);
             }
         }
     }
 
     /// One slot: `marks number name`, or mirrored `name number marks`, the level mark next to the pad.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the drawing context of one cell is passed as is"
-    )]
-    fn draw_slot(
-        &self,
-        buf: &mut Buffer,
-        body: Rect,
-        x: u16,
-        y: u16,
-        (num_w, name_w, cell_w): (usize, usize, usize),
-        slot: &Slot,
-        mirrored: bool,
-        selected: bool,
-    ) {
+    fn draw_slot(&self, buf: &mut Buffer, body: Rect, cell: &Cell, slot: &Slot) {
+        let &Cell {
+            x,
+            y,
+            widths: (num_w, name_w, cell_w),
+            mirrored,
+            selected,
+        } = cell;
         let (set, level) = self.marks(slot);
         let mut name: String = self.name(slot).chars().take(NAME_MAX).collect();
         if name.is_empty() {
@@ -505,6 +505,16 @@ fn caps(c: PointCaps) -> String {
     ];
     let can: Vec<&str> = all.iter().filter(|(y, _)| *y).map(|(_, n)| *n).collect();
     format!("can: {}", can.join(" "))
+}
+
+/// Where one slot is drawn and how: its top-left corner, the widths of its number, name and whole cell, whether it
+/// is mirrored and whether the cursor is on it.
+struct Cell {
+    x: u16,
+    y: u16,
+    widths: (usize, usize, usize),
+    mirrored: bool,
+    selected: bool,
 }
 
 /// Writes `text` at (`x`, `y`) of `area`, cut at its edges.
