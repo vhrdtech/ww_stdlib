@@ -20,7 +20,7 @@ use ww_pin_probe::bank::BankPins;
 use ww_pin_probe::board::Board;
 use ww_pin_probe::device::{DevicePins, Names, location_name, locations};
 use ww_pin_probe::plan::{self, Plan};
-use ww_pin_probe::probe::{Check, Report, Setup, Stopped, run};
+use ww_pin_probe::probe::{Check, PointReport, Report, Setup, Stopped, run};
 use ww_pin_probe::select::select;
 use ww_pin_probe::{Level, Point, PointCaps};
 
@@ -371,78 +371,22 @@ fn test_table(points: &[Point], report: &Report) -> String {
     for p in &report.points {
         let t = &p.target;
         let id = t.point.id;
-        let pulls = match (&p.level, &p.pulls) {
-            (Some(Check::Done(l)), _) => format!("watch: {}", level(*l)),
-            (None, Check::Done(class)) => match t.expect {
-                Some(e) if e == *class => style(format!("{class} ✓")).green().to_string(),
-                Some(e) => style(format!("{class} ✗ want {e}")).red().to_string(),
-                None => class.to_string(),
-            },
-            (None, Check::NotChecked(_)) if t.expect.is_some() => {
-                style("not checked ✗".to_owned()).red().to_string()
-            }
-            (None, Check::Refused(_)) if t.expect.is_some() => {
-                style("refused ✗".to_owned()).red().to_string()
-            }
-            (None, Check::NotChecked(_)) => not_checked(),
-            (Some(_), _) | (None, Check::Refused(_)) => refused(),
-        };
-        let partners: Vec<String> = report
-            .connections
-            .iter()
-            .filter_map(|c| {
-                let other = if c.a == id {
-                    c.b
-                } else if c.b == id {
-                    c.a
-                } else {
-                    return None;
-                };
-                let n = name(points, other);
-                Some(if c.expected {
-                    style(format!("{n} (net)")).green().to_string()
-                } else {
-                    style(n).red().bold().to_string()
-                })
-            })
-            .collect();
-        let between = match &p.between {
-            Check::Done(()) if partners.is_empty() => style("ok".to_owned()).green().to_string(),
-            Check::Done(()) => partners.join(" "),
-            Check::NotChecked(_) => not_checked(),
-            Check::Refused(_) => refused(),
-        };
-        let watched = p.level.is_some();
-        let (gnd, vdd) = if watched {
+        let (gnd, vdd) = if p.level.is_some() {
             (String::new(), String::new())
         } else {
             (rail(&p.gnd), rail(&p.vdd))
         };
-        let mut why: Vec<&str> = vec![];
-        if let Some(Check::Refused(r)) = &p.level {
-            why.extend(r.split("; "));
-        }
-        if !watched {
-            let reasons = [
-                reason(&p.pulls),
-                reason(&p.between),
-                reason(&p.gnd),
-                reason(&p.vdd),
-            ];
-            for r in reasons.into_iter().flatten() {
-                why.extend(r.split("; "));
-            }
-        }
-        why.extend(p.notes.iter().map(String::as_str));
         rows.push(vec![
             format!("P{id}"),
             escape(&t.point.name).into_owned(),
             escape(&t.point.group).into_owned(),
-            pulls,
+            pulls_cell(p),
             gnd,
             vdd,
-            between,
-            style(escape(&notes(&why)).into_owned()).dim().to_string(),
+            between_cell(points, report, p),
+            style(escape(&notes(&why(p))).into_owned())
+                .dim()
+                .to_string(),
         ]);
     }
     table(
@@ -458,6 +402,78 @@ fn test_table(points: &[Point], report: &Report) -> String {
         ],
         rows,
     )
+}
+
+/// The PULLS cell: the level a watched point reads, else the pull class against the expected one.
+fn pulls_cell(p: &PointReport) -> String {
+    let expect = p.target.expect;
+    match (&p.level, &p.pulls) {
+        (Some(Check::Done(l)), _) => format!("watch: {}", level(*l)),
+        (None, Check::Done(class)) => match expect {
+            Some(e) if e == *class => style(format!("{class} ✓")).green().to_string(),
+            Some(e) => style(format!("{class} ✗ want {e}")).red().to_string(),
+            None => class.to_string(),
+        },
+        (None, Check::NotChecked(_)) if expect.is_some() => {
+            style("not checked ✗".to_owned()).red().to_string()
+        }
+        (None, Check::Refused(_)) if expect.is_some() => {
+            style("refused ✗".to_owned()).red().to_string()
+        }
+        (None, Check::NotChecked(_)) => not_checked(),
+        (Some(_), _) | (None, Check::Refused(_)) => refused(),
+    }
+}
+
+/// The SHORTED TO cell: the points `p` connects to, green where the plan names them one net.
+fn between_cell(points: &[Point], report: &Report, p: &PointReport) -> String {
+    let id = p.target.point.id;
+    let partners: Vec<String> = report
+        .connections
+        .iter()
+        .filter_map(|c| {
+            let other = if c.a == id {
+                c.b
+            } else if c.b == id {
+                c.a
+            } else {
+                return None;
+            };
+            let n = name(points, other);
+            Some(if c.expected {
+                style(format!("{n} (net)")).green().to_string()
+            } else {
+                style(n).red().bold().to_string()
+            })
+        })
+        .collect();
+    match &p.between {
+        Check::Done(()) if partners.is_empty() => style("ok".to_owned()).green().to_string(),
+        Check::Done(()) => partners.join(" "),
+        Check::NotChecked(_) => not_checked(),
+        Check::Refused(_) => refused(),
+    }
+}
+
+/// Why checks of `p` were refused or skipped, and its notes.
+fn why(p: &PointReport) -> Vec<&str> {
+    let mut why: Vec<&str> = vec![];
+    if let Some(Check::Refused(r)) = &p.level {
+        why.extend(r.split("; "));
+    }
+    if p.level.is_none() {
+        let reasons = [
+            reason(&p.pulls),
+            reason(&p.between),
+            reason(&p.gnd),
+            reason(&p.vdd),
+        ];
+        for r in reasons.into_iter().flatten() {
+            why.extend(r.split("; "));
+        }
+    }
+    why.extend(p.notes.iter().map(String::as_str));
+    why
 }
 
 /// Reasons and refusals (`<step>: <refusal>`) of a point in a few words: each once, refusals by what the device
