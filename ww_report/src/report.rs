@@ -4,7 +4,9 @@
 use crate::clients::Contract;
 use crate::counters::{self, CountersReport};
 use crate::crash::{CrashAddresses, CrashFrames, Symbolizer};
-use crate::info::{DeviceInfo, LastReset, Part, collect_info};
+use crate::info::{
+    Board, DeviceInfo, Firmware, Label, LastReset, Part, Rework, UnitId, collect_info,
+};
 use crate::log::{self, LogReport};
 use defmt_decoder::Table;
 use serde::Serialize;
@@ -237,7 +239,15 @@ pub fn render_contract(info: &DeviceInfo) -> String {
 }
 
 fn write_contract(out: &mut String, info: &DeviceInfo) -> fmt::Result {
-    if let Part::Value(f) = &info.firmware {
+    write_firmware(out, &info.firmware)?;
+    write_board(out, &info.board)?;
+    write_ids(out, &info.ids)?;
+    write_label(out, &info.label)?;
+    write_last_reset(out, &info.last_reset)
+}
+
+fn write_firmware(out: &mut String, firmware: &Part<Firmware>) -> fmt::Result {
+    if let Part::Value(f) = firmware {
         write!(out, "Firmware   {} {}", f.name, f.version)?;
         if let Some(git) = &f.git {
             write!(out, " ({git}")?;
@@ -257,10 +267,14 @@ fn write_contract(out: &mut String, info: &DeviceInfo) -> fmt::Result {
         writeln!(out, "Build id   {id}")?;
     } else {
         out.push_str("Firmware   ");
-        part(out, &info.firmware, |_, _| Ok(()))?;
+        part(out, firmware, |_, _| Ok(()))?;
     }
+    Ok(())
+}
+
+fn write_board(out: &mut String, board: &Part<Board>) -> fmt::Result {
     out.push_str("Board      ");
-    part(out, &info.board, |o, b| {
+    part(out, board, |o, b| {
         write!(o, "{} rev {} ({})", b.name, b.revision, b.revision_source)?;
         for (label, v) in [("variant", &b.variant), ("BOM", &b.bom_variant)] {
             if !v.is_empty() {
@@ -274,32 +288,39 @@ fn write_contract(out: &mut String, info: &DeviceInfo) -> fmt::Result {
             write!(o, ", built {d}")?;
         }
         o.push('\n');
-        // a device that doesn't keep the list says nothing
-        match &b.reworks {
-            Part::Value(list) if list.is_empty() => o.push_str("Reworks    none\n"),
-            Part::Value(list) => {
-                for (i, r) in list.iter().enumerate() {
-                    let label = if i == 0 { "Reworks    " } else { "           " };
-                    let state = if r.applied { "applied" } else { "not applied" };
-                    match &r.title {
-                        Some(title) => writeln!(o, "{label}rework {}: {title} ({state})", r.id),
-                        None => writeln!(
-                            o,
-                            "{label}rework {} (unknown to this firmware): {state}, allowed for this image",
-                            r.id
-                        ),
-                    }?;
-                }
+        write_reworks(o, &b.reworks)
+    })
+}
+
+/// The rework lines; a device that doesn't keep the list says nothing.
+fn write_reworks(out: &mut String, reworks: &Part<Vec<Rework>>) -> fmt::Result {
+    match reworks {
+        Part::Value(list) if list.is_empty() => out.push_str("Reworks    none\n"),
+        Part::Value(list) => {
+            for (i, r) in list.iter().enumerate() {
+                let label = if i == 0 { "Reworks    " } else { "           " };
+                let state = if r.applied { "applied" } else { "not applied" };
+                match &r.title {
+                    Some(title) => writeln!(out, "{label}rework {}: {title} ({state})", r.id),
+                    None => writeln!(
+                        out,
+                        "{label}rework {} (unknown to this firmware): {state}, allowed for this image",
+                        r.id
+                    ),
+                }?;
             }
-            Part::NotImplemented => {}
-            Part::Error(e) => writeln!(o, "Reworks    unavailable: {e}")?,
         }
-        Ok(())
-    })?;
-    match &info.ids {
-        Part::Value(ids) if ids.is_empty() => out.push_str("Ids        none\n"),
-        Part::Value(ids) => {
-            for (i, id) in ids.iter().enumerate() {
+        Part::NotImplemented => {}
+        Part::Error(e) => writeln!(out, "Reworks    unavailable: {e}")?,
+    }
+    Ok(())
+}
+
+fn write_ids(out: &mut String, ids: &Part<Vec<UnitId>>) -> fmt::Result {
+    match ids {
+        Part::Value(list) if list.is_empty() => out.push_str("Ids        none\n"),
+        Part::Value(list) => {
+            for (i, id) in list.iter().enumerate() {
                 let label = if i == 0 { "Ids        " } else { "           " };
                 let primary = if i == 0 { ", primary" } else { "" };
                 writeln!(
@@ -314,8 +335,12 @@ fn write_contract(out: &mut String, info: &DeviceInfo) -> fmt::Result {
             part(out, other, |_, _| Ok(()))?;
         }
     }
+    Ok(())
+}
+
+fn write_label(out: &mut String, label: &Part<Label>) -> fmt::Result {
     out.push_str("Label      ");
-    part(out, &info.label, |o, l| {
+    part(out, label, |o, l| {
         write!(o, "{:?}", l.name)?;
         if let Part::Value(n) = &l.notes
             && !n.is_empty()
@@ -328,9 +353,12 @@ fn write_contract(out: &mut String, info: &DeviceInfo) -> fmt::Result {
             " (lost at power off)\n"
         });
         Ok(())
-    })?;
+    })
+}
+
+fn write_last_reset(out: &mut String, last_reset: &Part<LastReset>) -> fmt::Result {
     out.push_str("Last reset ");
-    part(out, &info.last_reset, |o, r| {
+    part(out, last_reset, |o, r| {
         write!(o, "{}", r.cause)?;
         if let Part::Value(n) = &r.boot_count {
             write!(o, ", boot {n} since cleared")?;
@@ -371,6 +399,13 @@ fn write_report(out: &mut String, report: &Report) -> fmt::Result {
         writeln!(out, "Note: {note}\n")?;
     }
 
+    write_reset_section(out, report)?;
+    write_counters_section(out, &report.counters)?;
+    write_log_section(out, &report.log)
+}
+
+/// The last reset with the crash it left, its frames named where the ELF allowed.
+fn write_reset_section(out: &mut String, report: &Report) -> fmt::Result {
     out.push_str("## Last reset\n\n");
     match &report.info.last_reset {
         Part::Value(r) => {
@@ -389,29 +424,38 @@ fn write_report(out: &mut String, report: &Report) -> fmt::Result {
             if !r.message.is_empty() {
                 writeln!(out, "Message: {}", r.message)?;
             }
-            match &report.crash {
-                Part::Value(frames) => {
-                    if let Some(summary) = frames.summary() {
-                        writeln!(out, "{summary}")?;
-                    }
-                    out.push_str("\n```text\n");
-                    out.push_str(&frames.render());
-                    out.push_str("```\n");
-                }
-                Part::Error(e) => {
-                    writeln!(out, "\nAddresses not named: {e}")?;
-                    if !r.stack.is_empty() {
-                        writeln!(out, "Stack: {}", words(&r.stack))?;
-                    }
-                }
-                Part::NotImplemented => {}
-            }
+            write_crash(out, &report.crash, &r.stack)?;
         }
         other => part(out, other, |_, _| Ok(()))?,
     }
+    Ok(())
+}
 
+/// The crash's call chain, or its stack words when they could not be named.
+fn write_crash(out: &mut String, crash: &Part<CrashFrames>, stack: &[u32]) -> fmt::Result {
+    match crash {
+        Part::Value(frames) => {
+            if let Some(summary) = frames.summary() {
+                writeln!(out, "{summary}")?;
+            }
+            out.push_str("\n```text\n");
+            out.push_str(&frames.render());
+            out.push_str("```\n");
+        }
+        Part::Error(e) => {
+            writeln!(out, "\nAddresses not named: {e}")?;
+            if !stack.is_empty() {
+                writeln!(out, "Stack: {}", words(stack))?;
+            }
+        }
+        Part::NotImplemented => {}
+    }
+    Ok(())
+}
+
+fn write_counters_section(out: &mut String, counters: &Part<CountersReport>) -> fmt::Result {
     out.push_str("\n## Counters\n\n");
-    part(out, &report.counters, |o, c| {
+    part(out, counters, |o, c| {
         writeln!(o, "Decoded with {}\n\n```text", c.elf)?;
         let width = c.counters.iter().map(|c| c.name.len()).max().unwrap_or(0);
         for v in &c.counters {
@@ -428,10 +472,12 @@ fn write_report(out: &mut String, report: &Report) -> fmt::Result {
         }
         o.push_str("```\n");
         Ok(())
-    })?;
+    })
+}
 
+fn write_log_section(out: &mut String, log: &Part<LogReport>) -> fmt::Result {
     out.push_str("\n## Log\n\n");
-    part(out, &report.log, |o, l| {
+    part(out, log, |o, l| {
         if l.lines.is_empty() {
             o.push_str("The device's log is empty.\n");
         } else {
