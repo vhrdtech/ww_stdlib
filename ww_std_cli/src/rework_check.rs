@@ -11,6 +11,7 @@ use anyhow::{Result, bail};
 use clap::Args;
 use console::style;
 use wire_weaver_client::DeviceInfo;
+use wire_weaver_client::follow::Follow;
 use wire_weaver_client::{ClientMeta, DynClient};
 use ww_board_info::ReworkId;
 use ww_board_info::guard::{ImageId, StoredAllowance};
@@ -78,6 +79,41 @@ impl Rom {
 
 /// Titles of the board's reworks, from a running firmware's `REWORKS`, for the question.
 pub(crate) type Titles = BTreeMap<ReworkId, String>;
+
+/// What a flash through the boot ROM waits for, after [`before_rom_flash`].
+pub(crate) struct RomWait {
+    /// Seconds to wait for the boot ROM: 10 when the device was rebooted into it, `--wait` otherwise.
+    pub(crate) wait: Option<u64>,
+    /// The titles of the board's reworks, empty when no running firmware gave them.
+    pub(crate) titles: Titles,
+    /// The device to wait for by its full serial number: the rebooted one, or the `serial` given with `--wait` or
+    /// `--follow`.
+    pub(crate) follow: Option<Follow>,
+}
+
+impl RomWait {
+    pub(crate) fn after(
+        rebooted: Option<(String, Titles)>,
+        serial: Option<&str>,
+        wait: Option<u64>,
+        follow: bool,
+    ) -> Self {
+        match (rebooted, serial) {
+            (Some((full, titles)), _) => Self {
+                wait: Some(wait.unwrap_or(10)),
+                titles,
+                follow: Some(Follow::new(full)),
+            },
+            (None, serial) => Self {
+                wait,
+                titles: Titles::new(),
+                follow: serial
+                    .filter(|_| wait.is_some() || follow)
+                    .map(|s| Follow::new(s.to_owned())),
+            },
+        }
+    }
+}
 
 /// A running WireWeaver device of the `serial`: read the titles of its reworks and reboot it into its boot ROM;
 /// `Some((full serial to wait for, titles))`. `None` without a serial, or when the device is in the boot ROM
@@ -356,6 +392,36 @@ fn ask(question: &str) -> Result<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn followed(w: &RomWait) -> Option<&str> {
+        w.follow.as_ref().map(|f| f.serial.as_str())
+    }
+
+    #[test]
+    fn a_rebooted_device_is_waited_for_by_its_full_serial() {
+        let titles = Titles::from([(ReworkId(3), "R12".to_owned())]);
+        let w = RomWait::after(
+            Some(("E661".to_owned(), titles.clone())),
+            Some("E6"),
+            None,
+            false,
+        );
+        assert_eq!(
+            (w.wait, followed(&w), &w.titles),
+            (Some(10), Some("E661"), &titles)
+        );
+    }
+
+    #[test]
+    fn a_device_in_the_rom_is_followed_only_with_wait_or_follow() {
+        let w = RomWait::after(None, Some("E661"), None, false);
+        assert_eq!((w.wait, followed(&w)), (None, None));
+        let w = RomWait::after(None, Some("E661"), Some(5), false);
+        assert_eq!((w.wait, followed(&w)), (Some(5), Some("E661")));
+        let w = RomWait::after(None, Some("E661"), None, true);
+        assert_eq!((w.wait, followed(&w)), (None, Some("E661")));
+        assert!(RomWait::after(None, None, Some(5), true).follow.is_none());
+    }
     use ww_board_info::image::ImageTableError;
 
     const ID: ImageId = ImageId([0x3f, 0xa2, 1, 2, 3, 4, 5, 6]);

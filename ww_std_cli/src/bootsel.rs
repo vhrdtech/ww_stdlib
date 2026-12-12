@@ -1,7 +1,7 @@
 //! `ww dfu rp`: RP2040 / RP2350 boot ROMs in BOOTSEL mode, over PICOBOOT (`ww_picoboot`), and following a device
 //! into BOOTSEL and back (CLT-21).
 
-use crate::rework_check::{ReworkCheckArgs, Rom, Titles, before_rom_flash, in_rom};
+use crate::rework_check::{ReworkCheckArgs, Rom, RomWait, Titles, before_rom_flash, in_rom};
 use anyhow::{Context, Result, anyhow, bail};
 use clap::{Args, Subcommand, ValueEnum, ValueHint};
 use console::style;
@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use wire_weaver_cli::device::Selection;
 use wire_weaver_cli::untrusted::escape;
-use wire_weaver_client::follow::{Follow, UsbBus};
+use wire_weaver_client::follow::UsbBus;
 use ww_boot_rom::ww_picoboot::image::family;
 use ww_boot_rom::ww_picoboot::proto::{FLASH_BASE, REBOOT_DELAY, Reboot2};
 use ww_boot_rom::ww_picoboot::usb::{self, NusbIo};
@@ -234,19 +234,11 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         .flat_map(|s| s.data.iter().copied())
         .collect();
     let rebooted = before_rom_flash(Rom::Rp, selection, serial.as_deref()).await?;
-    let wait = match &rebooted {
-        Some(_) => Some(args.wait.unwrap_or(10)),
-        None => args.wait,
-    };
-    let titles = rebooted
-        .as_ref()
-        .map(|(_, t)| t.clone())
-        .unwrap_or_default();
-    let follow = match (&rebooted, &serial) {
-        (Some((full, _)), _) => Some(Follow::new(full.clone())),
-        (None, Some(s)) if wait.is_some() || args.follow => Some(Follow::new(s.clone())),
-        _ => None,
-    };
+    let RomWait {
+        wait,
+        titles,
+        follow,
+    } = RomWait::after(rebooted, serial.as_deref(), args.wait, args.follow);
     let info = match (&follow, wait) {
         (Some(follow), Some(secs)) => {
             let spinner = spinner(format!("waiting for {} in BOOTSEL", follow.serial));
