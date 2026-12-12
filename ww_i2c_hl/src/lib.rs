@@ -172,6 +172,45 @@ pub struct I2cMaster {
     last: Option<I2cTransactionTimeRange>,
 }
 
+/// Runs `$operations` on `$addr` as the calls of their plan: the body of [`I2cMaster::run`] and its blocking twin,
+/// which differ only in how a call waits for its reply (`$wait`, given the prepared call as `$call`).
+macro_rules! run_plan {
+    ($self:ident, $addr:ident, $operations:ident, |$call:ident| $wait:expr) => {{
+        let plan = plan::plan($operations, &$self.limits)?;
+        let expected = plan.read_len();
+        let c = &$self.client;
+        let (time, read) = match plan {
+            Plan::Nothing => {
+                $self.last = None;
+                return Ok(());
+            }
+            Plan::Write(w) => {
+                let $call = c.i2c_write($addr, MaxLen::new_unchecked(w), None);
+                ($wait?, Vec::new())
+            }
+            Plan::Read(len) => {
+                let $call = c.i2c_read($addr, I2cReadKindOwned::Plain, len.into(), None);
+                let r = $wait?;
+                (r.duration, r.data.into_inner())
+            }
+            Plan::WriteRead { write, read } => {
+                let kind = I2cReadKindOwned::RepeatedStart {
+                    write: MaxLen::new_unchecked(write),
+                };
+                let $call = c.i2c_read($addr, kind, read.into(), None);
+                let r = $wait?;
+                (r.duration, r.data.into_inner())
+            }
+            Plan::Transaction(ops) => {
+                let $call = c.i2c_transaction($addr, MaxLen::new_unchecked(ops));
+                let r = $wait?;
+                (r.duration, r.read.into_inner())
+            }
+        };
+        $self.finish(time, &read, expected, $operations)
+    }};
+}
+
 impl I2cMaster {
     /// Reads the device's limits (`I2c::i2c_capabilities`, one round trip) and returns the master.
     ///
@@ -258,43 +297,7 @@ impl I2cMaster {
         addr: I2cAddress,
         operations: &mut [Operation<'_>],
     ) -> Result<(), Error> {
-        let plan = plan::plan(operations, &self.limits)?;
-        let expected = plan.read_len();
-        let c = &self.client;
-        let (time, read) = match plan {
-            Plan::Nothing => {
-                self.last = None;
-                return Ok(());
-            }
-            Plan::Write(w) => (
-                c.i2c_write(addr, MaxLen::new_unchecked(w), None)
-                    .call()
-                    .await?,
-                Vec::new(),
-            ),
-            Plan::Read(len) => {
-                let r = c
-                    .i2c_read(addr, I2cReadKindOwned::Plain, len.into(), None)
-                    .call()
-                    .await?;
-                (r.duration, r.data.into_inner())
-            }
-            Plan::WriteRead { write, read } => {
-                let kind = I2cReadKindOwned::RepeatedStart {
-                    write: MaxLen::new_unchecked(write),
-                };
-                let r = c.i2c_read(addr, kind, read.into(), None).call().await?;
-                (r.duration, r.data.into_inner())
-            }
-            Plan::Transaction(ops) => {
-                let r = c
-                    .i2c_transaction(addr, MaxLen::new_unchecked(ops))
-                    .call()
-                    .await?;
-                (r.duration, r.read.into_inner())
-            }
-        };
-        self.finish(time, &read, expected, operations)
+        run_plan!(self, addr, operations, |call| call.call().await)
     }
 
     fn run_blocking(
@@ -302,40 +305,7 @@ impl I2cMaster {
         addr: I2cAddress,
         operations: &mut [Operation<'_>],
     ) -> Result<(), Error> {
-        let plan = plan::plan(operations, &self.limits)?;
-        let expected = plan.read_len();
-        let c = &self.client;
-        let (time, read) = match plan {
-            Plan::Nothing => {
-                self.last = None;
-                return Ok(());
-            }
-            Plan::Write(w) => (
-                c.i2c_write(addr, MaxLen::new_unchecked(w), None)
-                    .blocking_call()?,
-                Vec::new(),
-            ),
-            Plan::Read(len) => {
-                let r = c
-                    .i2c_read(addr, I2cReadKindOwned::Plain, len.into(), None)
-                    .blocking_call()?;
-                (r.duration, r.data.into_inner())
-            }
-            Plan::WriteRead { write, read } => {
-                let kind = I2cReadKindOwned::RepeatedStart {
-                    write: MaxLen::new_unchecked(write),
-                };
-                let r = c.i2c_read(addr, kind, read.into(), None).blocking_call()?;
-                (r.duration, r.data.into_inner())
-            }
-            Plan::Transaction(ops) => {
-                let r = c
-                    .i2c_transaction(addr, MaxLen::new_unchecked(ops))
-                    .blocking_call()?;
-                (r.duration, r.read.into_inner())
-            }
-        };
-        self.finish(time, &read, expected, operations)
+        run_plan!(self, addr, operations, |call| call.blocking_call())
     }
 
     fn finish(
