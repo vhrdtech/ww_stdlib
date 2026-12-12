@@ -115,8 +115,7 @@ impl BankPromise {
         };
         if !pin_indices.contains(&pin_idx) {
             return Err(Error::Usage(format!(
-                "Pin index {} is not valid for this bank",
-                pin_idx
+                "Pin index {pin_idx} is not valid for this bank"
             )));
         }
         Ok(())
