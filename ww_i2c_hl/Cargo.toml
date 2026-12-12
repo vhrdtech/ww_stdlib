@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
 description = "embedded-hal I2C (blocking and async) over a remote ww_i2c::I2c master"
 
 # Wire version of the traits and types of this crate (EVO-26): `#[since]` in it names its revisions

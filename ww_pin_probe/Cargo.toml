@@ -6,7 +6,7 @@ description = "Host side of ww_pin_diag: shorts, pulls and floating pins on any 
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-repository = "https://github.com/vhrdtech/ww_stdlib"
+repository.workspace = true
 
 [dependencies]
 anyhow.workspace = true
