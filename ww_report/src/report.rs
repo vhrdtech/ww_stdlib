@@ -152,17 +152,16 @@ async fn log_part(
         Part::NotImplemented => return Part::NotImplemented,
         Part::Error(e) => return Part::Error(e),
     };
-    let table = match &options.defmt_table {
-        Some(t) => t.clone(),
-        None => {
-            let path = match resolve(options, info.build_id.as_slice(), "log", notes) {
-                Ok(p) => p,
-                Err(e) => return Part::Error(e),
-            };
-            match load_table(&path) {
-                Ok(t) => Arc::new(t),
-                Err(e) => return Part::Error(e),
-            }
+    let table = if let Some(t) = &options.defmt_table {
+        t.clone()
+    } else {
+        let path = match resolve(options, info.build_id.as_slice(), "log", notes) {
+            Ok(p) => p,
+            Err(e) => return Part::Error(e),
+        };
+        match load_table(&path) {
+            Ok(t) => Arc::new(t),
+            Err(e) => return Part::Error(e),
         }
     };
     if !contract.defmt_absolute {

@@ -175,57 +175,54 @@ async fn in_rom(
     let Some(board) = read_board(rom, &image, None, None).await? else {
         bail!("the installed image names no bench record: nothing to allow");
     };
-    match ids {
-        Some(ids) => {
-            let Some(id) = image.id else {
-                bail!("the installed image keeps no build id note: no allowance can be its own");
-            };
-            let wanted = ids
-                .iter()
-                .fold(ReworkSet::EMPTY, |s, &n| s.with(ReworkId(n), true));
-            let unknown = board_guard(&image, &board).unknown();
-            if let Err(missing) = covers_unknown(wanted, unknown) {
-                bail!(
-                    "rework(s) {}: leaves out {} the installed image doesn't know; `ww board rework allow {}`",
-                    IdRanges(wanted),
-                    IdRanges(missing),
-                    numbers(unknown)
-                );
-            }
-            if dry_run {
-                println!(
-                    "{} would allow rework(s) {} for image {id} (dry run, nothing written)",
-                    style("?").yellow(),
-                    IdRanges(wanted)
-                );
-                return Ok(());
-            }
-            let allowance = StoredAllowance::new(id, wanted);
-            let written = set_allowance(rom, &board, allowance).await?;
-            println!(
-                "{} rework(s) {} allowed for image {id}{}",
-                style("\u{2714}").green(),
+    if let Some(ids) = ids {
+        let Some(id) = image.id else {
+            bail!("the installed image keeps no build id note: no allowance can be its own");
+        };
+        let wanted = ids
+            .iter()
+            .fold(ReworkSet::EMPTY, |s, &n| s.with(ReworkId(n), true));
+        let unknown = board_guard(&image, &board).unknown();
+        if let Err(missing) = covers_unknown(wanted, unknown) {
+            bail!(
+                "rework(s) {}: leaves out {} the installed image doesn't know; `ww board rework allow {}`",
                 IdRanges(wanted),
-                if written { "" } else { " (already stored)" }
+                IdRanges(missing),
+                numbers(unknown)
             );
         }
-        None => {
-            if dry_run {
-                println!(
-                    "{} would clear the stored allowance ({}) (dry run, nothing written)",
-                    style("?").yellow(),
-                    allowance_line(&board.allowance)
-                );
-                return Ok(());
-            }
-            if set_allowance(rom, &board, StoredAllowance::NONE).await? {
-                println!(
-                    "{} the stored allowance is cleared",
-                    style("\u{2714}").green()
-                );
-            } else {
-                println!("{} no allowance was stored", style("=").dim());
-            }
+        if dry_run {
+            println!(
+                "{} would allow rework(s) {} for image {id} (dry run, nothing written)",
+                style("?").yellow(),
+                IdRanges(wanted)
+            );
+            return Ok(());
+        }
+        let allowance = StoredAllowance::new(id, wanted);
+        let written = set_allowance(rom, &board, allowance).await?;
+        println!(
+            "{} rework(s) {} allowed for image {id}{}",
+            style("\u{2714}").green(),
+            IdRanges(wanted),
+            if written { "" } else { " (already stored)" }
+        );
+    } else {
+        if dry_run {
+            println!(
+                "{} would clear the stored allowance ({}) (dry run, nothing written)",
+                style("?").yellow(),
+                allowance_line(&board.allowance)
+            );
+            return Ok(());
+        }
+        if set_allowance(rom, &board, StoredAllowance::NONE).await? {
+            println!(
+                "{} the stored allowance is cleared",
+                style("\u{2714}").green()
+            );
+        } else {
+            println!("{} no allowance was stored", style("=").dim());
         }
     }
     Ok(())

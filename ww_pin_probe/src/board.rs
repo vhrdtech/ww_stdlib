@@ -238,15 +238,14 @@ impl Board {
             } else {
                 c.label
             };
-            let connector = match c.nets {
-                Some(nets) => from_nets(c.r#ref, label, &nets, c.columns)?,
-                None => {
-                    let fp = geometry
-                        .as_ref()
-                        .and_then(|g| g.footprints.get(&c.r#ref))
-                        .with_context(|| format!("no footprint {} in the geometry", c.r#ref))?;
-                    from_footprint(c.r#ref, label, fp, &bridges)
-                }
+            let connector = if let Some(nets) = c.nets {
+                from_nets(c.r#ref, label, &nets, c.columns)?
+            } else {
+                let fp = geometry
+                    .as_ref()
+                    .and_then(|g| g.footprints.get(&c.r#ref))
+                    .with_context(|| format!("no footprint {} in the geometry", c.r#ref))?;
+                from_footprint(c.r#ref, label, fp, &bridges)
             };
             connectors.push(connector);
         }

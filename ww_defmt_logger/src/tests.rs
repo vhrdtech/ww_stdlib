@@ -236,21 +236,18 @@ fn max_item_serializes() {
 /// here); raw frames here start with their own length.
 fn split_frames(bytes: &[u8]) -> Vec<Vec<u8>> {
     let mut frames = Vec::new();
-    match encoding() {
-        DefmtEncoding::Rzcobs => {
-            let bytes = bytes.strip_prefix(&[0]).unwrap_or(bytes);
-            for f in bytes.split_inclusive(|&b| b == 0) {
-                assert_eq!(f.last(), Some(&0), "half a frame");
-                frames.push(f.to_vec());
-            }
+    if encoding() == DefmtEncoding::Rzcobs {
+        let bytes = bytes.strip_prefix(&[0]).unwrap_or(bytes);
+        for f in bytes.split_inclusive(|&b| b == 0) {
+            assert_eq!(f.last(), Some(&0), "half a frame");
+            frames.push(f.to_vec());
         }
-        _ => {
-            let mut rest = bytes;
-            while !rest.is_empty() {
-                let (f, r) = rest.split_at(rest[0] as usize);
-                frames.push(f.to_vec());
-                rest = r;
-            }
+    } else {
+        let mut rest = bytes;
+        while !rest.is_empty() {
+            let (f, r) = rest.split_at(rest[0] as usize);
+            frames.push(f.to_vec());
+            rest = r;
         }
     }
     frames

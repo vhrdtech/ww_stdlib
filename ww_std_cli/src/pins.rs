@@ -463,12 +463,11 @@ fn notes(items: &[&str]) -> String {
             Some((step, why)) if STEPS.contains(&step) => (Some(step), why),
             _ => (None, *item),
         };
-        let at = match by_why.iter().position(|(w, _)| *w == why) {
-            Some(at) => at,
-            None => {
-                by_why.push((why, vec![]));
-                by_why.len() - 1
-            }
+        let at = if let Some(at) = by_why.iter().position(|(w, _)| *w == why) {
+            at
+        } else {
+            by_why.push((why, vec![]));
+            by_why.len() - 1
         };
         if let Some(step) = step
             && !by_why[at].1.contains(&step)

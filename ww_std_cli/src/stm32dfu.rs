@@ -245,14 +245,13 @@ async fn read(args: ReadArgs, serial: Option<&str>) -> Result<()> {
 
 /// `A..B` or `A..=B` as a range of sector indices.
 fn parse_sectors(s: &str) -> Result<std::ops::Range<usize>> {
-    let (a, b, inclusive) = match s.split_once("..=") {
-        Some((a, b)) => (a, b, true),
-        None => {
-            let (a, b) = s
-                .split_once("..")
-                .ok_or_else(|| anyhow!("expected A..B or A..=B"))?;
-            (a, b, false)
-        }
+    let (a, b, inclusive) = if let Some((a, b)) = s.split_once("..=") {
+        (a, b, true)
+    } else {
+        let (a, b) = s
+            .split_once("..")
+            .ok_or_else(|| anyhow!("expected A..B or A..=B"))?;
+        (a, b, false)
     };
     let a: usize = a.trim().parse().context("first sector index")?;
     let b: usize = b.trim().parse().context("last sector index")?;
