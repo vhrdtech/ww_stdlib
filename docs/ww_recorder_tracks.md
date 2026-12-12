@@ -58,6 +58,13 @@ The three [[properties]] of a track decide what happens to its items:
   rare and important items, such as errors.
 - `compression` is `None`, `Lz4` or `Heatshrink`. A device without compression leaves this property out.
 
+The figure follows one item through these properties and the `flush` settings of the recorder.
+
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/recorder_write_path.svg"
+<figcaption>An item waits in memory until the buffer holds <code>flush</code> bytes or <code>flush_interval</code> passes, unless its track is <code>Immediate</code>.</figcaption>
+</figure>
+
 `counters` of a track reports the following:
 
 - how many records and bytes it stored;
