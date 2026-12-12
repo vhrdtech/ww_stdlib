@@ -35,3 +35,12 @@ added = [
     "ww_timebase.md",
     "ww_version.md",
 ]
+
+# These crates hold unsafe code: their own [lints] table repeats the workspace's with unsafe_code = "deny" in place of
+# "forbid", since Cargo cannot inherit [workspace.lints] and override one lint. Keep each copy in step with the root.
+[[exceptions]]
+lint = "workspace-lints"
+crates = ["device_report", "log_defmt", "ww_defmt_logger", "ww_firmware_info"]
+level = "allow"
+reason = "unsafe-allowed crates copy the workspace lints with unsafe_code relaxed; Cargo has no per-lint override of inherited lints"
+expires = "2027-06-30"
