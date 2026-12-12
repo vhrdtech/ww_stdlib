@@ -48,19 +48,31 @@ check:
     cd examples_mcu/rp2 && cargo check --features usb_log && cargo check --features rework_guard
 
 # Format, manifests, spelling, clippy and rustdoc as CI runs them, warnings are errors; then `just api-check`
-lint:
+lint: fmt-check sort-check typos clippy doc api-check
+
+# rustfmt of the workspace and of each board example workspace
+fmt-check:
     cargo fmt --all --check
     cd examples_mcu/mcu_qemu && cargo fmt --check
     cd examples_mcu/nucleo_h743zi2 && cargo fmt --check
     cd examples_mcu/usb_stm32h725ig && cargo fmt --check
     cd examples_mcu/rp2 && cargo fmt --check
     cd ww_report/tests/crash_fw && cargo fmt --check
+
+# --grouped keeps the blank line separated groups in [workspace.dependencies]
+sort-check:
     cargo sort -w -g --check
+
+typos:
     typos
+
+# clippy with and without the optional features: feature gated code is linted too
+clippy:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+doc:
     RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
-    just api-check
 
 # `ww api check` of every crate with api_snapshots/: its API against its latest snapshot (docs/evolution/checker_tool.md)
 api-check:
@@ -108,9 +120,6 @@ install:
 
 # Bring this checkout up to main: refuses on local changes, pulls, builds
 deploy:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    dirty=$(git status --porcelain)
-    if [ -n "$dirty" ]; then echo "local changes, not deploying:"; echo "$dirty"; exit 1; fi
+    test -z "$(git status --porcelain)" || { echo "local changes, not deploying:"; git status --porcelain; exit 1; }
     git pull --ff-only
     just install

@@ -14,6 +14,7 @@ wire = "w2.0"
 
 [features]
 default = ["std"]
+# Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
 std = ["ww_api/std", "ww_error/std", "ww_si/std"]
 # Host side: the device's counters as a cnt_core::Source (ww counters, tests)
 defmt = ["dep:defmt", "ww_api/defmt", "ww_error/defmt", "ww_si/defmt"]

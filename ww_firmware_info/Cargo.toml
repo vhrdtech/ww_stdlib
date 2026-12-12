@@ -23,6 +23,7 @@ std = [
     "cortex-m",
     "riscv",
 ]
+# `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
 defmt = [
     "dep:defmt",
     "ww_api/defmt",

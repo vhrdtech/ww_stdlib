@@ -10,6 +10,7 @@ repository.workspace = true
 
 [features]
 default = []
+# `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
 defmt = ["dep:defmt", "ww_i2c/defmt", "ww_spi/defmt"]
 
 [dependencies]
