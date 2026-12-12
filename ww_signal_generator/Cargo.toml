@@ -4,6 +4,7 @@ version = "0.1.0"
 authors.workspace = true
 description = "Signal generator remote API: digital pattern generators replaying analyzer captures, DAC waveforms"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository = "https://github.com/vhrdtech/ww_stdlib"
 

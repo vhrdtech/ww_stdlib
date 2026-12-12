@@ -4,6 +4,7 @@ version.workspace = true
 authors.workspace = true
 description = "The ww commands of the WireWeaver standard library APIs: board, counters, dfu, pins, report, and the device parts of info and sync"
 edition.workspace = true
+rust-version.workspace = true
 repository = "https://github.com/vhrdtech/ww_stdlib"
 license.workspace = true
 

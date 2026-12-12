@@ -4,6 +4,7 @@ version = "0.1.0"
 authors.workspace = true
 description = "Raw access to a board's digital points for bring-up and production tests: shorts, pulls, connectivity"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository = "https://github.com/vhrdtech/ww_stdlib"
 

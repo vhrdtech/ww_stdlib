@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Client of the UART bridge example device, and the device simulated on a PC over WebSocket"
 publish = false
 edition.workspace = true
+rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true

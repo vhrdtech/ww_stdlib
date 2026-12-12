@@ -4,6 +4,7 @@ version.workspace = true
 authors.workspace = true
 description = "Firmware updates through a chip's boot ROM, following the device there and back: RP2040/RP2350 BOOTSEL (PICOBOOT), STM32 system bootloader (DfuSe)"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository = "https://github.com/vhrdtech/ww_stdlib"
 

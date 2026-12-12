@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Python scripts of the standard library examples, with wire_weaver_py as the `wire_weaver` module"
 publish = false
 edition.workspace = true
+rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true

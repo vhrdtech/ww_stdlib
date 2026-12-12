@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "The UART bridge example device: one server for the device simulated on a PC and the firmware of a board"
 publish = false
 edition.workspace = true
+rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
