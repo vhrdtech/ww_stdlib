@@ -8,7 +8,7 @@ use ww_i2c::{
     I2cRecordKind, I2cSlaveAnswers, I2cSlaveConfig, I2cSlaveEvent, I2cSlaveTransfer,
     I2cSlaveUnderrun, Index, MAX_RECORD_LEN,
 };
-use ww_si::{Micros, Overflow, Prefix, Rounding, Second};
+use ww_si::{Bytes, Micros, Overflow, Prefix, Rounding, Second};
 
 /// What to put on the bus for a byte the master reads, from [`I2cSlave::read`].
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -27,7 +27,7 @@ pub enum ReadByte {
 enum Mode {
     Off,
     Registers {
-        pointer_bytes: u8,
+        pointer_len: Bytes<u8>,
         len: u32,
         /// 0: no page.
         page: u32,
@@ -210,10 +210,9 @@ impl<
                 page,
                 read_only,
             } => {
-                let pointer_bytes = pointer_bytes.get();
                 let len = len.get();
                 let page = page.map(|p| p.get());
-                if MAP == 0 || pointer_bytes > 4 {
+                if MAP == 0 || pointer_bytes.get() > 4 {
                     return Err(ConfigError::Unsupported);
                 }
                 if len as usize > MAP {
@@ -226,7 +225,7 @@ impl<
                     return Err(ConfigError::InvalidArgument("page of 0 bytes"));
                 }
                 Mode::Registers {
-                    pointer_bytes,
+                    pointer_len: pointer_bytes,
                     len,
                     page: page.unwrap_or(0) as u32,
                     read_only,
@@ -460,16 +459,17 @@ impl<
             self.open(false, now);
         }
         if let Mode::Registers {
-            pointer_bytes,
+            pointer_len,
             len,
             page,
             read_only,
         } = self.mode
         {
-            if self.pointer_got < pointer_bytes {
+            let pointer_len = pointer_len.get();
+            if self.pointer_got < pointer_len {
                 self.pointer_acc = (self.pointer_acc << 8) | byte as u32;
                 self.pointer_got += 1;
-                if self.pointer_got == pointer_bytes {
+                if self.pointer_got == pointer_len {
                     self.set_pointer(self.pointer_acc, len, page);
                 }
             } else {
@@ -680,12 +680,10 @@ impl<
         self.in_transaction = true;
         let mut pointer = None;
         if let Mode::Registers {
-            pointer_bytes,
-            page,
-            ..
+            pointer_len, page, ..
         } = self.mode
         {
-            self.pointer_got = if read { pointer_bytes } else { 0 };
+            self.pointer_got = if read { pointer_len.get() } else { 0 };
             self.pointer_acc = 0;
             if !read && page != 0 {
                 self.page_start = self.pointer - self.pointer % page;

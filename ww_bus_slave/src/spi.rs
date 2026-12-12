@@ -4,7 +4,7 @@ use crate::map::{MapError, RegisterMap};
 use crate::queue::{AnswerQueue, QueueError};
 use crate::{ConfigError, DeviceMicros, Ring, Slot, record_byte};
 use wire_weaver::shrink_wrap::{MaxLen, RefVec};
-use ww_si::Second;
+use ww_si::{Bytes, Second};
 use ww_spi::{Byte, Index, SPI_MAX, SpiRwBit, SpiSlaveAnswers, SpiSlaveConfig, SpiSlaveFrame};
 
 #[derive(Copy, Clone)]
@@ -15,12 +15,12 @@ enum Mode {
         repeat_last: bool,
     },
     Registers {
-        addr_bytes: u8,
+        addr_len: Bytes<u8>,
         /// Bit of the first byte that says read or write, 0xFF for read-only.
         rw_mask: u8,
         /// The bit set means read.
         set_is_read: bool,
-        dummy_bytes: u8,
+        dummy_len: Bytes<u8>,
         idle: u8,
         len: u32,
     },
@@ -93,7 +93,7 @@ pub struct SpiSlave<
     // registers
     is_read: bool,
     addr_acc: u32,
-    /// The address is complete (`rx >= addr_bytes`).
+    /// The address is complete (`rx >= addr_len`).
     addr_known: bool,
     addr: u32,
     /// Next map byte to send, once the data started.
@@ -176,10 +176,8 @@ impl<
                 Mode::Queue { idle, repeat_last }
             }
             SpiSlaveAnswers::Registers(r) => {
-                let addr_bytes = r.addr.get();
-                let dummy_bytes = r.dummy.get();
                 let len = r.len.get();
-                if MAP == 0 || addr_bytes > 4 {
+                if MAP == 0 || r.addr.get() > 4 {
                     return Err(ConfigError::Unsupported);
                 }
                 if len as usize > MAP {
@@ -195,14 +193,14 @@ impl<
                     SpiRwBit::ClearIsRead { bit } => (1 << bit.get(), false),
                     SpiRwBit::Unknown(_) => return Err(ConfigError::Unsupported),
                 };
-                if rw_mask != 0 && addr_bytes == 0 {
+                if rw_mask != 0 && r.addr.get() == 0 {
                     return Err(ConfigError::InvalidArgument("rw bit without address bytes"));
                 }
                 Mode::Registers {
-                    addr_bytes,
+                    addr_len: r.addr,
                     rw_mask,
                     set_is_read,
-                    dummy_bytes,
+                    dummy_len: r.dummy,
                     idle: r.idle,
                     len,
                 }
@@ -332,13 +330,13 @@ impl<
                 }
             }
             Mode::Registers {
-                addr_bytes,
-                dummy_bytes,
+                addr_len,
+                dummy_len,
                 idle,
                 len,
                 ..
             } => {
-                let data_at = addr_bytes as u32 + dummy_bytes as u32;
+                let data_at = u32::from(addr_len.get()) + u32::from(dummy_len.get());
                 if i < data_at || !self.addr_known || !self.is_read {
                     idle
                 } else {
@@ -395,21 +393,22 @@ impl<
         let j = self.rx;
         self.rx += 1;
         if let Mode::Registers {
-            addr_bytes,
+            addr_len,
             rw_mask,
             set_is_read,
             len,
             ..
         } = self.mode
         {
-            if j < addr_bytes as u32 {
+            let addr_len = u32::from(addr_len.get());
+            if j < addr_len {
                 let mut b = byte;
                 if j == 0 && rw_mask != 0 {
                     self.is_read = (byte & rw_mask != 0) == set_is_read;
                     b &= !rw_mask;
                 }
                 self.addr_acc = (self.addr_acc << 8) | b as u32;
-                if j + 1 == addr_bytes as u32 {
+                if j + 1 == addr_len {
                     self.set_addr(self.addr_acc, len);
                 }
             } else if !self.is_read {
@@ -496,15 +495,13 @@ impl<
                 }
             }
             Mode::Registers {
-                addr_bytes,
-                rw_mask,
-                ..
+                addr_len, rw_mask, ..
             } => {
                 self.addr_acc = 0;
                 self.read_started = false;
                 self.is_read = rw_mask == 0;
-                self.addr_known = addr_bytes == 0;
-                if addr_bytes == 0 {
+                self.addr_known = addr_len.get() == 0;
+                if addr_len.get() == 0 {
                     self.addr = 0;
                     self.write_ptr = 0;
                     addr = Some(0);
