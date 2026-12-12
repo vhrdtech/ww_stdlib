@@ -271,3 +271,7 @@ incremental = true
 
 [profile.dev]
 debug = false
+
+# dependencies optimized in dev and test builds: unoptimized, the snapshot checks of wire_weaver_evolution take 5x longer
+[profile.dev.package."*"]
+opt-level = 2
