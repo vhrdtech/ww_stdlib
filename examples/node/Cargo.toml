@@ -9,6 +9,19 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# ww_codegen! names the API crate and its generated code uses these crates; cargo-machete cannot see either
+[package.metadata.cargo-machete]
+ignored = [
+    "node_api",
+    "ww_board_info",
+    "ww_firmware_info",
+    "ww_indication",
+    "ww_log",
+    "ww_si",
+    "ww_uid",
+    "ww_user_info",
+]
+
 [dependencies]
 futures-util.workspace = true
 node_api = { workspace = true, features = ["std"] }

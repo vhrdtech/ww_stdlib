@@ -49,14 +49,12 @@ dependencies = [
  "ww_gpio",
  "ww_gpio_hl",
  "ww_self",
- "ww_si",
 ]
 
 [[package]]
 name = "all_gpio_api"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_gpio",
 ]
@@ -1088,9 +1086,7 @@ dependencies = [
 name = "device_report"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "cnt_core 0.5.1",
- "critical-section",
  "defmt-decoder",
  "device_report_api",
  "object 0.40.0",
@@ -2219,7 +2215,6 @@ dependencies = [
  "wire_weaver_client",
  "ww_client_server",
  "ww_onewire",
- "ww_si",
 ]
 
 [[package]]
@@ -2491,7 +2486,6 @@ dependencies = [
 name = "log_defmt"
 version = "0.1.0"
 dependencies = [
- "critical-section",
  "defmt-decoder",
  "log_defmt_api",
  "serde_json",
@@ -3204,7 +3198,6 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 name = "pin_diag"
 version = "0.1.0"
 dependencies = [
- "exact_units",
  "pin_diag_api",
  "tests_common",
  "tokio",
@@ -3213,7 +3206,6 @@ dependencies = [
  "wire_weaver_client",
  "ww_client_server",
  "ww_gpio",
- "ww_interned",
  "ww_pin_diag",
  "ww_pin_probe",
  "ww_si",
@@ -4634,7 +4626,6 @@ dependencies = [
 name = "uart_api"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_uart",
 ]
@@ -5497,7 +5488,6 @@ dependencies = [
 name = "ww_can_bus"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_si",
 ]
@@ -5811,7 +5801,6 @@ dependencies = [
 name = "ww_onewire"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_si",
 ]
@@ -5842,7 +5831,6 @@ dependencies = [
  "wire_weaver",
  "wire_weaver_client",
  "ww_gpio",
- "ww_interned",
  "ww_pin_diag",
  "ww_report",
 ]
@@ -6100,7 +6088,6 @@ dependencies = [
 name = "ww_uart"
 version = "0.1.0"
 dependencies = [
- "defmt",
  "ww_api",
  "ww_si",
 ]

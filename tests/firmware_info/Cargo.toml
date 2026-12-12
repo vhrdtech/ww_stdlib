@@ -9,6 +9,10 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# the code ww_codegen! generates uses these crates; cargo-machete cannot see it
+[package.metadata.cargo-machete]
+ignored = ["ww_client_server"]
+
 [dependencies]
 firmware_info_api.workspace = true
 tests_common.workspace = true

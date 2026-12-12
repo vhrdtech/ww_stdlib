@@ -9,10 +9,12 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# the code ww_codegen! generates uses these crates; cargo-machete cannot see it
+[package.metadata.cargo-machete]
+ignored = ["ww_client_server"]
+
 [dependencies]
-anyhow.workspace = true
 cnt_core.workspace = true
-critical-section = { workspace = true, features = ["std"] }
 defmt-decoder.workspace = true
 device_report_api.workspace = true
 object.workspace = true

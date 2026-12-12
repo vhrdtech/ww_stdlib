@@ -15,10 +15,9 @@ wire = "w1.0"
 
 [features]
 std = ["ww_api/std"]
-defmt = ["ww_api/defmt", "dep:defmt"]
+defmt = ["ww_api/defmt"]
 
 [dependencies]
-defmt = { workspace = true, optional = true }
 ww_api = { workspace = true }
 ww_uart.workspace = true
 

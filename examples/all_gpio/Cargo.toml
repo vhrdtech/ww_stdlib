@@ -9,6 +9,10 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# ww_codegen! names the API crate and its generated code uses these crates; cargo-machete cannot see either
+[package.metadata.cargo-machete]
+ignored = ["all_gpio_api"]
+
 [dependencies]
 all_gpio_api = { workspace = true, features = ["std"] }
 all_gpio_device = { workspace = true, features = ["std"] }
@@ -18,7 +22,6 @@ wire_weaver.workspace = true
 wire_weaver_client = { workspace = true, features = ["clock_sync", "in_process", "usb", "ws"] }
 ww_device = { workspace = true, features = ["futures-io"] }
 ww_gpio = { workspace = true, features = ["std"] }
-ww_si = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 anyhow.workspace = true

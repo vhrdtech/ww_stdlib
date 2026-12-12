@@ -9,6 +9,10 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# the code ww_codegen! generates uses these crates; cargo-machete cannot see it
+[package.metadata.cargo-machete]
+ignored = ["ww_client_server"]
+
 [dependencies]
 io_onewire_api.workspace = true
 tests_common.workspace = true
@@ -18,7 +22,6 @@ wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client.workspace = true
 ww_client_server.workspace = true
 ww_onewire = { workspace = true, features = ["std"] }
-ww_si = { workspace = true, features = ["std"] }
 
 [lints]
 workspace = true

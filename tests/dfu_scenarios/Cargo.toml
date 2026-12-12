@@ -9,6 +9,10 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# ww_codegen! names these API crates; cargo-machete cannot see it
+[package.metadata.cargo-machete]
+ignored = ["dfu_app_api", "dfu_lean_app_api", "dfu_updater_api"]
+
 [dependencies]
 dfu_app_api.workspace = true
 dfu_lean_app_api.workspace = true
