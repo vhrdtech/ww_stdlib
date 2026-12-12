@@ -80,7 +80,7 @@ pub fn read(locator: &Locator, store: &[u8]) -> Result<BenchRecord, RecordError>
     impl StoreJob for Read {
         type Output = Result<BenchRecord, RecordError>;
         async fn run<S: NorFlash>(self, store: &mut Store<S, JOB_BUF, JOB_KEYS>) -> Self::Output {
-            read_bench(store, &self.0).await.map_err(read_error)
+            read_bench(store, &self.0).await.map_err(|e| read_error(&e))
         }
     }
     run(locator, store, Read(*locator))?.output
@@ -162,7 +162,7 @@ fn run<J: StoreJob>(
     .map_err(RecordError::Dump)
 }
 
-fn read_error<E>(e: ReadError<E>) -> RecordError {
+fn read_error<E>(e: &ReadError<E>) -> RecordError {
     match e {
         ReadError::Locator(_) => RecordError::NoRecord,
         ReadError::Store(_) | ReadError::Record(_) | ReadError::Slot(_) | ReadError::Unreadable => {

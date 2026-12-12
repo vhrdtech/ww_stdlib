@@ -29,12 +29,12 @@ impl<T> Part<T> {
     pub(crate) fn from_result<E: Into<Error>>(r: Result<T, E>) -> Self {
         match r {
             Ok(v) => Self::Value(v),
-            Err(e) => Self::from_error(e.into()),
+            Err(e) => Self::from_error(&e.into()),
         }
     }
 
-    pub(crate) fn from_error(e: Error) -> Self {
-        if not_implemented(&e) {
+    pub(crate) fn from_error(e: &Error) -> Self {
+        if not_implemented(e) {
             Self::NotImplemented
         } else {
             Self::Error(e.to_string())
@@ -245,7 +245,7 @@ async fn board(client: &BoardInfoClient) -> Part<Board> {
                         })
                         .collect(),
                 ),
-                Err(e) => Part::from_error(e),
+                Err(e) => Part::from_error(&e),
             };
             Part::Value(Board {
                 name: b.name.to_string(),

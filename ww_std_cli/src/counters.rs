@@ -39,7 +39,7 @@ pub(crate) struct CountersArgs {
     format: Format,
 }
 
-#[derive(Subcommand, Default)]
+#[derive(Subcommand, Default, Clone, Copy)]
 pub(crate) enum CountersCommand {
     /// Read all counters once (default)
     #[default]
