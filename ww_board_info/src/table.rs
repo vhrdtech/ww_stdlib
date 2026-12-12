@@ -72,6 +72,7 @@ pub struct ReworkSet(pub u64);
 impl ReworkSet {
     pub const EMPTY: Self = Self(0);
     /// Numbers a set holds: 0 to `BITS - 1`.
+    // spirit-level: allow(C0033) mirrors `u64::BITS`, the integer types' name for their width
     pub const BITS: u32 = u64::BITS;
 
     pub const fn contains(self, id: ReworkId) -> bool {

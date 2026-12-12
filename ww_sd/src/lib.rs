@@ -383,6 +383,7 @@ pub enum Outcome {
     derive(Copy, Clone, Debug, PartialEq, Eq)
 )]
 pub struct CardStatus {
+    // spirit-level: allow(C0033) the R1 status register's flag bits, not a count of bits
     pub bits: u32,
 }
 

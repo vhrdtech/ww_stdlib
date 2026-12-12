@@ -47,6 +47,7 @@ pub struct CardFacts<'i> {
     /// Recording unit of the card's speed class (16 KB and up), unknown if not reported.
     pub recording_unit: UnknownableBytes,
     /// Speed class (`SPEED_CLASS`: 2, 4, 6, 10), 0 unknown.
+    // spirit-level: allow(C0033) a grade the card reports, a label like `uhs_grade` and `video_class`
     pub speed_class: u8,
     /// UHS speed grade (1, 3), 0 unknown.
     pub uhs_grade: u8,
