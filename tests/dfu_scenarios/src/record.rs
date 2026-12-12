@@ -32,8 +32,8 @@ pub enum Dir {
 impl Dir {
     fn arrow(self) -> &'static str {
         match self {
-            Dir::ToDevice => "→",
-            Dir::ToHost => "←",
+            Self::ToDevice => "→",
+            Self::ToHost => "←",
         }
     }
 }
@@ -712,7 +712,7 @@ pub struct WsSplitter {
 
 impl WsSplitter {
     pub fn new(dir: Dir) -> Self {
-        WsSplitter {
+        Self {
             dir,
             buf: vec![],
             upgraded: false,

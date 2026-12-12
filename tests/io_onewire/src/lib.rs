@@ -67,7 +67,7 @@ mod tests {
 
     impl Bus {
         fn with_roms(roms: Vec<RomId>) -> Self {
-            Bus {
+            Self {
                 roms,
                 ..Default::default()
             }

@@ -77,7 +77,7 @@ mod tests {
                     p("EX1", "chain", DRIVE_ONLY),
                     p("LED", "mcu", ALL),
                 ];
-                Server {
+                Self {
                     states: vec![None; points.len()],
                     points,
                 }

@@ -22,7 +22,7 @@ mod tests {
 
     impl SharedTestData {
         fn new() -> Self {
-            SharedTestData {
+            Self {
                 settings: Settings {
                     flush: Bytes::new(64u32 << 10),
                     flush_interval: Millis::new(1000u32),

@@ -142,17 +142,17 @@ impl Step {
     /// Byte form, as stored in a plan area and sent by `StageBulk`.
     pub fn encode(&self, out: &mut Vec<u8>) {
         match self {
-            Step::Erase { block } => {
+            Self::Erase { block } => {
                 out.push(1);
                 out.extend_from_slice(&block.to_le_bytes());
             }
-            Step::Copy { dst, src, hash } => {
+            Self::Copy { dst, src, hash } => {
                 out.push(2);
                 out.extend_from_slice(&dst.to_le_bytes());
                 out.extend_from_slice(&src.to_le_bytes());
                 out.extend_from_slice(hash);
             }
-            Step::Write { dst, hash, data } => {
+            Self::Write { dst, hash, data } => {
                 out.push(3);
                 out.extend_from_slice(&dst.to_le_bytes());
                 out.extend_from_slice(hash);
@@ -163,16 +163,16 @@ impl Step {
     }
 
     /// Decode the step at the start of `bytes`: `Ok(None)` if more bytes are needed, the step and its length otherwise.
-    pub fn decode(bytes: &[u8]) -> Result<Option<(Step, usize)>, BadStep> {
+    pub fn decode(bytes: &[u8]) -> Result<Option<(Self, usize)>, BadStep> {
         let Some(&tag) = bytes.first() else {
             return Ok(None);
         };
         let u16_at = |at: usize| u16::from_le_bytes([bytes[at], bytes[at + 1]]);
         let hash_at = |at: usize| -> [u8; 8] { bytes[at..at + 8].try_into().unwrap() };
         Ok(match tag {
-            1 if bytes.len() >= 3 => Some((Step::Erase { block: u16_at(1) }, 3)),
+            1 if bytes.len() >= 3 => Some((Self::Erase { block: u16_at(1) }, 3)),
             2 if bytes.len() >= 13 => Some((
-                Step::Copy {
+                Self::Copy {
                     dst: u16_at(1),
                     src: u16_at(3),
                     hash: hash_at(5),
@@ -185,7 +185,7 @@ impl Step {
                     return Ok(None);
                 }
                 Some((
-                    Step::Write {
+                    Self::Write {
                         dst: u16_at(1),
                         hash: hash_at(3),
                         data: bytes[13..13 + len].to_vec(),
@@ -217,7 +217,7 @@ pub enum HeaderError {
 }
 
 impl Header {
-    pub fn parse(bytes: &[u8]) -> Result<Header, HeaderError> {
+    pub fn parse(bytes: &[u8]) -> Result<Self, HeaderError> {
         if bytes.len() != HEADER_LEN || &bytes[..4] != b"WWDP" || bytes[4] != 1 {
             return Err(HeaderError::Malformed);
         }
@@ -225,7 +225,7 @@ impl Header {
             return Err(HeaderError::BadSignature);
         }
         let u32_at = |at: usize| u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap());
-        Ok(Header {
+        Ok(Self {
             geometry_id: u32_at(5),
             version: u32_at(9),
             steps: u16::from_le_bytes([bytes[13], bytes[14]]),
@@ -248,7 +248,7 @@ pub struct Plan {
 }
 
 impl Plan {
-    pub fn new(steps: Vec<Step>, new_image: &[u8]) -> Plan {
+    pub fn new(steps: Vec<Step>, new_image: &[u8]) -> Self {
         let mut body = Vec::new();
         for s in &steps {
             s.encode(&mut body);
@@ -263,7 +263,7 @@ impl Plan {
         header.extend_from_slice(&digest(new_image));
         let signature = sign(&header);
         header.extend_from_slice(&signature);
-        Plan {
+        Self {
             header,
             steps,
             body,
@@ -272,7 +272,7 @@ impl Plan {
 
     /// A/B: the inactive slot is erased, every chunk is copied from the running image if it has it anywhere, written
     /// otherwise, blank chunks are left alone.
-    pub fn ab(old: &[u8], new: &[u8]) -> Plan {
+    pub fn ab(old: &[u8], new: &[u8]) -> Self {
         let mut steps: Vec<Step> = (0..BLOCKS as u16)
             .map(|block| Step::Erase { block })
             .collect();
@@ -294,12 +294,12 @@ impl Plan {
                 }),
             }
         }
-        Plan::new(steps, new)
+        Self::new(steps, new)
     }
 
     /// A plain full image: erase everything, write every chunk that isn't blank. Works on any device, needs no
     /// manifest.
-    pub fn full(new: &[u8]) -> Plan {
+    pub fn full(new: &[u8]) -> Self {
         let mut steps: Vec<Step> = (0..BLOCKS as u16)
             .map(|block| Step::Erase { block })
             .collect();
@@ -312,13 +312,13 @@ impl Plan {
                 });
             }
         }
-        Plan::new(steps, new)
+        Self::new(steps, new)
     }
 
     /// In place, block by block: a block that doesn't change is left alone, a changed one is erased (unless it is
     /// blank already) and refilled; a chunk is copied only from a block that comes later (still holds the old image),
     /// written otherwise.
-    pub fn in_place(old: &[u8], new: &[u8]) -> Plan {
+    pub fn in_place(old: &[u8], new: &[u8]) -> Self {
         let mut steps = Vec::new();
         for block in 0..BLOCKS {
             let range = block * ERASE..(block + 1) * ERASE;
@@ -355,7 +355,7 @@ impl Plan {
                 }
             }
         }
-        Plan::new(steps, new)
+        Self::new(steps, new)
     }
 
     /// Byte position of each step in the body, and the end.

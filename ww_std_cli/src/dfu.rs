@@ -41,7 +41,7 @@ pub(crate) enum DfuCommand {
 impl DfuCommand {
     /// The steps on a running device connect to it; the boot ROMs are found by their own USB ids.
     pub(crate) fn needs_device(&self) -> bool {
-        matches!(self, DfuCommand::Device(d) if !matches!(d, DeviceDfu::Flash { .. }))
+        matches!(self, Self::Device(d) if !matches!(d, DeviceDfu::Flash { .. }))
     }
 }
 
@@ -94,7 +94,7 @@ pub(crate) enum DeviceDfu {
 impl DeviceDfu {
     /// Commands that reset the device, the connection drops right after
     pub(crate) fn resets_device(&self) -> bool {
-        matches!(self, DeviceDfu::Reboot { .. })
+        matches!(self, Self::Reboot { .. })
     }
 }
 

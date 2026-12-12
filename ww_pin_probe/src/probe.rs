@@ -55,7 +55,7 @@ impl Setup {
         selected: &[u16],
         watch: &[u16],
         plan: Option<&Plan>,
-    ) -> Result<Setup> {
+    ) -> Result<Self> {
         let resolved = plan.map(|p| p.resolve(points)).transpose()?;
         let mut selected = selected.to_vec();
         // no points given: the plan's, also next to --watch; without a plan all, but only when nothing is
@@ -118,7 +118,7 @@ impl Setup {
             None => ids,
         };
         let same_net = resolved.map(|r| r.same_net).unwrap_or_default();
-        Ok(Setup {
+        Ok(Self {
             targets,
             among,
             same_net,
@@ -151,7 +151,7 @@ pub enum Check<T> {
 impl<T> Check<T> {
     pub fn done(&self) -> Option<&T> {
         match self {
-            Check::Done(t) => Some(t),
+            Self::Done(t) => Some(t),
             _ => None,
         }
     }
@@ -257,8 +257,8 @@ pub enum Stopped {
 impl Display for Stopped {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            Stopped::Cancelled => write!(f, "cancelled, all points released"),
-            Stopped::Failed { error, released } => {
+            Self::Cancelled => write!(f, "cancelled, all points released"),
+            Self::Failed { error, released } => {
                 write!(f, "{error}")?;
                 if !released {
                     write!(

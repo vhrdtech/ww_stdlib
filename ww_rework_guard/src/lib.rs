@@ -31,7 +31,7 @@ pub struct AllowanceGroup {
 
 impl From<AllowanceGroup> for StoredAllowance {
     fn from(g: AllowanceGroup) -> Self {
-        StoredAllowance {
+        Self {
             image: g.image,
             reworks: ReworkSet(g.reworks),
         }
@@ -40,7 +40,7 @@ impl From<AllowanceGroup> for StoredAllowance {
 
 impl From<StoredAllowance> for AllowanceGroup {
     fn from(a: StoredAllowance) -> Self {
-        AllowanceGroup {
+        Self {
             image: a.image,
             reworks: a.reworks.0,
         }
@@ -83,7 +83,7 @@ pub enum ReadError<E> {
 
 impl<E> From<StoreError<E>> for ReadError<E> {
     fn from(e: StoreError<E>) -> Self {
-        ReadError::Store(e)
+        Self::Store(e)
     }
 }
 

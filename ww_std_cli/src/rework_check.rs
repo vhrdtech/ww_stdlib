@@ -63,15 +63,15 @@ pub(crate) enum Rom {
 impl Rom {
     fn is(self, info: &DeviceInfo) -> bool {
         match self {
-            Rom::Rp => Kind::of(info) == Kind::RpBootsel,
-            Rom::Stm32 => Kind::of(info) == Kind::Stm32Dfu,
+            Self::Rp => Kind::of(info) == Kind::RpBootsel,
+            Self::Stm32 => Kind::of(info) == Kind::Stm32Dfu,
         }
     }
 
     fn name(self) -> &'static str {
         match self {
-            Rom::Rp => "BOOTSEL",
-            Rom::Stm32 => "the STM32 bootloader",
+            Self::Rp => "BOOTSEL",
+            Self::Stm32 => "the STM32 bootloader",
         }
     }
 }

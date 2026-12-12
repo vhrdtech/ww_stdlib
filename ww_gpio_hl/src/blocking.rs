@@ -51,7 +51,7 @@ impl FlexBlocking {
     ///
     /// Get the correct [Attachment] from a client that implements `ww_gpio::GpioBank`:
     /// `my_client.my_gpio_bank().pins(pin_idx).attachment()`
-    pub fn new_get_mode(gpio_pin: Attachment) -> Result<FlexBlocking, Error> {
+    pub fn new_get_mode(gpio_pin: Attachment) -> Result<Self, Error> {
         let mut s = Self::new_ignore_mode(gpio_pin)?;
         s.mode()?;
         Ok(s)
@@ -62,9 +62,9 @@ impl FlexBlocking {
     ///
     /// Get the correct [Attachment] from a client that implements `ww_gpio::GpioBank`:
     /// `my_client.my_gpio_bank().pins(pin_idx).attachment()`
-    pub fn new_ignore_mode(gpio_pin: Attachment) -> Result<FlexBlocking, Error> {
+    pub fn new_ignore_mode(gpio_pin: Attachment) -> Result<Self, Error> {
         let (io, index) = GpioClient::from_attachment(gpio_pin)?;
-        Ok(FlexBlocking {
+        Ok(Self {
             io,
             event_rx: None,
             rising_enabled: false,
@@ -389,10 +389,10 @@ impl BankBlocking {
     ///
     /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().attachment()`
-    pub fn new(attachment: Attachment) -> Result<BankBlocking, Error> {
+    pub fn new(attachment: Attachment) -> Result<Self, Error> {
         let bank = BankClient::new(attachment)?;
         let available_pins = bank.pin_valid_indices().blocking_read()?;
-        Ok(BankBlocking {
+        Ok(Self {
             bank,
             available_pins,
             name: None,
@@ -501,36 +501,36 @@ digital_error_type!(
 
 impl embedded_hal::digital::OutputPin for FlexBlocking {
     fn set_low(&mut self) -> Result<(), Error> {
-        FlexBlocking::set_low(self)
+        Self::set_low(self)
     }
 
     fn set_high(&mut self) -> Result<(), Error> {
-        FlexBlocking::set_high(self)
+        Self::set_high(self)
     }
 }
 
 impl embedded_hal::digital::StatefulOutputPin for FlexBlocking {
     fn is_set_high(&mut self) -> Result<bool, Error> {
-        FlexBlocking::is_set_high(self)
+        Self::is_set_high(self)
     }
 
     fn is_set_low(&mut self) -> Result<bool, Error> {
-        FlexBlocking::is_set_low(self)
+        Self::is_set_low(self)
     }
 
     /// One remote call (`Pin::toggle`), not a read and a write.
     fn toggle(&mut self) -> Result<(), Error> {
-        FlexBlocking::toggle(self)
+        Self::toggle(self)
     }
 }
 
 impl embedded_hal::digital::InputPin for FlexBlocking {
     fn is_high(&mut self) -> Result<bool, Error> {
-        FlexBlocking::is_high(self)
+        Self::is_high(self)
     }
 
     fn is_low(&mut self) -> Result<bool, Error> {
-        FlexBlocking::is_low(self)
+        Self::is_low(self)
     }
 }
 

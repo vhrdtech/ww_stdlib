@@ -28,7 +28,7 @@ pub struct WwSource<D> {
 impl<D: CountersDevice> WwSource<D> {
     /// The device and its [`Counters::INFO`](ww_counters::Counters::INFO), read by the caller.
     pub fn new(device: D, info: CountersInfoOwned) -> Self {
-        WwSource { device, info }
+        Self { device, info }
     }
 
     /// The device's buffers, format and build id.

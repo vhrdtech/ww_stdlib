@@ -204,7 +204,7 @@ impl<const N: usize> DefmtLogger<N> {
     /// An empty ring.
     pub const fn new() -> Self {
         let () = Self::CHECK;
-        DefmtLogger {
+        Self {
             taken: AtomicBool::new(false),
             cs_restore: UnsafeCell::new(RestoreState::invalid()),
             encoder: UnsafeCell::new(defmt::Encoder::new()),

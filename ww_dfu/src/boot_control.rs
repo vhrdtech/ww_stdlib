@@ -78,10 +78,7 @@ impl BootState {
     /// True when a new update may be started: not while the inactive slot holds the image to switch to or to revert
     /// to, and not while a stored plan waits to be applied.
     pub fn may_stage(self) -> bool {
-        matches!(
-            self,
-            BootState::Confirmed | BootState::Reverted | BootState::Updating
-        )
+        matches!(self, Self::Confirmed | Self::Reverted | Self::Updating)
     }
 }
 

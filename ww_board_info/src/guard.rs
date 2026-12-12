@@ -50,9 +50,9 @@ pub struct ImageId(pub [u8; 8]);
 impl ImageId {
     /// The id of the image with this build id; `None` when it is shorter than 8 bytes (no build-id note), or all
     /// zeros, which a stored allowance uses for "none".
-    pub fn from_build_id(build_id: &[u8]) -> Option<ImageId> {
+    pub fn from_build_id(build_id: &[u8]) -> Option<Self> {
         let id: [u8; 8] = build_id.get(..8)?.try_into().ok()?;
-        (id != [0; 8]).then_some(ImageId(id))
+        (id != [0; 8]).then_some(Self(id))
     }
 }
 
@@ -76,13 +76,13 @@ pub struct StoredAllowance {
 }
 
 impl StoredAllowance {
-    pub const NONE: StoredAllowance = StoredAllowance {
+    pub const NONE: Self = Self {
         image: 0,
         reworks: ReworkSet::EMPTY,
     };
 
     pub const fn new(image: ImageId, reworks: ReworkSet) -> Self {
-        StoredAllowance {
+        Self {
             image: u64::from_le_bytes(image.0),
             reworks,
         }
@@ -101,7 +101,7 @@ impl StoredAllowance {
             }
             set = set.with(id, true);
         }
-        Ok(StoredAllowance::new(image, set))
+        Ok(Self::new(image, set))
     }
 
     pub const fn is_none(&self) -> bool {
@@ -138,14 +138,14 @@ pub enum Guard {
 impl Guard {
     /// The board may be initialised and run ([`Guard::Run`] or [`Guard::RunAllowed`]).
     pub const fn runs_board(&self) -> bool {
-        !matches!(self, Guard::Refuse { .. })
+        !matches!(self, Self::Refuse { .. })
     }
 
     /// The applied reworks the firmware doesn't know.
     pub const fn unknown(&self) -> ReworkSet {
         match self {
-            Guard::Run => ReworkSet::EMPTY,
-            Guard::Refuse { unknown } | Guard::RunAllowed { unknown } => *unknown,
+            Self::Run => ReworkSet::EMPTY,
+            Self::Refuse { unknown } | Self::RunAllowed { unknown } => *unknown,
         }
     }
 }

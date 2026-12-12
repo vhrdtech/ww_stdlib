@@ -24,7 +24,7 @@ impl CanId {
     /// A standard ID, `None` above `0x7FF`.
     pub const fn standard(id: u16) -> Option<Self> {
         match U11::new(id) {
-            Some(id) => Some(CanId::Standard(id)),
+            Some(id) => Some(Self::Standard(id)),
             None => None,
         }
     }
@@ -32,7 +32,7 @@ impl CanId {
     /// An extended ID, `None` above `0x1FFF_FFFF`.
     pub const fn extended(id: u32) -> Option<Self> {
         match U29::new(id) {
-            Some(id) => Some(CanId::Extended(id)),
+            Some(id) => Some(Self::Extended(id)),
             None => None,
         }
     }
@@ -40,13 +40,13 @@ impl CanId {
     /// The ID as a number, 11 or 29 bits.
     pub const fn raw(&self) -> u32 {
         match self {
-            CanId::Standard(id) => id.value() as u32,
-            CanId::Extended(id) => id.value(),
+            Self::Standard(id) => id.value() as u32,
+            Self::Extended(id) => id.value(),
         }
     }
 
     pub const fn is_extended(&self) -> bool {
-        matches!(self, CanId::Extended(_))
+        matches!(self, Self::Extended(_))
     }
 }
 

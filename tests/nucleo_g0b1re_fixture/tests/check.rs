@@ -21,7 +21,7 @@ impl TestCrate {
             .join(format!("{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
-        TestCrate { dir }
+        Self { dir }
     }
 
     fn path(&self) -> &Path {

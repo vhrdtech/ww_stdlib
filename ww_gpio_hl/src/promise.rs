@@ -19,10 +19,10 @@ impl BankPromise {
     ///
     /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().attachment()`
-    pub fn new(attachment: Attachment) -> Result<BankPromise, Error> {
+    pub fn new(attachment: Attachment) -> Result<Self, Error> {
         let bank = BankClient::new(attachment)?;
         let valid_pin_indices_promise = bank.pin_valid_indices().read_promise("");
-        Ok(BankPromise {
+        Ok(Self {
             bank,
             valid_pin_indices: None,
             valid_pin_indices_promise,
@@ -35,14 +35,14 @@ impl BankPromise {
         attachment: Attachment,
         valid_pin_indices: Option<Arc<Vec<PinIndex>>>,
         bank_name: Option<String>,
-    ) -> Result<BankPromise, Error> {
+    ) -> Result<Self, Error> {
         let bank = BankClient::new(attachment)?;
         let valid_pin_indices_promise = if valid_pin_indices.is_some() {
             Default::default()
         } else {
             bank.pin_valid_indices().read_promise("")
         };
-        Ok(BankPromise {
+        Ok(Self {
             bank,
             valid_pin_indices,
             valid_pin_indices_promise,

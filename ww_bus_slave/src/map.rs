@@ -24,7 +24,7 @@ pub enum MapError {
 
 impl<const N: usize, const P: usize> RegisterMap<N, P> {
     pub(crate) const fn new() -> Self {
-        RegisterMap {
+        Self {
             bytes: [0; N],
             staged: [0; P],
             staged_len: 0,

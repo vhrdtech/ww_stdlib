@@ -37,7 +37,7 @@ pub enum Error {
 
 impl From<ww_gpio::GpioError> for Error {
     fn from(e: ww_gpio::GpioError) -> Self {
-        Error::Gpio(e)
+        Self::Gpio(e)
     }
 }
 
@@ -45,10 +45,10 @@ impl From<wire_weaver_client::CallError<ww_gpio::GpioError>> for Error {
     fn from(e: wire_weaver_client::CallError<ww_gpio::GpioError>) -> Self {
         use wire_weaver_client::CallError;
         match e {
-            CallError::Device(e) => Error::Gpio(e),
-            CallError::Common(c) => Error::Common(c),
-            CallError::Unimplemented { resource } => Error::Unimplemented { resource },
-            CallError::Client(e) => Error::Client(e),
+            CallError::Device(e) => Self::Gpio(e),
+            CallError::Common(c) => Self::Common(c),
+            CallError::Unimplemented { resource } => Self::Unimplemented { resource },
+            CallError::Client(e) => Self::Client(e),
         }
     }
 }

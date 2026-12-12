@@ -90,7 +90,7 @@ mod tests {
 
     impl PointerDevice {
         fn new(width: usize, len: usize) -> Self {
-            PointerDevice {
+            Self {
                 width,
                 bytes: vec![0; len],
                 pointer: 0,
@@ -282,7 +282,7 @@ mod tests {
 
         impl Server {
             pub fn new(model: Arc<Mutex<Model>>) -> Self {
-                Server {
+                Self {
                     model,
                     watches: (0..MAX_WATCHES).map(|_| None).collect(),
                     read_scratch: [0u8; MAX_READ_LEN],
@@ -1482,7 +1482,7 @@ mod tests {
 
         impl Server {
             pub fn new() -> Self {
-                Server {
+                Self {
                     engine: I2cSlave::new(),
                     now_us: 0,
                     events: Counted::new(),
@@ -2603,13 +2603,13 @@ mod tests {
 
         impl From<ww_i2c_hl::Error> for SensorError {
             fn from(_: ww_i2c_hl::Error) -> Self {
-                SensorError
+                Self
             }
         }
 
         impl From<tmp1x2::Error<ww_i2c_hl::Error>> for SensorError {
             fn from(_: tmp1x2::Error<ww_i2c_hl::Error>) -> Self {
-                SensorError
+                Self
             }
         }
 

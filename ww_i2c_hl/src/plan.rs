@@ -108,9 +108,9 @@ impl Plan {
     /// Bytes the call reads in all.
     pub(crate) fn read_len(&self) -> usize {
         match self {
-            Plan::Nothing | Plan::Write(_) => 0,
-            Plan::Read(n) | Plan::WriteRead { read: n, .. } => *n as usize,
-            Plan::Transaction(ops) => ops
+            Self::Nothing | Self::Write(_) => 0,
+            Self::Read(n) | Self::WriteRead { read: n, .. } => *n as usize,
+            Self::Transaction(ops) => ops
                 .iter()
                 .map(|op| match op {
                     I2cOpOwned::Read(n) => n.get() as usize,

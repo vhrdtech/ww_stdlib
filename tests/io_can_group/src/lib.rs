@@ -53,7 +53,7 @@ mod tests {
 
     impl Default for Model {
         fn default() -> Self {
-            Model {
+            Self {
                 clock: GroupClock {
                     source: Index::new(0),
                     frequency: Hertz::mega(80u8),

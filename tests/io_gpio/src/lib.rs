@@ -36,7 +36,7 @@ mod tests {
 
     impl Default for PinModel {
         fn default() -> Self {
-            PinModel {
+            Self {
                 mode: Mode::Input,
                 output_level: Level::Low,
                 pull: Pull::None,
@@ -92,7 +92,7 @@ mod tests {
                     .iter()
                     .map(|b| b.pins.iter().map(|_| PinEvents::default()).collect())
                     .collect();
-                Server {
+                Self {
                     banks,
                     events,
                     pending: Vec::new(),

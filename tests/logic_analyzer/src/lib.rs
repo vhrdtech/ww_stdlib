@@ -46,7 +46,7 @@ mod tests {
                     gpio_pin: Some(Index::new(pin)),
                     threshold: None,
                 };
-                Server {
+                Self {
                     channels: [channel("CLK", 0), channel("DATA", 1), channel("BUSY", 2)],
                     rates: [RateLimit {
                         channels: Count::new(CHANNELS as u8),

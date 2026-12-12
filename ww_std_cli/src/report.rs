@@ -129,7 +129,7 @@ struct RomBoardJson {
 impl RomInfoJson {
     /// The STM32 bootloader doesn't read its flash (readout protection).
     fn unreadable() -> Self {
-        RomInfoJson {
+        Self {
             readable: false,
             guards: false,
             build_id: None,
@@ -139,7 +139,7 @@ impl RomInfoJson {
     }
 
     fn new(image: &ImageReworks, board: Option<&BoardReworks>) -> Self {
-        RomInfoJson {
+        Self {
             readable: true,
             guards: image.guards(),
             build_id: image.id.map(|id| id.to_string()),

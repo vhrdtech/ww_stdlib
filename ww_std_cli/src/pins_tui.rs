@@ -48,7 +48,7 @@ impl App {
     ) -> Self {
         let layout = Layout::new(board.as_ref(), &points);
         let cursor = layout.first();
-        App {
+        Self {
             live: Live::new(points),
             layout,
             board,

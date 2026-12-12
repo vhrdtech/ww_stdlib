@@ -87,7 +87,7 @@ pub(crate) struct I2cRecord<const B: usize> {
 }
 
 impl<const B: usize> Slot for I2cRecord<B> {
-    const EMPTY: Self = I2cRecord {
+    const EMPTY: Self = Self {
         start: 0,
         end: 0,
         read: false,
@@ -183,7 +183,7 @@ impl<
             reason = "naming the constant evaluates its compile-time size check"
         )]
         let _ = Self::SIZES_OK;
-        I2cSlave {
+        Self {
             map: RegisterMap::new(),
             queue: AnswerQueue::new(),
             events: Ring::new(),

@@ -81,7 +81,7 @@ impl Timing {
     /// The segments, `None` for a `Rate`.
     pub fn segments(&self) -> Option<BitTiming> {
         match self {
-            Timing::Segments(bt) => Some(*bt),
+            Self::Segments(bt) => Some(*bt),
             _ => None,
         }
     }

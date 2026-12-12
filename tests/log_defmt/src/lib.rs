@@ -62,7 +62,7 @@ mod tests {
         impl Server {
             /// Boots: both logs start their sessions, so what is logged before a host connects is kept.
             pub async fn boot() -> Self {
-                let mut server = Server {
+                let mut server = Self {
                     logger: Box::new(DefmtLogger::new()),
                     defmt_frames_stream: Reliable::new(
                         RamRing::new().with_policy(FullPolicy::DropOldest),

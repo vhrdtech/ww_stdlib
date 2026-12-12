@@ -89,7 +89,7 @@ pub struct UartBridge {
 impl UartBridge {
     /// A UART bridge over the ports of `board`.
     pub fn new(board: &'static mut dyn Board) -> Self {
-        UartBridge {
+        Self {
             board,
             rx: [Counted::new(), Counted::new()],
             tx_credit: [

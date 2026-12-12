@@ -136,7 +136,7 @@ impl BankPins {
                 }
             })
             .collect();
-        Ok((BankPins { pins }, points))
+        Ok((Self { pins }, points))
     }
 
     fn pin(&mut self, point: u16) -> Result<&mut BankPin, PinError> {

@@ -22,7 +22,7 @@ mod tests {
 
     impl Default for Storage {
         fn default() -> Self {
-            Storage {
+            Self {
                 mode: Mode::Normal,
                 brightness: Brightness::Normal,
                 busy: false,

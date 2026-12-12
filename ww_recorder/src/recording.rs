@@ -106,10 +106,10 @@ impl MarkerKind {
     /// The kind byte stored in the log.
     pub const fn code(&self) -> u8 {
         match self {
-            MarkerKind::Api => 0,
-            MarkerKind::Button => 1,
-            MarkerKind::Trigger => 2,
-            MarkerKind::User { code } => {
+            Self::Api => 0,
+            Self::Button => 1,
+            Self::Trigger => 2,
+            Self::User { code } => {
                 if *code < 3 {
                     3
                 } else {
@@ -117,7 +117,7 @@ impl MarkerKind {
                 }
             }
             // a kind from a newer API version is stored as a user marker
-            MarkerKind::Unknown(_) => 3,
+            Self::Unknown(_) => 3,
         }
     }
 }

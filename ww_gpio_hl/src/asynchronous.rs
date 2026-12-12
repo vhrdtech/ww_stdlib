@@ -79,7 +79,7 @@ impl Flex {
     ///
     /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().pin(pin_idx).attachment()`
-    pub async fn new_get_mode(gpio_pin: Attachment) -> Result<Flex, Error> {
+    pub async fn new_get_mode(gpio_pin: Attachment) -> Result<Self, Error> {
         let mut s = Self::new_ignore_mode(gpio_pin)?;
         s.mode().await?;
         Ok(s)
@@ -90,9 +90,9 @@ impl Flex {
     ///
     /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().pin(pin_idx).attachment()`
-    pub fn new_ignore_mode(gpio_pin: Attachment) -> Result<Flex, Error> {
+    pub fn new_ignore_mode(gpio_pin: Attachment) -> Result<Self, Error> {
         let (io, index) = GpioClient::from_attachment(gpio_pin)?;
-        Ok(Flex {
+        Ok(Self {
             io,
             mode: None,
             index: PinIndex::new(index),
@@ -464,10 +464,10 @@ impl Bank {
     ///
     /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().attachment()`
-    pub async fn new(attachment: Attachment) -> Result<Bank, Error> {
+    pub async fn new(attachment: Attachment) -> Result<Self, Error> {
         let bank = BankClient::new(attachment)?;
         let available_pins = bank.pin_valid_indices().read().await?;
-        Ok(Bank {
+        Ok(Self {
             bank,
             available_pins,
             name: None,

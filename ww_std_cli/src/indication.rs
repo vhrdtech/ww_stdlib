@@ -26,9 +26,9 @@ enum IndicationMode {
 impl From<IndicationMode> for ww_indication::Mode {
     fn from(m: IndicationMode) -> Self {
         match m {
-            IndicationMode::AllOff => ww_indication::Mode::AllOff,
-            IndicationMode::OnlyEssential => ww_indication::Mode::OnlyEssential,
-            IndicationMode::Normal => ww_indication::Mode::Normal,
+            IndicationMode::AllOff => Self::AllOff,
+            IndicationMode::OnlyEssential => Self::OnlyEssential,
+            IndicationMode::Normal => Self::Normal,
         }
     }
 }

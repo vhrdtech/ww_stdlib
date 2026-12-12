@@ -110,7 +110,7 @@ pub struct Locator {
 
 impl Locator {
     /// No bench record: the board never has reworks applied (a production board), nothing to check.
-    pub const NONE: Locator = Locator {
+    pub const NONE: Self = Self {
         flash_base: 0,
         store_start: 0,
         store_len: 0,
@@ -168,9 +168,9 @@ impl Locator {
         );
     }
 
-    fn read(h: &[u8]) -> Locator {
+    fn read(h: &[u8]) -> Self {
         let u32_at = |at: usize| u32::from_le_bytes([h[at], h[at + 1], h[at + 2], h[at + 3]]);
-        Locator {
+        Self {
             word_size: h[18],
             record_key: h[19],
             flash_base: u32_at(20),
@@ -265,7 +265,7 @@ impl<const N: usize> ImageReworks<N> {
         }
         let crc = crc32(&bytes, 8, N);
         copy(&mut bytes, 12, &crc.to_le_bytes());
-        ImageReworks { bytes }
+        Self { bytes }
     }
 
     /// The record as it is in flash.
@@ -332,9 +332,9 @@ pub enum ImageTableError {
 impl fmt::Display for ImageTableError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ImageTableError::Corrupt => f.write_str("the image's rework record is corrupt"),
-            ImageTableError::Version(v) => write!(f, "the image's rework record has format {v}"),
-            ImageTableError::Ambiguous => f.write_str("the image has two rework records"),
+            Self::Corrupt => f.write_str("the image's rework record is corrupt"),
+            Self::Version(v) => write!(f, "the image's rework record has format {v}"),
+            Self::Ambiguous => f.write_str("the image has two rework records"),
         }
     }
 }

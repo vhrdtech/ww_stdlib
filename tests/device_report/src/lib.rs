@@ -94,7 +94,7 @@ mod tests {
 
         impl Server {
             pub async fn boot(build_id: Vec<u8>, crash_pc: u32) -> Self {
-                let mut server = Server {
+                let mut server = Self {
                     logger: Box::new(DefmtLogger::new()),
                     defmt_frames_stream: Reliable::new(
                         RamRing::new().with_policy(FullPolicy::DropOldest),

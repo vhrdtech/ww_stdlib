@@ -322,18 +322,18 @@ pub struct BankCapabilities<'i> {
 impl Mode {
     /// `true` for `PushPullOutput` and `OpenDrainOutput`, the modes that actively drive the output register.
     pub fn is_driving(&self) -> bool {
-        matches!(self, Mode::PushPullOutput | Mode::OpenDrainOutput)
+        matches!(self, Self::PushPullOutput | Self::OpenDrainOutput)
     }
 }
 
 impl Level {
     /// `true` for `Level::High`.
     pub fn is_high(&self) -> bool {
-        matches!(*self, Level::High)
+        matches!(*self, Self::High)
     }
 
     /// `true` for `Level::Low`.
     pub fn is_low(&self) -> bool {
-        matches!(*self, Level::Low)
+        matches!(*self, Self::Low)
     }
 }

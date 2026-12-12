@@ -33,7 +33,7 @@ mod tests {
 
     impl Burst {
         fn rx(bytes: &[u8], measured_char_us: Option<u32>) -> Self {
-            Burst {
+            Self {
                 line: None,
                 bytes: bytes.to_vec(),
                 measured_char_us,
@@ -62,7 +62,7 @@ mod tests {
 
     impl Default for Model {
         fn default() -> Self {
-            Model {
+            Self {
                 config: UartConfig {
                     baud_rate: Baud::base(115_200u32),
                     data_bits: DataBits::Eight,

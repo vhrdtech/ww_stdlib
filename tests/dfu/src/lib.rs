@@ -38,7 +38,7 @@ mod tests {
             for (i, b) in active.iter_mut().enumerate() {
                 *b = i as u8;
             }
-            Device {
+            Self {
                 active,
                 inactive: [0xFF; CHUNK * CHUNKS],
                 boot_state: BootState::Confirmed,

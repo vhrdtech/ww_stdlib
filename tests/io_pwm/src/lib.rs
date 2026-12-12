@@ -64,7 +64,7 @@ mod tests {
 
         impl Server {
             pub fn new(m: Arc<Mutex<Model>>) -> Self {
-                Server {
+                Self {
                     m,
                     capture: [Counted::new()],
                     stream_sessions: 0,

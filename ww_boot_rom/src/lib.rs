@@ -48,15 +48,15 @@ pub enum Kind {
 
 impl Kind {
     /// What `info` is.
-    pub fn of(info: &DeviceInfo) -> Kind {
+    pub fn of(info: &DeviceInfo) -> Self {
         if is_rp_bootsel(info) {
-            Kind::RpBootsel
+            Self::RpBootsel
         } else if is_stm32_dfu(info) {
-            Kind::Stm32Dfu
+            Self::Stm32Dfu
         } else if is_wire_weaver(info) {
-            Kind::WireWeaver
+            Self::WireWeaver
         } else {
-            Kind::Other
+            Self::Other
         }
     }
 }
@@ -140,7 +140,7 @@ pub struct Timeouts {
 
 impl Default for Timeouts {
     fn default() -> Self {
-        Timeouts {
+        Self {
             to_bootsel: Duration::from_secs(10),
             to_app: Duration::from_secs(10),
             open: Duration::from_secs(3),

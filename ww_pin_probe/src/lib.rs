@@ -52,13 +52,13 @@ pub enum Refusal {
 
 impl From<CommonReply> for Refusal {
     fn from(c: CommonReply) -> Self {
-        Refusal::Common(c)
+        Self::Common(c)
     }
 }
 
 impl From<PinDiagErrorOwned> for Refusal {
     fn from(e: PinDiagErrorOwned) -> Self {
-        Refusal::PinDiag(e)
+        Self::PinDiag(e)
     }
 }
 
@@ -75,8 +75,8 @@ pub enum PinError {
 impl Display for PinError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            PinError::Refused(e) => write!(f, "{}", refusal(e)),
-            PinError::Failed(e) => f.write_str(e),
+            Self::Refused(e) => write!(f, "{}", refusal(e)),
+            Self::Failed(e) => f.write_str(e),
         }
     }
 }

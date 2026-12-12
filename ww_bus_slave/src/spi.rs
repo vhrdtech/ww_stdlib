@@ -40,7 +40,7 @@ pub(crate) struct SpiRecord<const B: usize> {
 }
 
 impl<const B: usize> Slot for SpiRecord<B> {
-    const EMPTY: Self = SpiRecord {
+    const EMPTY: Self = Self {
         start: 0,
         end: 0,
         overrun: false,
@@ -140,7 +140,7 @@ impl<
             reason = "naming the constant evaluates its compile-time size check"
         )]
         let _ = Self::SIZES_OK;
-        SpiSlave {
+        Self {
             map: RegisterMap::new(),
             queue: AnswerQueue::new(),
             events: Ring::new(),

@@ -55,8 +55,8 @@ pub struct Node {
 }
 
 impl Node {
-    pub fn new(flash: Arc<Mutex<Flash>>, role: Role, offers: Offers, limits: StageLimits) -> Node {
-        Node {
+    pub fn new(flash: Arc<Mutex<Flash>>, role: Role, offers: Offers, limits: StageLimits) -> Self {
+        Self {
             flash,
             role,
             offers,

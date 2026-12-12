@@ -96,7 +96,7 @@ struct Mirror(defmt::Encoder);
 
 impl Mirror {
     fn new() -> Self {
-        Mirror(defmt::Encoder::new())
+        Self(defmt::Encoder::new())
     }
 
     fn frame(&mut self, payload: &[u8]) -> Vec<u8> {

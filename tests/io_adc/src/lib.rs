@@ -51,7 +51,7 @@ mod tests {
 
     impl Default for CaptureSim {
         fn default() -> Self {
-            CaptureSim {
+            Self {
                 sets: Count::new(0),
                 status: CaptureStatus::Idle,
                 data: Vec::new(),
@@ -105,7 +105,7 @@ mod tests {
 
         impl Server {
             pub fn new() -> Self {
-                Server {
+                Self {
                     start: Instant::now(),
                     channels: channels(),
                     stream: StreamSim::default(),

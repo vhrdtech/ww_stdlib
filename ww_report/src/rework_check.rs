@@ -72,7 +72,7 @@ impl ImageReworks {
     pub fn from_flash(bytes: &[u8]) -> Self {
         let record = ImageTable::find(bytes).map(|t| t.map(|t| t.as_bytes().to_vec()));
         let id = ww_firmware_info::find_build_id(bytes).and_then(ImageId::from_build_id);
-        ImageReworks { record, id }
+        Self { record, id }
     }
 
     /// The image's table, `Ok(None)` when it has none.
@@ -196,10 +196,10 @@ pub enum NameError {
 impl fmt::Display for NameError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            NameError::Unknown { names } if names.is_empty() => {
+            Self::Unknown { names } if names.is_empty() => {
                 f.write_str("the board's name is unknown (no image names it): give it with --board")
             }
-            NameError::Unknown { names } => write!(
+            Self::Unknown { names } => write!(
                 f,
                 "the images name several boards ({}): give the board with --board",
                 names.join(", ")
@@ -308,7 +308,7 @@ pub enum Verdict {
 impl Verdict {
     /// The user must agree before the image is written.
     pub fn needs_consent(&self) -> bool {
-        !matches!(self, Verdict::Ok)
+        !matches!(self, Self::Ok)
     }
 }
 
@@ -336,8 +336,8 @@ pub fn verdict(image: &ImageReworks, board: &BoardReworks) -> Verdict {
 impl fmt::Display for Verdict {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Verdict::Ok => f.write_str("the image knows every rework applied on the board"),
-            Verdict::Lacking {
+            Self::Ok => f.write_str("the image knows every rework applied on the board"),
+            Self::Lacking {
                 lacking,
                 image: Some(id),
             } => write!(
@@ -345,7 +345,7 @@ impl fmt::Display for Verdict {
                 "the image doesn't know rework(s) {} applied on the board: it refuses to boot unless they are allowed for image {id}",
                 IdRanges(*lacking)
             ),
-            Verdict::Lacking {
+            Self::Lacking {
                 lacking,
                 image: None,
             } => write!(
@@ -353,15 +353,15 @@ impl fmt::Display for Verdict {
                 "the image doesn't know rework(s) {} applied on the board, and has no build id to allow them for: it refuses to boot",
                 IdRanges(*lacking)
             ),
-            Verdict::OtherBoard { boards } => {
+            Self::OtherBoard { boards } => {
                 write!(f, "the image is for {boards}, not this board")
             }
-            Verdict::NoRecord { applied } => write!(
+            Self::NoRecord { applied } => write!(
                 f,
                 "the image has no rework table (built before the rework guard): it runs the board as built, ignoring rework(s) {}",
                 IdRanges(*applied)
             ),
-            Verdict::BadRecord(e) => write!(f, "{e}: it refuses to boot"),
+            Self::BadRecord(e) => write!(f, "{e}: it refuses to boot"),
         }
     }
 }

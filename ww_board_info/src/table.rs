@@ -53,7 +53,7 @@ impl ReworkDef {
             title.len() <= MAX_TITLE,
             "rework title longer than 48 bytes"
         );
-        ReworkDef {
+        Self {
             id: ReworkId(id),
             title,
         }
@@ -66,7 +66,7 @@ impl ReworkDef {
 pub struct ReworkSet(pub u64);
 
 impl ReworkSet {
-    pub const EMPTY: ReworkSet = ReworkSet(0);
+    pub const EMPTY: Self = Self(0);
     /// Numbers a set holds: 0 to `BITS - 1`.
     pub const BITS: u32 = u64::BITS;
 
@@ -80,9 +80,9 @@ impl ReworkSet {
             return self;
         }
         if applied {
-            ReworkSet(self.0 | (1 << id.0))
+            Self(self.0 | (1 << id.0))
         } else {
-            ReworkSet(self.0 & !(1 << id.0))
+            Self(self.0 & !(1 << id.0))
         }
     }
 

@@ -29,7 +29,7 @@ struct PinState {
 
 impl PinState {
     /// As after reset: an input without a pull, its output register low.
-    const RESET: PinState = PinState {
+    const RESET: Self = Self {
         mode: Mode::Input,
         pull: Pull::None,
         output: Level::Low,
@@ -48,7 +48,7 @@ pub struct SimBoard {
 
 impl Default for SimBoard {
     fn default() -> Self {
-        SimBoard {
+        Self {
             pins: [[PinState::RESET; PINS as usize]; BANKS.len()],
         }
     }

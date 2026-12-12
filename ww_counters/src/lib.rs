@@ -177,7 +177,7 @@ pub struct WordChange {
 impl BufferInfo {
     /// A buffer of `cnt` (`cnt::counters_ram_buffer()`) with `used` words in use (`cnt::ram_used_words()`).
     pub fn new(used: usize, buffer: &[AtomicU32]) -> Self {
-        BufferInfo {
+        Self {
             used_words: Count::new(used.min(u16::MAX as usize) as u16),
             capacity_words: Count::new(buffer.len().min(u16::MAX as usize) as u16),
         }

@@ -600,7 +600,7 @@ mod tests {
 
         impl Server {
             pub fn new() -> Self {
-                Server {
+                Self {
                     engine: SpiSlave::new(),
                     now_us: 0,
                     frames: Counted::new(),

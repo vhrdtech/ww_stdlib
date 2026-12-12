@@ -56,7 +56,7 @@ impl Default for SimBoard {
             io_level: None,
             idle_chars: Count::new(IDLE_CHARS_DEFAULT),
         };
-        SimBoard {
+        Self {
             config: [config.clone(), config],
             gps_second: 1,
             gps_origin_us: 0,

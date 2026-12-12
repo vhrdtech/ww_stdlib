@@ -198,11 +198,11 @@ impl LevelFilter {
     /// Whether a record of `severity` passes this filter.
     pub fn allows(self, severity: Severity) -> bool {
         let level = match severity {
-            Severity::Error => LevelFilter::Error,
-            Severity::Warn => LevelFilter::Warn,
-            Severity::Info => LevelFilter::Info,
-            Severity::Debug => LevelFilter::Debug,
-            Severity::Trace => LevelFilter::Trace,
+            Severity::Error => Self::Error,
+            Severity::Warn => Self::Warn,
+            Severity::Info => Self::Info,
+            Severity::Debug => Self::Debug,
+            Severity::Trace => Self::Trace,
         };
         level <= self
     }

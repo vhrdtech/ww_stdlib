@@ -51,12 +51,10 @@ pub enum RecordError {
 impl fmt::Display for RecordError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            RecordError::NoRecord => f.write_str("the image names no bench record"),
-            RecordError::Dump(e) => write!(f, "the board's settings store: {e}"),
-            RecordError::Unreadable => {
-                f.write_str("the board's record is from a newer format or damaged")
-            }
-            RecordError::Write(e) => write!(f, "the allowance couldn't be written: {e}"),
+            Self::NoRecord => f.write_str("the image names no bench record"),
+            Self::Dump(e) => write!(f, "the board's settings store: {e}"),
+            Self::Unreadable => f.write_str("the board's record is from a newer format or damaged"),
+            Self::Write(e) => write!(f, "the allowance couldn't be written: {e}"),
         }
     }
 }

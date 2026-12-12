@@ -19,23 +19,23 @@ pub enum Part<T> {
 impl<T> Part<T> {
     pub fn value(&self) -> Option<&T> {
         match self {
-            Part::Value(v) => Some(v),
+            Self::Value(v) => Some(v),
             _ => None,
         }
     }
 
     pub(crate) fn from_result<E: Into<Error>>(r: Result<T, E>) -> Self {
         match r {
-            Ok(v) => Part::Value(v),
-            Err(e) => Part::from_error(e.into()),
+            Ok(v) => Self::Value(v),
+            Err(e) => Self::from_error(e.into()),
         }
     }
 
     pub(crate) fn from_error(e: Error) -> Self {
         if not_implemented(&e) {
-            Part::NotImplemented
+            Self::NotImplemented
         } else {
-            Part::Error(e.to_string())
+            Self::Error(e.to_string())
         }
     }
 }

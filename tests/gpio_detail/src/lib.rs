@@ -25,7 +25,7 @@ pub mod server {
 
     impl Default for Server {
         fn default() -> Self {
-            Server {
+            Self {
                 modes: [Mode::Input; 6],
                 event: Counted::default(),
                 sessions: 0,

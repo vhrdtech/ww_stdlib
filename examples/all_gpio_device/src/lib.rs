@@ -85,7 +85,7 @@ pub struct AllGpio {
 impl AllGpio {
     /// A GPIO expander over the pins of `board`.
     pub fn new(board: &'static mut dyn Board) -> Self {
-        AllGpio {
+        Self {
             board,
             now: Instant::from_micros(0),
             pin_events: Counted::new(),

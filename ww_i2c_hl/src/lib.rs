@@ -75,7 +75,7 @@ pub struct I2cLimits {
 impl Default for I2cLimits {
     /// The largest the `ww_i2c` wire format carries ([`MAX_WRITE_LEN`], ...): what a device takes at most.
     fn default() -> Self {
-        I2cLimits {
+        Self {
             max_write_len: MAX_WRITE_LEN as u16,
             max_read_len: MAX_READ_LEN as u16,
             max_write_read_len: MAX_WRITE_READ_LEN as u16,
@@ -88,7 +88,7 @@ impl From<&I2cCapabilitiesOwned> for I2cLimits {
     /// The device's limits, never above what the wire format carries: their bounds ([`MAX_WRITE_LEN`], ...) are
     /// checked on decode.
     fn from(caps: &I2cCapabilitiesOwned) -> Self {
-        I2cLimits {
+        Self {
             max_write_len: caps.max_write_len.get(),
             max_read_len: caps.max_read_len.get(),
             max_write_read_len: caps.max_write_read_len.get().into(),
@@ -131,24 +131,24 @@ pub enum Error {
 impl From<CallError<I2cError>> for Error {
     fn from(e: CallError<I2cError>) -> Self {
         match e {
-            CallError::Device(e) => Error::I2c(e),
-            CallError::Common(c) => Error::Common(c),
-            CallError::Unimplemented { resource } => Error::Unimplemented { resource },
-            CallError::Client(e) => Error::Client(e),
+            CallError::Device(e) => Self::I2c(e),
+            CallError::Common(c) => Self::Common(c),
+            CallError::Unimplemented { resource } => Self::Unimplemented { resource },
+            CallError::Client(e) => Self::Client(e),
         }
     }
 }
 
 impl From<wire_weaver_client::Error> for Error {
     fn from(e: wire_weaver_client::Error) -> Self {
-        Error::Client(e)
+        Self::Client(e)
     }
 }
 
 impl embedded_hal::i2c::Error for Error {
     fn kind(&self) -> ErrorKind {
         match self {
-            Error::I2c(e) => match e {
+            Self::I2c(e) => match e {
                 I2cError::Nack { at, .. } => ErrorKind::NoAcknowledge(match at.map(|a| a.get()) {
                     Some(0) => NoAcknowledgeSource::Address,
                     Some(_) => NoAcknowledgeSource::Data,
@@ -210,7 +210,7 @@ impl I2cMaster {
     }
 
     fn with_limits_of(client: I2cClient, limits: I2cLimits) -> Self {
-        I2cMaster {
+        Self {
             client,
             limits,
             last: None,

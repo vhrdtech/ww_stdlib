@@ -89,7 +89,7 @@ impl Layout {
                 ));
             }
         }
-        Layout { panels, columns }
+        Self { panels, columns }
     }
 
     /// Column of a panel.
@@ -296,7 +296,7 @@ pub struct Live {
 impl Live {
     pub fn new(points: Vec<Point>) -> Self {
         let state = vec![PointLive::default(); points.len()];
-        Live {
+        Self {
             points,
             state,
             weak: false,

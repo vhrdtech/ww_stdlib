@@ -23,9 +23,9 @@ pub enum Firmware {
 impl Firmware {
     pub fn name(self) -> &'static str {
         match self {
-            Firmware::App => "app",
-            Firmware::LeanApp => "app",
-            Firmware::Updater => "updater",
+            Self::App => "app",
+            Self::LeanApp => "app",
+            Self::Updater => "updater",
         }
     }
 }
@@ -94,10 +94,10 @@ pub struct Flash {
 
 impl Flash {
     /// A device with `image` confirmed in its app slot.
-    pub fn new(profile: Profile, image: &[u8], plan_area_size: u32) -> Flash {
+    pub fn new(profile: Profile, image: &[u8], plan_area_size: u32) -> Self {
         let mut banks = [vec![0xFF; SLOT], vec![0xFF; SLOT]];
         banks[0].copy_from_slice(image);
-        Flash {
+        Self {
             profile,
             banks,
             run_bank: 0,

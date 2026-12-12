@@ -42,7 +42,7 @@ mod tests {
 
     impl MockFrame {
         fn std(id: u16, data: &[u8]) -> Self {
-            MockFrame {
+            Self {
                 id: CanId::standard(id).unwrap(),
                 kind: FrameKind::Data,
                 data: data.to_vec(),
@@ -140,7 +140,7 @@ mod tests {
 
     impl Default for Model {
         fn default() -> Self {
-            Model {
+            Self {
                 config: default_config(),
                 status: Status {
                     state: ErrorState::Stopped,

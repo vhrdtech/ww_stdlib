@@ -42,7 +42,7 @@ mod tests {
 
         impl Server {
             pub fn new(revision_source: RevisionSource, known: bool, applied: ReworkSet) -> Self {
-                Server {
+                Self {
                     revision_source,
                     known,
                     record: Arc::new(Mutex::new(applied)),

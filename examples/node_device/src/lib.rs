@@ -56,7 +56,7 @@ impl Node {
     /// A node as after reset: no name, logging at `Info`, its log stream started so that what it logs before a host
     /// connects is kept.
     pub async fn boot() -> Self {
-        let mut node = Node {
+        let mut node = Self {
             name: [0; NAME_MAX],
             name_len: 0,
             level: LevelFilter::Info,
@@ -264,7 +264,7 @@ struct Message {
 
 impl Default for Message {
     fn default() -> Self {
-        Message {
+        Self {
             bytes: [0; MESSAGE_MAX],
             len: 0,
         }

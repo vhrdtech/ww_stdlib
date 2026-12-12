@@ -53,10 +53,10 @@ pub enum Role {
 impl Role {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Role::Free => "free",
-            Role::Shared => "shared",
-            Role::Taken => "taken",
-            Role::Function => "function",
+            Self::Free => "free",
+            Self::Shared => "shared",
+            Self::Taken => "taken",
+            Self::Function => "function",
         }
     }
 }
@@ -250,7 +250,7 @@ impl Board {
             };
             connectors.push(connector);
         }
-        Ok(Board {
+        Ok(Self {
             name: desc.board.name,
             connectors,
             aliases: desc.aliases,
@@ -413,7 +413,7 @@ struct Bridges {
 
 impl Bridges {
     fn new(geo: &Geometry) -> Self {
-        let mut b = Bridges::default();
+        let mut b = Self::default();
         for (reference, fp) in &geo.footprints {
             if !reference.starts_with("SB") || !fp.value.to_ascii_uppercase().contains("ON") {
                 continue;

@@ -66,9 +66,9 @@ pub enum ConfigError {
 impl ConfigError {
     fn common<D>(self) -> Option<CommonError<'static, D>> {
         match self {
-            ConfigError::Unsupported => Some(CommonError::Unsupported),
-            ConfigError::BufferTooBig => None,
-            ConfigError::InvalidArgument(reason) => Some(CommonError::InvalidArgument {
+            Self::Unsupported => Some(CommonError::Unsupported),
+            Self::BufferTooBig => None,
+            Self::InvalidArgument(reason) => Some(CommonError::InvalidArgument {
                 arg: Index::new(0),
                 reason: Detail::text(reason),
             }),
@@ -135,7 +135,7 @@ pub(crate) struct Ring<T, const N: usize> {
 
 impl<T: Slot, const N: usize> Ring<T, N> {
     pub(crate) const fn new() -> Self {
-        Ring {
+        Self {
             slots: [const { T::EMPTY }; N],
             head: 0,
             committed: 0,

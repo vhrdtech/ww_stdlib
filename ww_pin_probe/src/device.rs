@@ -83,7 +83,7 @@ impl DevicePins {
         };
         let mut cmd = device.cmd().clone();
         cmd.set_base_path(at.path.clone());
-        Ok(DevicePins {
+        Ok(Self {
             client: PinDiagClient { cmd },
             at,
         })
@@ -147,7 +147,7 @@ impl Names {
     pub async fn for_device(device: &DynClient, raw: &[PointOwned]) -> Self {
         let ids = raw.iter().any(|p| is_id(&p.name) || is_id(&p.group));
         if !ids {
-            return Names::default();
+            return Self::default();
         }
         let build_id = FirmwareInfoClient::new(device)
             .read_BUILD_ID()
@@ -174,7 +174,7 @@ impl Names {
                 cnt_core::elf::hex(&build_id)
             ),
         });
-        Names { elf, note }
+        Self { elf, note }
     }
 
     pub fn text(&self, name: &InternedOwned) -> String {

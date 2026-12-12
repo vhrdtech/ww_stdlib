@@ -51,12 +51,12 @@ impl PullClass {
     /// As in a plan file: `pull_up`.
     pub fn as_str(&self) -> &'static str {
         match self {
-            PullClass::PullUp => "pull_up",
-            PullClass::PullDown => "pull_down",
-            PullClass::Floating => "floating",
-            PullClass::HeldHigh => "held_high",
-            PullClass::HeldLow => "held_low",
-            PullClass::Odd => "odd",
+            Self::PullUp => "pull_up",
+            Self::PullDown => "pull_down",
+            Self::Floating => "floating",
+            Self::HeldHigh => "held_high",
+            Self::HeldLow => "held_low",
+            Self::Odd => "odd",
         }
     }
 }
@@ -65,12 +65,12 @@ impl PullClass {
 impl Display for PullClass {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
-            PullClass::PullUp => "pull-up",
-            PullClass::PullDown => "pull-down",
-            PullClass::Floating => "floating",
-            PullClass::HeldHigh => "held high",
-            PullClass::HeldLow => "held low",
-            PullClass::Odd => "odd",
+            Self::PullUp => "pull-up",
+            Self::PullDown => "pull-down",
+            Self::Floating => "floating",
+            Self::HeldHigh => "held high",
+            Self::HeldLow => "held low",
+            Self::Odd => "odd",
         })
     }
 }
@@ -142,14 +142,14 @@ impl PlanPoint {
 }
 
 impl Plan {
-    pub fn load(path: &Path) -> Result<Plan> {
+    pub fn load(path: &Path) -> Result<Self> {
         let text = std::fs::read_to_string(path)
             .with_context(|| format!("Failed to read {}", path.display()))?;
-        Plan::parse(&text).with_context(|| format!("in {}", path.display()))
+        Self::parse(&text).with_context(|| format!("in {}", path.display()))
     }
 
-    pub fn parse(text: &str) -> Result<Plan> {
-        let plan: Plan = toml::from_str(text)?;
+    pub fn parse(text: &str) -> Result<Self> {
+        let plan: Self = toml::from_str(text)?;
         for (i, p) in plan.points.iter().enumerate() {
             if p.parts().next().is_none() {
                 bail!("[[point]] number {} has no name or names", i + 1);
