@@ -79,36 +79,11 @@ impl App {
         if key.kind == KeyEventKind::Release {
             return Ok(true);
         }
-        let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
-        let cmd = match key.code {
-            KeyCode::Char('c') if ctrl => return Ok(false),
-            KeyCode::Char('q') | KeyCode::Esc => return Ok(false),
-            KeyCode::Up | KeyCode::Char('k') => return Ok(self.step(Dir::Up)),
-            KeyCode::Down | KeyCode::Char('j') => return Ok(self.step(Dir::Down)),
-            KeyCode::Left | KeyCode::Char('h') => return Ok(self.step(Dir::Left)),
-            KeyCode::Right | KeyCode::Char('l') => return Ok(self.step(Dir::Right)),
-            KeyCode::Tab | KeyCode::BackTab => {
-                if let Some(c) = self.cursor {
-                    self.cursor = Some(self.layout.next_panel(c, key.code == KeyCode::BackTab));
-                }
-                return Ok(true);
-            }
-            KeyCode::Char('p') => {
-                self.paused = !self.paused;
-                let what = if self.paused { "paused" } else { "running" };
-                self.live.message = Some((false, format!("reading {what}")));
-                return Ok(true);
-            }
-            KeyCode::Char('1') => Command::Drive(Level::High),
-            KeyCode::Char('0') => Command::Drive(Level::Low),
-            KeyCode::Char('t' | ' ') => Command::Toggle,
-            KeyCode::Char('u') => Command::Input(Pull::Up),
-            KeyCode::Char('d') => Command::Input(Pull::Down),
-            KeyCode::Char('n') => Command::Input(Pull::None),
-            KeyCode::Char('w') => Command::Weak,
-            KeyCode::Char('r') => Command::ReadAll,
-            KeyCode::Char('x' | 'R') => Command::Release,
-            _ => return Ok(true),
+        if let Some(go_on) = self.view_key(key) {
+            return Ok(go_on);
+        }
+        let Some(cmd) = command(key.code) else {
+            return Ok(true);
         };
         let point = self.point();
         self.live
@@ -116,6 +91,32 @@ impl App {
             .await
             .map_err(|e| anyhow!(e))?;
         Ok(true)
+    }
+
+    /// The keys that quit, move the cursor or pause the reading: `Some(false)` to quit, `None` for any other key.
+    fn view_key(&mut self, key: KeyEvent) -> Option<bool> {
+        let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        match key.code {
+            KeyCode::Char('c') if ctrl => Some(false),
+            KeyCode::Char('q') | KeyCode::Esc => Some(false),
+            KeyCode::Up | KeyCode::Char('k') => Some(self.step(Dir::Up)),
+            KeyCode::Down | KeyCode::Char('j') => Some(self.step(Dir::Down)),
+            KeyCode::Left | KeyCode::Char('h') => Some(self.step(Dir::Left)),
+            KeyCode::Right | KeyCode::Char('l') => Some(self.step(Dir::Right)),
+            KeyCode::Tab | KeyCode::BackTab => {
+                if let Some(c) = self.cursor {
+                    self.cursor = Some(self.layout.next_panel(c, key.code == KeyCode::BackTab));
+                }
+                Some(true)
+            }
+            KeyCode::Char('p') => {
+                self.paused = !self.paused;
+                let what = if self.paused { "paused" } else { "running" };
+                self.live.message = Some((false, format!("reading {what}")));
+                Some(true)
+            }
+            _ => None,
+        }
     }
 
     fn step(&mut self, dir: Dir) -> bool {
@@ -584,6 +585,22 @@ pub(crate) async fn run(app: &mut App, pins: &mut impl Pins, mut stop: StopSigna
         (Ok(()), Err(e)) => Err(anyhow!("releasing the points: {e}")),
         (Ok(()), Ok(())) => Ok(()),
     }
+}
+
+/// The command to the pins a key asks for, if any.
+fn command(code: KeyCode) -> Option<Command> {
+    Some(match code {
+        KeyCode::Char('1') => Command::Drive(Level::High),
+        KeyCode::Char('0') => Command::Drive(Level::Low),
+        KeyCode::Char('t' | ' ') => Command::Toggle,
+        KeyCode::Char('u') => Command::Input(Pull::Up),
+        KeyCode::Char('d') => Command::Input(Pull::Down),
+        KeyCode::Char('n') => Command::Input(Pull::None),
+        KeyCode::Char('w') => Command::Weak,
+        KeyCode::Char('r') => Command::ReadAll,
+        KeyCode::Char('x' | 'R') => Command::Release,
+        _ => return None,
+    })
 }
 
 #[cfg(test)]
