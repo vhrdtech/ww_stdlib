@@ -69,3 +69,10 @@ paths = [
 level = "allow"
 reason = "a standalone firmware package the map marks unsafe: spl still asks its own [lints.rust] to forbid unsafe code, which it needs"
 expires = "2027-06-30"
+
+[[exceptions]]
+lint = "print-in-library"
+crates = ["ww_std_cli"]
+level = "allow"
+reason = "commands print their results until they return typed reports"
+expires = "2027-03-31"
