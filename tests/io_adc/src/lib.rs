@@ -231,6 +231,10 @@ mod tests {
             }
 
             /// The event loop's producer: a block the open handler asked for, once the stream is open.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 if !std::mem::take(&mut self.stream.pending) {
                     return;

@@ -450,6 +450,10 @@ mod tests {
         )]
         impl Server {
             /// The event loop's producer: frames received, TX events, bus errors and status changes.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let (pending, status) = {
                     let mut m = self.m.lock().unwrap();
@@ -1004,6 +1008,10 @@ mod tests {
             reason = "the generated dispatch hands every argument over by value"
         )]
         impl Server {
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let pending = std::mem::take(&mut self.m.lock().unwrap().pending);
                 let ser = api_impl::stream_data_ser();

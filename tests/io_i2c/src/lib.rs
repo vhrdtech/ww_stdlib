@@ -1505,6 +1505,10 @@ mod tests {
             }
 
             /// Drains the engine's events (and drop count) onto `slave_events`, see `IoI2cSlaveTest::slave_pump`.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn pump(&mut self, out: &mut impl BlockingEventOut) {
                 // drain what the ring kept first: a drop (reported after) always follows the oldest kept record,
                 // the ring only drops once it is full of them.

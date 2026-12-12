@@ -312,6 +312,10 @@ mod tests {
                 None
             }
 
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn write_card_write_runs(
                 &mut self,
                 cx: &mut Context<'_, impl BlockingEventOut>,

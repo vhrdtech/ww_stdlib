@@ -127,6 +127,10 @@ mod tests {
             }
 
             /// The event loop's producer: what the edges left for the `event` streams.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let t = ww_si::Second::micro(self.start.elapsed().as_micros() as u32);
                 for (index_chain, ev) in std::mem::take(&mut self.pending) {

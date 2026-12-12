@@ -66,6 +66,10 @@ mod tests {
 
         impl NoStdSyncServer {
             /// The event loop's producer: frames the monitor saw while `frames` is open.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let seen = std::mem::take(&mut self.data.lock().unwrap().seen);
                 for (mosi, miso, start_us, end_us) in seen {
@@ -619,6 +623,10 @@ mod tests {
 
             /// Drains the engine's frames (and drop count) onto `slave_frames`, see
             /// `IoSpiSlaveTest::spi_slave_pump`.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn pump(&mut self, out: &mut impl BlockingEventOut) {
                 // drain what the ring kept first: a drop (reported after) always follows the oldest kept record,
                 // the ring only drops once it is full of them.

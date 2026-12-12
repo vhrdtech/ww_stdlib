@@ -168,6 +168,10 @@ mod tests {
             reason = "the generated dispatch hands every argument over by value"
         )]
         impl Server {
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let (pending, state) = {
                     let mut m = self.m.lock().unwrap();

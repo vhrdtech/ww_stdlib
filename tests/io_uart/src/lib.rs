@@ -141,6 +141,10 @@ mod tests {
         )]
         impl Server {
             /// The event loop's producer: bytes the lines received, as chunks of the open streams.
+            #[expect(
+                clippy::let_underscore_must_use,
+                reason = "the mock drops a stream event it cannot send, as a device does"
+            )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
                 let received = {
                     let mut m = self.m.lock().unwrap();
