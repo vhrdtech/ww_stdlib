@@ -15,6 +15,10 @@
 //! 08000098 <core::panicking::panic_bounds_check>: 800009c bl panic_fmt    80000a0
 //! 080000a0 <core::option::unwrap_failed>:         80000a4 bl panic        80000a8
 //! ```
+#![expect(
+    clippy::unwrap_used,
+    reason = "helpers of a test unwrap as the test does: a failure is the finding"
+)]
 
 use std::path::{Path, PathBuf};
 use ww_report::crash::{CrashAddresses, CrashFrames, FrameKind, Source, Symbolizer};
