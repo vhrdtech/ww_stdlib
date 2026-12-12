@@ -358,7 +358,7 @@ fn from_footprint(r#ref: String, label: String, fp: &Footprint, bridges: &Bridge
     let key = |v: f64| (v * 10.0).round() as i64;
     let distinct = |f: &dyn Fn(&GeoPad) -> f64| {
         let mut v: Vec<i64> = pads.iter().map(|p| key(f(p))).collect();
-        v.sort();
+        v.sort_unstable();
         v.dedup();
         v
     };
