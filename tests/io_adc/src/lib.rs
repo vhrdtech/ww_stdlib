@@ -15,9 +15,8 @@ mod tests {
     fn sample_bytes(fmt: SampleFormat) -> usize {
         match fmt {
             SampleFormat::U8 => 1,
-            SampleFormat::U16 => 2,
-            SampleFormat::Packed12 => 2, // approximate, not exercised with an odd count here
-            SampleFormat::I16 => 2,
+            // Packed12 is approximate, not exercised with an odd count here
+            SampleFormat::U16 | SampleFormat::Packed12 | SampleFormat::I16 => 2,
             SampleFormat::I24 => 3,
             SampleFormat::Unknown(_) => {
                 unreachable!("handlers reject formats outside the capabilities")

@@ -366,7 +366,6 @@ fn test_table(points: &[Point], report: &Report) -> String {
         let id = t.point.id;
         let pulls = match (&p.level, &p.pulls) {
             (Some(Check::Done(l)), _) => format!("watch: {}", level(*l)),
-            (Some(_), _) => refused(),
             (None, Check::Done(class)) => match t.expect {
                 Some(e) if e == *class => style(format!("{class} ✓")).green().to_string(),
                 Some(e) => style(format!("{class} ✗ want {e}")).red().to_string(),
@@ -379,7 +378,7 @@ fn test_table(points: &[Point], report: &Report) -> String {
                 style("refused ✗".to_owned()).red().to_string()
             }
             (None, Check::NotChecked(_)) => not_checked(),
-            (None, Check::Refused(_)) => refused(),
+            (Some(_), _) | (None, Check::Refused(_)) => refused(),
         };
         let partners: Vec<String> = report
             .connections

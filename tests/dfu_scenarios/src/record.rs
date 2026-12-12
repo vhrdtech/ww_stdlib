@@ -129,7 +129,6 @@ impl Recorder {
                             )
                             .unwrap();
                         }
-                        Kind::Ping => {}
                         Kind::Disconnect => {
                             let reason = ww_link::Message::decode(Kind::Disconnect as u8, bytes)
                                 .map(|m| format!("{m:?}"))
@@ -140,6 +139,7 @@ impl Recorder {
                             let text = decoder.decode(*dir, bytes);
                             line(&mut readable, *dir, &text, bytes);
                         }
+                        // pings and the link setup are left out
                         _ => {}
                     }
                 }

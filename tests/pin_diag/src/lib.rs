@@ -143,15 +143,14 @@ mod tests {
                     PointState::Input { pull: Pull::None } => p.caps.read,
                     PointState::Input { pull: Pull::Up } => p.caps.pull_up,
                     PointState::Input { pull: Pull::Down } => p.caps.pull_down,
-                    PointState::Input { .. } => false,
+                    // a pull or a state from a newer version of the trait
+                    PointState::Input { .. } | PointState::Unknown(_) => false,
                     PointState::Output {
                         level: Level::Low, ..
                     } => p.caps.drive_low,
                     PointState::Output {
                         level: Level::High, ..
                     } => p.caps.drive_high,
-                    // a state from a newer version of the trait
-                    PointState::Unknown(_) => false,
                 };
                 if !capable {
                     return Ready(Err(PinDiagError::NotCapable.into()));

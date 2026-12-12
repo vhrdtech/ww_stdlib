@@ -137,7 +137,7 @@ mod tests {
                 let mut read_bytes = Vec::new();
                 for op in ops.into_inner().iter() {
                     match op.unwrap() {
-                        SpiOp::Write(_) => {}
+                        SpiOp::Write(_) | SpiOp::Delay(_) => {}
                         // the mock peripheral has nothing to say: reads come back as 0xA5
                         SpiOp::Read(len) => {
                             read_bytes.extend(std::iter::repeat_n(0xA5u8, len.get() as usize));
@@ -145,7 +145,6 @@ mod tests {
                         SpiOp::Transfer(data) => {
                             read_bytes.extend_from_slice(data.into_inner().as_slice());
                         }
-                        SpiOp::Delay(_) => {}
                         // an op of a newer API version
                         SpiOp::Unknown(_) => return Ready(Err(CommonError::Unsupported.into())),
                     }

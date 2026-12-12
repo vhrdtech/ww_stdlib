@@ -23,8 +23,7 @@ pub enum Firmware {
 impl Firmware {
     pub fn name(self) -> &'static str {
         match self {
-            Self::App => "app",
-            Self::LeanApp => "app",
+            Self::App | Self::LeanApp => "app",
             Self::Updater => "updater",
         }
     }
