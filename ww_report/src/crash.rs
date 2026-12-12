@@ -194,17 +194,16 @@ impl Symbolizer {
                 .find(|s| s.name() == Ok(name))
                 .map(|s| s.address() as u32)
         };
-        let text = match (symbol("__stext"), symbol("__etext")) {
-            (Some(start), Some(end)) => start..end,
-            _ => {
-                let start = code.iter().map(|(a, _)| *a).min().unwrap_or(0);
-                let end = code
-                    .iter()
-                    .map(|(a, b)| a + b.len() as u32)
-                    .max()
-                    .unwrap_or(0);
-                start..end
-            }
+        let text = if let (Some(start), Some(end)) = (symbol("__stext"), symbol("__etext")) {
+            start..end
+        } else {
+            let start = code.iter().map(|(a, _)| *a).min().unwrap_or(0);
+            let end = code
+                .iter()
+                .map(|(a, b)| a + b.len() as u32)
+                .max()
+                .unwrap_or(0);
+            start..end
         };
         Ok(Self {
             dwarf,

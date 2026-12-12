@@ -190,19 +190,18 @@ mod tests {
                 }
                 FilterMatch::Unknown(_) => false,
             });
-            match hit {
-                Some(i) => match filters[i].action {
+            if let Some(i) = hit {
+                match filters[i].action {
                     FilterAction::Fifo { .. } => {
                         self.pending.push(Pending::Rx(frame, Some(i as u32)));
                     }
                     FilterAction::Buffer(b) => self.rx_buffers[b.get() as usize] = Some(frame),
                     _ => {}
-                },
-                None => {
-                    let non_matching = if frame.id.is_extended() { ext } else { std };
-                    if let NonMatching::Accept { .. } = non_matching {
-                        self.pending.push(Pending::Rx(frame, None));
-                    }
+                }
+            } else {
+                let non_matching = if frame.id.is_extended() { ext } else { std };
+                if let NonMatching::Accept { .. } = non_matching {
+                    self.pending.push(Pending::Rx(frame, None));
                 }
             }
         }
