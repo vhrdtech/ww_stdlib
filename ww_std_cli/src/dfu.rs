@@ -11,7 +11,7 @@ use wire_weaver_cli::registry::{
 };
 use wire_weaver_client::ww_client_server::ErrorKindOwned;
 use wire_weaver_client::{CallError, ClientMeta, DynClient, Error};
-use ww_dfu::{BootState, BootTarget, ImageVersion, NodeInfoOwned, Outcome, Profile};
+use ww_dfu::{BootState, BootTarget, ImageVersion, NodeInfoOwned, Outcome};
 
 use crate::bootsel::BootselCommand;
 use crate::dfu_client::Dfu;
@@ -51,9 +51,10 @@ pub(crate) enum DeviceDfu {
     /// Reboot the device into its updater (default) or its app, through `ww_dfu::BootControl`
     ///
     /// Works with any device implementing `ww_dfu::BootControl` anywhere in its API, whatever the API and its
-    /// version: the call carries a global trait path the device resolves itself. An A/B device whose app takes
-    /// updates itself (Profile::AB) has no updater of its own: it reboots into the chip's boot ROM (STM32 ROM DFU,
-    /// RP2350 BOOTSEL), which `ww dfu stm32 flash` or `ww dfu rp flash` write.
+    /// version: the call carries a global trait path the device resolves itself. Only a device updated in place by an
+    /// updater of its own (Profile::InPlace with staging) reboots into that updater; any other (an A/B app that takes
+    /// updates itself, firmware the boot ROM writes in place) reboots into the chip's boot ROM (STM32 ROM DFU, RP2350
+    /// BOOTSEL), which `ww dfu stm32 flash` or `ww dfu rp flash` write.
     Reboot {
         /// What to reboot into
         #[arg(long, value_enum, default_value_t = Into::Updater)]
@@ -174,14 +175,13 @@ async fn reboot(into: Into, device: &DynClient) -> Result<()> {
         Into::Updater => (BootTarget::Updater, "updater"),
         Into::App => (BootTarget::App, "app"),
     };
-    // an A/B app that takes updates itself: what it calls its updater is the chip's boot ROM
     let rom = target == BootTarget::Updater
         && dfu
             .node
             .node()
             .call()
             .await
-            .is_ok_and(|n| matches!(n.profile, Profile::AB(_)) && n.offers.stage);
+            .is_ok_and(|n| crate::rom::updater_is_boot_rom(n.profile, n.offers));
     dfu.boot.reboot(target).call().await.map_err(|e| match e {
         CallError::Device(e) => anyhow!("device refused to reboot: {e:?}"),
         CallError::Common(c) => anyhow!("device refused to reboot: {c}"),
@@ -191,7 +191,7 @@ async fn reboot(into: Into, device: &DynClient) -> Result<()> {
     let api = &device.device_api_info().user_api_version;
     if rom {
         println!(
-            "{api:?} reboots into its boot ROM (an A/B device has no updater of its own): write it with `ww dfu stm32 flash` (STM32 ROM DFU) or `ww dfu rp flash` (RP2350); the app itself updates with `ww dfu flash`"
+            "{api:?} reboots into its boot ROM (it has no updater of its own): write it with `ww dfu stm32 flash` (STM32 ROM DFU) or `ww dfu rp flash` (RP2350); the app itself updates with `ww dfu flash`"
         );
     } else {
         println!("{api:?} reboots into the {name}");

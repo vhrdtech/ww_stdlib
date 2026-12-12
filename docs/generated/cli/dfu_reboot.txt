@@ -1,8 +1,9 @@
 Reboot the device into its updater (default) or its app, through `ww_dfu::BootControl`
 
 Works with any device implementing `ww_dfu::BootControl` anywhere in its API, whatever the API and its version: the call
-carries a global trait path the device resolves itself. An A/B device whose app takes updates itself (Profile::AB) has
-no updater of its own: it reboots into the chip's boot ROM (STM32 ROM DFU, RP2350 BOOTSEL), which `ww dfu stm32 flash`
+carries a global trait path the device resolves itself. Only a device updated in place by an updater of its own
+(Profile::InPlace with staging) reboots into that updater; any other (an A/B app that takes updates itself, firmware the
+boot ROM writes in place) reboots into the chip's boot ROM (STM32 ROM DFU, RP2350 BOOTSEL), which `ww dfu stm32 flash`
 or `ww dfu rp flash` write.
 
 Usage: ww dfu reboot [OPTIONS]

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### 🐛 Fixes
+
+- `ww dfu rp flash` and `ww dfu reboot` take an in-place node without staging to its boot ROM.
+
 ### Changed
 
 - `ww dfu rp` and `ww dfu stm32` flash through `ww_boot_rom`; `-s` completes boot ROM serials through `SerialSource` (CLT-21).

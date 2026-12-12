@@ -9,6 +9,7 @@ use ww_boot_rom::ww_picoboot::usb::NusbIo as PicobootNusbIo;
 use ww_boot_rom::ww_stm32_dfu::Dfuse;
 use ww_boot_rom::ww_stm32_dfu::usb::{self as stm32_usb, NusbIo as DfuseNusbIo};
 use ww_boot_rom::{Kind, Timeouts, open_retrying};
+use ww_dfu::{Offers, Profile};
 use ww_report::rework_check::{FlashOp, RomFlash};
 
 use wire_weaver_cli::device::Selection;
@@ -23,6 +24,15 @@ pub(crate) const STM32_FLASH: u32 = 0x0800_0000;
 pub(crate) const STM32_SCAN: u32 = 2 * 1024 * 1024;
 /// Flash program unit of the RP2040 / RP2350 boot ROM.
 const RP_PAGE: u32 = 256;
+
+/// Whether `BootTarget::Updater` takes a device with this update node to its chip's boot ROM. Only a node updated in
+/// place by an updater of its own (`Profile::InPlace` offering `Stage` or `StageBulk`, modes 2 and 3) has another
+/// updater; an A/B app that stages updates itself and a node that stages nothing (firmware the boot ROM writes in
+/// place) both reboot into the boot ROM.
+pub(crate) fn updater_is_boot_rom(profile: Profile, offers: Offers) -> bool {
+    let own_updater = profile == Profile::InPlace && (offers.stage || offers.stage_bulk);
+    !own_updater
+}
 
 /// [RomFlash] over PICOBOOT.
 pub(crate) struct PicobootRom<'a>(pub(crate) &'a mut Picoboot<PicobootNusbIo>);
@@ -157,4 +167,42 @@ pub(crate) async fn open_stm32(serial: &str) -> Result<Dfuse<DfuseNusbIo>> {
     )
     .await?;
     Ok(Dfuse::new(io)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::updater_is_boot_rom;
+    use ww_dfu::{Offers, Profile, SlotSwitch};
+
+    fn offers(stage: bool, stage_bulk: bool) -> Offers {
+        Offers {
+            boot_control: true,
+            inventory: stage || stage_bulk,
+            stage,
+            stage_bulk,
+        }
+    }
+
+    #[test]
+    fn in_place_with_staging_has_its_own_updater() {
+        assert!(!updater_is_boot_rom(Profile::InPlace, offers(true, false)));
+        assert!(!updater_is_boot_rom(Profile::InPlace, offers(false, true)));
+    }
+
+    #[test]
+    fn in_place_without_staging_is_written_by_the_boot_rom() {
+        assert!(updater_is_boot_rom(Profile::InPlace, offers(false, false)));
+    }
+
+    #[test]
+    fn a_b_reboots_into_the_boot_rom() {
+        assert!(updater_is_boot_rom(
+            Profile::AB(SlotSwitch::Remap),
+            offers(true, false)
+        ));
+        assert!(updater_is_boot_rom(
+            Profile::AB(SlotSwitch::Copy),
+            offers(false, false)
+        ));
+    }
 }

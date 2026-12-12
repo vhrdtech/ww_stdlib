@@ -16,7 +16,7 @@ use ww_board_info::ReworkId;
 use ww_board_info::guard::{ImageId, StoredAllowance};
 use ww_board_info::table::{IdRanges, ReworkSet};
 use ww_boot_rom::Kind;
-use ww_dfu::{BootTarget, Profile};
+use ww_dfu::BootTarget;
 use ww_report::clients::BoardInfoClient;
 use ww_report::rework_check::{
     ImageReworks, RomFlash, Verdict, allowance_line, read_board, scan_installed, set_allowance,
@@ -157,7 +157,7 @@ async fn titles_and_reboot(rom: Rom, device: &DynClient) -> Result<Titles> {
     // the reboot has to reach the boot ROM: checked first
     let dfu = Dfu::new(device);
     if let Ok(node) = dfu.node.node().call().await
-        && !matches!(node.profile, Profile::AB(_))
+        && !crate::rom::updater_is_boot_rom(node.profile, node.offers)
     {
         bail!(
             "the device updates through an updater of its own, not {}: use `ww dfu flash`",
