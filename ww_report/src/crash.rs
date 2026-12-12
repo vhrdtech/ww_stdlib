@@ -156,9 +156,7 @@ impl CrashAddresses {
 
 impl Symbolizer {
     pub fn load(path: &Path) -> Result<Self> {
-        let bytes =
-            std::fs::read(path).with_context(|| format!("Failed to read {}", path.display()))?;
-        Self::from_elf(&bytes).with_context(|| path.display().to_string())
+        crate::symbols::load_elf(path, Self::from_elf)
     }
 
     pub fn from_elf(bytes: &[u8]) -> Result<Self> {
