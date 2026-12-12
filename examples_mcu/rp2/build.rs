@@ -37,5 +37,8 @@ fn main() {
     println!("cargo:rustc-link-arg=--build-id=sha1"); // the firmware's identity, kept in flash by memory.x
     println!("cargo:rustc-link-arg=-Tlink.x");
     println!("cargo:rustc-link-arg=-Tdefmt.x");
-    println!("cargo:rustc-link-arg=-Tcnt.x"); // counters index allocation (cnt crate)
+    // counters index allocation, only where the cnt crate is linked
+    if env::var_os("CARGO_FEATURE_CNT").is_some() {
+        println!("cargo:rustc-link-arg=-Tcnt.x");
+    }
 }
