@@ -18,8 +18,6 @@ pub struct Stage {
     cmd: Commander,
 }
 
-// the generated methods carry the trait's docs only in the trait
-#[allow(missing_docs, dead_code)]
 mod update_node_client {
     use super::*;
     wire_weaver::ww_codegen!(
@@ -30,8 +28,6 @@ mod update_node_client {
     );
 }
 
-// the generated methods carry the trait's docs only in the trait
-#[allow(missing_docs, dead_code)]
 mod boot_control_client {
     use super::*;
     wire_weaver::ww_codegen!(
@@ -42,8 +38,6 @@ mod boot_control_client {
     );
 }
 
-// the generated methods carry the trait's docs only in the trait
-#[allow(missing_docs, dead_code)]
 mod stage_client {
     use super::*;
     wire_weaver::ww_codegen!(

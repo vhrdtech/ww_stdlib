@@ -15,7 +15,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 use wire_weaver::prelude::*;
 use wire_weaver::shrink_wrap::tail_bytes::TailBytes;
 use wire_weaver_client::ww_self::{
-    ApiBundleOwned, ApiItemKindOwned, ApiLevelOwned, FieldsValueOwned, TypeOwned, ValueOwned,
+    ApiBundleOwned, ApiItemKindOwned, ApiLevelOwned, FieldsValueOwned, ValueOwned,
 };
 use ww_client_server::{Event, EventKind, PathKind, Request, RequestKind};
 use ww_link::Kind;
@@ -589,12 +589,6 @@ fn fmt_bytes(bytes: &[u8], array: bool) -> String {
         return bytes.iter().map(|b| format!("{b:02x}")).collect();
     }
     format!("[{} B: {}]", bytes.len(), short_hex(bytes, 6))
-}
-
-/// Unused: kept for types that might show up in replies later.
-#[allow(dead_code)]
-fn type_name(ty: &TypeOwned) -> String {
-    format!("{ty:?}")
 }
 
 // ---- taps

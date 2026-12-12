@@ -135,7 +135,10 @@ impl<
 
     /// Off until [configure](Self::configure), with the map zeroed; a `const fn`, for a `static`.
     pub const fn new() -> Self {
-        #[allow(clippy::let_unit_value)]
+        #[expect(
+            clippy::let_unit_value,
+            reason = "naming the constant evaluates its compile-time size check"
+        )]
         let _ = Self::SIZES_OK;
         SpiSlave {
             map: RegisterMap::new(),
