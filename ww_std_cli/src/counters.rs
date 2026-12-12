@@ -134,27 +134,36 @@ fn show(
             }
             cnt_view::tui(&mut counters, &mut source, "over WireWeaver")?;
         }
-        CountersCommand::Reset { bkp } => {
-            let mut done = vec![];
-            for storage in [Storage::Ram, Storage::Bkp] {
-                let in_use = match storage {
-                    Storage::Ram => counters.ram_counters().is_some(),
-                    Storage::Bkp => bkp && counters.bkp_counters().is_some(),
-                };
-                if !in_use {
-                    continue;
-                }
-                if format == Format::Text {
-                    println!("{}", style(format!("Resetting {storage} counters")).dim());
-                }
-                counters.reset(storage, &mut source)?;
-                done.push(storage);
-            }
-            if format != Format::Text {
-                output::reset(format, &done)?;
-            }
-        }
+        CountersCommand::Reset { bkp } => reset(format, &mut counters, &mut source, bkp)?,
         CountersCommand::Info => unreachable!("answered before reading"),
+    }
+    Ok(())
+}
+
+/// Resets the RAM counters, and with `bkp` the backup ones, of those the device has.
+fn reset(
+    format: Format,
+    counters: &mut Counters,
+    source: &mut WwSource<BlockingCounters>,
+    bkp: bool,
+) -> Result<()> {
+    let mut done = vec![];
+    for storage in [Storage::Ram, Storage::Bkp] {
+        let in_use = match storage {
+            Storage::Ram => counters.ram_counters().is_some(),
+            Storage::Bkp => bkp && counters.bkp_counters().is_some(),
+        };
+        if !in_use {
+            continue;
+        }
+        if format == Format::Text {
+            println!("{}", style(format!("Resetting {storage} counters")).dim());
+        }
+        counters.reset(storage, source)?;
+        done.push(storage);
+    }
+    if format != Format::Text {
+        output::reset(format, &done)?;
     }
     Ok(())
 }
