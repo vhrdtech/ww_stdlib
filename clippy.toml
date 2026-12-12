@@ -1,0 +1,6 @@
+allow-print-in-tests = true # a test may print what it saw
+allow-unwrap-in-tests = true # a test that unwraps fails at the unwrap, which is what a test should do
+cognitive-complexity-threshold = 20 # set on samples: 17 read fine, 21 and 25 were too long; spl's function-complexity (cyclomatic, 15) counts paths
+max-fn-params-bools = 1 # two bool parameters are a call site nobody can read; an enum or a struct says what each means
+# names written as their owners write them; ".." keeps Clippy's own list
+doc-valid-idents = ["..", "DfuSe", "LoRa", "NACKed", "SMBus", "STM32H72x", "WireWeaver"]
