@@ -2,6 +2,10 @@
 //!
 //! `cargo run -p all_gpio --example all_gpio_blink` against `all_gpio_sim` on this PC, `-- --url ws://ADDRESS/ww`
 //! against another, or `-- --usb --led PB0` against the Nucleo H743ZI2's `all_gpio` firmware over USB.
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
 
 use all_gpio::AllGpio;
 use anyhow::{Context, Result};

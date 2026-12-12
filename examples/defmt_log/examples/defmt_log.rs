@@ -7,6 +7,10 @@
 //! cargo run -p defmt_log --example defmt_log -- --elf examples_mcu/rp2/target/thumbv8m.main-none-eabihf/release/rp2_usb_log
 //! cargo run -p defmt_log --example defmt_log -- --elf ... --flood 500   # overload the logger on purpose
 //! ```
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;

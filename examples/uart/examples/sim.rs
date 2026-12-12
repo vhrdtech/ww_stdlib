@@ -2,6 +2,10 @@
 //! port 1. Ctrl-C stops it.
 //!
 //! `cargo run -p uart --example uart_sim`, then in a second terminal `cargo run -p uart --example uart_bridge`.
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
 
 use anyhow::Result;
 use clap::Parser;

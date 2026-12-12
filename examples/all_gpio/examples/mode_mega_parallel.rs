@@ -1,3 +1,8 @@
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
+
 use all_gpio::AllGpio;
 use futures::future::join_all;
 use std::time::Instant;

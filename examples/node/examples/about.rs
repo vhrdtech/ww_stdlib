@@ -3,6 +3,10 @@
 //!
 //! `cargo run -p node --example node_about` against `node_sim` on this PC, or `-- --url ws://ADDRESS/ww` against
 //! another.
+#![expect(
+    clippy::print_stdout,
+    reason = "an example program shows what it does on stdout"
+)]
 
 use anyhow::{Context, Result, anyhow};
 use clap::Parser;
