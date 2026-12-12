@@ -2,6 +2,50 @@
 
 [![CI](https://github.com/vhrdtech/ww_stdlib/actions/workflows/ci.yml/badge.svg)](https://github.com/vhrdtech/ww_stdlib/actions/workflows/ci.yml)
 
+[![spirit level](.github/spl-badge.svg)](https://spl.vhrd.tech/tiers/big/)
+
+<details>
+<summary>Published crates</summary>
+
+| Crate | crates.io | docs.rs |
+| --- | --- | --- |
+| `ww_adc` | [![crates.io](https://img.shields.io/crates/v/ww_adc)](https://crates.io/crates/ww_adc) | [![docs.rs](https://img.shields.io/docsrs/ww_adc)](https://docs.rs/ww_adc) |
+| `ww_block` | [![crates.io](https://img.shields.io/crates/v/ww_block)](https://crates.io/crates/ww_block) | [![docs.rs](https://img.shields.io/docsrs/ww_block)](https://docs.rs/ww_block) |
+| `ww_board_info` | [![crates.io](https://img.shields.io/crates/v/ww_board_info)](https://crates.io/crates/ww_board_info) | [![docs.rs](https://img.shields.io/docsrs/ww_board_info)](https://docs.rs/ww_board_info) |
+| `ww_boot_rom` | [![crates.io](https://img.shields.io/crates/v/ww_boot_rom)](https://crates.io/crates/ww_boot_rom) | [![docs.rs](https://img.shields.io/docsrs/ww_boot_rom)](https://docs.rs/ww_boot_rom) |
+| `ww_bus_slave` | [![crates.io](https://img.shields.io/crates/v/ww_bus_slave)](https://crates.io/crates/ww_bus_slave) | [![docs.rs](https://img.shields.io/docsrs/ww_bus_slave)](https://docs.rs/ww_bus_slave) |
+| `ww_can_bus` | [![crates.io](https://img.shields.io/crates/v/ww_can_bus)](https://crates.io/crates/ww_can_bus) | [![docs.rs](https://img.shields.io/docsrs/ww_can_bus)](https://docs.rs/ww_can_bus) |
+| `ww_counters` | [![crates.io](https://img.shields.io/crates/v/ww_counters)](https://crates.io/crates/ww_counters) | [![docs.rs](https://img.shields.io/docsrs/ww_counters)](https://docs.rs/ww_counters) |
+| `ww_defmt_logger` | [![crates.io](https://img.shields.io/crates/v/ww_defmt_logger)](https://crates.io/crates/ww_defmt_logger) | [![docs.rs](https://img.shields.io/docsrs/ww_defmt_logger)](https://docs.rs/ww_defmt_logger) |
+| `ww_dfu` | [![crates.io](https://img.shields.io/crates/v/ww_dfu)](https://crates.io/crates/ww_dfu) | [![docs.rs](https://img.shields.io/docsrs/ww_dfu)](https://docs.rs/ww_dfu) |
+| `ww_firmware_info` | [![crates.io](https://img.shields.io/crates/v/ww_firmware_info)](https://crates.io/crates/ww_firmware_info) | [![docs.rs](https://img.shields.io/docsrs/ww_firmware_info)](https://docs.rs/ww_firmware_info) |
+| `ww_gpio` | [![crates.io](https://img.shields.io/crates/v/ww_gpio)](https://crates.io/crates/ww_gpio) | [![docs.rs](https://img.shields.io/docsrs/ww_gpio)](https://docs.rs/ww_gpio) |
+| `ww_gpio_hl` | [![crates.io](https://img.shields.io/crates/v/ww_gpio_hl)](https://crates.io/crates/ww_gpio_hl) | [![docs.rs](https://img.shields.io/docsrs/ww_gpio_hl)](https://docs.rs/ww_gpio_hl) |
+| `ww_i2c` | [![crates.io](https://img.shields.io/crates/v/ww_i2c)](https://crates.io/crates/ww_i2c) | [![docs.rs](https://img.shields.io/docsrs/ww_i2c)](https://docs.rs/ww_i2c) |
+| `ww_i2c_hl` | [![crates.io](https://img.shields.io/crates/v/ww_i2c_hl)](https://crates.io/crates/ww_i2c_hl) | [![docs.rs](https://img.shields.io/docsrs/ww_i2c_hl)](https://docs.rs/ww_i2c_hl) |
+| `ww_indication` | [![crates.io](https://img.shields.io/crates/v/ww_indication)](https://crates.io/crates/ww_indication) | [![docs.rs](https://img.shields.io/docsrs/ww_indication)](https://docs.rs/ww_indication) |
+| `ww_interned` | [![crates.io](https://img.shields.io/crates/v/ww_interned)](https://crates.io/crates/ww_interned) | [![docs.rs](https://img.shields.io/docsrs/ww_interned)](https://docs.rs/ww_interned) |
+| `ww_log` | [![crates.io](https://img.shields.io/crates/v/ww_log)](https://crates.io/crates/ww_log) | [![docs.rs](https://img.shields.io/docsrs/ww_log)](https://docs.rs/ww_log) |
+| `ww_logic_analyzer` | [![crates.io](https://img.shields.io/crates/v/ww_logic_analyzer)](https://crates.io/crates/ww_logic_analyzer) | [![docs.rs](https://img.shields.io/docsrs/ww_logic_analyzer)](https://docs.rs/ww_logic_analyzer) |
+| `ww_memory` | [![crates.io](https://img.shields.io/crates/v/ww_memory)](https://crates.io/crates/ww_memory) | [![docs.rs](https://img.shields.io/docsrs/ww_memory)](https://docs.rs/ww_memory) |
+| `ww_onewire` | [![crates.io](https://img.shields.io/crates/v/ww_onewire)](https://crates.io/crates/ww_onewire) | [![docs.rs](https://img.shields.io/docsrs/ww_onewire)](https://docs.rs/ww_onewire) |
+| `ww_pin_diag` | [![crates.io](https://img.shields.io/crates/v/ww_pin_diag)](https://crates.io/crates/ww_pin_diag) | [![docs.rs](https://img.shields.io/docsrs/ww_pin_diag)](https://docs.rs/ww_pin_diag) |
+| `ww_pin_probe` | [![crates.io](https://img.shields.io/crates/v/ww_pin_probe)](https://crates.io/crates/ww_pin_probe) | [![docs.rs](https://img.shields.io/docsrs/ww_pin_probe)](https://docs.rs/ww_pin_probe) |
+| `ww_pwm` | [![crates.io](https://img.shields.io/crates/v/ww_pwm)](https://crates.io/crates/ww_pwm) | [![docs.rs](https://img.shields.io/docsrs/ww_pwm)](https://docs.rs/ww_pwm) |
+| `ww_recorder` | [![crates.io](https://img.shields.io/crates/v/ww_recorder)](https://crates.io/crates/ww_recorder) | [![docs.rs](https://img.shields.io/docsrs/ww_recorder)](https://docs.rs/ww_recorder) |
+| `ww_report` | [![crates.io](https://img.shields.io/crates/v/ww_report)](https://crates.io/crates/ww_report) | [![docs.rs](https://img.shields.io/docsrs/ww_report)](https://docs.rs/ww_report) |
+| `ww_rework_guard` | [![crates.io](https://img.shields.io/crates/v/ww_rework_guard)](https://crates.io/crates/ww_rework_guard) | [![docs.rs](https://img.shields.io/docsrs/ww_rework_guard)](https://docs.rs/ww_rework_guard) |
+| `ww_sd` | [![crates.io](https://img.shields.io/crates/v/ww_sd)](https://crates.io/crates/ww_sd) | [![docs.rs](https://img.shields.io/docsrs/ww_sd)](https://docs.rs/ww_sd) |
+| `ww_signal_generator` | [![crates.io](https://img.shields.io/crates/v/ww_signal_generator)](https://crates.io/crates/ww_signal_generator) | [![docs.rs](https://img.shields.io/docsrs/ww_signal_generator)](https://docs.rs/ww_signal_generator) |
+| `ww_spi` | [![crates.io](https://img.shields.io/crates/v/ww_spi)](https://crates.io/crates/ww_spi) | [![docs.rs](https://img.shields.io/docsrs/ww_spi)](https://docs.rs/ww_spi) |
+| `ww_std_cli` | [![crates.io](https://img.shields.io/crates/v/ww_std_cli)](https://crates.io/crates/ww_std_cli) | [![docs.rs](https://img.shields.io/docsrs/ww_std_cli)](https://docs.rs/ww_std_cli) |
+| `ww_uart` | [![crates.io](https://img.shields.io/crates/v/ww_uart)](https://crates.io/crates/ww_uart) | [![docs.rs](https://img.shields.io/docsrs/ww_uart)](https://docs.rs/ww_uart) |
+| `ww_uid` | [![crates.io](https://img.shields.io/crates/v/ww_uid)](https://crates.io/crates/ww_uid) | [![docs.rs](https://img.shields.io/docsrs/ww_uid)](https://docs.rs/ww_uid) |
+| `ww_user_info` | [![crates.io](https://img.shields.io/crates/v/ww_user_info)](https://crates.io/crates/ww_user_info) | [![docs.rs](https://img.shields.io/docsrs/ww_user_info)](https://docs.rs/ww_user_info) |
+
+</details>
+
+
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vhrdtech/wire_weaver/master/docs/assets/wire_weaver_logo-dark.png">
