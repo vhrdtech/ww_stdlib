@@ -33,6 +33,14 @@ the recipes of that directory.
     * `clear_answers`.
     * `peek_event`, `pop_event` and `take_dropped`, which move [[slave events]] into the [[counted stream]].
 
+The figure shows the two sides around the engine. A host update waits in the engine until the transfer on the bus
+ends, so the master never sees it half applied.
+
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/bus_slave_sides.svg"
+<figcaption>The interrupt routine and the API handlers meet only in the engine: the register map, the answer queue and the event ring.</figcaption>
+</figure>
+
 The firmware decides how the two sides share the engine, usually through a critical-section mutex in a `static`. `new`
 is a `const fn`. The engine holds the register map, the answer queue and the ring of slave events, a few kilobytes in
 all. It is built in place in that `static` and never passes through the stack. The benchmark keeps four engines this
