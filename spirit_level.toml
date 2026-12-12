@@ -6,3 +6,17 @@ extends = ["big", "ai", "embedded"]
 # level = "deny"
 # reason = "why"
 # expires = "2027-06-30"
+
+# crates with a `links` key or a C build step that stay; AGENTS.md ("Native code in the graph") gives each reason
+[lints.no-sys-crates]
+level = "deny"
+allow = [
+    "cc", # iana-time-zone-haiku's build, only on Haiku (chrono through defmt-decoder)
+    "defmt", # `links` only guards against two defmt versions; no native library
+    "io-kit-sys", # macOS IOKit, the system framework nusb's USB backend calls
+    "pyo3", # stdlib_py, the Python wrapper, links the Python interpreter
+    "pyo3-ffi", # stdlib_py, the Python wrapper, links the Python interpreter
+    "ring", # rustls' crypto provider for ww_snapshots' snapshot fetch; no pure-Rust provider is ready
+    "wasm-bindgen-shared", # `links` only guards the wasm-bindgen version, built only for wasm32 (chrono)
+]
+reason = "each crate allowed has its reason beside it and in AGENTS.md"
