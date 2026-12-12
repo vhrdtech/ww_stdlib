@@ -299,47 +299,8 @@ impl Symbolizer {
 
     /// The call chain of a crash record's addresses.
     pub fn symbolize(&self, addresses: &CrashAddresses) -> CrashFrames {
-        let mut sites = vec![];
-        if let Some(pc) = addresses.pc {
-            let lookup = if self.thumb { pc & !1 } else { pc };
-            sites.push(self.site(Source::Pc, pc, lookup));
-        }
-        if let Some(lr) = addresses.lr
-            // EXC_RETURN and the like: not code
-            && lr & 0xF000_0000 != 0xF000_0000
-        {
-            // a return address, but kept as the record has it even when no call is before it
-            let lookup = self.call_site(lr).unwrap_or(lr & !1);
-            sites.push(self.site(Source::Lr, lr, lookup));
-        }
-        let mut dropped = vec![];
-        for (i, &word) in addresses.stack.iter().enumerate() {
-            match self.call_site(word) {
-                Some(lookup) => sites.push(self.site(Source::Stack(i), word, lookup)),
-                None => dropped.push(word),
-            }
-        }
-        // The firmware scans from the panic handler's own frames, so stale return addresses can sit between
-        // the machinery's words: the site is the first code past the last site that only holds an entry into
-        // the machinery (`core::panicking::panic`, `unwrap_failed`), not past the first one.
-        let start = sites
-            .iter()
-            .rposition(|s| {
-                s.frames
-                    .iter()
-                    .all(|f| f.kind == FrameKind::Panic && is_panic_entry(f.function.as_deref()))
-                    && !s.frames.is_empty()
-            })
-            .unwrap_or(0);
-        let panic_site = sites.iter().enumerate().skip(start).find_map(|(si, s)| {
-            let code = |f: &Frame| f.kind == FrameKind::Code && f.function.is_some();
-            // an inlined `core::ptr::read_volatile` is where the fault is, but its caller is the site
-            s.frames
-                .iter()
-                .position(|f| code(f) && !is_std_function(f.function.as_deref()))
-                .or_else(|| s.frames.iter().position(code))
-                .map(|fi| (si, fi))
-        });
+        let (mut sites, dropped) = self.sites(addresses);
+        let panic_site = panic_site(&sites);
         // The chain ends at the entry point; stack words past it are leftovers of earlier calls.
         let first = panic_site.map_or(0, |(si, _)| si);
         if let Some(end) = sites.iter().enumerate().skip(first).find_map(|(si, s)| {
@@ -360,6 +321,58 @@ impl Symbolizer {
         }
     }
 
+    /// The sites of the record's PC, LR and stack words, and the stack words that are no return address.
+    fn sites(&self, addresses: &CrashAddresses) -> (Vec<Site>, Vec<u32>) {
+        let mut sites = vec![];
+        if let Some(pc) = addresses.pc {
+            let lookup = if self.thumb { pc & !1 } else { pc };
+            sites.push(self.site(Source::Pc, pc, lookup));
+        }
+        if let Some(lr) = addresses.lr
+            // EXC_RETURN and the like: not code
+            && lr & 0xF000_0000 != 0xF000_0000
+        {
+            // a return address, but kept as the record has it even when no call is before it
+            let lookup = self.call_site(lr).unwrap_or(lr & !1);
+            sites.push(self.site(Source::Lr, lr, lookup));
+        }
+        let mut dropped = vec![];
+        for (i, &word) in addresses.stack.iter().enumerate() {
+            match self.call_site(word) {
+                Some(lookup) => sites.push(self.site(Source::Stack(i), word, lookup)),
+                None => dropped.push(word),
+            }
+        }
+        (sites, dropped)
+    }
+}
+
+/// The site and frame of the code that crashed: the first code past the panic machinery.
+fn panic_site(sites: &[Site]) -> Option<(usize, usize)> {
+    // The firmware scans from the panic handler's own frames, so stale return addresses can sit between
+    // the machinery's words: the site is the first code past the last site that only holds an entry into
+    // the machinery (`core::panicking::panic`, `unwrap_failed`), not past the first one.
+    let start = sites
+        .iter()
+        .rposition(|s| {
+            s.frames
+                .iter()
+                .all(|f| f.kind == FrameKind::Panic && is_panic_entry(f.function.as_deref()))
+                && !s.frames.is_empty()
+        })
+        .unwrap_or(0);
+    sites.iter().enumerate().skip(start).find_map(|(si, s)| {
+        let code = |f: &Frame| f.kind == FrameKind::Code && f.function.is_some();
+        // an inlined `core::ptr::read_volatile` is where the fault is, but its caller is the site
+        s.frames
+            .iter()
+            .position(|f| code(f) && !is_std_function(f.function.as_deref()))
+            .or_else(|| s.frames.iter().position(code))
+            .map(|fi| (si, fi))
+    })
+}
+
+impl Symbolizer {
     fn site(&self, source: Source, address: u32, lookup: u32) -> Site {
         Site {
             source,
