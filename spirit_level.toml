@@ -25,6 +25,11 @@ allow = [
 ]
 reason = "each crate allowed has its reason beside it and in AGENTS.md"
 
+# fakes sit behind a `fakes` feature of their crate, turned on by dev-dependencies only (AGENTS.md)
+[lints.test-support-gated]
+feature = "fakes"
+reason = "the workspace names its test feature `fakes`"
+
 # The crates meant for publishing (none is on crates.io yet); a crate one of them depends on stays publishable
 [lints.publish-false]
 reason = "the library crates are the published API; nothing is on crates.io yet"

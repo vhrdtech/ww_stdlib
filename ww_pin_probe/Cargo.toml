@@ -12,6 +12,10 @@ repository.workspace = true
 [package.metadata.cargo-machete]
 ignored = ["exact_units"]
 
+[features]
+# mock::MockBoard, a simulated board for tests; turned on by dev-dependencies only
+fakes = []
+
 [dependencies]
 anyhow.workspace = true
 cnt_core.workspace = true

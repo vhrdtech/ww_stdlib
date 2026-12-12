@@ -109,6 +109,6 @@ the selection syntax and the plan format.
 The tests are a library, `ww_pin_probe`, so a test bench uses them without the CLI:
 
 - `probe::run` runs them over anything implementing its `Pins` trait: `device::DevicePins` for a connected device,
-  `mock::MockBoard` for tests;
+  `mock::MockBoard` for tests, behind the `fakes` feature;
 - `select::select` picks the point list;
 - `plan::Plan` and `plan::save` hold and write plan files.

@@ -27,6 +27,7 @@ pub mod bank;
 pub mod board;
 pub mod device;
 pub mod live;
+#[cfg(any(test, feature = "fakes"))]
 pub mod mock;
 pub mod plan;
 pub mod probe;

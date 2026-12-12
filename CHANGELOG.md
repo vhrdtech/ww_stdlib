@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- ww_pin_probe: `mock::MockBoard` builds only with the `fakes` feature.
 - Typed fields no longer repeat their unit: `ww_i2c`, `ww_adc`, `ww_pwm`, `ww_recorder` and `ww_uart` renames; same wire.
 - `ww_report` holds the build record size as `Bytes`; `ww info --format json` is unchanged.
 - `ww_defmt_logger::DefmtLogger::pending` returns `Bytes<u32>` (was `pending_bytes() -> usize`).
