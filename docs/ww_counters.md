@@ -28,6 +28,11 @@ firmware cannot contain them. The device therefore sends raw words, and the host
 `cnt` does through a [[debug probe]]. The host finds the right file by the [[build id]] of the firmware, a hash that the
 linker stores in the image.
 
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/counters_decode.svg"
+<figcaption>The device sends only words. The host names them with the ELF file whose build id matches <code>INFO</code>.</figcaption>
+</figure>
+
 ## The trait
 
 A device serves one trait, [`Counters`](https://github.com/vhrdtech/ww_stdlib/blob/main/ww_counters/src/lib.rs):

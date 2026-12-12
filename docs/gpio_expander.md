@@ -50,6 +50,14 @@ path, the bank first and then the pin:
 A handler returns `Ready(value)` when it has the answer at once, as these do. `set_output_level` changes the output
 register, and `input_level` reads the level on the pin at the time the [[request]] arrived.
 
+The figure follows one call from the host program to the board. The request carries the indices, and the handler
+passes them to the `Board`.
+
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/gpio_call_path.svg"
+<figcaption>One <code>set_output_level</code> call: the indices of the API path reach the handler as <code>index</code>.</figcaption>
+</figure>
+
 Some calls can fail. `set_mode` returns a `Result` whose error is `GpioError`, and the board refuses a mode it can't
 do with a [common error](../api/errors.md#common-errors), `CommonError::Unsupported`. `.map_err(Into::into)` turns it
 into the error the trait declares:

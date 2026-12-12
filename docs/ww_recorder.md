@@ -110,6 +110,11 @@ the recording mode in the settings:
 - In `Triggered` mode, the recorder writes tracks only inside recordings. A pre-trigger then needs a buffer in memory
   for every track, and a device without one answers `Unsupported`.
 
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/recorder_log.svg"
+<figcaption>In <code>Continuous</code> mode, every track is in the log. A recording labels a span of it, and a marker labels one moment in track 0.</figcaption>
+</figure>
+
 `recordings` lists the recordings from oldest to newest, eight at a time. Pass the last identifier that you received
 to get the next page, and `0` for the first page.
 

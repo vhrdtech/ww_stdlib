@@ -1,0 +1,43 @@
+<svg class="vz-svg" viewBox="0 0 680 250" width="680" height="250" role="img" aria-label="An update with a live plan, as what runs on the device over time. First the old application runs; the host calls node, sees no Stage and calls reboot into the updater. Then the updater runs and answers with its own API. The host calls begin with Target Live; from then on the application slot does not boot and the state is Updating. The updater applies each plan step as it arrives. After finish, the host calls reboot into the application, and the new application runs." xmlns="http://www.w3.org/2000/svg">
+  <title>Applying the plan while it arrives</title>
+  <desc>A time line of three programs on one device, with the host's calls above it and the state of the application slot below it.</desc>
+  <!-- the host's calls -->
+  <text x="20" y="28" class="soft small">host</text>
+  <text x="88" y="28" text-anchor="middle" class="mono small">node()</text>
+  <path d="M190.5 34 V62" class="line"/>
+  <path d="M190.5 70 l-4 -8 h8 Z" class="line head"/>
+  <text x="190" y="28" text-anchor="middle" class="mono small">reboot(Updater)</text>
+  <text x="300" y="28" text-anchor="middle" class="mono small">begin(Live)</text>
+  <path d="M300.5 34 V62" class="line"/>
+  <path d="M300.5 70 l-4 -8 h8 Z" class="line head"/>
+  <path d="M330.5 52 V62 M350.5 52 V62 M370.5 52 V62 M390.5 52 V62 M410.5 52 V62" class="accent-line"/>
+  <text x="380" y="46" text-anchor="middle" class="accent small">plan steps</text>
+  <text x="456" y="28" text-anchor="middle" class="mono small">finish</text>
+  <path d="M456.5 34 V62" class="line"/>
+  <path d="M456.5 70 l-4 -8 h8 Z" class="line head"/>
+  <text x="540" y="28" text-anchor="middle" class="mono small">reboot(App)</text>
+  <path d="M540.5 34 V62" class="line"/>
+  <path d="M540.5 70 l-4 -8 h8 Z" class="line head"/>
+  <!-- what runs -->
+  <text x="20" y="100" class="soft small">runs</text>
+  <rect x="60.5" y="76" width="130" height="40" rx="4" class="tint-green"/>
+  <text x="125" y="100" text-anchor="middle" class="small">old application</text>
+  <rect x="190.5" y="76" width="350" height="40" rx="4" class="tint-amber"/>
+  <text x="365" y="100" text-anchor="middle" class="small strong">updater, with its own API</text>
+  <rect x="540.5" y="76" width="120" height="40" rx="4" class="tint-green"/>
+  <text x="600" y="100" text-anchor="middle" class="small">new application</text>
+  <!-- the application slot -->
+  <text x="20" y="160" class="soft small">slot</text>
+  <rect x="60.5" y="140" width="240" height="30" rx="4" class="faint"/>
+  <text x="180" y="160" text-anchor="middle" class="small">old image, bootable</text>
+  <rect x="300.5" y="140" width="156" height="30" rx="4" class="faint"/>
+  <text x="378" y="160" text-anchor="middle" class="small strong accent">Updating</text>
+  <rect x="456.5" y="140" width="204" height="30" rx="4" class="faint"/>
+  <text x="558" y="160" text-anchor="middle" class="small">new image, bootable</text>
+  <text x="378" y="192" text-anchor="middle" class="soft small">does not boot: a power cut</text>
+  <text x="378" y="208" text-anchor="middle" class="soft small">starts the updater again</text>
+  <!-- time -->
+  <path d="M60 232 H652" class="thin"/>
+  <path d="M660 232 l-8 -4 v8 Z" class="line head"/>
+  <text x="52" y="236" text-anchor="end" class="soft small">time</text>
+</svg>

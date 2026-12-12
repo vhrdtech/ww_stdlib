@@ -37,6 +37,11 @@ A converter can run at hundreds of kilohertz, which is more than a USB full-spee
 
 `AdcStream` is a [counted stream](../api/streams.md#stream-functions). A host opens the [[stream]] with the channels, the rate and the sample format, and gets back what the device set. Each block holds whole **sample sets**, which are one sample of every configured channel, interleaved. The [[stream head]] of each block's [[event]] says how many sets the device dropped and where.
 
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/adc_stream_blocks.svg"
+<figcaption>Two blocks of a stream with two channels. The head of block 2 says that it starts at set 5 and that 2 sets were lost before it.</figcaption>
+</figure>
+
 `AdcCapture` takes the same calls as a [logic analyzer capture](logic_capture.md#taking-a-capture). You arm it with a configuration, poll the status until it is `Done`, read the bytes, and abort or arm again. With `Trigger::Now` it takes one set of several channels at the same instant, when `simultaneous` in the capabilities is true. The test takes four samples of one channel and reads them back:
 
 ```rust
