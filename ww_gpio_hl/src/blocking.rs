@@ -248,7 +248,7 @@ impl FlexBlocking {
     /// Enable falling edge interrupt for this pin and subscribe to the event stream (if not already).
     /// Then wait for the falling edge event and return.
     ///
-    /// Note that this method leaves interrupts enabled. If called again and there were
+    /// This method leaves interrupts enabled. If called again and there were
     /// interrupts already received through the channel, they will be ignored.
     pub fn wait_for_falling_edge(&mut self) -> Result<(), Error> {
         self.wait_for_edge(Some(IoPinEvent::FallingEdge))
