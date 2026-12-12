@@ -56,7 +56,6 @@ skip = [
   { crate = "nix@0.26.4", reason = "serialport 4.10 (probe-rs)" },
   { crate = "object@0.36.7", reason = "defmt-decoder 1.2" },
   { crate = "object@0.39.1", reason = "probe-rs 0.32" },
-  { crate = "syn@1.0.109", reason = "data-encoding-macro-internal 0.1, manyhow 0.11 and maybe-async-cfg 0.2" },
   { crate = "syn@2.0.119", reason = "proc macros of dependencies (derive_more, pyo3, strum, tracing, ...); the workspace takes syn 3" },
   { crate = "windows-sys@0.52.0", reason = "colored 2.2, errno 0.3, ring 0.17, rustix 1.1 and serialport 4.10" },
 ]
