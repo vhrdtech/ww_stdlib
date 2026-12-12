@@ -23,7 +23,7 @@ Options:
           Where `PinDiag` is in the device's API (`diag.pins`), when it has more than one
 
       --interval-ms <INTERVAL_MS>
-          How often all points are read, ms
+          How often all points are read, ms (10 at least)
 
           [default: 250]
 

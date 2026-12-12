@@ -48,8 +48,8 @@ pub(crate) enum CountersCommand {
     /// non-zero counters of a buffer went down, `decrease` when only some did)
     Watch {
         /// Time between reads, in milliseconds
-        #[arg(long, default_value_t = 100)]
-        interval: u64,
+        #[arg(long, default_value = "100", value_parser = crate::parse_millis)]
+        interval: Duration,
     },
     /// Terminal UI: a table per buffer, values highlighted as they change, r / R reset RAM / backup counters
     Tui,
@@ -124,12 +124,7 @@ fn show(
             if format == Format::Json {
                 bail!("watch prints a stream of changes, use --format jsonl or text");
             }
-            cnt_view::watch(
-                &mut counters,
-                &mut source,
-                format,
-                Duration::from_millis(interval),
-            )?;
+            cnt_view::watch(&mut counters, &mut source, format, interval)?;
         }
         CountersCommand::Tui => {
             if format != Format::Text {

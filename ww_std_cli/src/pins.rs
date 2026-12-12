@@ -24,6 +24,9 @@ use ww_pin_probe::probe::{Check, Report, Setup, Stopped, run};
 use ww_pin_probe::select::select;
 use ww_pin_probe::{Level, Point, PointCaps};
 
+/// The shortest time between the TUI's reads of all points.
+const INTERVAL_MIN: std::time::Duration = std::time::Duration::from_millis(10);
+
 #[derive(Subcommand)]
 pub(crate) enum PinsCommand {
     /// The device's points: id, name, group and what each can do
@@ -77,9 +80,9 @@ pub(crate) struct TuiArgs {
     #[arg(long)]
     at: Option<String>,
 
-    /// How often all points are read, ms
-    #[arg(long, default_value_t = 250)]
-    interval_ms: u64,
+    /// How often all points are read, ms (10 at least)
+    #[arg(long = "interval-ms", value_name = "INTERVAL_MS", default_value = "250", value_parser = crate::parse_millis)]
+    interval: std::time::Duration,
 
     /// The pins of the device's `ww_gpio` banks, also when it serves `PinDiag` (without `PinDiag` they are used anyway)
     #[arg(long, conflicts_with = "at")]
@@ -149,7 +152,7 @@ async fn tui(args: TuiArgs, device: &DynClient) -> Result<()> {
         bail!("ww pins tui needs a terminal; 'ww pins list' and 'ww pins test' work in a pipe");
     }
     let stop = StopSignal::install();
-    let interval = std::time::Duration::from_millis(args.interval_ms.max(10));
+    let interval = args.interval.max(INTERVAL_MIN);
     let with_board = |title: String| match &board {
         Some(b) => format!("{title} · {}", escape(&b.name)),
         None => title,
