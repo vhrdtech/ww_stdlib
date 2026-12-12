@@ -108,17 +108,3 @@ paths = [
 level = "allow"
 reason = "a standalone firmware package the map marks unsafe: spl still asks its own [lints.rust] to forbid unsafe code, which it needs"
 expires = "2027-06-30"
-
-[[exceptions]]
-lint = "hakari-generate"
-paths = ["Cargo.toml"]
-level = "allow"
-reason = "a workspace-hack crate unifies features across the workspace and would turn on std and host features in no_std firmware builds"
-expires = "2027-06-30"
-
-[[exceptions]]
-lint = "hakari-manage-deps"
-paths = ["Cargo.toml"]
-level = "allow"
-reason = "a workspace-hack crate unifies features across the workspace and would turn on std and host features in no_std firmware builds"
-expires = "2027-06-30"
