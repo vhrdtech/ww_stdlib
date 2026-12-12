@@ -32,6 +32,7 @@ the repository.
 - Book: counters chapter, with code and a terminal view from the tests (STD-25).
 - Book: logic analyzer capture chapter; new test pair `tests/logic_analyzer` serving the analyzer in process (STD-21).
 - Book: analog, block device and SD card chapters, and the bus slave page as a chapter, with code from the tests (STD-13).
+- Book: 12 figures in the guide chapters (DFU flow, leases, triggers, the recorder log); shorter sentences across the pages.
 - Locks (the workspace and every `examples_mcu/*`) take wire_weaver 3b59cb59 with mount slots, model format 0.7.0 (SRV-76). The 0.6.0 snapshots still read, so none is re-saved.
 
 ### Breaking
