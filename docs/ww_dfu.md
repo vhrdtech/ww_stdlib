@@ -91,8 +91,16 @@ digest of the [[manifest]] and which traits are there. On a slow link, this is o
 
 ## One update, from start to finish
 
-This is the simplest case: two slots on a fast link. The host connects and asks the device who it is. Then it asks
-`Stage` for its limits, such as the largest piece of a [[chunk|image chunk]] that one call can carry:
+This is the simplest case: two slots on a fast link. The figure shows the calls in order, and the state of the device
+beside them. The code of the test follows it.
+
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/dfu_update_sequence.svg"
+<figcaption>An update of a device with two slots. The new image runs on trial until the host confirms it.</figcaption>
+</figure>
+
+The host connects and asks the device who it is. Then it asks `Stage` for its limits, such as the largest piece of a
+[[chunk|image chunk]] that one call can carry:
 
 ```rust
 --8<-- "tests/dfu_scenarios/src/scenarios.rs:ask"
