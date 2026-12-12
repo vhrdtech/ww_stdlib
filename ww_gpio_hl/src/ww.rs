@@ -63,7 +63,6 @@ mod bank_client {
         client = "trait_client",
         no_alloc = false,
         use_async = true,
-        // debug_to_file = "../../target/ww_gpio_hl_bank.rs"
     );
 }
 
@@ -74,6 +73,5 @@ mod gpio_client {
         client = "trait_client",
         no_alloc = false,
         use_async = true,
-        // debug_to_file = "../target/ww_gpio_hl_gpio.rs"
     );
 }

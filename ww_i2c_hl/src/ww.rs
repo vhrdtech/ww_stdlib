@@ -13,6 +13,5 @@ mod i2c_client {
         client = "trait_client",
         no_alloc = false,
         use_async = true,
-        // debug_to_file = "../../target/ww_i2c_hl_i2c.rs"
     );
 }

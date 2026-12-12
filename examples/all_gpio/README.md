@@ -7,6 +7,6 @@ cargo run -p all_gpio --example all_gpio_sim     # terminal 1: the simulated dev
 cargo run -p all_gpio --example all_gpio_blink   # terminal 2: blink PA5, read PC13
 ```
 
-The other examples (`info.rs`, `mode*.rs`, `multi_read.rs`, `high_level.rs`) connect over USB to a board running
+The other examples (`info.rs`, `mode*.rs`, `high_level.rs`) connect over USB to a board running
 the all-GPIO firmware of `examples_mcu/`. `tests/it` runs the simulated device in process and writes the book's
 outputs.

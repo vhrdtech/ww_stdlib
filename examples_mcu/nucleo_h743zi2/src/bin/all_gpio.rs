@@ -82,7 +82,6 @@ mod server_impl {
         method_model = "_=immediate",
         property_model = "_=get_set",
         introspect = "no_docs",
-        //debug_to_file = "./target/generated_all_gpio_server.rs"
     );
 }
 

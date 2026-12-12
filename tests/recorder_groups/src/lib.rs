@@ -157,7 +157,6 @@ mod tests {
                     "recorder.track.compression",
                 ],
                 // --8<-- [end:omit]
-                // debug_to_file = "../../target/tests_recorder_groups_server.rs"
             );
         }
 
@@ -207,7 +206,6 @@ mod tests {
                     "recorder.usb",
                     "recorder.track.compression",
                 ],
-                // debug_to_file = "../../target/tests_recorder_groups_client.rs"
             );
         }
     }
