@@ -474,7 +474,7 @@ impl Decoder {
 }
 
 fn fmt_sideband(s: &ww_client_server::StreamSideband) -> String {
-    use ww_client_server::StreamSideband::*;
+    use ww_client_server::StreamSideband::{Ack, Close, Open, Query, Resend};
     match s {
         Open => "open".into(),
         Close => "close".into(),

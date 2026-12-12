@@ -693,7 +693,7 @@ fn classify(
     c: PointCaps,
     refusals: &[String],
 ) -> Check<PullClass> {
-    use Level::*;
+    use Level::{High, Low};
     let refused = || Check::Refused(refusals.join("; "));
     match (up, down) {
         (Some(High), Some(Low)) => Check::Done(PullClass::Floating),
