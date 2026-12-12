@@ -1,10 +1,10 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! Unique ids of a device (STD-24).
 //!
 //! A unit can carry several ids: a chip's factory-programmed unique id, a MAC address, an EUI-64 of a radio. They
 //! are reported as one list, [Uid::IDS]. The first one is the **primary id**: the one a device puts into its USB
 //! serial number string (as lower-case hex, no separators) and a host shows in `ww list`. A host that lost a device
 //! on a reboot into a ROM bootloader sharing the same id (RP2350 BOOTSEL, STM32 DFU) finds the unit again by it.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
 

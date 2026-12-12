@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! PCB and PCBA information (STD-24).
 //!
 //! One const item, [BoardInfo::BOARD], answers everything a host or a support case asks about the board: its name,
@@ -10,6 +9,7 @@
 //! init, unless an allowance bound to its own image says otherwise. [guard] decides it, [image] carries the reworks
 //! an image knows and where the board's record is inside the image itself, so a flasher can compare before it
 //! writes, and [record] (feature `host`) reads and writes the record and the allowance through a boot ROM.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use core::fmt;
 use ww_api::prelude::*;

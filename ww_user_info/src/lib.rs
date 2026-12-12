@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! A name and notes the user gives a unit (STD-24), shown by `ww list`.
 //!
 //! # Persistence
@@ -7,6 +6,7 @@
 //! is saved **before the call answers**: an `Ok` means the value survives a power cut. A device writes its storage
 //! only when the value actually changed (flash wear), so a host may write the same value again freely. A device
 //! that cannot save returns `Fault`, one that cannot interrupt a flash operation `Busy`.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
 pub use ww_si::{Bytes, Range, units::Byte};

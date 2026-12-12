@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! Strings a device sends as a small number instead of text (STD-48).
 //!
 //! Names and reasons (a pin's name, why a request was refused) cost flash and bytes on the wire when sent as text.
@@ -8,6 +7,7 @@
 //! text itself, and a host without the ELF shows an id as `#<id>`.
 //!
 //! How a firmware builds its table is open (see the docs page): the type only fixes what travels.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
 use ww_si::Index;

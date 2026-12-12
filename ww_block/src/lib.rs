@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! A block device over WireWeaver (STD-39): an SD card, eMMC or flash read, checked, written and erased in whole
 //! blocks by their address (LBA).
 //!
@@ -22,6 +21,7 @@
 //! Register-level access to memory or a chip is `ww_memory`; raw SD commands and registers are `ww_sd`.
 //!
 //! Serve it with `ww api scaffold`, which prints the handler stubs for the `ww_codegen!` call you use.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
 use ww_si::units::Block;

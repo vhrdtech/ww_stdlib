@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! Raw access to an SD card over WireWeaver (STD-40): its state, its registers as the card sent them, the init
 //! sequence with what each step answered, and single raw commands with their response, status bits and timing.
 //!
@@ -22,6 +21,7 @@
 //! access rules of its own.
 //!
 //! Serve it with `ww api scaffold`, which prints the handler stubs for the `ww_codegen!` call you use.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
 use ww_block::Lease;
@@ -272,7 +272,7 @@ pub struct InitStep {
     pub response: u32,
     pub outcome: Outcome,
     /// How often it was sent (ACMD41 polls until the card is ready).
-    // TODO(eu-markers-2): Item is a stand-in; ask for a shared retry/repeat counted marker if one lands.
+    // TODO(STD-141): use a shared retry counted marker once one exists, instead of `Item`.
     pub repeats: Count<Item, u16>,
     /// Time over all repeats.
     pub time: Micros<u32>,
