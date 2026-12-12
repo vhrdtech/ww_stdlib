@@ -404,6 +404,7 @@ pub fn guard_line(guard: &Guard) -> String {
 ///
 /// Pure text from what [`scan_installed_image`] and [`read_board`] answered, so it is tested without a device (`RamRom`
 /// below, test-only).
+#[expect(clippy::missing_panics_doc, reason = "writing to a String cannot fail")]
 pub fn rom_info_text(image: &ImageReworks, board: Option<&BoardReworks>) -> String {
     let mut out = String::new();
     write_rom_info(&mut out, image, board).expect("writing to a String cannot fail");

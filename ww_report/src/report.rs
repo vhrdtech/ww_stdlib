@@ -203,6 +203,7 @@ fn part<T>(
 }
 
 /// `ww info` as text: the link facts (API, hello generations), then [`render_contract`].
+#[expect(clippy::missing_panics_doc, reason = "writing to a String cannot fail")]
 pub fn render_info(info: &DeviceInfo) -> String {
     let mut out = String::new();
     write_info(&mut out, info).expect(STRING_WRITE);
@@ -228,6 +229,7 @@ fn write_info(out: &mut String, info: &DeviceInfo) -> fmt::Result {
 
 /// What the device says about itself through the device contract traits, as text: firmware, board, ids, label and
 /// last reset. `ww info` prints it after the link facts the command line prints itself.
+#[expect(clippy::missing_panics_doc, reason = "writing to a String cannot fail")]
 pub fn render_contract(info: &DeviceInfo) -> String {
     let mut out = String::new();
     write_contract(&mut out, info).expect(STRING_WRITE);
@@ -351,6 +353,7 @@ fn write_contract(out: &mut String, info: &DeviceInfo) -> fmt::Result {
 }
 
 /// The report as one text file.
+#[expect(clippy::missing_panics_doc, reason = "writing to a String cannot fail")]
 pub fn render_report(report: &Report) -> String {
     let mut out = String::new();
     write_report(&mut out, report).expect(STRING_WRITE);
