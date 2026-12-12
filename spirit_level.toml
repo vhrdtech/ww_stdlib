@@ -48,3 +48,16 @@ crates = ["device_report", "log_defmt", "ww_defmt_logger", "ww_firmware_info"]
 level = "allow"
 reason = "unsafe-allowed crates copy the workspace lints with unsafe_code relaxed; Cargo has no per-lint override of inherited lints"
 expires = "2027-06-30"
+
+[[exceptions]]
+lint = "unsafe-allow-list"
+paths = [
+    "examples_mcu/mcu_qemu/Cargo.toml",
+    "examples_mcu/nucleo_h743zi2/Cargo.toml",
+    "examples_mcu/rp2/Cargo.toml",
+    "examples_mcu/usb_stm32h725ig/Cargo.toml",
+    "ww_report/tests/crash_fw/Cargo.toml",
+]
+level = "allow"
+reason = "a standalone firmware package the map marks unsafe: spl still asks its own [lints.rust] to forbid unsafe code, which it needs"
+expires = "2027-06-30"
