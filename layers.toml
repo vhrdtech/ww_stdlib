@@ -7,7 +7,8 @@
 # runtime and host (wire_weaver), 6 the standard APIs (this repository) and 7 the shipped tools (the ww binary and the
 # Python wheel, vhrdtech/ww_tools). Layers 0 to 5 are other repositories, listed under `[external]`; 7 builds on this
 # one, so nothing here takes it. This repository splits layer 6 by what runs where: the API crates describe APIs and
-# never run one, device helpers run in firmware, host helpers and the `ww` commands run on a host.
+# never run one, device helpers run in firmware, host helpers and the `ww` commands run on a host;
+# shared helpers run on both, so a host decodes what a device stores exactly as the device does.
 
 [layers.wire_format]
 desc = "Layer 0, the wire format: shrink_wrap (romixlab/shrink_wrap)"
@@ -39,6 +40,19 @@ desc = "Layer 6, the standard API crates: #[ww_trait] traits and their types, no
 allow = ["wire_format", "units", "base", "api_description", "api"]
 licence = "MIT"
 
+[layers.shared]
+desc = "Layer 6, shared helpers: code firmware and host both run (the rework guard's record reading)"
+allow = [
+    "wire_format",
+    "units",
+    "base",
+    "api_description",
+    "runtime",
+    "api",
+    "shared",
+]
+licence = "MIT"
+
 [layers.device]
 desc = "Layer 6, device helpers: firmware code over the API crates and the runtime (bus slave data paths, defmt logger)"
 allow = [
@@ -48,6 +62,7 @@ allow = [
     "api_description",
     "runtime",
     "api",
+    "shared",
     "device",
 ]
 licence = "MIT"
@@ -61,6 +76,7 @@ allow = [
     "api_description",
     "runtime",
     "api",
+    "shared",
     "host",
 ]
 licence = "MIT"
@@ -88,6 +104,7 @@ allow = [
     "api_description",
     "runtime",
     "api",
+    "shared",
     "device",
     "host",
     "examples",
@@ -139,9 +156,11 @@ ww_uart = { layer = "api", no_std = true, contract = true }
 ww_uid = { layer = "api", no_std = true, contract = true }
 ww_user_info = { layer = "api", no_std = true, contract = true }
 
+# `contract`: its api_snapshots/ hold the settings group a board stores
+ww_rework_guard = { layer = "shared", no_std = true, contract = true }
+
 ww_bus_slave = { layer = "device", no_std = true }
 ww_defmt_logger = { layer = "device", no_std = true, unsafe = true }
-ww_rework_guard = { layer = "device", no_std = true, contract = true }
 
 ww_boot_rom = { layer = "host" }
 ww_gpio_hl = { layer = "host", contract = true }

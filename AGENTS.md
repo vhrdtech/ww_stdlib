@@ -7,7 +7,7 @@ Guidance for AI code assistants working in this repository.
 ww_stdlib is the standard library of [WireWeaver](https://github.com/vhrdtech/wire_weaver): ready-made API traits and
 types (GPIO, UART, I2C, SPI, CAN, 1-Wire, ADC, PWM, logic analyzer, memory, block devices, SD cards, firmware info,
 board info, unique ids, logs, counters, indication, firmware update, recorder control) that a device puts into its
-own API, with their device helpers (`ww_bus_slave`, `ww_defmt_logger`, `ww_rework_guard`), host helpers
+own API, with their device helpers (`ww_bus_slave`, `ww_defmt_logger`), the shared `ww_rework_guard`, host helpers
 (`ww_gpio_hl`, `ww_i2c_hl`, `ww_report`, `ww_pin_probe`, `ww_boot_rom`) and the `ww` commands of these APIs
 (`ww_std_cli`). It stands on WireWeaver's framework (`wire_weaver`, `ww_api`, the client), the base crates of
 `ww_base` (`ww_si`, `ww_numeric`, `ww_version`, `ww_global`, `ww_error`, `ww_date_time`, `ww_crc`), `exact_units`

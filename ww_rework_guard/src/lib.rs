@@ -1,4 +1,6 @@
-//! Device side of the rework guard (STD-101): the boot check a guarding firmware runs first thing in `main`.
+//! The rework guard's record reading (STD-101): the boot check a guarding firmware runs first thing in `main`.
+//!
+//! A host runs the same reader over the bytes it read through a boot ROM (`ww_report::rework_record`).
 //!
 //! [boot_check] reads the bench record and the allowance where the image table's [Locator] says (the same place a
 //! flasher reads through the ROM bootloader) and calls [decide] with the reworks the image knows for the board

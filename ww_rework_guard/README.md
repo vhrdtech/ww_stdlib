@@ -1,6 +1,6 @@
 # ww_rework_guard
 
-Device side of the rework guard: the boot check that reads the bench record and the allowance from flash.
+The rework guard's record reading, run by firmware and host: the boot check and the bench record from flash.
 
 Read [the documentation page](../docs/ww_board_info.md#the-rework-guard) for how it works and how to use it.
 

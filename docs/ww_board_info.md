@@ -207,8 +207,8 @@ even report its reworks. The flasher's check doesn't need them: it reads the rec
 * `REWORKS.unknown(stored)` is non-empty when the board must refuse to boot (without an allowance).
 * `REWORKS.known_ids()` prints `1, 5, 8` for messages.
 
-At boot, the guard decides once, first thing in `main`. The device helper `ww_rework_guard` reads the record and
-`ww_board_info::guard` decides:
+At boot, the guard decides once, first thing in `main`. `ww_rework_guard`, which a flasher runs too, reads the
+record and `ww_board_info::guard` decides:
 
 ```rust
 --8<-- "examples_mcu/rp2/src/bin/rework_guard.rs:guard"

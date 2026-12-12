@@ -2,7 +2,7 @@
 name = "ww_rework_guard"
 version.workspace = true
 authors.workspace = true
-description = "Device side of the rework guard: the boot check that reads the bench record and the allowance from flash"
+description = "The rework guard's record reading, run by firmware and host: the boot check and the bench record from flash"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

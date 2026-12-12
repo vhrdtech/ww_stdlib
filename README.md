@@ -167,7 +167,7 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`ww_pin_probe`](ww_pin_probe) | Host side of ww_pin_diag: shorts, pulls and floating pins on any WireWeaver device serving PinDiag, plan files |
 | [`ww_pwm`](ww_pwm) | PWM output and capture data types and remote API |
 | [`ww_recorder`](ww_recorder) | Control a recorder (a logger writing many tracks to an SD card or flash) over WireWeaver |
-| [`ww_rework_guard`](ww_rework_guard) | Device side of the rework guard: the boot check that reads the bench record and the allowance from flash |
+| [`ww_rework_guard`](ww_rework_guard) | The rework guard's record reading, run by firmware and host: the boot check and the bench record from flash |
 | [`ww_report`](ww_report) | Device info and bug report of any WireWeaver device: firmware, board, ids, counters, log and last reset decoded with its ELF |
 | [`ww_sd`](ww_sd) | Raw SD card access over WireWeaver: registers, init report, raw commands with timing |
 | [`ww_signal_generator`](ww_signal_generator) | Signal generator remote API: digital pattern generators replaying analyzer captures, DAC waveforms |
