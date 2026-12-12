@@ -316,7 +316,7 @@ fn change_text(change: ReworkChange, ids: &[u16], applied: bool) -> String {
             "{} {past} rework(s) {ids}; the board runs on it from the next boot",
             style("\u{2714}").green()
         ),
-        other => format!("{other:?}"),
+        other @ ReworkChange::Unknown(_) => format!("{other:?}"),
     }
 }
 

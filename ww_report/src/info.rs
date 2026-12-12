@@ -205,7 +205,7 @@ async fn firmware(client: &FirmwareInfoClient) -> Part<Firmware> {
         ww_firmware_info::BuildProfileOwned::Release => "release".to_owned(),
         ww_firmware_info::BuildProfileOwned::Debug => "debug".to_owned(),
         ww_firmware_info::BuildProfileOwned::Other(name) => name.to_string(),
-        other => format!("{other:?}"),
+        other @ ww_firmware_info::BuildProfileOwned::Unknown(_) => format!("{other:?}"),
     };
     Part::Value(Firmware {
         name: summary.name.to_string(),
@@ -255,7 +255,7 @@ async fn board(client: &BoardInfoClient) -> Part<Board> {
                     Source::Strap { value } => format!("strap {value}"),
                     Source::Assumed => "assumed".to_owned(),
                     Source::Provisional => "provisional record".to_owned(),
-                    other => format!("{other:?}"),
+                    other @ Source::Unknown(_) => format!("{other:?}"),
                 },
                 variant: b.variant.to_string(),
                 bom_variant: b.bom_variant.to_string(),
@@ -281,7 +281,7 @@ async fn ids(client: &UidClient) -> Part<Vec<UnitId>> {
                         Kind::Eui64 => "eui64".to_owned(),
                         Kind::Uuid => "uuid".to_owned(),
                         Kind::Other(name) => name.to_string(),
-                        other => format!("{other:?}"),
+                        other @ Kind::Unknown(_) => format!("{other:?}"),
                     },
                     source: match &id.source {
                         Source::InternalIc => "internal".to_owned(),
@@ -289,7 +289,7 @@ async fn ids(client: &UidClient) -> Part<Vec<UnitId>> {
                         Source::Firmware => "firmware".to_owned(),
                         Source::HardwareStraps => "straps".to_owned(),
                         Source::Other(name) => name.to_string(),
-                        other => format!("{other:?}"),
+                        other @ Source::Unknown(_) => format!("{other:?}"),
                     },
                     value: hex(id.value.as_slice()),
                 })

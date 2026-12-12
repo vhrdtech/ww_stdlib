@@ -479,7 +479,7 @@ mod tests {
         Arc::new(table(match ww_defmt_logger::encoding() {
             ww_log::DefmtEncoding::Raw => "Raw",
             ww_log::DefmtEncoding::Rzcobs => "Rzcobs",
-            e => panic!("{e:?}"),
+            e @ ww_log::DefmtEncoding::Unknown(_) => panic!("{e:?}"),
         }))
     }
 
