@@ -27,6 +27,13 @@ struct BankClient {
     cmd: Commander,
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod pin_client {
     use super::*;
     wire_weaver::ww_codegen!(
@@ -37,6 +44,13 @@ mod pin_client {
     );
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod bank_client {
     use super::*;
     wire_weaver::ww_codegen!(

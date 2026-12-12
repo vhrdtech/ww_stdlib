@@ -38,6 +38,13 @@ struct IndicationClient {
     cmd: Commander,
 }
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "the generated client names what it needs from the parent module; test builds allow `super::*`"
+    )
+)]
 mod indication_client {
     use super::*;
     wire_weaver::ww_codegen!(
