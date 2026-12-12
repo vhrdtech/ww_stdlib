@@ -23,7 +23,7 @@ ww_device.workspace = true
 ww_firmware_info.workspace = true
 ww_indication.workspace = true
 ww_log.workspace = true
-ww_si.workspace = true
+ww_si = { workspace = true, features = ["information"] }
 ww_stream = { workspace = true, features = ["streams"] }
 ww_uid.workspace = true
 ww_user_info.workspace = true

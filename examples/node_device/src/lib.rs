@@ -19,6 +19,7 @@ use ww_device::{Clock, Instant, LinkConfig, MessageRx, MessageTx, Server};
 use ww_firmware_info::{BuildProfile, FirmwareSummary, Version};
 use ww_indication::Mode as IndicationMode;
 use ww_log::{LevelFilter, LogRecord, Severity};
+use ww_si::Bytes;
 use ww_stream::store::RamRing;
 use ww_stream::tx::Reliable;
 use ww_uid::{UidKind, UidSource, UniqueId};
@@ -26,8 +27,10 @@ use ww_user_info::{NameMax, NotesMax, UserInfoCaps, UserInfoError};
 
 /// Longest name a user gives the node.
 const NAME_MAX: usize = 32;
-/// Bytes of log records the node keeps until a host acknowledges them.
-const LOG_STORE_BYTES: usize = 4096;
+/// Log records the node keeps until a host acknowledges them.
+const LOG_STORE: Bytes<u32> = Bytes::new(4096);
+/// The log stream's store, [`LOG_STORE`] in size.
+type LogStore = RamRing<{ LOG_STORE.get() as usize }>;
 /// Longest log message.
 const MESSAGE_MAX: usize = 64;
 /// How often the event loop sends what the log stream holds.
@@ -41,7 +44,7 @@ pub struct Node {
     name: [u8; NAME_MAX],
     name_len: usize,
     level: LevelFilter,
-    log: Reliable<RamRing<LOG_STORE_BYTES>>,
+    log: Reliable<LogStore>,
     indication: IndicationMode,
     /// Until when the indicators blink to identify the unit.
     identify_until: Option<Instant>,
@@ -208,7 +211,7 @@ impl Node {
 
     async fn close_device_log_records(&mut self, _cx: &mut Context<'_, impl EventOut>) {}
 
-    async fn stream_device_log_records(&mut self) -> &mut Reliable<RamRing<LOG_STORE_BYTES>> {
+    async fn stream_device_log_records(&mut self) -> &mut Reliable<LogStore> {
         &mut self.log
     }
 
@@ -361,7 +364,12 @@ pub async fn serve<Tx: MessageTx, Rx: MessageRx, C: Clock>(
         let now_ms = node.now.as_micros() / 1000;
         let mut buf = [0u8; 512];
         _ = node
-            .poll_streams(&mut server.sink(), now_ms, &mut buf, LOG_STORE_BYTES)
+            .poll_streams(
+                &mut server.sink(),
+                now_ms,
+                &mut buf,
+                LOG_STORE.get() as usize,
+            )
             .await;
     }
 }
