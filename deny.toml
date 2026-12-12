@@ -15,7 +15,8 @@ ignore = [
 ]
 
 [licenses]
-# permissive licences only
+# permissive licences, and MPL-2.0 (file-level copyleft: serialport, alterable_logger, colored, option-ext, used
+# unmodified, as in wire_weaver)
 allow = [
   "0BSD",
   "Apache-2.0",
@@ -26,6 +27,7 @@ allow = [
   "CDLA-Permissive-2.0",
   "ISC",
   "MIT",
+  "MPL-2.0",
   "Unicode-3.0",
   "Unlicense",
   "Zlib",

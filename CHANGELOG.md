@@ -11,7 +11,7 @@ the repository.
 
 - `deny.toml` refuses duplicate crate versions; each third-party duplicate is listed with the crates that pull it.
 - Locks take serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and replace yanked serde 1.0.229, pin-project-lite 0.2.17.
-- `deny.toml`: cargo-deny allows git sources only from the vhrdtech and romixlab orgs, and permissive licences.
+- `deny.toml`: cargo-deny allows git sources only from the vhrdtech and romixlab orgs, permissive licences and MPL-2.0.
 - Every crate inherits `rust-version = "1.100"`, the oldest Rust that builds the workspace (was 1.88, undeclared by most).
 - Builds on typed common-error details (STD-139): helpers take any detail type, host helpers keep `CommonReply`; new test pair `tests/gpio_detail` mounts `ww_gpio::Bank` with a detail type of its own; trait snapshots are unchanged.
 - Requires wire_weaver 0.7.0 and its siblings; examples and the DFU scenarios follow SRV-66 (`process_bytes` takes an `EventQueue`, `type Lock`).
