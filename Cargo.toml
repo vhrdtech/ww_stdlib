@@ -124,7 +124,7 @@ ww_settings = { version = "0.7.0", git = "https://github.com/vhrdtech/wire_weave
 ww_snapshots = { version = "0.7.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_stream = { version = "0.7.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 
-# the boot ROM hosts: PICOBOOT in its own repository (pinned, until it is on crates.io), the STM32 ROM DFU host in
+# the boot ROM hosts: PICOBOOT in its own repository, the STM32 ROM DFU host in
 # wire_weaver until CLT-34 moves it
 ww_picoboot = { package = "picoboot_host", version = "0.1.3", git = "https://github.com/vhrdtech/picoboot_host", default-features = false }
 ww_stm32_dfu = { package = "stm32_dfu_host", version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
