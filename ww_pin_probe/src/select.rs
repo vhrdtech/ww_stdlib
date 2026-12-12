@@ -90,9 +90,9 @@ fn split_range(part: &str) -> Option<(&str, &str, bool)> {
 fn range(points: &[Point], part: &str, from: &str, to: &str, inclusive: bool) -> Result<Vec<u16>> {
     let named = |n: &str| points.iter().any(|p| p.name == n);
     let (ids, what) = if named(from) || named(to) {
-        let ((prefix, a, width), (prefix_to, b, _)) = match (numbered(from), numbered(to)) {
-            (Some(a), Some(b)) => (a, b),
-            _ => bail!("range '{part}': both ends need a number at the end, as in GPIO2..=GPIO7"),
+        let (Some((prefix, a, width)), Some((prefix_to, b, _))) = (numbered(from), numbered(to))
+        else {
+            bail!("range '{part}': both ends need a number at the end, as in GPIO2..=GPIO7");
         };
         if prefix != prefix_to {
             bail!("range '{part}': both ends need the same prefix ('{prefix}', '{prefix_to}')");
