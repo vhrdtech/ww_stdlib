@@ -424,7 +424,7 @@ mod tests {
         while lost.is_none() {
             for msg in decode(&mut frames, decoder.as_mut(), 1).await {
                 if let Some(n) = msg.strip_prefix("lost ") {
-                    lost = Some(n.parse::<u32>().unwrap())
+                    lost = Some(n.parse::<u32>().unwrap());
                 } else {
                     assert!(lost.is_none(), "{msg} after the gap");
                     assert_eq!(

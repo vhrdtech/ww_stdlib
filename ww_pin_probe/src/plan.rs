@@ -281,9 +281,9 @@ pub fn save_to(
         };
         let name = point.name.as_str();
         if write_expect(entries, name, class) {
-            saved.written.push(id)
+            saved.written.push(id);
         } else {
-            saved.unchanged.push(id)
+            saved.unchanged.push(id);
         }
     }
     Ok((doc.to_string(), saved))
