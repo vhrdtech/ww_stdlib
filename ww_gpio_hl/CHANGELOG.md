@@ -34,6 +34,7 @@
 
 ### 🐛 Fixes
 
+- `FlexBlocking::wait_for_edge` and the `wait_for_*` helpers no longer print to stdout.
 - Reads the pin index from the commander's `ResourceIndex` base path (STD-115, `wire_weaver_client`'s breaking change).
 - Drop the unused `tokio` and `ww_si` dependencies (cargo-machete).
 - Follows `ww_gpio`'s counted `Pin::event` stream function (API-31): `enable_interrupts` opens the pin's event

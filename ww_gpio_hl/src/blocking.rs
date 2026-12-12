@@ -281,11 +281,8 @@ impl FlexBlocking {
         let Some(event_rx) = self.event_rx.as_mut() else {
             return Err(Error::Internal("event_rx is None".into()));
         };
-        let mut count = 0;
-        while let Ok(Some(_)) = event_rx.try_recv() {
-            count += 1;
-        }
-        println!("there were {count} pin interrupts while not listening");
+        // events received while nobody waited are stale: drop them
+        while let Ok(Some(_)) = event_rx.try_recv() {}
         loop {
             let event = event_rx.recv_blocking()?;
             if let Some(break_on) = break_on
@@ -296,7 +293,6 @@ impl FlexBlocking {
             if break_on.is_none() {
                 break;
             }
-            println!("waiting for {break_on:?}, got: {event:?}");
         }
         Ok(())
     }
