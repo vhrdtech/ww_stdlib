@@ -102,6 +102,9 @@ mod tests {
         let text = String::from_utf8(out).unwrap();
         assert!(text.lines().all(|l| l.starts_with("cargo:")), "{text}");
         assert!(text.contains("cargo:rustc-env=WW_FW_NAME="), "{text}");
-        assert!(text.ends_with("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH\n"), "{text}");
+        assert!(
+            text.ends_with("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH\n"),
+            "{text}"
+        );
     }
 }
