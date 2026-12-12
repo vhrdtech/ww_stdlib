@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! Control a recorder over WireWeaver (STD-34): a device that logs many tracks (streams of any type) to an SD card
 //! or flash on its own, with sessions, recordings and markers.
 //!
@@ -21,6 +20,7 @@
 //! - [Recorder::sync] and [Recorder::refresh_usb].
 //!
 //! Serve it with `ww api scaffold`, which prints the handler stubs for the `ww_codegen!` call you use.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
 pub use ww_si::Second;

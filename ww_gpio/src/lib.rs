@@ -79,7 +79,7 @@ pub trait Pin {
 
     /// 3. Get the input level.
     ///
-    /// Note that when a pin is configured as output, input buffer might be disabled, resulting in incorrect input level reported.
+    /// When a pin is configured as output, its input buffer might be disabled, resulting in incorrect input level reported.
     /// If this is the case, current output level must be returned.
     #[effect(read)]
     fn input_level() -> Level;
@@ -270,7 +270,7 @@ pub struct IoPinEnabledEvents<'i> {
     pub falling: bool,
     /// Indices of device-specific sources to report as `IoPinEvent::Custom`.
     pub custom: RefVec<'i, Index<CustomEvent, u8>>,
-    // TODO: add GPIO filter configuration
+    // TODO(STD-140): add GPIO filter configuration
 }
 
 /// Everything a bank is configured with, see `Bank::configure`: what is asked for going in, what was actually set

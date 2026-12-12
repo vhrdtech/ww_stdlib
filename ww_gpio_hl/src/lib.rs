@@ -1,3 +1,10 @@
+//! Host-side pins over a remote `ww_gpio` device.
+//!
+//! The wrappers turn the generated `ww_gpio` client into typed pins: `PushPullOutput`, `Input`, `OpenDrainOutput`,
+//! `Flex` and `Bank` in [asynchronous], their `*Blocking` counterparts in [blocking], and batched calls in [promise].
+//! Blocking pins implement the `embedded-hal` digital traits, so a stock driver runs unchanged against the device.
+//! See `docs/ww_gpio.md` for examples.
+
 pub mod asynchronous;
 pub mod blocking;
 pub mod promise;

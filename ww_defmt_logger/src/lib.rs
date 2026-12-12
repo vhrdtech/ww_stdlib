@@ -1,4 +1,3 @@
-#![cfg_attr(not(test), no_std)]
 //! The `defmt` global logger of a WireWeaver device: every frame goes into a lock-free ring in RAM, and from there,
 //! whole frames at a time, into the reliable `ww_log::LogDefmt::frames` stream; with the `rtt` feature
 //! each frame is also teed to an RTT up channel, so `probe-rs` and `cnt run` keep showing the logs with a probe
@@ -25,7 +24,7 @@
 //! 2. [DefmtLogger::release] commits the whole frame to the ring at once, with its length in front: the ring never
 //!    holds half a frame. A frame that doesn't fit the free space, or is longer than
 //!    [MAX_FRAMES_LEN], is dropped whole and counted. The frame goes to the RTT channel in one write that never
-//!    blocks, whatever mode a probe set: whole, or skipped and counted ([DefmtLogger::rtt_skipped]).
+//!    blocks, whatever mode a probe set: whole, or skipped and counted (`DefmtLogger::rtt_skipped`, with the `rtt` feature).
 //! 3. [DefmtLogger::pump], called from the event loop, takes the committed frames out of the ring without a critical
 //!    section, packs up to 512 bytes of whole frames into one `DefmtFrames` item and pushes it into the stream's
 //!    store, `units` = frames. Frames the ring dropped become the stream's `lost` exactly where they were dropped, so
@@ -48,6 +47,7 @@
 //! single context at a time; a second, concurrent `pump` returns at once without taking frames.
 //!
 //! `defmt::flush()` doesn't wait for anything: the ring is emptied by `pump`, never from inside a log call.
+#![cfg_attr(not(test), no_std)]
 
 use core::cell::UnsafeCell;
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
@@ -68,7 +68,7 @@ pub const FRAME_OVERHEAD: usize = 6;
 const SER_LEN: usize = MAX_FRAMES_LEN + 16;
 
 /// Makes a [DefmtLogger] with a ring of `$size` bytes the `#[defmt::global_logger]` of the firmware, as a `static`
-/// named `$name` to call [DefmtLogger::pump] and [DefmtLogger::set_rtt_channel] on.
+/// named `$name` to call [DefmtLogger::pump] and `DefmtLogger::set_rtt_channel` on.
 ///
 /// The crate using it must depend on `defmt` (the `#[defmt::global_logger]` expansion names it), and must not link
 /// another global logger (`defmt-rtt`, `rtt-target`'s `defmt` feature).

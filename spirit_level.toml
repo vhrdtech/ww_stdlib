@@ -20,3 +20,18 @@ allow = [
     "wasm-bindgen-shared", # `links` only guards the wasm-bindgen version, built only for wasm32 (chrono)
 ]
 reason = "each crate allowed has its reason beside it and in AGENTS.md"
+
+# The pages in docs/ are the Standard library section of the WireWeaver book, which copies them into docs/std_library.
+[docs.book]
+dir = "docs"
+at = "docs/std_library"
+# Pages that other repositories put into the same book folder: ww_base's and WireWeaver's own.
+added = [
+    "runtime_units.md",
+    "ww_date_time.md",
+    "ww_error.md",
+    "ww_numeric.md",
+    "ww_si.md",
+    "ww_timebase.md",
+    "ww_version.md",
+]

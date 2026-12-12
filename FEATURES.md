@@ -239,6 +239,10 @@ and what is planned, for humans and AI agents alike.
   device in SPI mode fills the answers ("In SPI mode", from rePort's `sd_proto` engine); rePort's simulator serves
   `SdCard` on a simulated card in SPI mode (usb_io_fw IF-8).
 - 💡 **STD-10 Device state machine trait** like CANopen.
+- 💡 **STD-140 `ww_gpio` input filter configuration** — a per-pin glitch filter in `IoPinEnabledEvents` or `PinConfig`
+  (debounce time or sample count), for hardware that has one.
+- 💡 **STD-141 Retry counter marker for `ww_sd`** — a counted marker shared by the traits that report how often
+  something was repeated (`SdCommand::repeats` counts `Item` today), once a shared one exists.
 - 💡 **STD-41 Frame splitters for byte streams** — a no_std, sans-IO splitter (bytes in, frames out with their
   time and status: CRC good or bad, truncated, overrun), the same code on the device and the host. Kernels: idle
   gap (today's `RxChunk`), delimiter (`\n`, `\r\n`, any byte), fixed length, length field, sync byte + length +

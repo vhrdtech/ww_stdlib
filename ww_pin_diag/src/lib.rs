@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! Raw access to a board's digital points for bring-up, verification and production tests (STD-47).
 //!
 //! A *point* is anything digital the firmware lets a test touch: an MCU pin, an output of a shift register or an
@@ -16,6 +15,7 @@
 //! The drive strength and slew rate of an output are the firmware's choice, except that [Drive::Weak] asks for the
 //! weakest drive the point has: a short-to-GND test drives high weakly and reads back, so a short loses and an
 //! external pull-down doesn't.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
 pub use ww_gpio::{Level, Pull};

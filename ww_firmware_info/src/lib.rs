@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! Which firmware runs and why the device last reset (STD-24).
 //!
 //! [FirmwareInfo] answers what `--version` of our CLIs prints (`b200_usb_io 0.5.0 (a1b2c3d-dirty, built 3 Oct 2026
@@ -52,6 +51,7 @@
 //!
 //! Without the note `FirmwareInfo::BUILD_ID` is empty and hosts fall back to the newest ELF they find, with a
 //! warning.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
 pub use ww_date_time::DateTime;

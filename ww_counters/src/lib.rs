@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! The device's [`cnt`](https://crates.io/crates/cnt) counters over WireWeaver (STD-25).
 //!
 //! `cnt` counts into two buffers of 32-bit words, RAM (zeroed at boot) and backup (survives a reset); a `u64` counter
@@ -52,6 +51,7 @@
 //! ```
 //!
 //! See `tests/counters` for a complete server.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 #[cfg(feature = "host")]
 pub mod host;

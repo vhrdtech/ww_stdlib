@@ -1,4 +1,3 @@
-#![cfg_attr(not(feature = "std"), no_std)]
 //! Device indication control (STD-28): one global mode every indicator (LED, buzzer, ...) follows.
 //!
 //! [Indication::mode] is the only item a device must implement. Per-unit [brightness](Indication::brightness),
@@ -11,6 +10,7 @@
 //! period `P` shows `t mod P` at shared time `t`, as WSPR transmissions start on even minutes. Devices showing the
 //! same animation are in phase with no epoch passed around, across hosts too (to their NTP precision). A device
 //! whose clock runs free starts an animation when its mode changes.
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
 pub use ww_si::Second;

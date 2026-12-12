@@ -1,7 +1,7 @@
 // ww_gpio 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 16ab4f0ba4392f391326e4a4ca7926e6cf249964554fc8e6f7934d36eaf74b6a
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: ef7209fd4b353a933956cff8d57cd60041d215ed69d378adf8e0eb0a65606869
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "GPIO control and remote bridging API: banks of pins (`Bank`), each with individually addressable pins (`Pin`)",
     "that can be read, driven, reconfigured (mode / pull / drive strength) and watched for edge events through a",
     "stream. See `docs/std_library/ww_gpio.md` for the full writeup with client and server examples.",
@@ -409,7 +409,7 @@
         (id: 3, kind: Method(args: [], return_ty: Some(OutOfLine(type_idx: 3)), errors: None), multiplicity: Flat, since: None, ident: "input_level", docs: [
             "3. Get the input level.",
             "",
-            "Note that when a pin is configured as output, input buffer might be disabled, resulting in incorrect input level reported.",
+            "When a pin is configured as output, its input buffer might be disabled, resulting in incorrect input level reported.",
             "If this is the case, current output level must be returned.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
         (id: 7, kind: StreamFn(ty: OutOfLine(type_idx: 4), delivery: Counted, args: [
@@ -469,4 +469,4 @@
     (crate_id: "exact_units", version: (major: 0, minor: 1, patch: 1, pre: None, build: None)),
 ], root_omitted: None, wire: Some((line: 3, revision: 0)), ext_wire: Some([
     Some((line: 3, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)
