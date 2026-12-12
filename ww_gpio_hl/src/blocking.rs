@@ -33,10 +33,31 @@ pub struct OpenDrainOutputBlocking {
 pub struct FlexBlocking {
     io: GpioClient,
     event_rx: Option<PositionedStream<IoPinEvent>>,
-    rising_enabled: bool,
-    falling_enabled: bool,
+    edges: Edges,
     mode: Option<Mode>,
     index: PinIndex,
+}
+
+/// The edges a pin's event stream reports, for [`FlexBlocking::enable_interrupts`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Edges {
+    pub rising: bool,
+    pub falling: bool,
+}
+
+impl Edges {
+    pub const RISING: Self = Self {
+        rising: true,
+        falling: false,
+    };
+    pub const FALLING: Self = Self {
+        rising: false,
+        falling: true,
+    };
+    pub const BOTH: Self = Self {
+        rising: true,
+        falling: true,
+    };
 }
 
 pub struct BankBlocking {
@@ -67,8 +88,7 @@ impl FlexBlocking {
         Ok(Self {
             io,
             event_rx: None,
-            rising_enabled: false,
-            falling_enabled: false,
+            edges: Edges::default(),
             mode: None,
             index: PinIndex::new(index),
         })
@@ -218,20 +238,19 @@ impl FlexBlocking {
     }
 
     /// Enable rising or falling or both interrupts for this pin: opens its event stream (again) with these edges.
-    pub fn enable_interrupts(&mut self, rising: bool, falling: bool) -> Result<(), Error> {
+    pub fn enable_interrupts(&mut self, edges: Edges) -> Result<(), Error> {
         // a new session replaces the old stream
         self.event_rx = None;
         let ((), event_rx) = self
             .io
             .event(IoPinEnabledEventsOwned {
-                rising,
-                falling,
+                rising: edges.rising,
+                falling: edges.falling,
                 custom: vec![],
             })
             .blocking_call()??;
         self.event_rx = Some(event_rx);
-        self.rising_enabled = rising;
-        self.falling_enabled = falling;
+        self.edges = edges;
         Ok(())
     }
 
@@ -240,8 +259,7 @@ impl FlexBlocking {
     pub fn disable_interrupts(&mut self) -> Result<(), Error> {
         // dropping the stream closes it on the device
         self.event_rx = None;
-        self.rising_enabled = false;
-        self.falling_enabled = false;
+        self.edges = Edges::default();
         Ok(())
     }
 
@@ -264,17 +282,17 @@ impl FlexBlocking {
 
     pub fn wait_for_edge(&mut self, break_on: Option<IoPinEvent>) -> Result<(), Error> {
         match break_on {
-            Some(IoPinEvent::RisingEdge) if !self.rising_enabled => {
-                self.enable_interrupts(true, false)?;
+            Some(IoPinEvent::RisingEdge) if !self.edges.rising => {
+                self.enable_interrupts(Edges::RISING)?;
             }
-            Some(IoPinEvent::FallingEdge) if !self.falling_enabled => {
-                self.enable_interrupts(false, true)?;
+            Some(IoPinEvent::FallingEdge) if !self.edges.falling => {
+                self.enable_interrupts(Edges::FALLING)?;
             }
-            None if !self.rising_enabled || !self.falling_enabled => {
-                self.enable_interrupts(true, true)?;
+            None if self.edges != Edges::BOTH => {
+                self.enable_interrupts(Edges::BOTH)?;
             }
             _ if self.event_rx.is_none() => {
-                self.enable_interrupts(self.rising_enabled, self.falling_enabled)?;
+                self.enable_interrupts(self.edges)?;
             }
             _ => {}
         }
