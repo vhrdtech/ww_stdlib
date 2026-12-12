@@ -60,6 +60,10 @@ pub(crate) enum PinsCommand {
     ///   ww pins tui --board docs/board/nucleo_g0b1re.toml   in a nucleo_g0b1re_template checkout
     ///   ww pins tui                                         a panel per group of points
     #[command(verbatim_doc_comment)]
+    #[expect(
+        clippy::doc_markdown,
+        reason = "clap prints this comment as the help; an example command line takes no backticks"
+    )]
     Tui(TuiArgs),
 }
 
