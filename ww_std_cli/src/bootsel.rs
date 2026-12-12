@@ -180,7 +180,7 @@ async fn find(serial: Option<&str>) -> Result<nusb::DeviceInfo> {
 
 async fn open(serial: Option<&str>) -> Result<Picoboot<NusbIo>> {
     let info = find(serial).await?;
-    Ok(Picoboot::new(NusbIo::open(&info).await?).await?)
+    crate::rom::open_picoboot(&info).await
 }
 
 /// ELF magic (`\x7fELF`): detected by content, not extension — unlike pico-sdk's `.elf`, other toolchains name
@@ -259,7 +259,7 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
         _ => find(serial.as_deref()).await?,
     };
     let full_serial = info.serial_number().unwrap_or_default().to_string();
-    let mut pb = Picoboot::new(NusbIo::open(&info).await?).await?;
+    let mut pb = crate::rom::open_picoboot(&info).await?;
     // the board's reworks against the image, the allowance stored or cleared: before anything of the image
     check_reworks(&mut pb, &contents, &args.reworks, &titles).await?;
 

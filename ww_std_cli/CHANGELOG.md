@@ -5,6 +5,7 @@
 ### 🐛 Fixes
 
 - `ww dfu rp flash` and `ww dfu reboot` take an in-place node without staging to its boot ROM.
+- `ww dfu rp` retries opening PICOBOOT for 3 s, as udev can grant access after the boot ROM shows up.
 
 ### Changed
 

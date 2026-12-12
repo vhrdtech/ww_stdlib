@@ -154,7 +154,18 @@ pub(crate) async fn open_rp(serial: &str) -> Result<Picoboot<PicobootNusbIo>> {
                 .is_some_and(|s| s.eq_ignore_ascii_case(serial))
         })
         .ok_or_else(|| anyhow::anyhow!("{} is no longer in BOOTSEL", escape(serial)))?;
-    Ok(Picoboot::new(PicobootNusbIo::open(&info).await?).await?)
+    open_picoboot(&info).await
+}
+
+/// Open PICOBOOT on a listed boot ROM, retried briefly: it can be listed before the host's USB stack lets it be
+/// opened (udev still setting its permissions right after the reboot into BOOTSEL).
+pub(crate) async fn open_picoboot(info: &nusb::DeviceInfo) -> Result<Picoboot<PicobootNusbIo>> {
+    let io = open_retrying(
+        async || PicobootNusbIo::open(info).await,
+        Timeouts::default().open,
+    )
+    .await?;
+    Ok(Picoboot::new(io).await?)
 }
 
 /// Open the STM32 system bootloader's DFU interface by the exact serial [find_rom] gave, retried briefly: it can be
