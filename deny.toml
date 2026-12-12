@@ -1,0 +1,29 @@
+# cargo-deny policy of the workspace (`cargo deny check`, also run by `just lint` through spl check).
+
+[graph]
+all-features = true
+
+[licenses]
+# permissive licences only
+allow = [
+  "0BSD",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+]
+confidence-threshold = 0.9
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# WireWeaver and its base crates: wire_weaver, ww_base (vhrdtech), exact_units, shrink_wrap, cnt (romixlab)
+[sources.allow-org]
+github = ["romixlab", "vhrdtech"]
