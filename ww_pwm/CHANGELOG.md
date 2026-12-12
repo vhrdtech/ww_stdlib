@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - Wire `w2.0` (STD-16): `PwmError` lost its `Common` variant and its lifetime (no `PwmErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, PwmError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
@@ -16,11 +16,11 @@
   hosts), has `Display` from its doc lines, and every method lists its variants with `#[errors(..)]`. Devices return
   `CommonError::Unsupported.into()` (or `?` a helper returning `CommonError`).
 
-### 🚀 Features
+### Features
 
 - `PwmChannel`, `PwmCaptureChannel`: items declare what they do with `#[effect(..)]` (API-58).
-- `PwmCaptureChannel::capture` lists its errors with `#[errors(..)]` (API-32), now that stream functions and properties
-  can carry one, instead of a hand-written `# Errors` note: rustdoc, introspection and the client's warning about an
+- `PwmCaptureChannel::capture` lists its errors with `#[errors(..)]` (API-32) instead of a hand-written `# Errors`
+  note. Stream functions and properties can now carry one. Rustdoc, introspection and the client's warning about an
   unlisted error see it.
 - New crate (STD-19): `Pwm` with `channel[]: PwmChannel` (`set_output`, `set_duty`, `stop`, `state`), `PwmCapture`
   with `channel[]: PwmCaptureChannel` (frequency, duty, pulse width, edge count; `capture(config)` is a
@@ -28,4 +28,4 @@
   type (`# Errors` sections per method), `cfg_attr_borrowed(feature = "defmt", derive(defmt::Format))` on every
   type, mock server and in-process tests (`tests/io_pwm` + `tests/io_pwm_api`), docs page
   (`docs/std_library/ww_pwm.md`).
-- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
+- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`. `#[since]` in this crate names its revisions. A Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.

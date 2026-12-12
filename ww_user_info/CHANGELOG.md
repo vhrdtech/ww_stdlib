@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - `UserInfo` has global id 145 instead of 12 (API-20): a rare read whose payload outweighs the id.
 - Wire `w4.0` (STD-16): `UserInfoError` lost its `Common` variant and its lifetime (no `UserInfoErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, UserInfoError>>`, clients get a common error as `CallError::Common`.
@@ -16,12 +16,12 @@
   `NameMax::bounded(n)` / `NotesMax::bounded(n)`. `UserInfoError::TooLong::max` is `Bytes<u16>` (unbounded: a device's
   own cap). Wire break (new wire line `w2.0`, EVO-60, never published): a bound is part of the contract.
 
-### 🚀 Features
+### Features
 
 - `UserInfo`: items declare what they do with `#[effect(..)]` (API-58).
-- the `name` and `notes` properties list their errors with `#[errors(..)]` (API-32), now that stream functions and
-  properties can carry one, instead of a hand-written `# Errors` note: rustdoc, introspection and the client's warning
+- the `name` and `notes` properties list their errors with `#[errors(..)]` (API-32) instead of a hand-written `#
+  Errors` note. Stream functions and properties can now carry one. Rustdoc, introspection and the client's warning
   about an unlisted error see them.
 - Page `docs/std_library/ww_user_info.md`, test pair `tests/user_info`.
-- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
+- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`. `#[since]` in this crate names its revisions. A Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 

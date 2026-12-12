@@ -1,6 +1,6 @@
 ## Unreleased
 
-### ⚠️ Breaking
+### Breaking
 
 - `Error::Common` holds `wire_weaver_client::CommonReply`, which keeps a typed detail of the device (STD-139): `reply.common()` is the error as sent, `reply.typed::<D>()` decodes the detail.
 - `Error::Gpio` holds `ww_gpio::GpioError` (STD-16): the enum lost its lifetime, `GpioErrorOwned` is gone; a common error comes as `CallError::Common` and maps to `Error::Common`.
@@ -19,20 +19,20 @@
   property the device doesn't implement. `FlexPromise::set_mode_promise()` returns
   `&Promise<(), CallError<ww_gpio::Error>>`.
 
-### 🚀 Features
+### Features
 
 - `Error::Common(CommonErrorOwned)` (STD-16): a common error the device answered with, from `CallError::Common`.
-- Async flavor `asynchronous::{Flex, PushPullOutput, Input, OpenDrainOutput, Bank}` (STD-6), for code in an async
-  task. `Flex`, `Input` and `OpenDrainOutput` implement `embedded_hal_async::digital::Wait` without a race: the
-  pin's `event` stream is opened first, then the level read, then an edge awaited; the stream is closed when the
-  wait ends or is dropped. `last_edge_time()` keeps the device time of the edge that ended the wait;
-  `set_priority()` / `urgent()` set the priority of the pin's requests (CLT-50).
+- Async flavor `asynchronous::{Flex, PushPullOutput, Input, OpenDrainOutput, Bank}` (STD-6), for code in an async task.
+  `Flex`, `Input` and `OpenDrainOutput` implement `embedded_hal_async::digital::Wait` without a race. The pin's `event`
+  stream is opened first, then the level read, then an edge awaited. The stream is closed when the wait ends or is
+  dropped. `last_edge_time()` keeps the device time of the edge that ended the wait; `set_priority()` / `urgent()` set
+  the priority of the pin's requests (CLT-50).
 - The blocking flavor implements `embedded_hal::digital::{OutputPin, StatefulOutputPin, InputPin}`
   (`FlexBlocking`, `PushPullOutputBlocking`, `InputBlocking`, `OpenDrainOutputBlocking`), `Error` implements
   `embedded_hal::digital::Error`.
-- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`: `#[since]` in this crate names its revisions, and a Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
+- Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`. `#[since]` in this crate names its revisions. A Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.
 
-### 🐛 Fixes
+### Fixes
 
 - Reads the pin index from the commander's `ResourceIndex` base path (STD-115, `wire_weaver_client`'s breaking change).
 - Drop the unused `tokio` and `ww_si` dependencies (cargo-machete).
