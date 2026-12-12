@@ -1,0 +1,27 @@
+[package]
+name = "ww_rework_guard"
+version.workspace = true
+authors.workspace = true
+description = "Device side of the rework guard: the boot check that reads the bench record and the allowance from flash"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Wire version of the stored types of this crate (EVO-26): the allowance group a board keeps in its settings store
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
+[features]
+default = []
+# defmt::Format on the read results and errors
+defmt = ["dep:defmt", "ww_board_info/defmt", "ww_settings/defmt"]
+
+[dependencies]
+defmt = { workspace = true, optional = true }
+embedded-storage-async.workspace = true
+ww_board_info.workspace = true
+ww_settings.workspace = true
+
+[lints]
+workspace = true

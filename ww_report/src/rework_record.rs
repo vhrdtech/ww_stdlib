@@ -1,4 +1,4 @@
-//! The bench record and the allowance through a boot ROM (STD-101, feature `host`).
+//! The bench record and the allowance through a boot ROM (STD-101).
 //!
 //! A board that refuses to boot sits in its ROM bootloader, where no firmware answers. A flasher (TOOL-29) and
 //! `ww info` (TOOL-30) read the store there instead: the image table's [Locator] (of the image in flash, or of the
@@ -8,7 +8,8 @@
 //! replayed through the ROM in order, a cut part way leaves what a power cut on the device would.
 //!
 //! ```
-//! use ww_board_info::{guard::{ImageId, StoredAllowance}, image::Locator, record, table::ReworkSet};
+//! use ww_board_info::{guard::{ImageId, StoredAllowance}, image::Locator, table::ReworkSet};
+//! use ww_report::rework_record as record;
 //!
 //! let locator = Locator {
 //!     flash_base: 0x1000_0000, store_start: 0x3f_0000, store_len: 0x2000, page_size: 4096, word_size: 1,
@@ -30,10 +31,9 @@ use ww_settings::dump::{DumpError, JOB_BUF, JOB_KEYS, StoreJob, run_on_image};
 use ww_settings::fake_flash::FlashOp;
 use ww_settings::{Debounce, Key, Settings, Store};
 
-use crate::guard::{
-    AllowanceGroup, BenchRecord, MAX_RECORD, ReadError, StoredAllowance, read_bench,
-};
-use crate::image::Locator;
+use ww_board_info::guard::StoredAllowance;
+use ww_board_info::image::Locator;
+use ww_rework_guard::{AllowanceGroup, BenchRecord, MAX_RECORD, ReadError, read_bench};
 
 /// Why the record couldn't be read or changed.
 #[derive(Debug)]
@@ -174,9 +174,9 @@ fn read_error<E>(e: ReadError<E>) -> RecordError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ReworkId;
-    use crate::guard::ImageId;
-    use crate::table::ReworkSet;
+    use ww_board_info::ReworkId;
+    use ww_board_info::guard::ImageId;
+    use ww_board_info::table::ReworkSet;
     use ww_settings::fake_flash::FakeFlash;
 
     const LOC: Locator = Locator {
@@ -299,11 +299,12 @@ mod tests {
 
     #[test]
     fn boot_check_reads_the_same() {
-        use crate::guard::{Guard, boot_check};
-        use crate::image::ImageTable;
-        use crate::table::{ReworkDef, ReworkTable};
+        use ww_board_info::guard::Guard;
+        use ww_board_info::image::ImageTable;
+        use ww_board_info::table::{ReworkDef, ReworkTable};
+        use ww_rework_guard::boot_check;
         const B200A: ReworkTable = ReworkTable::new(&[ReworkDef::new(5, "b")], &[]);
-        crate::image_reworks!(static IMAGE = LOC, [("B200", "A", B200A)]);
+        ww_board_info::image_reworks!(static IMAGE = LOC, [("B200", "A", B200A)]);
         let table = ImageTable::parse(IMAGE.as_bytes()).unwrap();
         let me = ImageId([3; 8]);
 

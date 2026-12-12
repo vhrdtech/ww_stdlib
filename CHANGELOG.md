@@ -10,6 +10,7 @@ the repository.
 ### Changed
 
 - `picoboot_host` comes by plain git, pinned by `Cargo.lock`, no longer by the `v0.1.3` tag.
+- New device helper `ww_rework_guard` holds the rework guard's boot check; `ww_board_info` no longer depends on `ww_settings`.
 - `ww_counters::host` moved to `ww_report::counters_source`: the API crate no longer depends on `cnt_core`.
 - The crate map `layers.toml` gives every crate its layer; `spl check` holds dependency edges and no_std builds to it.
 - `deny.toml` refuses duplicate crate versions; each third-party duplicate is listed with the crates that pull it.

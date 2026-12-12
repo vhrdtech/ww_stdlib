@@ -30,4 +30,5 @@ pub mod log;
 pub mod path;
 pub mod report;
 pub mod rework_check;
+pub mod rework_record;
 pub mod symbols;

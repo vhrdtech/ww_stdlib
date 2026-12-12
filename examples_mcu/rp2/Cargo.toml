@@ -34,6 +34,7 @@ ww_log = { path = "../../ww_log", default-features = false, features = ["defmt"]
 ww_stream = { git = "https://github.com/vhrdtech/wire_weaver", features = ["defmt"], optional = true }
 ww_firmware_info = { path = "../../ww_firmware_info", default-features = false, features = ["build-id"], optional = true }
 ww_board_info = { path = "../../ww_board_info", default-features = false, features = ["defmt"], optional = true }
+ww_rework_guard = { path = "../../ww_rework_guard", features = ["defmt"], optional = true }
 ww_settings = { git = "https://github.com/vhrdtech/wire_weaver", features = ["defmt"], optional = true }
 book_api = { path = "../../tests/book_api", default-features = false, optional = true }
 
@@ -62,6 +63,7 @@ rework_guard = [
     "dep:ww_board_info",
     "dep:ww_defmt_logger",
     "dep:ww_firmware_info",
+    "dep:ww_rework_guard",
     "dep:ww_settings",
 ]
 

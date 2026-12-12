@@ -39,10 +39,12 @@ use std::fmt;
 use std::fmt::Write;
 
 use anyhow::{Result, anyhow, bail};
-use ww_board_info::guard::{BenchRecord, Guard, ImageId, StoredAllowance};
+use ww_board_info::guard::{Guard, ImageId, StoredAllowance};
 use ww_board_info::image::{self, Check, ImageTable, ImageTableError, Locator};
-use ww_board_info::record;
 use ww_board_info::table::{IdRanges, ReworkSet};
+use ww_rework_guard::BenchRecord;
+
+use crate::rework_record as record;
 
 pub use ww_settings::fake_flash::FlashOp;
 
@@ -554,7 +556,7 @@ mod tests {
     fn chip(installed: &[u8], revision: u8, reworks: u32) -> RamRom {
         let mut flash = vec![0xff; 0x80000];
         flash[..installed.len()].copy_from_slice(installed);
-        // the record as the board's firmware writes it (`ww_board_info::record` writes the same way)
+        // the record as the board's firmware writes it (`rework_record` writes the same way)
         #[derive(ww_settings::Settings, Clone, Copy, Debug, PartialEq, Eq)]
         struct Facts {
             #[setting(slot = 0, default = 0)]

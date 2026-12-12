@@ -28,6 +28,7 @@ members = [
     "ww_pwm",
     "ww_recorder",
     "ww_report",
+    "ww_rework_guard",
     "ww_sd",
     "ww_signal_generator",
     "ww_spi",
@@ -153,6 +154,7 @@ ww_pin_probe = { version = "0.5.0", path = "./ww_pin_probe" }
 ww_pwm = { version = "0.1.0", path = "./ww_pwm", default-features = false }
 ww_recorder = { version = "0.1.0", path = "./ww_recorder", default-features = false }
 ww_report = { version = "0.5.0", path = "./ww_report" }
+ww_rework_guard = { version = "0.5.0", path = "./ww_rework_guard" }
 ww_sd = { version = "0.1.0", path = "./ww_sd", default-features = false }
 ww_signal_generator = { version = "0.1.0", path = "./ww_signal_generator", default-features = false }
 ww_spi = { version = "0.1.0", path = "./ww_spi", default-features = false }

@@ -5412,12 +5412,8 @@ name = "ww_board_info"
 version = "0.3.0"
 dependencies = [
  "defmt",
- "embassy-futures",
- "embedded-storage-async",
  "ww_api",
- "ww_board_info",
  "ww_date_time",
- "ww_settings",
 ]
 
 [[package]]
@@ -5862,6 +5858,7 @@ dependencies = [
  "cnt_core",
  "defmt-decoder",
  "embassy-futures",
+ "embedded-storage-async",
  "gimli 0.34.0",
  "object 0.40.0",
  "rustc-demangle",
@@ -5874,10 +5871,21 @@ dependencies = [
  "ww_counters",
  "ww_firmware_info",
  "ww_log",
+ "ww_rework_guard",
  "ww_settings",
  "ww_si",
  "ww_uid",
  "ww_user_info",
+]
+
+[[package]]
+name = "ww_rework_guard"
+version = "0.5.0"
+dependencies = [
+ "defmt",
+ "embedded-storage-async",
+ "ww_board_info",
+ "ww_settings",
 ]
 
 [[package]]

@@ -164,7 +164,7 @@ A flasher compares before it writes, with the chip in its ROM bootloader (a runn
 2. It finds the table of the image in flash, reading through the ROM from the start of flash until the table or
    erased flash. When that image names one board, the table gives the board's name.
 3. It reads the store's range through the ROM: PICOBOOT read on the RP2350, DfuSe upload on an STM32. It decodes the
-   bench record and the allowance with the real `ww_settings` store (`ww_board_info::record`, feature `host`).
+   bench record and the allowance with the real `ww_settings` store (`ww_report::rework_record`).
 4. If the image lacks an applied rework, the user sees the list and must agree. Only then is the allowance stored for
    the new image's `ImageId`, else a stored one is cleared; then the image is written.
 
@@ -207,20 +207,22 @@ even report its reworks. The flasher's check doesn't need them: it reads the rec
 * `REWORKS.unknown(stored)` is non-empty when the board must refuse to boot (without an allowance).
 * `REWORKS.known_ids()` prints `1, 5, 8` for messages.
 
-At boot, the guard decides once (`ww_board_info::guard`), first thing in `main`:
+At boot, the guard decides once, first thing in `main`. The device helper `ww_rework_guard` reads the record and
+`ww_board_info::guard` decides:
 
 ```rust
 --8<-- "examples_mcu/rp2/src/bin/rework_guard.rs:guard"
 ```
 
-`boot_check` reads the record where the table's locator says (`guard::read_bench`), with the board's revision picks
-the reworks the image knows, and calls `guard::decide(known, applied, allowance, own)`. The allowance is
-`guard::AllowanceGroup`, two `u64` in the board's settings store: `ImageId` as a little-endian `u64` (0: none) and a
-`ReworkSet`. A board that guards links the GNU build-id note (see the `ww_firmware_info` docs). Without the note no
-allowance can name its image, so the board refuses until a firmware that knows the rework is flashed.
+`ww_rework_guard::boot_check` reads the record where the table's locator says (`read_bench`), with the board's
+revision picks the reworks the image knows, and calls `guard::decide(known, applied, allowance, own)`. The allowance
+is `ww_rework_guard::AllowanceGroup`, two `u64` in the board's settings store: `ImageId` as a little-endian `u64`
+(0: none) and a `ReworkSet`. A board that guards links the GNU build-id note (see the `ww_firmware_info` docs).
+Without the note no allowance can name its image, so the board refuses until a firmware that knows the rework is
+flashed.
 
-`tests/board_info` has a complete [[server]]; `ww_board_info`'s `record` tests run the boot check on a store as a device
-left it.
+`tests/board_info` has a complete [[server]]; the `ww_report::rework_record` tests run the boot check on a store as a
+device left it.
 
 Device-specific capability flags (a load switch present, a rail powered) stay in the device's own API: they mean
 nothing on other boards.

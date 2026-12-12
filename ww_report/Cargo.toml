@@ -21,6 +21,7 @@ addr2line.workspace = true
 anyhow.workspace = true
 cnt_core.workspace = true
 defmt-decoder.workspace = true
+embedded-storage-async.workspace = true
 gimli.workspace = true
 object.workspace = true
 rustc-demangle.workspace = true
@@ -28,11 +29,12 @@ serde = { workspace = true, features = ["std"] }
 tokio = { workspace = true, features = ["time", "rt", "sync"] }
 wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client.workspace = true
-ww_board_info = { workspace = true, features = ["std", "host"] }
+ww_board_info = { workspace = true, features = ["std"] }
 ww_counters = { workspace = true, features = ["std"] }
 ww_firmware_info = { workspace = true, features = ["std"] }
 ww_log = { workspace = true, features = ["std"] }
-ww_settings = { workspace = true, features = ["fake-flash"] }
+ww_rework_guard.workspace = true
+ww_settings = { workspace = true, features = ["dump", "fake-flash"] }
 ww_si = { workspace = true, features = ["std", "time"] } # used by codegen in generated code (ww_codegen! macro), not by name in source
 ww_uid = { workspace = true, features = ["std"] }
 ww_user_info = { workspace = true, features = ["std"] }

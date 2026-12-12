@@ -198,6 +198,11 @@ fn ww_recorder() {
 }
 
 #[test]
+fn ww_rework_guard() {
+    check("ww_rework_guard");
+}
+
+#[test]
 fn ww_sd() {
     check("ww_sd");
 }

@@ -6,9 +6,9 @@
 //! records a rework done on the bench (STD-98). [table] has what a firmware needs to answer both from its own table.
 //!
 //! A firmware never runs a board with a rework it doesn't know (STD-101): it refuses to boot, before any board
-//! init, unless an allowance bound to its own image says otherwise. [guard] decides it, [image] carries the reworks
-//! an image knows and where the board's record is inside the image itself, so a flasher can compare before it
-//! writes, and [record] (feature `host`) reads and writes the record and the allowance through a boot ROM.
+//! init, unless an allowance bound to its own image says otherwise. [guard] decides it, and [image] carries the
+//! reworks an image knows and where the board's record is inside the image itself, so a flasher can compare before
+//! it writes. `ww_rework_guard` reads the record on the device, `ww_report::rework_record` through a boot ROM.
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::fmt;
@@ -17,8 +17,6 @@ pub use ww_date_time::DateTime;
 
 pub mod guard;
 pub mod image;
-#[cfg(feature = "host")]
-pub mod record;
 pub mod table;
 
 pub use guard::ImageId;

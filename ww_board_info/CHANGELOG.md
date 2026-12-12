@@ -2,6 +2,8 @@
 
 ### ⚠️ Breaking
 
+- `guard::boot_check`, `read_bench`, `BenchRecord`, `ReadError`, `AllowanceGroup` moved to `ww_rework_guard`; the crate drops `ww_settings` (STD-101).
+- Module `record` and feature `host` moved to `ww_report::rework_record` (STD-101).
 - Wire `w3.0` (STD-16): `ReworkError` lost its `Common` variant and its lifetime (no `ReworkErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, ReworkError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
 - Wire line follows `ww_date_time` `w2.0`, EVO-58: `DateTime` has bounded calendar fields (`w1.x` -> `w2.0`).

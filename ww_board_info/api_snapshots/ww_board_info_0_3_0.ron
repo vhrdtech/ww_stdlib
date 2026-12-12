@@ -1,7 +1,7 @@
 // ww_board_info 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: aa2975e214a75b2b4b495e4c4a4f1954e1962fe25fd82f5d2bcdad5e16b3dbfe
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 06e14908bf92619c41b739ffb6a95627534e7135a300d7bc4cec05a330aa5533
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "PCB and PCBA information (STD-24).",
     "",
     "One const item, [BoardInfo::BOARD], answers everything a host or a support case asks about the board: its name,",
@@ -10,9 +10,9 @@
     "records a rework done on the bench (STD-98). [table] has what a firmware needs to answer both from its own table.",
     "",
     "A firmware never runs a board with a rework it doesn\'t know (STD-101): it refuses to boot, before any board",
-    "init, unless an allowance bound to its own image says otherwise. [guard] decides it, [image] carries the reworks",
-    "an image knows and where the board\'s record is inside the image itself, so a flasher can compare before it",
-    "writes, and [record] (feature `host`) reads and writes the record and the allowance through a boot ROM.",
+    "init, unless an allowance bound to its own image says otherwise. [guard] decides it, and [image] carries the",
+    "reworks an image knows and where the board\'s record is inside the image itself, so a flasher can compare before",
+    "it writes. `ww_rework_guard` reads the record on the device, `ww_report::rework_record` through a boot ROM.",
 ], crate_idx: 0, trait_name: "ww_board_info", items: [
     (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "BoardInfo", docs: [], optional: None, meta: None, identity: None),
 ], compact_id: None, meta: None), types: [
@@ -178,21 +178,4 @@
 ], root_omitted: None, wire: Some((line: 3, revision: 0)), ext_wire: Some([
     Some((line: 3, revision: 0)),
     Some((line: 2, revision: 0)),
-]), settings: Some([
-    (def: (size: Unsized, crate_idx: 0, docs: [
-        "The allowance as a `ww_settings` group in the board\'s settings store, under the key the image\'s [Locator] names",
-        "(`allowance_key`). All defaults: none.",
-    ], ident: "AllowanceGroup", generics: [], fields: Named([
-        (ident: Some("image"), default: None, since: None, ty: NumericAny(Base(U64)), docs: [
-            "[StoredAllowance::image]",
-        ], slot: Some(0), series_opaque: false),
-        (ident: Some("reworks"), default: None, since: None, ty: NumericAny(Base(U64)), docs: [
-            "[StoredAllowance::reworks], bit n = rework n",
-        ], slot: Some(1), series_opaque: false),
-    ]), sparse: false, path: Some([
-        "guard",
-    ]), instance_of: None, extra: None), retired: [], defaults: [
-        "0",
-        "0",
-    ]),
-]), moved_types: None)
+]), settings: None, moved_types: None, detail: None)

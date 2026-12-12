@@ -28,7 +28,7 @@ mod board {
     // --8<-- [end:table]
 
     use ww_board_info::ImageId;
-    use ww_board_info::guard::{self, Guard};
+    use ww_board_info::guard::Guard;
     use ww_board_info::image::Locator;
     use ww_settings::mapped::MappedFlash;
 
@@ -48,7 +48,7 @@ mod board {
         revision_slot: 0,
         reworks_slot: 1,
         reworks_width: 4, // the board's own `board` group
-        allowance_key: 2, // guard::AllowanceGroup
+        allowance_key: 2, // ww_rework_guard::AllowanceGroup
     };
     ww_board_info::image_reworks!(pub static IMAGE_REWORKS = RECORD, [
         ("B200", "A", REWORKS_B200A),
@@ -76,7 +76,7 @@ mod board {
         let flash = unsafe { MappedFlash::<1, 4096>::new(0x1000_0000, FLASH_SIZE) };
         let own = ImageId::from_build_id(ww_firmware_info::build_id()); // None without the build-id note
         let table = IMAGE_REWORKS.table().unwrap();
-        match embassy_futures::block_on(guard::boot_check(&table, flash, "B200", own)) {
+        match embassy_futures::block_on(ww_rework_guard::boot_check(&table, flash, "B200", own)) {
             Ok((Guard::Run | Guard::RunAllowed { .. }, _)) => {} // init the board, run
             Ok((Guard::Refuse { .. }, _)) => refuse(Code::UnknownRework), // blink, ROM bootloader
             Err(_) => refuse(Code::RecordUnreadable),

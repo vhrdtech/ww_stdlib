@@ -141,6 +141,7 @@ ww_user_info = { layer = "api", no_std = true, contract = true }
 
 ww_bus_slave = { layer = "device", no_std = true }
 ww_defmt_logger = { layer = "device", no_std = true, unsafe = true }
+ww_rework_guard = { layer = "device", no_std = true, contract = true }
 
 ww_boot_rom = { layer = "host" }
 ww_gpio_hl = { layer = "host", contract = true }

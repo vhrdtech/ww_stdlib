@@ -1,9 +1,9 @@
 //! The rework guard (STD-101): a firmware never runs a board with a rework it doesn't know.
 //!
-//! At the very start of `main`, before any board init (no HAL, no pin, no peripheral clock), the firmware calls
-//! [boot_check]: it reads the bench record and the allowance where its image table's [Locator] says (the same
-//! place a flasher reads through the ROM bootloader), and [decide]s with the reworks the image knows for the
-//! board revision. The answer is one of:
+//! At the very start of `main`, before any board init (no HAL, no pin, no peripheral clock), the firmware reads the
+//! bench record and the allowance where its image table's [Locator](crate::image::Locator) says (the same place a
+//! flasher reads through the ROM bootloader), and [decide]s with the reworks the image knows for the board
+//! revision. `ww_rework_guard::boot_check` does both. The answer is one of:
 //!
 //! * [Guard::Run]: every applied rework is known, run the board.
 //! * [Guard::RunAllowed]: unknown reworks, but the allowance for this very image covers them: run the board.
@@ -11,9 +11,9 @@
 //!   blink the error code (`bedrock_led::code`) on the status LED, then reboot into the ROM bootloader, where a
 //!   flasher can act.
 //!
-//! The allowance is two `u64` ([StoredAllowance]), an [AllowanceGroup] in the board's settings store. Only `ww`
-//! writes it, through the ROM bootloader, for the image it is about to flash ([crate::record]); the firmware only
-//! reads it, and the next `ww` flashing that needs none clears it.
+//! The allowance is two `u64` ([StoredAllowance]) in the board's settings store (`ww_rework_guard::AllowanceGroup`).
+//! Only `ww` writes it, through the ROM bootloader, for the image it is about to flash (`ww_report::rework_record`);
+//! the firmware only reads it, and the next `ww` flashing that needs none clears it.
 //!
 //! ```
 //! use ww_board_info::{ReworkId, guard::{decide, Guard, ImageId, StoredAllowance}, table::{ReworkDef, ReworkSet, ReworkTable}};
@@ -35,11 +35,7 @@
 
 use core::fmt;
 
-use embedded_storage_async::nor_flash::NorFlash;
-use ww_settings::{Debounce, Key, Settings, Store, StoreError, record::Record};
-
 use crate::ReworkId;
-use crate::image::{ImageTable, Locator};
 use crate::table::ReworkSet;
 #[cfg(doc)]
 use crate::table::ReworkTable;
@@ -69,7 +65,7 @@ impl fmt::Display for ImageId {
     }
 }
 
-/// An allowance as a board stores it, see [AllowanceGroup].
+/// An allowance as a board stores it, see `ww_rework_guard::AllowanceGroup`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct StoredAllowance {
@@ -265,12 +261,5 @@ mod tests {
             StoredAllowance::for_reworks(ME, [ReworkId(9), ReworkId(64)]),
             Err(ReworkId(64))
         );
-        assert_eq!(StoredAllowance::from(AllowanceGroup::from(a)), a);
-        assert_eq!(
-            StoredAllowance::from(AllowanceGroup::defaults()),
-            StoredAllowance::NONE
-        );
     }
-
-    use ww_settings::SettingsGroup;
 }

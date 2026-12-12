@@ -1554,6 +1554,7 @@ dependencies = [
  "ww_device",
  "ww_firmware_info",
  "ww_log",
+ "ww_rework_guard",
  "ww_settings",
  "ww_stream",
 ]
@@ -2330,10 +2331,8 @@ name = "ww_board_info"
 version = "0.3.0"
 dependencies = [
  "defmt 1.1.1",
- "embedded-storage-async",
  "ww_api",
  "ww_date_time",
- "ww_settings",
 ]
 
 [[package]]
@@ -2514,6 +2513,16 @@ version = "0.1.0"
 dependencies = [
  "ww_api",
  "ww_si",
+]
+
+[[package]]
+name = "ww_rework_guard"
+version = "0.5.0"
+dependencies = [
+ "defmt 1.1.1",
+ "embedded-storage-async",
+ "ww_board_info",
+ "ww_settings",
 ]
 
 [[package]]

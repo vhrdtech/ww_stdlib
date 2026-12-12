@@ -1,0 +1,30 @@
+// ww_rework_guard 0.5.0 traits and types, saved by `ww api save`.
+// Do not edit, bump the crate version and save a new snapshot instead.
+// shrink_wrap sha256: 9c2151f44dd1c6e9632149b9e9fed877ae82c8bf45edaeff705b01c8fc144e0e
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
+    "Device side of the rework guard (STD-101): the boot check a guarding firmware runs first thing in `main`.",
+    "",
+    "[boot_check] reads the bench record and the allowance where the image table\'s [Locator] says (the same place a",
+    "flasher reads through the ROM bootloader) and calls [decide] with the reworks the image knows for the board",
+    "revision. The allowance is an [AllowanceGroup] in the board\'s `ww_settings` store. Only `ww` writes it, through",
+    "the ROM bootloader; the firmware only reads it. The decision itself and its types are in [ww_board_info::guard].",
+], crate_idx: 0, trait_name: "ww_rework_guard", items: [], compact_id: None, meta: None), types: [], traits: [], ext_crates: [
+    (crate_id: "ww_rework_guard", version: (major: 0, minor: 5, patch: 0, pre: None, build: None)),
+], root_omitted: None, wire: Some((line: 1, revision: 0)), ext_wire: Some([
+    Some((line: 1, revision: 0)),
+]), settings: Some([
+    (def: (size: Unsized, crate_idx: 0, docs: [
+        "The allowance as a `ww_settings` group in the board\'s settings store, under the key the image\'s [Locator] names",
+        "(`allowance_key`). All defaults: none.",
+    ], ident: "AllowanceGroup", generics: [], fields: Named([
+        (ident: Some("image"), default: None, since: None, ty: NumericAny(Base(U64)), docs: [
+            "[StoredAllowance::image]",
+        ], slot: Some(0), series_opaque: false),
+        (ident: Some("reworks"), default: None, since: None, ty: NumericAny(Base(U64)), docs: [
+            "[StoredAllowance::reworks], bit n = rework n",
+        ], slot: Some(1), series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None), retired: [], defaults: [
+        "0",
+        "0",
+    ]),
+]), moved_types: None, detail: None)

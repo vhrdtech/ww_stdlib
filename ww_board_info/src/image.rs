@@ -55,7 +55,7 @@
 //! | 36     | 1    | revision slot of the record (`u8`, ASCII)                                 |
 //! | 37     | 1    | reworks slot of the record                                                |
 //! | 38     | 1    | reworks width: 4 (`u32`) or 8 (`u64`), bit n = rework n                   |
-//! | 39     | 1    | allowance key ([crate::guard::AllowanceGroup])                            |
+//! | 39     | 1    | allowance key (`ww_rework_guard::AllowanceGroup`)                         |
 //! | 40     | 8    | zero                                                                      |
 //! | 48     | 48×n | entries: board name (32, zero-padded UTF-8), revision (8, zero-padded), known reworks (`u64`, bit n = rework n) |
 //!
@@ -92,7 +92,7 @@ pub const fn record_len(count: usize) -> usize {
 /// `flash_base + offset` (what PICOBOOT and DfuSe read: `0x1000_0000` on the RP2350, `0x0800_0000` on an STM32).
 /// The record is the group under `record_key`, its revision in slot `revision_slot` (`u8`, ASCII, 0: not set)
 /// and its reworks in slot `reworks_slot` (`u32` or `u64`, `reworks_width` bytes, bit n = rework n; absent: 0).
-/// The allowance is [crate::guard::AllowanceGroup] under `allowance_key`.
+/// The allowance is `ww_rework_guard::AllowanceGroup` under `allowance_key`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Locator {
     pub flash_base: u32,
@@ -275,7 +275,7 @@ impl<const N: usize> ImageReworks<N> {
     }
 
     /// The record read back as a flasher reads it: what the boot check uses
-    /// ([crate::guard::boot_check]), so it can't disagree with what a flasher saw. `None` only if the record in
+    /// (`ww_rework_guard::boot_check`), so it can't disagree with what a flasher saw. `None` only if the record in
     /// flash is damaged.
     pub fn table(&'static self) -> Option<ImageTable<'static>> {
         ImageTable::parse(self.as_bytes()).ok()

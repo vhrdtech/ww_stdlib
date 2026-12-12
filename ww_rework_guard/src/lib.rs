@@ -1,3 +1,19 @@
+//! Device side of the rework guard (STD-101): the boot check a guarding firmware runs first thing in `main`.
+//!
+//! [boot_check] reads the bench record and the allowance where the image table's [Locator] says (the same place a
+//! flasher reads through the ROM bootloader) and calls [decide] with the reworks the image knows for the board
+//! revision. The allowance is an [AllowanceGroup] in the board's `ww_settings` store. Only `ww` writes it, through
+//! the ROM bootloader; the firmware only reads it. The decision itself and its types are in [ww_board_info::guard].
+#![cfg_attr(not(test), no_std)]
+
+use embedded_storage_async::nor_flash::NorFlash;
+use ww_board_info::guard::{Guard, StoredAllowance, decide};
+use ww_board_info::image::{ImageTable, Locator};
+use ww_board_info::table::ReworkSet;
+use ww_settings::{Debounce, Key, Settings, Store, StoreError, record::Record};
+
+pub use ww_board_info::guard::ImageId;
+
 /// The allowance as a `ww_settings` group in the board's settings store, under the key the image's [Locator] names
 /// (`allowance_key`). All defaults: none.
 #[derive(ww_settings::Settings, Clone, Copy, Debug, PartialEq, Eq)]
@@ -137,4 +153,27 @@ pub async fn boot_check<S: NorFlash>(
         .known(name, bench.revision_str())
         .unwrap_or(ReworkSet::EMPTY);
     Ok((decide(known, bench.reworks, bench.allowance, own), bench))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ww_board_info::ReworkId;
+    use ww_settings::SettingsGroup;
+
+    #[test]
+    fn allowance_group_round_trip() {
+        let me = ImageId([0xa1, 2, 3, 4, 5, 6, 7, 8]);
+        let a = StoredAllowance::new(
+            me,
+            ReworkSet::EMPTY
+                .with(ReworkId(9), true)
+                .with(ReworkId(63), true),
+        );
+        assert_eq!(StoredAllowance::from(AllowanceGroup::from(a)), a);
+        assert_eq!(
+            StoredAllowance::from(AllowanceGroup::defaults()),
+            StoredAllowance::NONE
+        );
+    }
 }

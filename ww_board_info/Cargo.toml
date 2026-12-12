@@ -15,20 +15,12 @@ wire = "w3.0"
 [features]
 default = ["std"]
 std = ["ww_api/std", "ww_date_time/std"]
-defmt = ["dep:defmt", "ww_api/defmt", "ww_settings/defmt"]
-# record: the bench record and the allowance read and written through a boot ROM (flashers, `ww info`)
-host = ["std", "ww_settings/dump"]
+defmt = ["dep:defmt", "ww_api/defmt"]
 
 [dependencies]
 defmt = { workspace = true, optional = true }
-embedded-storage-async.workspace = true
 ww_api.workspace = true
 ww_date_time.workspace = true
-ww_settings.workspace = true
-
-[dev-dependencies]
-embassy-futures.workspace = true
-ww_board_info = { workspace = true, features = ["host"] }
 
 [lints]
 workspace = true
