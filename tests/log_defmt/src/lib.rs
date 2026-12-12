@@ -362,7 +362,7 @@ mod tests {
     /// device started, decoded with the table of the build id the device reports. Then live logs.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn logs_from_before_the_host_connects() {
-        let mut server = server::Server::boot().await;
+        let mut server = Box::pin(server::Server::boot()).await;
         for value in 0..20 {
             server.log_frame(SAMPLE, value);
         }
@@ -405,7 +405,7 @@ mod tests {
     /// their number, where they were dropped, and the decoder goes on with the next frame.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn ring_overflow_is_exact() {
-        let device = start("log_defmt/overflow", server::Server::boot().await);
+        let device = start("log_defmt/overflow", Box::pin(server::Server::boot()).await);
         let client = connect(&device).await;
         let info = client.defmt().read_DEFMT().read().await.unwrap();
         let table = table(info.encoding);
@@ -447,7 +447,7 @@ mod tests {
     /// Text records: the level filter, bounded messages marked truncated, records from before the host resumes.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn text_records_and_level() {
-        let device = start("log_defmt/text", server::Server::boot().await);
+        let device = start("log_defmt/text", Box::pin(server::Server::boot()).await);
         let client = connect(&device).await;
         assert_eq!(
             client.text().read_level().read().await.unwrap(),

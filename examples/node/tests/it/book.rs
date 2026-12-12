@@ -18,7 +18,7 @@ async fn with_dyn_device<F: Future<Output = ()>>(path: &str, test: impl FnOnce(D
         _ = stop_rx.await;
     }));
     local
-        .run_until(async {
+        .run_until(Box::pin(async {
             let config = wire_weaver_client::ClientConfig::new()
                 .in_process_path(path.to_owned())
                 .no_ww_usb();
@@ -29,7 +29,7 @@ async fn with_dyn_device<F: Future<Output = ()>>(path: &str, test: impl FnOnce(D
             test(host).await;
             _ = stop_tx.send(());
             device.await.expect("the device runs to its stop");
-        })
+        }))
         .await;
 }
 
