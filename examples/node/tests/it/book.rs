@@ -1,6 +1,7 @@
 //! What the book shows of the sensor node, checked against `docs/generated/node/`: the `ww` transcripts are
 //! the text `ww` prints, from the same device the chapter runs, served in process.
 
+use std::fmt::Write as _;
 use tokio::sync::oneshot;
 use wire_weaver_cli::cmd::introspect::{IntrospectView, render};
 use wire_weaver_client::{DynClient, in_process};
@@ -57,10 +58,11 @@ async fn book_output_info() {
         let api = dev.device_api_info();
         let mut text = format!("$ ww --websocket {SIM_URL} info\n");
         match api.user_api_wire {
-            Some(wire) => text += &format!("API        {:?} (wire {wire})\n", api.user_api_version),
-            None => text += &format!("API        {:?}\n", api.user_api_version),
+            Some(wire) => writeln!(text, "API        {:?} (wire {wire})", api.user_api_version),
+            None => writeln!(text, "API        {:?}", api.user_api_version),
         }
-        text += &format!("Hello      {}\n", api.generations);
+        .unwrap();
+        writeln!(text, "Hello      {}", api.generations).unwrap();
         let info = ww_report::info::collect_info(&ww_report::clients::Contract::new(&dev)).await;
         text += &ww_report::report::render_contract(&info);
         book_outputs::check("node/info.txt", &text);

@@ -137,15 +137,17 @@ impl App {
         }
         let dim = Style::new().fg(Color::DarkGray);
         let held = self.live.held();
-        let mut top = format!("{} · {} points · ", self.title, self.live.points.len());
-        top += &if self.paused {
+        let reading = if self.paused {
             "reading paused".to_owned()
         } else {
             format!("read every {} ms", self.interval.as_millis())
         };
-        if self.live.weak {
-            top += " · weak drive";
-        }
+        let weak = if self.live.weak { " · weak drive" } else { "" };
+        let top = format!(
+            "{} · {} points · {reading}{weak}",
+            self.title,
+            self.live.points.len()
+        );
         put(
             buf,
             area,
@@ -447,22 +449,24 @@ impl App {
                     b.connectors.iter().find(|k| &k.label == title)
                 })
                 .map_or("", |k| k.r#ref.as_str());
-            let mut s = format!(
-                "{}-{} {}",
+            let alias = self
+                .board
+                .as_ref()
+                .and_then(|b| b.alias(pad))
+                .map(|alias| format!(" ({alias})"))
+                .unwrap_or_default();
+            parts.push(format!(
+                "{}-{} {}{alias}",
                 r#ref,
                 pad.number,
                 pad.name().unwrap_or("not connected")
-            );
-            if let Some(alias) = self.board.as_ref().and_then(|b| b.alias(pad)) {
-                s += &format!(" ({alias})");
-            }
-            parts.push(s);
+            ));
             if let Some(info) = self.board.as_ref().and_then(|b| b.pin_info(pad)) {
-                let mut s = info.role.as_str().to_owned();
-                if !info.short.is_empty() {
-                    s += &format!(" {}", info.short);
+                if info.short.is_empty() {
+                    parts.push(info.role.as_str().to_owned());
+                } else {
+                    parts.push(format!("{} {}", info.role.as_str(), info.short));
                 }
-                parts.push(s);
             }
         }
         match slot.point {

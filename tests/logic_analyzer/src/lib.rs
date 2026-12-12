@@ -4,6 +4,7 @@
 
 #[cfg(test)]
 mod tests {
+    use std::fmt::Write as _;
     use tests_common::TestDevice;
     use wire_weaver::prelude::*;
     use ww_logic_analyzer::*;
@@ -486,7 +487,7 @@ mod tests {
                 .iter()
                 .map(|word| if word >> bit & 1 == 1 { '#' } else { '_' })
                 .collect();
-            text += &format!("{name:<5}{row}\n");
+            writeln!(text, "{name:<5}{row}").unwrap();
         }
         text
     }
@@ -508,11 +509,13 @@ mod tests {
             .expect("read_transitions");
         // --8<-- [end:edges]
         let edges: Vec<u32> = clock.edges.iter().map(|e| e.get()).collect();
-        text += &format!(
-            "\nCLK starts {:?}, toggles at samples {edges:?}, scanned to {}\n",
+        writeln!(
+            text,
+            "\nCLK starts {:?}, toggles at samples {edges:?}, scanned to {}",
             clock.level,
             clock.scanned_to.get()
-        );
+        )
+        .unwrap();
         book_outputs::check("logic_analyzer/capture.txt", &text);
     }
 }

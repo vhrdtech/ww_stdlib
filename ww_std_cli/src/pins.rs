@@ -508,15 +508,14 @@ fn reason<T>(c: &Check<T>) -> Option<&str> {
 fn summary(points: &[Point], report: &Report) -> String {
     let mut out = String::new();
     for &(a, b) in &report.missing {
-        out += &format!(
-            "{}\n",
-            style(format!(
-                "{} and {} are one net in the plan, but not connected",
-                name(points, a),
-                name(points, b)
-            ))
-            .red()
-        );
+        let line = style(format!(
+            "{} and {} are one net in the plan, but not connected",
+            name(points, a),
+            name(points, b)
+        ))
+        .red();
+        out.push_str(&line.to_string());
+        out.push('\n');
     }
     let rails: usize = report
         .points
@@ -546,7 +545,8 @@ fn summary(points: &[Point], report: &Report) -> String {
             .red()
             .bold()
     };
-    out += &format!("{line}\n");
+    out.push_str(&line.to_string());
+    out.push('\n');
     out
 }
 
