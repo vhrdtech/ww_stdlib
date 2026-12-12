@@ -1,0 +1,365 @@
+// ww_pixels 0.1.0 traits and types, saved by `ww api save`.
+// Do not edit, bump the crate version and save a new snapshot instead.
+// shrink_wrap sha256: b19594c3b2abc952005d04cbaf3e038e1a45cccc8e4970c53f5861d61384a1a5
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
+    "Addressable pixel strip control (STD-142): one strip of WS2812, SK6812 RGBW or similar pixels.",
+    "",
+    "[`PixelStrip`] selects an [effect](PixelStrip::effect) that the device runs by itself, so the strip works with no",
+    "host. A [colour](PixelStrip::colour), a [period](PixelStrip::period) and a perceptual",
+    "[brightness](PixelStrip::brightness) shape it. All four are settings: a device keeps them across a reboot, and",
+    "tools see that from `#[effect(edit, persist)]`. A host may also draw the strip itself, frame by frame, through the",
+    "optional [frame](PixelStrip::frame) sink.",
+    "",
+    "Effects in phase: a device with a shared clock (`ww_timebase::Clock`) aligns every periodic effect to period",
+    "boundaries of shared time, as `ww_indication` does for its animations. A breath of period `P` shows `t mod P` at",
+    "shared time `t`, so two strips, or the two halves of a split board, breathe together.",
+    "",
+    "An effect that only one board has (a keyboard\'s layer display) lives in that board\'s own API, next to the",
+    "strip. While such an effect is on, it takes the strip over, and [`PixelStrip::effect`] keeps the effect the strip",
+    "returns to.",
+], crate_idx: 0, trait_name: "ww_pixels", items: [
+    (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "PixelStrip", docs: [], optional: None, meta: None, identity: None),
+], compact_id: None, meta: None), types: [
+    InLine(ty: Enum((size: Unsized, repr: Nibble, crate_idx: 0, docs: [
+        "What a strip shows, see [`PixelStrip::effect`].",
+        "",
+        "`Unsized` (default): a later version may add an effect without breaking a host built against this one, which",
+        "reads it as `Unknown(u32)` (SW-47).",
+    ], ident: "Effect", generics: [], variants: [
+        (docs: [
+            "Every pixel off.",
+        ], ident: "Off", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "Every pixel in the colour.",
+        ], ident: "Solid", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "The colour fades in and out once per period.",
+        ], ident: "Breath", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "A rainbow moves along the strip, one turn per period; the colour is not used.",
+        ], ident: "Rainbow", fields: Unit, discriminant: 3, since: None),
+        (docs: [
+            "A band of the colour moves along the strip, one pass per period.",
+        ], ident: "Wave", fields: Unit, discriminant: 4, since: None),
+        (docs: [
+            "Pixels flash in the colour on an input the board defines (a key press, a sound) and fade over the period.",
+        ], ident: "Reactive", fields: Unit, discriminant: 5, since: None),
+        (docs: [
+            "Only frames from the host: the strip stays dark until the first frame and keeps the last one.",
+        ], ident: "Host", fields: Unit, discriminant: 6, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: UnsizedFinalStructure, crate_idx: 0, docs: [
+        "A colour of red, green, blue and white, on the scale of [`Rgb`].",
+    ], ident: "Rgbw", generics: [], fields: Named([
+        (ident: Some("r"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "Red.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("g"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "Green.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("b"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "Blue.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("w"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "White: the white LED of an RGBW pixel, added to all three channels on an RGB pixel.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "Fixed", signature: [
+        39,
+        178,
+        53,
+        34,
+        97,
+        14,
+        160,
+        86,
+        112,
+        38,
+        154,
+        64,
+        64,
+        128,
+        27,
+        14,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "units::Second", signature: [
+        174,
+        215,
+        225,
+        154,
+        170,
+        32,
+        130,
+        223,
+        39,
+        67,
+        123,
+        132,
+        65,
+        116,
+        105,
+        158,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::Milli", signature: [
+        41,
+        50,
+        77,
+        155,
+        123,
+        218,
+        85,
+        176,
+        20,
+        12,
+        44,
+        102,
+        189,
+        119,
+        4,
+        110,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "Range", signature: [
+        2,
+        79,
+        19,
+        117,
+        197,
+        241,
+        204,
+        70,
+        79,
+        39,
+        59,
+        74,
+        53,
+        91,
+        199,
+        64,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "units::Ratio", signature: [
+        200,
+        149,
+        57,
+        248,
+        123,
+        164,
+        219,
+        51,
+        87,
+        121,
+        159,
+        74,
+        35,
+        156,
+        229,
+        65,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::Centi", signature: [
+        90,
+        249,
+        69,
+        220,
+        69,
+        244,
+        195,
+        132,
+        221,
+        76,
+        70,
+        64,
+        14,
+        91,
+        243,
+        15,
+    ]),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "Pixels drawn by the host, starting at [`Frame::first`]: see [`PixelStrip::frame`].",
+        "",
+        "A device shows the strip once a frame reaches its last pixel. A strip longer than [`FRAME_PIXELS_MAX`] is drawn",
+        "in several frames, the last one ending at the strip\'s last pixel. Pixels past the end of the strip are left out.",
+    ], ident: "Frame", generics: [], fields: Named([
+        (ident: Some("first"), default: None, since: None, ty: Instance(type_idx: 13, args: [
+            Type(OutOfLine(type_idx: 9)),
+            Type(NumericAny(Base(U16))),
+            Type(OutOfLine(type_idx: 11)),
+        ]), docs: [
+            "The first pixel this frame sets.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("pixels"), default: None, since: None, ty: OutOfLine(type_idx: 14), docs: [
+            "The colours of the pixels from `first` on.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One pixel of a strip: what [`PixelStrip::PIXELS`] counts and [`Frame::first`] indexes.",
+    ], ident: "Pixel", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_pixels", name: "Pixel"), names: (symbol: "pixel", ascii: None, long: "pixel", plural: "pixels", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_pixels", name: "Pixel"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::One", signature: [
+        51,
+        105,
+        208,
+        177,
+        106,
+        76,
+        117,
+        160,
+        90,
+        219,
+        196,
+        81,
+        179,
+        6,
+        50,
+        131,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "Unbounded", signature: [
+        163,
+        17,
+        172,
+        236,
+        159,
+        77,
+        136,
+        72,
+        182,
+        248,
+        162,
+        21,
+        113,
+        96,
+        177,
+        36,
+    ]),
+    InLine(ty: Enum((size: Unsized, repr: Nibble, crate_idx: 0, docs: [
+        "Which colour channels a pixel has, see [`PixelStrip::PIXEL_KIND`].",
+        "",
+        "`Unsized` (default), for the same reason as [`Effect`]: room for a new kind of pixel.",
+    ], ident: "PixelKind", generics: [], variants: [
+        (docs: [
+            "Red, green and blue, as on a WS2812. The strip adds an [`Rgbw::w`] to all three channels.",
+        ], ident: "Rgb", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "Red, green, blue and white, as on an SK6812 RGBW.",
+        ], ident: "Rgbw", fields: Unit, discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "Index", signature: [
+        81,
+        43,
+        163,
+        98,
+        150,
+        97,
+        229,
+        78,
+        188,
+        136,
+        70,
+        211,
+        47,
+        71,
+        110,
+        137,
+    ]),
+    InLine(ty: Enum((size: Unsized, repr: Nibble, crate_idx: 0, docs: [
+        "The pixels of a [`Frame`], in the strip\'s [`PixelKind`] or the other one.",
+        "",
+        "A device converts a frame of the other kind: an [`Rgb`] pixel has no white, and an [`Rgbw`] pixel\'s white is added",
+        "to its red, green and blue on an RGB strip.",
+    ], ident: "FramePixels", generics: [], variants: [
+        (docs: [
+            "Three bytes a pixel.",
+        ], ident: "Rgb", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: MaxLen(max_len: Fixed(128), ty: Vec(OutOfLine(type_idx: 15))), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "Four bytes a pixel.",
+        ], ident: "Rgbw", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: MaxLen(max_len: Fixed(128), ty: Vec(OutOfLine(type_idx: 1))), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: UnsizedFinalStructure, crate_idx: 0, docs: [
+        "A colour of red, green and blue. Each component goes from 0 (off) to 255 (full) on a perceptual scale, the",
+        "scale of [`Brightness`], whatever order the pixel\'s chip expects them in.",
+    ], ident: "Rgb", generics: [], fields: Named([
+        (ident: Some("r"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "Red.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("g"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "Green.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("b"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "Blue.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+], traits: [
+    InLine(level: (docs: [
+        "One strip of addressable pixels: an effect the device runs with its colour, period and brightness, and frames a",
+        "host draws.",
+    ], crate_idx: 0, trait_name: "PixelStrip", items: [
+        (id: 0, kind: Property(ty: OutOfLine(type_idx: 0), access: ReadWrite(observe: false), write_err_ty: None, errors: Some([
+            (ident: "CommonError", nested: Some([
+                "Unsupported",
+            ])),
+        ]), batched: None), multiplicity: Flat, since: None, ident: "effect", docs: [
+            "What the strip shows. A device refuses an effect it does not implement with `Unsupported`.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (6), track: None)), identity: None),
+        (id: 1, kind: Property(ty: OutOfLine(type_idx: 1), access: ReadWrite(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "colour", docs: [
+            "Colour of the effects that use one: [`Effect::Solid`], [`Effect::Breath`], [`Effect::Wave`] and",
+            "[`Effect::Reactive`].",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (6), track: None)), identity: None),
+        (id: 2, kind: Property(ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 3)),
+            Type(OutOfLine(type_idx: 4)),
+            Type(NumericAny(Base(U16))),
+            Type(Instance(type_idx: 5, args: [
+                Const(Numeric(I64(100))),
+                Const(Numeric(I64(60000))),
+            ])),
+        ]), access: ReadWrite(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "period", docs: [
+            "Period of the periodic effects: one breath, one turn of the rainbow, one pass of the wave, or the fade",
+            "after a reactive flash.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (6), track: None)), identity: None),
+        (id: 3, kind: Property(ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 6)),
+            Type(OutOfLine(type_idx: 7)),
+            Type(NumericAny(Base(U8))),
+            Type(Instance(type_idx: 5, args: [
+                Const(Numeric(I64(0))),
+                Const(Numeric(I64(100))),
+            ])),
+        ]), access: ReadWrite(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "brightness", docs: [
+            "Perceptual brightness of the whole strip, frames included. The device applies it with a gamma curve, so",
+            "50 % looks half as bright as 100 %. 100 % is the brightest the board allows, which may be below the pixels\'",
+            "own maximum: a board powered from USB caps it to stay inside its current budget.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (6), track: None)), identity: None),
+        (id: 4, kind: Stream(ty: OutOfLine(type_idx: 8), is_up: false), multiplicity: Flat, since: None, ident: "frame", docs: [
+            "Frames drawn by the host. A frame is shown whatever the effect, with the strip\'s brightness. A device whose",
+            "effect is [`Effect::Host`] keeps the last frame; any other effect returns [`FRAME_HOLD`] after the last",
+            "frame. Left out by a device without room for a frame buffer.",
+        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None)), identity: None),
+        (id: 5, kind: Property(ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 9)),
+            Type(OutOfLine(type_idx: 10)),
+            Type(NumericAny(Base(U16))),
+            Type(OutOfLine(type_idx: 11)),
+        ]), access: Const, write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "PIXELS", docs: [
+            "Number of pixels on the strip, in the order frames address them.",
+        ], optional: None, meta: None, identity: None),
+        (id: 6, kind: Property(ty: OutOfLine(type_idx: 12), access: Const, write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "PIXEL_KIND", docs: [
+            "Which colour channels each pixel has.",
+        ], optional: None, meta: None, identity: None),
+    ], compact_id: Some(152), meta: None), crate_idx: 0),
+], ext_crates: [
+    (crate_id: "ww_pixels", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
+    (crate_id: "exact_units", version: (major: 0, minor: 1, patch: 1, pre: None, build: None)),
+], root_omitted: None, wire: Some((line: 1, revision: 0)), ext_wire: Some([
+    Some((line: 1, revision: 0)),
+]), settings: None, moved_types: None, detail: None)

@@ -1,0 +1,26 @@
+[package]
+name = "pixels_api"
+version = "0.1.0"
+description = "Test API root for ww_pixels"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Wire version of the API (EVO-31): link setup decides on its line, `#[since]` names its revisions
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
+[features]
+default = ["std"]
+# Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
+std = ["ww_api/std", "ww_pixels/std"]
+
+[dependencies]
+ww_api.workspace = true
+ww_pixels.workspace = true
+
+[lints]
+workspace = true

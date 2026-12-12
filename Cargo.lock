@@ -938,7 +938,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c54e03a951783e8b327515db3f2a2fd0e3bed362a96b066f341ce66ed49b4ead"
 dependencies = [
  "data-encoding",
- "syn 3.0.10",
+ "syn 1.0.109",
 ]
 
 [[package]]
@@ -3201,6 +3201,30 @@ version = "0.1.0"
 dependencies = [
  "ww_api",
  "ww_pin_diag",
+]
+
+[[package]]
+name = "pixels"
+version = "0.1.0"
+dependencies = [
+ "exact_units",
+ "pixels_api",
+ "tests_common",
+ "tokio",
+ "tracing-subscriber",
+ "wire_weaver",
+ "wire_weaver_client",
+ "ww_client_server",
+ "ww_error",
+ "ww_pixels",
+]
+
+[[package]]
+name = "pixels_api"
+version = "0.1.0"
+dependencies = [
+ "ww_api",
+ "ww_pixels",
 ]
 
 [[package]]
@@ -5487,7 +5511,7 @@ dependencies = [
 [[package]]
 name = "ww_crc"
 version = "0.5.0"
-source = "git+https://github.com/vhrdtech/ww_base#d9ba1fecdb462c6e5ba9bdd2c0767f41313653cf"
+source = "git+https://github.com/vhrdtech/ww_base#1878b841ec693e97fc8c769a542a92896ad7bcd2"
 dependencies = [
  "crc",
 ]
@@ -5495,7 +5519,7 @@ dependencies = [
 [[package]]
 name = "ww_date_time"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/ww_base#d9ba1fecdb462c6e5ba9bdd2c0767f41313653cf"
+source = "git+https://github.com/vhrdtech/ww_base#1878b841ec693e97fc8c769a542a92896ad7bcd2"
 dependencies = [
  "defmt",
  "exact_units",
@@ -5549,7 +5573,7 @@ dependencies = [
 [[package]]
 name = "ww_error"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/ww_base#d9ba1fecdb462c6e5ba9bdd2c0767f41313653cf"
+source = "git+https://github.com/vhrdtech/ww_base#1878b841ec693e97fc8c769a542a92896ad7bcd2"
 dependencies = [
  "defmt",
  "shrink_wrap",
@@ -5579,7 +5603,7 @@ dependencies = [
 [[package]]
 name = "ww_global"
 version = "0.2.0"
-source = "git+https://github.com/vhrdtech/ww_base#d9ba1fecdb462c6e5ba9bdd2c0767f41313653cf"
+source = "git+https://github.com/vhrdtech/ww_base#1878b841ec693e97fc8c769a542a92896ad7bcd2"
 dependencies = [
  "convert_case 0.11.0",
  "serde_json",
@@ -5687,7 +5711,7 @@ dependencies = [
 [[package]]
 name = "ww_keyed"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/ww_base#d9ba1fecdb462c6e5ba9bdd2c0767f41313653cf"
+source = "git+https://github.com/vhrdtech/ww_base#1878b841ec693e97fc8c769a542a92896ad7bcd2"
 dependencies = [
  "shrink_wrap",
 ]
@@ -5759,7 +5783,7 @@ dependencies = [
 [[package]]
 name = "ww_numeric"
 version = "0.3.0"
-source = "git+https://github.com/vhrdtech/ww_base#d9ba1fecdb462c6e5ba9bdd2c0767f41313653cf"
+source = "git+https://github.com/vhrdtech/ww_base#1878b841ec693e97fc8c769a542a92896ad7bcd2"
 dependencies = [
  "defmt",
  "serde",
@@ -5802,6 +5826,15 @@ dependencies = [
  "ww_gpio",
  "ww_pin_diag",
  "ww_report",
+]
+
+[[package]]
+name = "ww_pixels"
+version = "0.1.0"
+dependencies = [
+ "defmt",
+ "ww_api",
+ "ww_si",
 ]
 
 [[package]]
@@ -5943,7 +5976,7 @@ dependencies = [
 [[package]]
 name = "ww_si"
 version = "0.5.0"
-source = "git+https://github.com/vhrdtech/ww_base#d9ba1fecdb462c6e5ba9bdd2c0767f41313653cf"
+source = "git+https://github.com/vhrdtech/ww_base#1878b841ec693e97fc8c769a542a92896ad7bcd2"
 dependencies = [
  "defmt",
  "exact_units",
@@ -6093,7 +6126,7 @@ dependencies = [
 [[package]]
 name = "ww_version"
 version = "0.2.0"
-source = "git+https://github.com/vhrdtech/ww_base#d9ba1fecdb462c6e5ba9bdd2c0767f41313653cf"
+source = "git+https://github.com/vhrdtech/ww_base#1878b841ec693e97fc8c769a542a92896ad7bcd2"
 dependencies = [
  "defmt",
  "hex",

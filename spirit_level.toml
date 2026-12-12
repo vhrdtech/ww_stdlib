@@ -51,6 +51,7 @@ published = [
     "ww_onewire",
     "ww_pin_diag",
     "ww_pin_probe",
+    "ww_pixels",
     "ww_pwm",
     "ww_recorder",
     "ww_report",

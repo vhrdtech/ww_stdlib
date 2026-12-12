@@ -141,6 +141,15 @@ and what is planned. It serves humans and AI agents alike.
   - Errors on `CommonError` + `OutOfFilters`, `OutOfMemory`, `BusOff`; `defmt` no longer pulls `std`.
   - Docs `docs/std_library/ww_can_bus.md`, tests `tests/io_can` (full and minimal node), `tests/io_can_group` (group,
     TTCAN, XL).
+- ✅ **STD-142 `ww_pixels` pixel strip API** — `PixelStrip` for one strip of addressable pixels (WS2812, SK6812 RGBW).
+  - Settings `#[effect(edit, persist)]`: `effect` (`Off`, `Solid`, `Breath`, `Rainbow`, `Wave`, `Reactive`, `Host`;
+    `Unknown` for later ones), `colour: Rgbw`, `period` (100 ms to 60 s), perceptual `brightness` (0-100 %).
+  - The `#[optional]` `frame` sink draws `Rgb` or `Rgbw` pixels from `first` on, at most 128 per frame. A frame
+    overrides any effect, which returns 1 s after the last frame (`FRAME_HOLD`); `Host` keeps the last one.
+  - Consts `PIXELS` (`Count<Pixel, u16>`) and `PIXEL_KIND`. Periodic effects run in phase on a shared clock (STD-50).
+    Board-specific effects (truekeys' layer colours) stay in the board's API.
+  - Global id 152. Docs `docs/ww_pixels.md`, tests `tests/pixels` (a full server, and a lite one without frames
+    serving the settings as fields).
 - 🧪 **STD-26 `ww_log` defmt over reliable streams** · `v0.5` — `ww_log_bare_metal` renamed `ww_log`.
   - `LogDefmt { const DEFMT (encoding, build id); frames() }`: a reliable stream whose unit is one `defmt` frame,
     whole frames per item (up to 512 B). Thus `lost` is the exact number of dropped messages, and logs from before

@@ -31,6 +31,7 @@
 | `ww_onewire` | [![crates.io](https://img.shields.io/crates/v/ww_onewire)](https://crates.io/crates/ww_onewire) | [![docs.rs](https://img.shields.io/docsrs/ww_onewire)](https://docs.rs/ww_onewire) |
 | `ww_pin_diag` | [![crates.io](https://img.shields.io/crates/v/ww_pin_diag)](https://crates.io/crates/ww_pin_diag) | [![docs.rs](https://img.shields.io/docsrs/ww_pin_diag)](https://docs.rs/ww_pin_diag) |
 | `ww_pin_probe` | [![crates.io](https://img.shields.io/crates/v/ww_pin_probe)](https://crates.io/crates/ww_pin_probe) | [![docs.rs](https://img.shields.io/docsrs/ww_pin_probe)](https://docs.rs/ww_pin_probe) |
+| `ww_pixels` | [![crates.io](https://img.shields.io/crates/v/ww_pixels)](https://crates.io/crates/ww_pixels) | [![docs.rs](https://img.shields.io/docsrs/ww_pixels)](https://docs.rs/ww_pixels) |
 | `ww_pwm` | [![crates.io](https://img.shields.io/crates/v/ww_pwm)](https://crates.io/crates/ww_pwm) | [![docs.rs](https://img.shields.io/docsrs/ww_pwm)](https://docs.rs/ww_pwm) |
 | `ww_recorder` | [![crates.io](https://img.shields.io/crates/v/ww_recorder)](https://crates.io/crates/ww_recorder) | [![docs.rs](https://img.shields.io/docsrs/ww_recorder)](https://docs.rs/ww_recorder) |
 | `ww_report` | [![crates.io](https://img.shields.io/crates/v/ww_report)](https://crates.io/crates/ww_report) | [![docs.rs](https://img.shields.io/docsrs/ww_report)](https://docs.rs/ww_report) |
@@ -81,6 +82,7 @@ Every device implements these, so one host tool asks the same questions of any o
 | --- | --- |
 | `ww_dfu` | firmware update: A/B and one-slot schemes, inventory, staging, boot control |
 | `ww_indication` | the device's indication LED |
+| `ww_pixels` | a strip of addressable pixels (WS2812, SK6812): effects, colour, brightness, host-drawn frames |
 | `ww_recorder` | control a recorder writing many tracks to an SD card or flash |
 
 ### IO
@@ -136,6 +138,7 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`ww_memory`](ww_memory) | api | WireWeaver traits for low-level access to memory or registers |
 | [`ww_onewire`](ww_onewire) | api | 1-Wire bus data types and remote API |
 | [`ww_pin_diag`](ww_pin_diag) | api | Raw access to a board's digital points for bring-up and production tests: shorts, pulls, connectivity |
+| [`ww_pixels`](ww_pixels) | api | Addressable pixel strip (WS2812, SK6812) API: effect, colour, period, brightness, host-drawn frames |
 | [`ww_pwm`](ww_pwm) | api | PWM output and capture data types and remote API |
 | [`ww_recorder`](ww_recorder) | api | Control a recorder (a logger writing many tracks to an SD card or flash) over WireWeaver |
 | [`ww_sd`](ww_sd) | api | Raw SD card access over WireWeaver: registers, init report, raw commands with timing |
@@ -213,6 +216,8 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`nucleo_g0b1re_fixture`](tests/nucleo_g0b1re_fixture) | tests | Checks the frozen nucleo_g0b1re_api fixture, a deployed firmware's API on the stdlib crates, against its old-format snapshots (EVO-70): a compatible stdlib change passes it, a break fails it. |
 | [`pin_diag`](tests/pin_diag) | tests | End-to-end tests of ww_pin_diag and ww_pin_probe on a simulated board |
 | [`pin_diag_api`](tests/pin_diag_api) | tests | Test API root for ww_pin_diag |
+| [`pixels`](tests/pixels) | tests | End-to-end tests of ww_pixels on simulated devices |
+| [`pixels_api`](tests/pixels_api) | tests | Test API root for ww_pixels |
 | [`recorder_groups`](tests/recorder_groups) | tests | Tests that a firmware can leave every optional group of ww_recorder::Recorder out |
 | [`recorder_groups_api`](tests/recorder_groups_api) | tests | Test API root wrapping ww_recorder::Recorder with its optional groups left out |
 | [`stdlib_evolution`](tests/stdlib_evolution) | tests | Checks every API crate of ww_stdlib against its api_snapshots/ (TOOL-31): one test per crate, kept out of each crate's own Cargo.toml so a narrow feature-set test of theirs never unifies with wire_weaver_evolution's own wide feature needs. |

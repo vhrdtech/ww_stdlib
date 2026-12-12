@@ -1,0 +1,28 @@
+[package]
+name = "ww_pixels"
+version = "0.1.0"
+authors.workspace = true
+description = "Addressable pixel strip (WS2812, SK6812) API: effect, colour, period, brightness, host-drawn frames"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Wire version of the traits and types of this crate (EVO-26): `#[since]` in it names its revisions
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
+[features]
+default = ["std"]
+# Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
+std = ["ww_api/std", "ww_si/std"]
+# `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
+defmt = ["dep:defmt", "ww_api/defmt", "ww_si/defmt"]
+
+[dependencies]
+defmt = { workspace = true, optional = true }
+ww_api = { workspace = true, default-features = false }
+ww_si = { workspace = true, default-features = false, features = ["time", "dimensionless", "counting"] }
+
+[lints]
+workspace = true
