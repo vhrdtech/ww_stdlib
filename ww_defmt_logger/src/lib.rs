@@ -320,6 +320,10 @@ impl<const N: usize> DefmtLogger<N> {
     /// # Safety
     ///
     /// Only once after each [acquire](Self::acquire).
+    ///
+    /// # Panics
+    ///
+    /// When the logger is not taken: a `release` without its `acquire`.
     pub unsafe fn release(&self) {
         assert!(
             self.taken.load(Ordering::Relaxed),

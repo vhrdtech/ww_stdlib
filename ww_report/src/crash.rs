@@ -279,7 +279,10 @@ impl Symbolizer {
         if frames.iter().all(|f| f.function.is_none()) {
             // no DWARF for this address: the symbol table still names the function
             let function = self.symbols.locate(lookup).function;
-            if frames.is_empty() {
+            if let Some(last) = frames.last_mut() {
+                last.kind = kind_of(function.as_deref());
+                last.function = function;
+            } else {
                 frames.push(Frame {
                     kind: kind_of(function.as_deref()),
                     function,
@@ -289,10 +292,6 @@ impl Symbolizer {
                     column: None,
                     inlined: false,
                 });
-            } else {
-                let last = frames.last_mut().expect("not empty");
-                last.kind = kind_of(function.as_deref());
-                last.function = function;
             }
         }
         if let Some(last) = frames.last_mut() {

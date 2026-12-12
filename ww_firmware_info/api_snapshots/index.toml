@@ -10,4 +10,4 @@ index_format = 1
 "superseded/ww_firmware_info_0_1_0-trait-LastReset-e32ce1288f09cc52.ww" = "e32ce1288f09cc52007ef9ebfdf4da8c3d089287aa5923040d3b3294524425eb"
 "superseded/ww_firmware_info_0_1_0-type-FirmwareSummary-3e0c40d8bd55685e.ww" = "3e0c40d8bd55685e7eac5413281e97febe0a44a2722eadb8f69a5f29fd426240"
 "superseded/ww_firmware_info_0_1_0-type-ResetRecord-0591f43ccc200dea.ww" = "0591f43ccc200deab33f74ef94b877f210d9894403fa60c05b86b9c17f83aa23"
-"ww_firmware_info_0_1_0.ron" = "0c874f0853e8c81c426af4ccd0beb4dddea177d58b179a02edb7bcf781f1f851"
+"ww_firmware_info_0_1_0.ron" = "3573c727ecfdbcab8b1714a37c48a78f73f22abcc0e0c712afaf1e1568b502aa"

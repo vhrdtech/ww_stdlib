@@ -42,7 +42,11 @@ pub struct ReworkDef {
 }
 
 impl ReworkDef {
-    /// Panics (at compile time in a `const`) when the number doesn't fit a [`ReworkSet`] or the title is longer than
+    /// Rework `id` with its `title`.
+    ///
+    /// # Panics
+    ///
+    /// At compile time in a `const`: when the number doesn't fit a [`ReworkSet`] or the title is longer than
     /// [`MAX_TITLE`].
     pub const fn new(id: u16, title: &'static str) -> Self {
         assert!(

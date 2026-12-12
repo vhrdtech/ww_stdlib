@@ -1,6 +1,6 @@
 // ww_firmware_info 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: de352beed22e0db3d3c5a67aced60adf561b6e1aa10141e067c1eca72e476c55
+// shrink_wrap sha256: eb9c9e6f8ee7f5da6150df2afeac326bf9d807e417a05b4007584a63190bd0ad
 (magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Which firmware runs and why the device last reset (STD-24).",
     "",
@@ -21,13 +21,15 @@
     "ww_firmware_info = { version = \"0.1\", features = [\"build\"] }",
     "```",
     "",
-    "`build.rs` calls `build::emit`, the firmware builds the value with [`firmware_summary`!], at compile time. The",
-    "items of [`FirmwareInfo`] are `const` items, served without a handler from the server\'s consts impl (API-36);",
-    "the build id is known at link time only, so it is a `fn` there (`const_model = \"BUILD_ID=fn\"`):",
+    "`build.rs` calls `build::emit` with its stdout, the firmware builds the value with [`firmware_summary`!], at",
+    "compile time. The items of [`FirmwareInfo`] are `const` items, served without a handler from the server\'s consts",
+    "impl (API-36); the build id is known at link time only, so it is a `fn` there (`const_model = \"BUILD_ID=fn\"`):",
     "",
     "```ignore",
     "// build.rs",
-    "fn main() { ww_firmware_info::build::emit(); }",
+    "fn main() -> std::io::Result<()> {",
+    "    ww_firmware_info::build::emit(std::io::stdout().lock())",
+    "}",
     "",
     "// firmware, `firmware: FirmwareInfo` in the API root `Device`, ww_codegen!(.., const_model = \"BUILD_ID=fn\")",
     "impl api_impl::DeviceConsts for Server {",

@@ -214,8 +214,12 @@ pub struct ImageReworks<const N: usize> {
 }
 
 impl<const N: usize> ImageReworks<N> {
-    /// Panics (at compile time in a `static`) when `N` doesn't fit the boards, there are more than 255, a name or
-    /// revision is too long, a board revision is listed twice, or the locator is inconsistent.
+    /// The record of `boards` under `locator`.
+    ///
+    /// # Panics
+    ///
+    /// At compile time in a `static`: when `N` doesn't fit the boards, there are more than 255, a name or revision
+    /// is too long, a board revision is listed twice, or the locator is inconsistent.
     pub const fn new(locator: Locator, boards: &[ImageBoard]) -> Self {
         assert!(boards.len() <= u8::MAX as usize, "more than 255 boards");
         assert!(N == record_len(boards.len()), "record length doesn't match");
