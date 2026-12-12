@@ -5,6 +5,7 @@ use core::time::Duration;
 
 use wire_weaver::prelude::CommonError;
 use ww_device::Instant;
+use ww_si::{Fixed, prefix::One, units};
 use ww_uart::{Baud, Count, DataBits, IDLE_CHARS_DEFAULT, Mode, Parity, StopBits, UartConfig};
 
 use crate::{Board, PORTS_MAX, Received};
@@ -13,15 +14,17 @@ use crate::{Board, PORTS_MAX, Received};
 const GPS: u8 = 0;
 /// The port with a jumper from its TX to its RX.
 const LOOPBACK: u8 = 1;
+/// A line's baud rate, in whole baud.
+type SymbolRate = Fixed<units::Baud, One, u32>;
 /// The GPS receiver's line: 9600 Bd, 8 data bits, no parity, 1 stop bit.
-const GPS_BAUD: u64 = 9600;
+const GPS_RATE: SymbolRate = SymbolRate::new(9600);
 /// The receiver sends one sentence per second.
 const GPS_PERIOD: Duration = Duration::from_secs(1);
 /// The port's line after reset.
-const BAUD_AT_RESET: u32 = 115_200;
+const RATE_AT_RESET: SymbolRate = SymbolRate::new(115_200);
 /// Slowest and fastest baud rate a port takes.
-const BAUD_MIN: u64 = 1200;
-const BAUD_MAX: u64 = 1_000_000;
+const RATE_MIN: SymbolRate = SymbolRate::new(1200);
+const RATE_MAX: SymbolRate = SymbolRate::new(1_000_000);
 /// Longest sentence of the GPS receiver.
 const SENTENCE_MAX: usize = 96;
 /// Bytes the loopback holds before they arrive back.
@@ -51,7 +54,7 @@ pub struct SimBoard {
 impl Default for SimBoard {
     fn default() -> Self {
         let config = UartConfig {
-            baud_rate: Baud::base(BAUD_AT_RESET),
+            baud_rate: Baud::base(RATE_AT_RESET.get()),
             data_bits: DataBits::Eight,
             parity: Parity::None,
             stop_bits: StopBits::Stop1,
@@ -89,14 +92,14 @@ impl SimBoard {
     /// When the GPS receiver's next sentence has arrived in full.
     fn gps_end(&self) -> Instant {
         let len = gps_sentence(self.gps_second, &mut [0; SENTENCE_MAX]) as u32;
-        let char_time = Duration::from_micros((10 * 1_000_000u64).div_ceil(GPS_BAUD));
+        let char_time = Duration::from_micros((10 * 1_000_000u64).div_ceil(GPS_RATE.get().into()));
         self.gps_start(self.gps_second) + char_time * (len - 1)
     }
 
     /// Whether port 0 runs at the GPS receiver's line settings.
     fn gps_line_matches(&self) -> bool {
         let config = &self.config[GPS as usize];
-        config.baud_rate.to_f64() as u64 == GPS_BAUD
+        config.baud_rate.to_f64() as u64 == u64::from(GPS_RATE.get())
             && config.data_bits == DataBits::Eight
             && config.parity == Parity::None
     }
@@ -114,7 +117,7 @@ impl Board for SimBoard {
         now: Instant,
     ) -> Result<UartConfig, CommonError<'static>> {
         let baud = config.baud_rate.to_f64() as u64;
-        if !(BAUD_MIN..=BAUD_MAX).contains(&baud)
+        if !(u64::from(RATE_MIN.get())..=u64::from(RATE_MAX.get())).contains(&baud)
             || config.mode != Mode::Asynchronous
             || config.prevent_back_feed
             || config.io_level.is_some()

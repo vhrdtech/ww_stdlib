@@ -28,8 +28,8 @@ pub use sim::SimBoard;
 /// Ports a board can have at most.
 pub const PORTS_MAX: usize = 2;
 
-/// Bytes each port's transmit buffer holds: the credit of its `tx` sink.
-pub const TX_BUFFER_BYTES: u32 = 512;
+/// What each port's transmit buffer holds: the credit of its `tx` sink.
+const TX_BUFFER: Bytes<u32> = Bytes::new(512);
 
 // --8<-- [start:board]
 /// Bytes a port received back to back, ready to send up its `rx` stream.
@@ -93,8 +93,8 @@ impl UartBridge {
             board,
             rx: [Counted::new(), Counted::new()],
             tx_credit: [
-                SinkCredit::new(TX_BUFFER_BYTES),
-                SinkCredit::new(TX_BUFFER_BYTES),
+                SinkCredit::new(TX_BUFFER.get()),
+                SinkCredit::new(TX_BUFFER.get()),
             ],
             stream_sessions: 0,
             now: Instant::from_micros(0),
@@ -237,7 +237,7 @@ impl UartBridge {
             test_mode: false,
             back_feed_detector: false,
             rx_buffer: Bytes::new(UART_CHUNK_MAX as u32),
-            tx_buffer: Bytes::new(TX_BUFFER_BYTES),
+            tx_buffer: TX_BUFFER,
         })
     }
 
