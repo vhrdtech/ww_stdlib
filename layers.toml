@@ -42,71 +42,71 @@ licence = "MIT"
 [layers.device]
 desc = "Layer 6, device helpers: firmware code over the API crates and the runtime (bus slave data paths, defmt logger)"
 allow = [
-  "wire_format",
-  "units",
-  "base",
-  "api_description",
-  "runtime",
-  "api",
-  "device",
+    "wire_format",
+    "units",
+    "base",
+    "api_description",
+    "runtime",
+    "api",
+    "device",
 ]
 licence = "MIT"
 
 [layers.host]
 desc = "Layer 6, host helpers: typed drivers, the device report, pin probing and boot ROM updates over the client"
 allow = [
-  "wire_format",
-  "units",
-  "base",
-  "api_description",
-  "runtime",
-  "api",
-  "host",
+    "wire_format",
+    "units",
+    "base",
+    "api_description",
+    "runtime",
+    "api",
+    "host",
 ]
 licence = "MIT"
 
 [layers.cli]
 desc = "Layer 6, the ww commands of these APIs, registered for the layer-7 ww binary"
 allow = [
-  "wire_format",
-  "units",
-  "base",
-  "api_description",
-  "runtime",
-  "api",
-  "host",
-  "cli",
+    "wire_format",
+    "units",
+    "base",
+    "api_description",
+    "runtime",
+    "api",
+    "host",
+    "cli",
 ]
 licence = "MIT"
 
 [layers.examples]
 desc = "Example API roots, devices and hosts, and the board firmware built on them"
 allow = [
-  "wire_format",
-  "units",
-  "base",
-  "api_description",
-  "runtime",
-  "api",
-  "device",
-  "host",
-  "examples",
+    "wire_format",
+    "units",
+    "base",
+    "api_description",
+    "runtime",
+    "api",
+    "device",
+    "host",
+    "examples",
 ]
 licence = "MIT"
 
 [layers.tests]
 desc = "Integration tests with their fixture API crates, the snapshot, id and book checks"
 allow = [
-  "wire_format",
-  "units",
-  "base",
-  "api_description",
-  "runtime",
-  "api",
-  "device",
-  "host",
-  "cli",
-  "tests",
+    "wire_format",
+    "units",
+    "base",
+    "api_description",
+    "runtime",
+    "api",
+    "device",
+    "host",
+    "cli",
+    "tests",
 ]
 licence = "MIT"
 
