@@ -16,3 +16,5 @@ ot = "ot"
 ake = "ake"
 # the ratatui crate (terminal UI)
 ratatui = "ratatui"
+# the cbor-edn crate (CBOR extended diagnostic notation)
+edn = "edn"

@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- Locks take serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and replace yanked serde 1.0.229, pin-project-lite 0.2.17.
 - `deny.toml`: cargo-deny allows git sources only from the vhrdtech and romixlab orgs, and permissive licences.
 - Every crate inherits `rust-version = "1.100"`, the oldest Rust that builds the workspace (was 1.88, undeclared by most).
 - Builds on typed common-error details (STD-139): helpers take any detail type, host helpers keep `CommonReply`; new test pair `tests/gpio_detail` mounts `ww_gpio::Bank` with a detail type of its own; trait snapshots are unchanged.

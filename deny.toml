@@ -3,6 +3,17 @@
 [graph]
 all-features = true
 
+[advisories]
+ignore = [
+  # fixed in ruzstd 0.9.1, but cnt_core 0.5 (crates.io and romixlab/cnt) takes ruzstd 0.8; it decodes only in
+  # `ww elf add`, on an archive the user names
+  { id = "RUSTSEC-2026-0344", reason = "ruzstd 0.8 through cnt_core 0.5; fixed in romixlab/cnt, which moves to ruzstd 0.9" },
+  # unmaintained, no fixed version: probe-rs 0.32, the newest, decodes its target descriptions with bincode 2
+  { id = "RUSTSEC-2025-0141", reason = "bincode 2 through wire_weaver_client and probe-rs 0.32; fixed in probe-rs/probe-rs" },
+  # unmaintained, no fixed version: defmt-decoder 1.2, the newest, takes cbor-edn 0.0.6; cbor-edn 0.0.12 drops chrono
+  { id = "RUSTSEC-2026-0543", reason = "chrono through defmt-decoder 1.2 and cbor-edn 0.0.6; fixed in knurling-rs/defmt" },
+]
+
 [licenses]
 # permissive licences only
 allow = [
