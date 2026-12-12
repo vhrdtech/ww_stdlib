@@ -6,7 +6,7 @@ use ww_si::{Fixed, Hertz, Index};
 use crate::Can;
 use crate::error::CanError;
 
-/// Most clock sources a [CanGroup] lists.
+/// Most clock sources a [`CanGroup`] lists.
 pub const MAX_CLOCK_SOURCES: usize = 8;
 
 /// Longest clock source name.
@@ -27,12 +27,12 @@ pub trait CanGroup {
     fn group_capabilities() -> GroupCapabilities<'i>;
 
     /// Enables the group's clock (the source and frequency set last, or the device's default) and answers the clock
-    /// in effect. Every controller is then in [Mode::Off] until configured. `WrongState` when already enabled.
+    /// in effect. Every controller is then in [`Mode::Off`] until configured. `WrongState` when already enabled.
     #[errors(CommonError(WrongState, NoPower))]
     #[effect(edit)]
     fn enable() -> Result<GroupClock, CanError>;
 
-    /// Disables the group's clock, its lowest power state. Every controller must be in [Mode::Off] first
+    /// Disables the group's clock, its lowest power state. Every controller must be in [`Mode::Off`] first
     /// (`WrongState` names the one that isn't).
     #[errors(CommonError(WrongState))]
     #[effect(edit)]

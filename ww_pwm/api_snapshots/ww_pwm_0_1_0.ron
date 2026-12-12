@@ -1,7 +1,7 @@
 // ww_pwm 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 172c5ce9ea519e0903976aada740a233a4aabfef869087cdd85a9c8f2ffa1ac8
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 6ab601bf7a671511017198078bca97f8a9ad98106f0e849156e7c5cf01732d1e
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "PWM outputs and pulse measurement over WireWeaver.",
     "",
     "# Traits",
@@ -21,10 +21,10 @@
     "",
     "# Channels and groups",
     "",
-    "Channel `n` of every method is `channels[n]` of [PwmCapabilities::channels], the order the device lists them.",
-    "Channels that share a timer share a frequency too ([PwmChannelInfo::group]): `PwmChannel::set_output` on one",
+    "Channel `n` of every method is `channels[n]` of [`PwmCapabilities::channels`], the order the device lists them.",
+    "Channels that share a timer share a frequency too ([`PwmChannelInfo::group`]): `PwmChannel::set_output` on one",
     "channel changes it for the whole group; asking another channel of the same group for a different frequency",
-    "fails with [PwmError::SharedTimer]. [PwmChannelInfo::capture] says whether a channel is also reachable through",
+    "fails with [`PwmError::SharedTimer`]. [`PwmChannelInfo::capture`] says whether a channel is also reachable through",
     "`PwmCapture`, at the same index.",
     "",
     "`PwmCapture` is its own trait (not a mode of `PwmChannel`): measuring pulses needs a timer in capture/input",
@@ -34,13 +34,13 @@
     "# Streams",
     "",
     "`PwmCaptureChannel::capture` is a counted stream function: the host opens it with what to measure and over which",
-    "window, and gets one [CaptureValue] per `gate` until it closes the stream. The event head carries the time of",
+    "window, and gets one [`CaptureValue`] per `gate` until it closes the stream. The event head carries the time of",
     "each measurement (the end of its window) and how many measurements the device dropped. Without a stream,",
     "`PwmCaptureChannel::set_capture` and `PwmCaptureChannel::read_capture` measure and poll the last result.",
     "",
     "# Errors",
     "",
-    "All traits return [PwmError] (`SharedTimer`); the common errors (`ww_error::CommonError`) come beside it, as every",
+    "All traits return [`PwmError`] (`SharedTimer`); the common errors (`ww_error::CommonError`) come beside it, as every",
     "item\'s do. Each method lists the errors it returns (`#[errors]`).",
 ], crate_idx: 0, trait_name: "ww_pwm", items: [
     (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "Pwm", docs: [], optional: None, meta: None, identity: None),
@@ -404,7 +404,7 @@
         "Pulse measurement: frequency, duty cycle, pulse width or edge count, channel by channel.",
     ], crate_idx: 0, trait_name: "PwmCapture", items: [
         (id: 0, kind: Trait(trait_idx: 2, omitted: None), multiplicity: Array(index_type_idx: None), since: None, ident: "channel", docs: [
-            "One capture input per channel; channel `n` is the same index as `Pwm`\'s, see [PwmChannelInfo::capture].",
+            "One capture input per channel; channel `n` is the same index as `Pwm`\'s, see [`PwmChannelInfo::capture`].",
         ], optional: None, meta: None, identity: None),
     ], compact_id: Some(97), meta: None), crate_idx: 0),
     InLine(level: (docs: [
@@ -423,7 +423,7 @@
             "Measurements of `config`, one per `gate`, until the host closes the stream. Opening returns what was actually",
             "set (the nearest gate the hardware can do). Unit: measurement; the head\'s time is the end of its window.",
             "`Unsupported` when this mode isn\'t available on this channel, `InvalidArgument` for a gate out of range or",
-            "[CaptureMode::Off].",
+            "[`CaptureMode::Off`].",
         ], optional: None, meta: None, identity: None),
         (id: 1, kind: Method(args: [
             (ident: "config", ty: OutOfLine(type_idx: 2), default: None, flatten: false),
@@ -449,7 +449,7 @@
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
     ], compact_id: Some(98), meta: None), crate_idx: 0),
     InLine(level: (docs: [
-        "One PWM output, see [PwmCapabilities::channels] for its group and whether it also captures.",
+        "One PWM output, see [`PwmCapabilities::channels`] for its group and whether it also captures.",
     ], crate_idx: 0, trait_name: "PwmChannel", items: [
         (id: 0, kind: Method(args: [
             (ident: "output", ty: OutOfLine(type_idx: 5), default: None, flatten: false),
@@ -505,7 +505,7 @@
             "Stops the output, leaving the pin high or low.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None)), identity: None),
         (id: 3, kind: Method(args: [], return_ty: Some(OutOfLine(type_idx: 11)), errors: None), multiplicity: Flat, since: None, ident: "state", docs: [
-            "The current output, or [PwmState::Idle] if stopped.",
+            "The current output, or [`PwmState::Idle`] if stopped.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
     ], compact_id: Some(49), meta: None), crate_idx: 0),
 ], ext_crates: [
@@ -516,4 +516,4 @@
     Some((line: 2, revision: 0)),
     None,
     Some((line: 5, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

@@ -1,7 +1,7 @@
 //! The rework check of `ww dfu rp flash` and `ww dfu stm32 flash` (TOOL-29): before writing, the board's applied
 //! reworks are compared with the reworks the new image knows (`ww_report::rework_check`). It runs with the chip in
 //! its boot ROM, the board's record read straight from flash: a running device of the `--serial` is rebooted there
-//! first ([before_rom_flash]), one already there is checked as it is ([in_rom]). The allowance is written or
+//! first ([`before_rom_flash`]), one already there is checked as it is ([`in_rom`]). The allowance is written or
 //! cleared there too, before the image.
 
 use std::collections::BTreeMap;
@@ -273,7 +273,7 @@ enum Step {
     Write {
         allow: Option<(ImageId, ReworkSet)>,
     },
-    /// Ask the user, then as [Step::Write].
+    /// Ask the user, then as [`Step::Write`].
     Ask {
         question: String,
         allow: Option<(ImageId, ReworkSet)>,

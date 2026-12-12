@@ -2,7 +2,7 @@
 //!
 //! # Persistence
 //!
-//! [UserInfo::CAPABILITIES] says whether a written value survives a power cycle (`persistent`). When it does, a write
+//! [`UserInfo::CAPABILITIES`] says whether a written value survives a power cycle (`persistent`). When it does, a write
 //! is saved **before the call answers**: an `Ok` means the value survives a power cut. A device writes its storage
 //! only when the value actually changed (flash wear), so a host may write the same value again freely. A device
 //! that cannot save returns `Fault`, one that cannot interrupt a flash operation `Busy`.
@@ -16,9 +16,9 @@ pub const MAX_NAME_LEN: usize = 32;
 /// Longest notes any device keeps, in bytes.
 pub const MAX_NOTES_LEN: usize = 256;
 
-/// A device's name length cap, 0 to [MAX_NAME_LEN] bytes.
+/// A device's name length cap, 0 to [`MAX_NAME_LEN`] bytes.
 pub type NameMax = Bytes<u8, Range<0, { MAX_NAME_LEN as i64 }>>;
-/// A device's notes length cap, 0 to [MAX_NOTES_LEN] bytes (0 when notes are left out).
+/// A device's notes length cap, 0 to [`MAX_NOTES_LEN`] bytes (0 when notes are left out).
 pub type NotesMax = Bytes<u16, Range<0, { MAX_NOTES_LEN as i64 }>>;
 
 // --8<-- [start:user_info]
@@ -26,7 +26,7 @@ pub type NotesMax = Bytes<u16, Range<0, { MAX_NOTES_LEN as i64 }>>;
 ///
 /// # Errors
 ///
-/// Writes return [UserInfoError]: `TooLong` for a value above what [UserInfo::CAPABILITIES] says, `Common(Busy)`
+/// Writes return [`UserInfoError`]: `TooLong` for a value above what [`UserInfo::CAPABILITIES`] says, `Common(Busy)`
 /// while storage can't be touched, `Common(Fault)` when saving failed.
 #[ww_trait]
 pub trait UserInfo {

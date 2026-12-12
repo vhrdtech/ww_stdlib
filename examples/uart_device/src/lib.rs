@@ -1,9 +1,9 @@
-//! The UART bridge example device ([uart_api]): the serial ports of a board as standard `ww_uart` traits, the
+//! The UART bridge example device ([`uart_api`]): the serial ports of a board as standard `ww_uart` traits, the
 //! server written once.
 //!
 //! The API is one line, `uart[]: ww_uart::Uart`. This crate answers the calls of that standard trait by asking a
 //! [Board] for its ports, and sends what a port receives up its `rx` stream. A device simulated on a PC serves it
-//! with [SimBoard]; a firmware serves it with a [Board] over its UART peripherals. What differs between them is only
+//! with [`SimBoard`]; a firmware serves it with a [Board] over its UART peripherals. What differs between them is only
 //! the [Board] and the transport given to [serve].
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -37,7 +37,7 @@ pub const TX_BUFFER_BYTES: u32 = 512;
 pub struct Received {
     /// The port, from 0.
     pub port: u8,
-    /// How many bytes [Board::read] put into its buffer.
+    /// How many bytes [`Board::read`] put into its buffer.
     pub len: usize,
     /// When the first byte arrived.
     pub first: Instant,
@@ -49,7 +49,7 @@ pub struct Received {
 
 /// What a board gives the UART bridge: its serial ports.
 pub trait Board {
-    /// How many ports the board has, at most [PORTS_MAX].
+    /// How many ports the board has, at most [`PORTS_MAX`].
     fn ports(&self) -> u8;
 
     /// Configures `port` at `now`; answers what was actually set, or refuses a setting the port can't do.
@@ -317,7 +317,7 @@ impl WireWeaverAsyncApiBackend for UartBridge {
 // --8<-- [start:serve]
 /// Serves `bridge` on `server` until `stop` resolves: the one event loop of the simulated device and the firmware.
 /// Between requests it sleeps until the board's next received chunk is complete. A firmware that never stops
-/// passes [core::future::pending].
+/// passes [`core::future::pending`].
 pub async fn serve<Tx: MessageTx, Rx: MessageRx, C: Clock>(
     server: &mut Server<'_, Tx, Rx, C>,
     bridge: &mut UartBridge,

@@ -1,7 +1,7 @@
 // ww_logic_analyzer 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 313ae29b12d068bca7b7f20566fcce55b882c08e7317980cea3953831cb405ea
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 28a47966081de9e638bcc9593a35f55bfb97386e1d7579f00848783ea4bebd26
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Logic analyzers over WireWeaver: many digital channels sampled at one rate, captured into device RAM or",
     "streamed, in a raw or a transition encoding.",
     "",
@@ -25,10 +25,10 @@
     "",
     "# Encodings",
     "",
-    "- [Encoding::Raw], [RawChunk]: every sample, a word of [RawLayout::width] bits; bit `i` of a word is the `i`-th",
+    "- [`Encoding::Raw`], [`RawChunk`]: every sample, a word of [`RawLayout::width`] bits; bit `i` of a word is the `i`-th",
     "  channel of the configuration\'s channel list. Sub-byte words are packed starting at bit 0 of a byte (sample 0",
     "  in the lowest bits), multi-byte words are little-endian. What a DMA from a GPIO port produces.",
-    "- [Encoding::Transitions], [TransitionsChunk]: per channel, its level at the start and the sample indices where",
+    "- [`Encoding::Transitions`], [`TransitionsChunk`]: per channel, its level at the start and the sample indices where",
     "  it toggles, as a `Series<Index<Sample, u32>>` (SW-60, its numeric column picks delta of delta for a clock). A",
     "  steady clock costs a few bytes per chunk, a quiet channel almost nothing, so the edge rate limits a stream, not",
     "  the sample rate.",
@@ -44,7 +44,7 @@
     "",
     "# Errors",
     "",
-    "Both traits return [LaError] (`NoSuchChannel`); the common errors (`ww_error::CommonError`) come beside it, as every",
+    "Both traits return [`LaError`] (`NoSuchChannel`); the common errors (`ww_error::CommonError`) come beside it, as every",
     "item\'s do. Each method lists the errors it returns (`#[errors]`).",
 ], crate_idx: 0, trait_name: "ww_logic_analyzer", items: [
     (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "LogicAnalyzer", docs: [], optional: None, meta: None, identity: None),
@@ -871,7 +871,7 @@
             (ident: "NoSuchChannel", nested: None),
         ])), multiplicity: Flat, since: None, ident: "capture", docs: [
             "Arms a capture, replacing the previous one and its data, and returns what was actually set. With",
-            "[Trigger::Now] it starts at once; otherwise it samples `pre_trigger` samples continuously and keeps them,",
+            "[`Trigger::Now`] it starts at once; otherwise it samples `pre_trigger` samples continuously and keeps them,",
             "waits for the trigger, then takes the rest.",
             "`InvalidArgument`: rate, depth, threshold or trigger out of range; `Unsupported`: a trigger stage or condition;",
             "`Busy`: a stream runs.",
@@ -896,7 +896,7 @@
                 "Unsupported",
             ])),
         ])), multiplicity: Flat, since: None, ident: "read_raw", docs: [
-            "Samples of `range` of a finished capture as raw words, at most [MAX_READ_LEN] bytes: the chunk may hold",
+            "Samples of `range` of a finished capture as raw words, at most [`MAX_READ_LEN`] bytes: the chunk may hold",
             "fewer samples than asked, a whole number of words.",
             "`WrongState`: no finished capture; `InvalidArgument`: outside the capture; `Unsupported`: the device doesn\'t",
             "give raw words.",
@@ -920,8 +920,8 @@
             ])),
             (ident: "NoSuchChannel", nested: None),
         ])), multiplicity: Flat, since: None, ident: "read_transitions", docs: [
-            "Edges of `channel` (an index into [CaptureConfig::channels]) from sample `from` on, up to [MAX_EDGES]",
-            "edges or a full reply; [TransitionsChunk::scanned_to] says where the next call starts.",
+            "Edges of `channel` (an index into [`CaptureConfig::channels`]) from sample `from` on, up to [`MAX_EDGES`]",
+            "edges or a full reply; [`TransitionsChunk::scanned_to`] says where the next call starts.",
             "`WrongState`: no finished capture; `InvalidArgument`: outside the capture; `Unsupported`: the device doesn\'t",
             "give transitions.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
@@ -970,4 +970,4 @@
     Some((line: 3, revision: 0)),
     Some((line: 3, revision: 0)),
     Some((line: 4, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

@@ -1,4 +1,4 @@
-//! `ww report`: [DeviceInfo] plus counters, the stored log and the last reset decoded with the firmware's ELF, in
+//! `ww report`: [`DeviceInfo`] plus counters, the stored log and the last reset decoded with the firmware's ELF, in
 //! one text a tester sends along with a bug report.
 
 use crate::clients::Contract;
@@ -197,7 +197,7 @@ fn part<T>(out: &mut String, part: &Part<T>, show: impl FnOnce(&mut String, &T))
     }
 }
 
-/// `ww info` as text: the link facts (API, hello generations), then [render_contract].
+/// `ww info` as text: the link facts (API, hello generations), then [`render_contract`].
 pub fn render_info(info: &DeviceInfo) -> String {
     let mut out = String::new();
     if let Some(api) = &info.api {

@@ -1,4 +1,4 @@
-//! `ww_boot_rom` end to end on simulated devices: the harness `follow_reboot` (wire_weaver) runs the app, the
+//! `ww_boot_rom` end to end on simulated devices: the harness `follow_reboot` (`wire_weaver`) runs the app, the
 //! simulated RP2350 and STM32 boot ROMs are its updaters.
 
 use std::time::Duration;
@@ -112,7 +112,7 @@ async fn update_through_rp2350_bootsel() {
     assert_eq!(app_version(&app).await, 2);
 }
 
-/// The ROM's REBOOT2 is the one picotool sends after `load -x`: FLASH_UPDATE at the image's base.
+/// The ROM's REBOOT2 is the one picotool sends after `load -x`: `FLASH_UPDATE` at the image's base.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn reboot2_boots_the_written_image() {
     use ww_picoboot::sim::SimRp2350;

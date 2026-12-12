@@ -109,7 +109,7 @@ impl BitTiming {
         Fixed::new(1 + self.seg1.get() as u32 + self.seg2.get() as u32)
     }
 
-    /// Bit rate at controller clock `clock` ([Capabilities::clock]), rounded down to a whole bit/s; `None` for a
+    /// Bit rate at controller clock `clock` ([`Capabilities::clock`]), rounded down to a whole bit/s; `None` for a
     /// zero prescaler or a clock of 2³² Hz and above.
     pub fn bit_rate(&self, clock: Hertz) -> Option<Fixed<units::Baud, One, u32>> {
         let clock: u32 = clock.to_in(Prefix::Unit, Rounding::Truncate, Overflow::Checked)?;

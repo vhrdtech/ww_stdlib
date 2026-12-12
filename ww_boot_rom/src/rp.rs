@@ -7,7 +7,7 @@ use ww_picoboot::{Image, PicobootIo, Progress};
 
 use crate::{Timeouts, UpdateError, back_in_bootsel};
 
-/// [rp2_update_with] on real USB devices.
+/// [`rp2_update_with`] on real USB devices.
 pub async fn rp2_update(
     serial: &str,
     image: &Image,

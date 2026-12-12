@@ -336,7 +336,7 @@ impl Live {
         Ok(())
     }
 
-    /// Does `cmd`, on `point` where it takes one. A refusal goes into [Live::message]; `Err` when the link failed.
+    /// Does `cmd`, on `point` where it takes one. A refusal goes into [`Live::message`]; `Err` when the link failed.
     pub async fn command(
         &mut self,
         pins: &mut impl Pins,

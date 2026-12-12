@@ -1,12 +1,12 @@
 //! The reworks an image knows, inside the image (STD-101).
 //!
 //! A flasher must know which reworks a new image knows before it writes it, without a round trip to that image. So
-//! every image that guards ([crate::guard]) carries a small record in flash: where the board's bench record is
-//! ([Locator]) and, per board and revision, the reworks it knows. [image_reworks!](crate::image_reworks) builds it at compile time from the same [ReworkTable] consts the
-//! firmware uses; a flasher finds it in the bytes it is about to write with [ImageTable::find] and compares with
+//! every image that guards ([`crate::guard`]) carries a small record in flash: where the board's bench record is
+//! ([Locator]) and, per board and revision, the reworks it knows. [`image_reworks`!](crate::image_reworks) builds it at compile time from the same [`ReworkTable`] consts the
+//! firmware uses; a flasher finds it in the bytes it is about to write with [`ImageTable::find`] and compares with
 //! [check].
 //!
-//! The firmware reads its known reworks back through the record ([ImageReworks::known]) when it decides at boot.
+//! The firmware reads its known reworks back through the record ([`ImageReworks::known`]) when it decides at boot.
 //! That keeps the record in the image (the linker can't drop what the boot code reads) and makes it the very table
 //! the guard used.
 //!
@@ -76,9 +76,9 @@ pub const VERSION: u8 = 2;
 pub const HEADER_LEN: usize = 48;
 /// Bytes per entry this crate writes.
 pub const ENTRY_LEN: usize = 48;
-/// Longest board name in an entry ([crate::BoardSummary::name] holds 32).
+/// Longest board name in an entry ([`crate::BoardSummary::name`] holds 32).
 pub const NAME_LEN: usize = 32;
-/// Longest revision in an entry ([crate::BoardSummary::revision] holds 8).
+/// Longest revision in an entry ([`crate::BoardSummary::revision`] holds 8).
 pub const REVISION_LEN: usize = 8;
 
 /// Bytes of a record with `count` entries.
@@ -198,7 +198,7 @@ impl Locator {
     }
 }
 
-/// One board revision an image knows, for [image_reworks!](crate::image_reworks).
+/// One board revision an image knows, for [`image_reworks`!](crate::image_reworks).
 #[derive(Clone, Copy, Debug)]
 pub struct ImageBoard<'a> {
     pub name: &'a str,
@@ -207,7 +207,7 @@ pub struct ImageBoard<'a> {
 }
 
 /// The record of an image, built at compile time; see the [module](self) docs. `N` is
-/// [record_len]`(count)`.
+/// [`record_len`]`(count)`.
 #[repr(transparent)]
 pub struct ImageReworks<const N: usize> {
     bytes: [u8; N],
@@ -282,7 +282,7 @@ impl<const N: usize> ImageReworks<N> {
     }
 
     /// The reworks this image knows for a board revision, read from the record; empty for one it doesn't list (then
-    /// every applied rework is unknown). What a firmware passes to [crate::guard::decide].
+    /// every applied rework is unknown). What a firmware passes to [`crate::guard::decide`].
     pub fn known(&'static self, name: &str, revision: &str) -> ReworkSet {
         self.table()
             .and_then(|t| t.known(name, revision))
@@ -292,7 +292,7 @@ impl<const N: usize> ImageReworks<N> {
 
 /// Build the image's rework record as a `static`, see the [module](self) docs:
 /// `image_reworks!(pub static IMAGE_REWORKS = LOCATOR, [("B200", "A", REWORKS_B200A), ("B200", "B", NO_REWORKS)]);`
-/// (a [Locator], then board name and revision as `BOARD` reports them with a [ReworkTable]).
+/// (a [Locator], then board name and revision as `BOARD` reports them with a [`ReworkTable`]).
 #[macro_export]
 macro_rules! image_reworks {
     ($vis:vis static $name:ident = $locator:expr, [$(($board:expr, $revision:expr, $table:expr)),* $(,)?]) => {
@@ -440,7 +440,7 @@ impl<'a> ImageTable<'a> {
     }
 }
 
-/// One board revision of an [ImageTable].
+/// One board revision of an [`ImageTable`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ImageEntry<'a> {
     pub name: &'a str,

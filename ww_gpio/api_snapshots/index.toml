@@ -4,6 +4,7 @@
 index_format = 1
 
 [files]
+"superseded/ww_gpio_0_1_0-trait-Bank-595a08d169c70096.ww" = "595a08d169c70096d26396783653d23785d5abb9129d7fa433ce9d71a62ead43"
 "superseded/ww_gpio_0_1_0-trait-Bank-8a313dde71fd50d7.ww" = "8a313dde71fd50d79d1b509e7076dff3570da33bf3ed2deb1c7d446a1efbc6e8"
 "superseded/ww_gpio_0_1_0-trait-Bank-9ae76dd665c2b5cf.ww" = "9ae76dd665c2b5cfd2037053c8ce9520bf35da37b2e57af623bf3f01913d9763"
 "superseded/ww_gpio_0_1_0-trait-Bank-b31b89df5f1d7baa.ww" = "b31b89df5f1d7baacfce6ea81fe422205311bd2bad9a5c6b568bddde8b85c442"
@@ -26,4 +27,4 @@ index_format = 1
 "superseded/ww_gpio_0_1_0-type-PinCapabilities-689f39c51fc8452f.ww" = "689f39c51fc8452f9a7b6a675863bd5a90c2f024ec2cad7e2077d4ed4a69950a"
 "superseded/ww_gpio_0_1_0-type-Pull-ee2d417119883bf8.ww" = "ee2d417119883bf83f8e9a6bb86ef83017458acbe055df6e3600d724016e1ad3"
 "superseded/ww_gpio_0_1_0-type-Speed-38f7e41a526fb630.ww" = "38f7e41a526fb6301973bfc5643c98fa84d5c0d11f8a82e91c248a2beceda51f"
-"ww_gpio_0_1_0.ron" = "8fc0aa90ed2711f7568ea4cf6f2d0d18dc82e5cec1bfe80686332bf2bee5a33e"
+"ww_gpio_0_1_0.ron" = "599662086607fdaa566cc3f3433d6bb85b4a2c45599f00fc5e393f518413388d"

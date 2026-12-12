@@ -3,21 +3,21 @@
 //!
 //! The first user is the logring engine (repo `logring`), but nothing here is specific to it: any recorder
 //! that has a card, tracks and a ring can serve [Recorder]. A **track** is one stream declared in some trait of the
-//! device's own API (a `stream!(..)` such as `can[1].rx`), identified by its numeric resource path ([TrackInfo]).
+//! device's own API (a `stream!(..)` such as `can[1].rx`), identified by its numeric resource path ([`TrackInfo`]).
 //! The recorder logs that stream's items, and a host reads them back through the same stream's own reliable
 //! protocol (backfill), so the data never goes through [Recorder] itself: it only controls the card and the log.
 //!
 //! What the API covers:
 //!
-//! - [Recorder::status]: what the recorder is doing ([State]), the card, the running recording.
-//! - [Recorder::card] and the two-step [Recorder::prepare_format] / [Recorder::format]: card facts, what a format
+//! - [`Recorder::status`]: what the recorder is doing ([State]), the card, the running recording.
+//! - [`Recorder::card`] and the two-step [`Recorder::prepare_format`] / [`Recorder::format`]: card facts, what a format
 //!   would erase, and the check and erase itself only after the host passes back the offer's token.
-//! - [Recorder::recording_start], [Recorder::recording_stop], [Recorder::recordings], [Recorder::marker]: labelling
+//! - [`Recorder::recording_start`], [`Recorder::recording_stop`], [`Recorder::recordings`], [`Recorder::marker`]: labelling
 //!   spans and moments of the log.
-//! - [Recorder::settings] and the [Track] array: flush thresholds, full policy, USB view, per-track enable,
+//! - [`Recorder::settings`] and the [Track] array: flush thresholds, full policy, USB view, per-track enable,
 //!   durability and compression.
-//! - [Recorder::counters] and [Track::counters]: bytes, drops, stalls, torn blocks, overwritten span.
-//! - [Recorder::sync] and [Recorder::refresh_usb].
+//! - [`Recorder::counters`] and [`Track::counters`]: bytes, drops, stalls, torn blocks, overwritten span.
+//! - [`Recorder::sync`] and [`Recorder::refresh_usb`].
 //!
 //! Serve it with `ww api scaffold`, which prints the handler stubs for the `ww_codegen!` call you use.
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -55,19 +55,19 @@ pub mod track;
 pub use track::TrackInfoOwned;
 pub use track::{ItemType, MAX_PATH, Track, TrackCounters, TrackInfo, TrackKey};
 
-/// Most recordings one [Recorder::recordings] call returns.
+/// Most recordings one [`Recorder::recordings`] call returns.
 pub const MAX_RECORDINGS: usize = 8;
-/// Longest label of a [Recorder::marker], in bytes.
+/// Longest label of a [`Recorder::marker`], in bytes.
 pub const MAX_LABEL: usize = 64;
 
 /// A size in bytes, `0` meaning unknown: [Niched] of [Null]`<0>`, the same 4 bytes as a plain `u32`. See
-/// [CardFacts::au] and [CardFacts::recording_unit].
+/// [`CardFacts::au`] and [`CardFacts::recording_unit`].
 type UnknownableBytes = Niched<Fixed<Byte, One, u32, Range<1, 4_294_967_295>>, Null<0>, u32>;
 
-/// Items per second, see [TrackInfo::rate].
+/// Items per second, see [`TrackInfo::rate`].
 type ItemRate = Per<Item, ww_si::units::Second>;
 
-/// A track's nominal rate, `0` meaning unknown, same shape as [UnknownableBytes]. See [TrackInfo::rate].
+/// A track's nominal rate, `0` meaning unknown, same shape as [`UnknownableBytes`]. See [`TrackInfo::rate`].
 type UnknownableRate = Niched<Fixed<ItemRate, One, u32, Range<1, 4_294_967_295>>, Null<0>, u32>;
 
 // --8<-- [start:recorder]
@@ -75,7 +75,7 @@ type UnknownableRate = Niched<Fixed<ItemRate, One, u32, Range<1, 4_294_967_295>>
 ///
 /// # Errors
 ///
-/// [RecorderError]: the `Common` variants and the recorder's own, listed on each call.
+/// [`RecorderError`]: the `Common` variants and the recorder's own, listed on each call.
 #[ww_trait]
 pub trait Recorder {
     /// Tracks of this session, indexed by track number: 0 is the system track (markers, recordings, drops, card
@@ -89,14 +89,14 @@ pub trait Recorder {
     fn status() -> Status<'i>;
 
     /// Facts about the card in the slot, `None` without a card. Reads what the card reports (SD Status, CID); the
-    /// speed rating is the result of the last card check, made by [Recorder::format].
+    /// speed rating is the result of the last card check, made by [`Recorder::format`].
     #[effect(read)]
     fn card() -> Option<CardFacts<'i>>;
     // --8<-- [end:read]
 
     // --8<-- [start:format]
     /// First step of a format: reads the card (facts, what is on it, limits) and answers what a format would do,
-    /// with a one-use token for the second step. Writes nothing; logging goes on until [Recorder::format].
+    /// with a one-use token for the second step. Writes nothing; logging goes on until [`Recorder::format`].
     ///
     /// `action` chooses a full format (erases everything, new rw region size) or re-creating the ring file after
     /// the card refused the old one (keeps the rw files).
@@ -109,10 +109,10 @@ pub trait Recorder {
 
     /// Second step: carries out the offer. `rw_mb` is the size of the read-write region for a full format (`None`:
     /// the offer's default; ignored when re-creating the ring file). The token is valid for one call, only for the
-    /// card the offer was made for, and expires after [FormatOffer::valid_for]. Stops logging, runs the
+    /// card the offer was made for, and expires after [`FormatOffer::valid_for`]. Stops logging, runs the
     /// card check (aliasing test, sequential write speed, worst stall, best flush size: it overwrites the card, which
     /// is why it waits for the token), then erases and writes the new layout. Takes as long as the card needs:
-    /// progress is [State::Formatting] in [Recorder::status], the check's result [CardFacts::check].
+    /// progress is [`State::Formatting`] in [`Recorder::status`], the check's result [`CardFacts::check`].
     ///
     /// `BadToken` for an expired, used or other card's token, `Common(InvalidArgument)` for an `rw_mb` outside the
     /// offer's limits, `CardFailed` when the check finds a fake or broken card (nothing is formatted then).
@@ -124,7 +124,7 @@ pub trait Recorder {
 
     // --8<-- [start:recording]
     /// Starts a recording: a labelled span of the log. Everything is logged all the time in the default
-    /// [RecordingMode::Continuous], so `pre_trigger` can set the start back by that long; in
+    /// [`RecordingMode::Continuous`], so `pre_trigger` can set the start back by that long; in
     /// `Triggered` mode tracks are written only inside recordings and the pre-trigger needs a RAM ring per track
     /// (`Unsupported` if the device has none). Returns the recording id (counts up for the life of the card).
     ///
@@ -147,7 +147,7 @@ pub trait Recorder {
     #[effect(persist)]
     fn recording_stop() -> Result<RecordingId, RecorderError<'i>>;
 
-    /// Recordings on the card, oldest first, up to [MAX_RECORDINGS] with id above `after` (0 for the first page).
+    /// Recordings on the card, oldest first, up to [`MAX_RECORDINGS`] with id above `after` (0 for the first page).
     /// Recordings whose data the ring has already overwritten are not listed.
     #[optional(recording)]
     #[errors(NotLogging)]
@@ -172,7 +172,7 @@ pub trait Recorder {
 
     // --8<-- [start:sync]
     /// Writes what is in RAM to the card now (all tracks), instead of waiting for [Settings::flush] or
-    /// [Settings::flush_interval]. Answers when it is on the card. Before a planned power-off, on a brown-out warning.
+    /// [`Settings::flush_interval`]. Answers when it is on the card. Before a planned power-off, on a brown-out warning.
     #[errors(NotLogging)]
     #[effect(persist)]
     fn sync() -> Result<(), RecorderError<'i>>;

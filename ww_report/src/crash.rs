@@ -1,7 +1,7 @@
 //! The call chain of a crash record as `file:line` frames (CLT-59), from the firmware's ELF and its DWARF.
 //!
 //! Firmware built with `-Zlocation-detail=none` keeps no `file:line` in its panic messages, so the addresses a
-//! crash record holds are the only way back to the panic site. [Symbolizer] turns them into [CrashFrames]:
+//! crash record holds are the only way back to the panic site. [Symbolizer] turns them into [`CrashFrames`]:
 //!
 //! * the program counter of a fault is looked up as it is, its link register and the stack words as return
 //!   addresses, at the call instruction before them (a `BL` that ends a function returns past its end);
@@ -10,9 +10,9 @@
 //!   the ELF's code. A record of newer firmware holds only such words for a panic; a fault's raw words and older
 //!   firmware's records are filtered here;
 //! * each address gives its inlined frames too, innermost first, with demangled names and shortened paths
-//!   ([short_path]);
+//!   ([`short_path`]);
 //! * frames of the panic machinery (`core::panicking`, `unwrap_failed`, the panic handler, `bedrock_crash`) are
-//!   marked [FrameKind::Panic], so the first frame past them, the panic site, stands out ([CrashFrames::panic_site]).
+//!   marked [`FrameKind::Panic`], so the first frame past them, the panic site, stands out ([`CrashFrames::panic_site`]).
 //!
 //! A stack scan without frame pointers is a heuristic: a stale return address left in unused stack space passes
 //! the filter as well, so the chain is a likely one, not an exact one.
@@ -94,7 +94,7 @@ pub struct Frame {
     pub function: Option<String>,
     /// As the DWARF has it (`/rustc/<hash>/library/core/src/panicking.rs`, `src/main.rs`)
     pub file: Option<String>,
-    /// `file` shortened for display ([short_path]): `core/src/panicking.rs`, `embassy-usb-0.6.0/src/lib.rs`
+    /// `file` shortened for display ([`short_path`]): `core/src/panicking.rs`, `embassy-usb-0.6.0/src/lib.rs`
     pub short_file: Option<String>,
     pub line: Option<u32>,
     pub column: Option<u32>,
@@ -141,7 +141,7 @@ impl CrashAddresses {
         }
     }
 
-    /// The addresses of a record as [crate::info::collect_info] has it.
+    /// The addresses of a record as [`crate::info::collect_info`] has it.
     pub fn from_last_reset(reset: &LastReset) -> Self {
         Self {
             pc: reset.fault_addresses.first().copied(),
@@ -464,7 +464,7 @@ impl CrashFrames {
         lines
     }
 
-    /// [Self::render_lines] as one text.
+    /// [`Self::render_lines`] as one text.
     pub fn render(&self) -> String {
         let mut out = String::new();
         for l in self.render_lines() {

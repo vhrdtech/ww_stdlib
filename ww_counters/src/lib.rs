@@ -3,7 +3,7 @@
 //! `cnt` counts into two buffers of 32-bit words, RAM (zeroed at boot) and backup (survives a reset); a `u64` counter
 //! is two words, low first. What each word is (name, group, type, unit, severity) is only in the firmware's ELF, in
 //! symbol names the linker places, so the device sends **raw words** and the host decodes them with the ELF, as
-//! `cnt` does over a debug probe. The ELF is found by [CountersInfo::build_id] (GNU build id in flash):
+//! `cnt` does over a debug probe. The ELF is found by [`CountersInfo::build_id`] (GNU build id in flash):
 //! `ww counters` and `cnt_core` look in `target/`, `WW_ELF_PATH` and `~/.cache/ww/elf`, and refuse an ELF of other
 //! firmware.
 //!
@@ -11,7 +11,7 @@
 //!
 //! The firmware serves `INFO` from a `fn` (its used words and build id are fixed at link time,
 //! `const_model = "INFO=fn"`) and the methods with the helpers here, over `cnt`'s buffers, with a scratch of
-//! [MAX_WORDS] words in the server struct (`scratch: [UVlq32; MAX_WORDS]`, 256 bytes). `watch` is optional and left
+//! [`MAX_WORDS`] words in the server struct (`scratch: [UVlq32; MAX_WORDS]`, 256 bytes). `watch` is optional and left
 //! out here (`omit = ["counters.watch"]`):
 //!
 //! ```ignore
@@ -59,7 +59,7 @@ use ww_error::{CommonError, Detail};
 pub use ww_si::Second;
 pub use ww_si::{Count, Index, units::Word};
 
-/// Most words one [Counters::read] returns.
+/// Most words one [`Counters::read`] returns.
 pub const MAX_WORDS: usize = 64;
 /// Longest build id, in bytes (20 with `--build-id=sha1`).
 pub const BUILD_ID_MAX_LEN: usize = 32;
@@ -76,7 +76,7 @@ pub trait Counters {
     /// Buffers, their size and use, the `cnt` format version and the build id: all fixed at link time.
     const INFO: CountersInfo<'i>;
 
-    /// Words of a buffer from word `offset`, up to [MAX_WORDS] and never past its used words: empty at the end. The
+    /// Words of a buffer from word `offset`, up to [`MAX_WORDS`] and never past its used words: empty at the end. The
     /// words of one call are copied at once, so a page is one snapshot (a `u64` counter can still tear between two
     /// calls, or within one if an interrupt carries into its high word; the host reads such a counter again).
     #[errors(CommonError(InvalidArgument, Unsupported))]
@@ -92,7 +92,7 @@ pub trait Counters {
     fn reset(buffer: CounterBuffer);
 
     /// Words that changed since the last event, sent every `period` (at least the device's minimum, which opening
-    /// answers): for slow links where polling [Counters::read] costs too much. A counted stream, unit: event.
+    /// answers): for slow links where polling [`Counters::read`] costs too much. A counted stream, unit: event.
     ///
     /// Optional: a device leaves it out (`omit = ["counters.watch"]`), polling `read` works everywhere.
     #[optional]
@@ -184,7 +184,7 @@ impl BufferInfo {
     }
 }
 
-/// The answer of [Counters::read] from a `cnt` buffer: copies its words from `offset` (at most [MAX_WORDS], not past
+/// The answer of [`Counters::read`] from a `cnt` buffer: copies its words from `offset` (at most [`MAX_WORDS`], not past
 /// `used`) into `scratch` at once and returns them. `InvalidArgument` for an offset past `used`.
 pub fn read_words<'s, D>(
     buffer: &[AtomicU32],
@@ -209,7 +209,7 @@ pub fn read_words<'s, D>(
     }))
 }
 
-/// [Counters::reset] of a `cnt` buffer: all its words to 0. An increment running at the same time (an interrupt) may
+/// [`Counters::reset`] of a `cnt` buffer: all its words to 0. An increment running at the same time (an interrupt) may
 /// survive it.
 pub fn reset_words(buffer: &[AtomicU32]) {
     for word in buffer {

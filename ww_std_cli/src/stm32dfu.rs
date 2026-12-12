@@ -31,11 +31,12 @@ pub(crate) enum Stm32DfuCommand {
     ///
     /// The device is chosen with --serial (part of it is enough when only one matches), or the only one connected.
     /// Given the serial of a running WireWeaver device (part of it is enough), the board's reworks are checked
-    /// against the image first, then the device is rebooted into the bootloader (ww_dfu BootControl::reboot(Updater))
-    /// and waited for (--wait, 10 s by default); --follow waits for the firmware to come back. When the image lacks a
-    /// rework applied on the board, it is written only if you agree (or --allow-unknown-reworks names those numbers):
-    /// the allowance is stored for the image first. A device already in the bootloader can't be checked: give its
-    /// full serial number with --wait to wait for it. Only the sectors the image touches are erased.
+    /// against the image first, then the device is rebooted into the bootloader
+    /// (`ww_dfu::BootControl::reboot(Updater)`) and waited for (--wait, 10 s by default); --follow waits for the
+    /// firmware to come back. When the image lacks a rework applied on the board, it is written only if you agree (or
+    /// --allow-unknown-reworks names those numbers): the allowance is stored for the image first. A device already in
+    /// the bootloader can't be checked: give its full serial number with --wait to wait for it. Only the sectors the
+    /// image touches are erased.
     ///
     /// Example: ww dfu stm32 flash target/thumbv7em-none-eabihf/release/bootloader --wait 10 --follow -s 3A0B1C2D4E5F
     Flash(FlashArgs),
@@ -324,7 +325,7 @@ fn progress_bar(msg: &'static str) -> Result<ProgressBar> {
     Ok(bar)
 }
 
-/// Whether a ROM with version byte `id` locks PWR_CR3 with its own supply configuration until power-off: V9.1 and
+/// Whether a ROM with version byte `id` locks `PWR_CR3` with its own supply configuration until power-off: V9.1 and
 /// V9.2 on STM32H72x/73x (AN2606 Table 134, fixed in V9.3). The id doesn't say the family; other families with
 /// these versions get the note too, which says it is about H72x/73x.
 fn locks_pwr_cr3(id: u8) -> bool {

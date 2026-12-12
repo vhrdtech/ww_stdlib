@@ -2,7 +2,7 @@ use ww_api::prelude::*;
 
 use crate::BootState;
 
-/// Longest product name in [NodeInfo::product], in bytes. Raising it is compatible.
+/// Longest product name in [`NodeInfo::product`], in bytes. Raising it is compatible.
 pub const MAX_PRODUCT_LEN: usize = 32;
 
 // --8<-- [start:trait]
@@ -10,7 +10,7 @@ pub const MAX_PRODUCT_LEN: usize = 32;
 /// bootloader if it has a transport, a recovery app.
 ///
 /// This is what a host reads first, and on slow links often the only thing it reads before an update: together with
-/// [NodeInfo::manifest_digest] it tells the host which plan to send.
+/// [`NodeInfo::manifest_digest`] it tells the host which plan to send.
 #[ww_trait]
 pub trait UpdateNode {
     /// Identity, versions and state of this node, and which of the other update traits it implements.

@@ -1,4 +1,4 @@
-//! Client of the sensor node example device ([node_api]), and the device simulated on a PC.
+//! Client of the sensor node example device ([`node_api`]), and the device simulated on a PC.
 //!
 //! [Node] is the host side: the generated calls `device().firmware().read_FIRMWARE()`, `measure()` and the rest.
 //! [simulated] runs the device itself, `node_device`, over WebSocket: from a TCP listener in the `node_sim`
@@ -28,7 +28,7 @@ pub const SIM_PORT: u16 = 8083;
 /// Longest message either side sends.
 const MAX_MESSAGE_LEN: usize = 1024;
 
-/// The host side of a sensor node: the calls `ww_codegen!` generates for [node_api::Node] live on it.
+/// The host side of a sensor node: the calls `ww_codegen!` generates for [`node_api::Node`] live on it.
 pub struct Node {
     cmd: Commander,
 }

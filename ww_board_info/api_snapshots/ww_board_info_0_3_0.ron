@@ -1,12 +1,12 @@
 // ww_board_info 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 06e14908bf92619c41b739ffb6a95627534e7135a300d7bc4cec05a330aa5533
+// shrink_wrap sha256: 696992f665e61f1cce01a2419bee70e8052becfec156560b85640e80342a5dd9
 (magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "PCB and PCBA information (STD-24).",
     "",
-    "One const item, [BoardInfo::BOARD], answers everything a host or a support case asks about the board: its name,",
+    "One const item, [`BoardInfo::BOARD`], answers everything a host or a support case asks about the board: its name,",
     "revision and **how the firmware knows that revision**, variant, BOM variant, serial number and build date.",
-    "[BoardInfo::REWORKS] is optional: which reworks of a bring-up board are applied, and [BoardInfo::set_reworks]",
+    "[`BoardInfo::REWORKS`] is optional: which reworks of a bring-up board are applied, and [`BoardInfo::set_reworks`]",
     "records a rework done on the bench (STD-98). [table] has what a firmware needs to answer both from its own table.",
     "",
     "A firmware never runs a board with a rework it doesn\'t know (STD-101): it refuses to boot, before any board",
@@ -167,7 +167,7 @@
             (ident: "program", ty: Bool, default: None, flatten: false),
         ], return_ty: Some(Result(ok_ty: OutOfLine(type_idx: 3), err_ty: OutOfLine(type_idx: 4))), errors: None), multiplicity: Flat, since: Some((line: 1, revision: 2)), ident: "set_reworks", docs: [
             "Record reworks done on this unit (or undone): every change or none. A number this firmware doesn\'t know is",
-            "refused ([ReworkError::UnknownRework]), never stored. `program` false is a dry run: everything is checked, nothing",
+            "refused ([`ReworkError::UnknownRework`]), never stored. `program` false is a dry run: everything is checked, nothing",
             "written. The board runs on the record from its next boot: [BoardInfo::REWORKS], read once per connection,",
             "shows the board as it booted. A device that serves this serves [BoardInfo::REWORKS] too.",
         ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None)), identity: None),

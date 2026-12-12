@@ -86,7 +86,7 @@ pub struct Contract {
     /// The device's wire version (EVO-24), `None` from firmware that declares neither it nor an introspection-only
     /// connection resolves: the crate version decides nothing, this does.
     pub api_wire: Option<String>,
-    /// Hello generations (EVO-23) this connection agreed on: framer, link, shrink_wrap, API model.
+    /// Hello generations (EVO-23) this connection agreed on: framer, link, `shrink_wrap`, API model.
     pub generations: String,
     pub firmware: FirmwareInfoClient,
     pub last_reset: LastResetClient,

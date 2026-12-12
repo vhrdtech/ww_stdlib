@@ -37,7 +37,7 @@ fn panic(stack: &[u32]) -> CrashFrames {
     })
 }
 
-/// (function, file:line) of every frame, innermost first
+/// (function, <file:line>) of every frame, innermost first
 fn chain(frames: &CrashFrames) -> Vec<(String, String)> {
     frames
         .sites

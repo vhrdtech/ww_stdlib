@@ -1,14 +1,14 @@
 // ww_firmware_info 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: fe23bf6116fd88ec537139ddf9d7c9b818898fbc80f3a9b93534efc10608f89a
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: de352beed22e0db3d3c5a67aced60adf561b6e1aa10141e067c1eca72e476c55
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Which firmware runs and why the device last reset (STD-24).",
     "",
-    "[FirmwareInfo] answers what `--version` of our CLIs prints (`b200_usb_io 0.5.0 (a1b2c3d-dirty, built 3 Oct 2026",
+    "[`FirmwareInfo`] answers what `--version` of our CLIs prints (`b200_usb_io 0.5.0 (a1b2c3d-dirty, built 3 Oct 2026",
     "18:20)`) and gives the **GNU build id**, the firmware\'s identity: the linker hashes the linked output, so the id",
     "changes with every byte of code, unlike a git commit (dirty builds, two profiles of one commit) or a version. A",
     "host finds the firmware\'s ELF by it, which defmt logs, `cnt` counters and crash records all need.",
-    "[LastReset] reports why the device last reset and, after a crash, what the firmware saved before it.",
+    "[`LastReset`] reports why the device last reset and, after a crash, what the firmware saved before it.",
     "",
     "# Producing the summary",
     "",
@@ -21,8 +21,8 @@
     "ww_firmware_info = { version = \"0.1\", features = [\"build\"] }",
     "```",
     "",
-    "`build.rs` calls `build::emit`, the firmware builds the value with [firmware_summary!], at compile time. The",
-    "items of [FirmwareInfo] are `const` items, served without a handler from the server\'s consts impl (API-36);",
+    "`build.rs` calls `build::emit`, the firmware builds the value with [`firmware_summary`!], at compile time. The",
+    "items of [`FirmwareInfo`] are `const` items, served without a handler from the server\'s consts impl (API-36);",
     "the build id is known at link time only, so it is a `fn` there (`const_model = \"BUILD_ID=fn\"`):",
     "",
     "```ignore",
@@ -400,7 +400,7 @@
         ], optional: Some((group: None)), meta: None, identity: None),
     ], compact_id: Some(8), meta: None), crate_idx: 0),
     InLine(level: (docs: [
-        "Why the device last reset and what the firmware saved before it, see [LastReset::last_reset].",
+        "Why the device last reset and what the firmware saved before it, see [`LastReset::last_reset`].",
         "",
         "Capturing the record is firmware infrastructure (a fault or panic handler writing into RAM that survives a",
         "reset); this trait only reports it.",
@@ -432,4 +432,4 @@
     Some((line: 1, revision: 0)),
     Some((line: 2, revision: 0)),
     Some((line: 5, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

@@ -45,7 +45,7 @@ mod tests {
     struct Model {
         /// What `configure` set last.
         config: UartConfig,
-        /// `(pin, is_high)` of every `set_pin_level` call accepted in [Mode::Test].
+        /// `(pin, is_high)` of every `set_pin_level` call accepted in [`Mode::Test`].
         pin_levels: Vec<(Pin, bool)>,
         send_break_calls: Vec<ww_si::Second>,
         tx_bytes: Vec<u8>,

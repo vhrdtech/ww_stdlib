@@ -16,7 +16,7 @@ mod tests {
     };
     use ww_stream::tx::Counted;
 
-    /// Smaller than [ww_spi::SPI_MAX], so a too-long transfer can be tested without building a 512-byte buffer.
+    /// Smaller than [`ww_spi::SPI_MAX`], so a too-long transfer can be tested without building a 512-byte buffer.
     const MAX_LEN: usize = 64;
 
     /// `mv` millivolts, as `SpiConfig::io_level` now sends it (`Fixed<Volt, Milli, u16>`, no more `Quantity`).

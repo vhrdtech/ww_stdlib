@@ -408,7 +408,7 @@ mod tests {
             .unwrap();
     }
 
-    /// What `ww pins test` does: PinDiag found at `pins` by introspection, every test through the dynamic client.
+    /// What `ww pins test` does: `PinDiag` found at `pins` by introspection, every test through the dynamic client.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn probe_through_introspection() {
         use wire_weaver_client::{ClientConfig, DynClient};

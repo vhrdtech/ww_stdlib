@@ -6,17 +6,17 @@
 //!   read. Driving the opposite level first keeps an input latch (RP2350-E9) from holding a stale level. High with
 //!   the pull-up and low with the pull-down: floating; high with both: an external pull-up (held high when the
 //!   short to the supply test says so); low with both: an external pull-down (or held low).
-//! * **short to GND**: drive high with [Drive::Weak], read back: low means shorted to GND, an external pull-down
+//! * **short to GND**: drive high with [`Drive::Weak`], read back: low means shorted to GND, an external pull-down
 //!   doesn't win against even a weak drive.
-//! * **short to the supply**: drive low with [Drive::Weak], read back: high means shorted to the supply.
+//! * **short to the supply**: drive low with [`Drive::Weak`], read back: high means shorted to the supply.
 //!
-//! Between the points of [Setup::among], twice: once with every point on its pull-up, each source driven low alone,
+//! Between the points of [`Setup::among`], twice: once with every point on its pull-up, each source driven low alone,
 //! once with every point on its pull-down, each source driven high alone. A point that reads the driven level and
 //! didn't before (at rest) is connected to the source. Points that can only drive (shift register outputs) rest
 //! low, so they are sources in the high round only; points that can't be pulled are sensors where their level at
 //! rest is the opposite of the driven one. `--watch` points are only read: their level once, and as sensors.
 //!
-//! What a point can't do is reported as [Check::NotChecked] with the reason, a refusal as [Check::Refused]: the
+//! What a point can't do is reported as [`Check::NotChecked`] with the reason, a refusal as [`Check::Refused`]: the
 //! tests go on. [run] gives every point back with `release_all` at the end, also when cancelled or failed.
 
 use crate::plan::{Plan, PullClass};
@@ -48,7 +48,7 @@ pub struct Setup {
 }
 
 impl Setup {
-    /// `selected` and `watch` are point ids (see [crate::select::select]). Without either, the points the plan
+    /// `selected` and `watch` are point ids (see [`crate::select::select`]). Without either, the points the plan
     /// names are tested, without a plan all points. `--watch` wins over `selected` for a point in both.
     pub fn new(
         points: &[Point],
@@ -516,7 +516,7 @@ impl<P: Pins, F: FnMut(usize, usize)> Tester<'_, P, F> {
         })
     }
 
-    /// Indices of the targets among [Setup::among].
+    /// Indices of the targets among [`Setup::among`].
     fn among(&self) -> Vec<usize> {
         (0..self.setup.targets.len())
             .filter(|&i| self.setup.among.contains(&self.id(i)))

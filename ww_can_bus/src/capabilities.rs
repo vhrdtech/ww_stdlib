@@ -7,7 +7,7 @@ use crate::Prescaler;
 use crate::group::Performance;
 use crate::transceiver::TransceiverModes;
 
-/// Most terminator values a device lists in [Capabilities::termination].
+/// Most terminator values a device lists in [`Capabilities::termination`].
 pub const MAX_TERMINATION_VALUES: usize = 4;
 
 /// Limits of one phase's [BitTiming] (as SocketCAN's `can_bittiming_const`).

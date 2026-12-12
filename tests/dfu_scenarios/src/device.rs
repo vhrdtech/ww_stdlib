@@ -81,7 +81,7 @@ pub struct Device {
 impl Device {
     /// Start a device with `flash` on `link`; `name` must be unique per test (the simulated USB serial number). The
     /// device runs as a local task on the test's own runtime, single-threaded as real firmware is: the test runs
-    /// inside a [tokio::task::LocalSet] (see `scenarios::run`).
+    /// inside a [`tokio::task::LocalSet`] (see `scenarios::run`).
     pub async fn start(name: &str, link: Link, flash: Flash) -> Device {
         let flash = Arc::new(Mutex::new(flash));
         let rec = Recorder::default();
@@ -468,7 +468,7 @@ impl<S: ww_device::ws::Socket<Error = std::io::Error>> ww_device::ws::Socket for
     }
 }
 
-/// A real TCP listener for [WsTap].
+/// A real TCP listener for [`WsTap`].
 struct RealWs {
     listener: TcpListener,
     stream: Option<TcpStream>,
@@ -518,7 +518,7 @@ impl<S: ww_device::udp::DatagramSocket> ww_device::udp::DatagramSocket for UdpTa
     }
 }
 
-/// A real socket for [UdpTap].
+/// A real socket for [`UdpTap`].
 struct RealUdp(UdpSocket);
 
 impl ww_device::udp::DatagramSocket for RealUdp {

@@ -26,7 +26,7 @@ pub struct OpenDrainOutputBlocking {
 }
 
 /// GPIO that can be reconfigured on the fly.
-/// Supports all features of [PushPullOutput](PushPullOutputBlocking), [Input](InputBlocking) and [OpenDrainOutput](OpenDrainOutputBlocking).
+/// Supports all features of [`PushPullOutput`](PushPullOutputBlocking), [Input](InputBlocking) and [`OpenDrainOutput`](OpenDrainOutputBlocking).
 ///
 /// Modeled after embassy Flex.
 /// Blocking flavor.
@@ -49,7 +49,7 @@ pub struct BankBlocking {
 impl FlexBlocking {
     /// Create Flex pin and send a request to get its mode right away.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::GpioBank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::GpioBank`:
     /// `my_client.my_gpio_bank().pins(pin_idx).attachment()`
     pub fn new_get_mode(gpio_pin: Attachment) -> Result<FlexBlocking, Error> {
         let mut s = Self::new_ignore_mode(gpio_pin)?;
@@ -60,7 +60,7 @@ impl FlexBlocking {
     /// Create Flex pin assuming unknown mode.
     /// The intended use is to immediately call one of the into_ methods to save on one remote call.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::GpioBank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::GpioBank`:
     /// `my_client.my_gpio_bank().pins(pin_idx).attachment()`
     pub fn new_ignore_mode(gpio_pin: Attachment) -> Result<FlexBlocking, Error> {
         let (io, index) = GpioClient::from_attachment(gpio_pin)?;
@@ -83,7 +83,7 @@ impl FlexBlocking {
         Ok(())
     }
 
-    /// Consume self, optionally set the initial level and put the pin into push-pull output mode, return [PushPullOutputBlocking].
+    /// Consume self, optionally set the initial level and put the pin into push-pull output mode, return [`PushPullOutputBlocking`].
     pub fn into_output(mut self, initial: Option<Level>) -> Result<PushPullOutputBlocking, Error> {
         self.set_as_output(initial)?;
         Ok(PushPullOutputBlocking { flex: self })
@@ -99,7 +99,7 @@ impl FlexBlocking {
         Ok(())
     }
 
-    /// Consume self, put the pin into input, mode and return [InputBlocking].
+    /// Consume self, put the pin into input, mode and return [`InputBlocking`].
     ///
     /// The internal pull-up or pull-down resistor can optionally be enabled according to pull.
     pub fn into_input(mut self, pull: Pull) -> Result<InputBlocking, Error> {
@@ -120,7 +120,7 @@ impl FlexBlocking {
         Ok(())
     }
 
-    /// Consume self, put the pin into input + open-drain output mode, return [OpenDrainOutputBlocking].
+    /// Consume self, put the pin into input + open-drain output mode, return [`OpenDrainOutputBlocking`].
     ///
     /// The hardware will drive the line low if you set it to low and will leave it floating if you set it to high.
     /// When set high, input can be read to figure out whether another device is driving the line low.
@@ -140,7 +140,7 @@ impl FlexBlocking {
     }
 
     /// Returns current pin mode as cached locally.
-    /// None is returned if the mode is unknown (created by [Self::new_ignore_mode])
+    /// None is returned if the mode is unknown (created by [`Self::new_ignore_mode`])
     pub fn mode_cached(&self) -> Option<Mode> {
         self.mode
     }
@@ -181,17 +181,17 @@ impl FlexBlocking {
         Ok(())
     }
 
-    /// Get the output level, previously set with [set_level](Self::set_level).
+    /// Get the output level, previously set with [`set_level`](Self::set_level).
     pub fn output_level(&self) -> Result<Level, Error> {
         Ok(self.io.output_level().blocking_call()?)
     }
 
-    /// Returns true, if output was previously set to high with [set_level](Self::set_level).
+    /// Returns true, if output was previously set to high with [`set_level`](Self::set_level).
     pub fn is_set_high(&self) -> Result<bool, Error> {
         Ok(self.io.output_level().blocking_call()?.is_high())
     }
 
-    /// Returns true, if output was previously set to low with [set_level](Self::set_level).
+    /// Returns true, if output was previously set to low with [`set_level`](Self::set_level).
     pub fn is_set_low(&self) -> Result<bool, Error> {
         Ok(self.io.output_level().blocking_call()?.is_low())
     }
@@ -373,7 +373,7 @@ impl OpenDrainOutputBlocking {
         self.flex.set_level(level)
     }
 
-    /// If previously set as low, return Level::Low, otherwise read input level and return it.
+    /// If previously set as low, return `Level::Low`, otherwise read input level and return it.
     pub fn level(&self) -> Result<Level, Error> {
         self.flex.input_level()
     }
@@ -387,7 +387,7 @@ impl OpenDrainOutputBlocking {
 impl BankBlocking {
     /// Create a blocking Bank client and send a request to get available pins right away.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::Bank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().attachment()`
     pub fn new(attachment: Attachment) -> Result<BankBlocking, Error> {
         let bank = BankClient::new(attachment)?;
@@ -447,24 +447,24 @@ impl BankBlocking {
         Ok(actual.io_level)
     }
 
-    /// Get pin at `pin_idx` as a [FlexBlocking], assuming unknown mode.
+    /// Get pin at `pin_idx` as a [`FlexBlocking`], assuming unknown mode.
     /// The intended use is to immediately call one of the into_ methods to save on one remote call.
     ///
-    /// Returns [Error::Usage] if `pin_idx` is not one of [Self::available_pins].
+    /// Returns [`Error::Usage`] if `pin_idx` is not one of [`Self::available_pins`].
     pub fn pin(&self, pin_idx: PinIndex) -> Result<FlexBlocking, Error> {
         self.check_idx(pin_idx)?;
         FlexBlocking::new_ignore_mode(self.bank.pin(pin_idx.get()).attachment())
     }
 
-    /// Get pin at `pin_idx` as a [FlexBlocking] and send a request to get its mode right away.
+    /// Get pin at `pin_idx` as a [`FlexBlocking`] and send a request to get its mode right away.
     ///
-    /// Returns [Error::Usage] if `pin_idx` is not one of [Self::available_pins].
+    /// Returns [`Error::Usage`] if `pin_idx` is not one of [`Self::available_pins`].
     pub fn pin_get_mode(&self, pin_idx: PinIndex) -> Result<FlexBlocking, Error> {
         self.check_idx(pin_idx)?;
         FlexBlocking::new_get_mode(self.bank.pin(pin_idx.get()).attachment())
     }
 
-    /// Get all available pins on this bank as [FlexBlocking], assuming unknown mode.
+    /// Get all available pins on this bank as [`FlexBlocking`], assuming unknown mode.
     pub fn all_pins(&self) -> Result<Vec<FlexBlocking>, Error> {
         self.available_pins
             .iter()

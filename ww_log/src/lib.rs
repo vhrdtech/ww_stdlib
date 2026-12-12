@@ -44,17 +44,17 @@
 
 use ww_api::prelude::*;
 
-/// Most bytes of defmt frames in one [DefmtFrames] item. A frame longer than this can't be sent and is counted as
+/// Most bytes of defmt frames in one [`DefmtFrames`] item. A frame longer than this can't be sent and is counted as
 /// lost. Raising it is compatible (the wire form doesn't change).
 pub const MAX_FRAMES_LEN: usize = 512;
 
-/// Longest build id in [DefmtInfo::build_id]: 20 bytes for the usual `--build-id=sha1`, up to 32 for others.
+/// Longest build id in [`DefmtInfo::build_id`]: 20 bytes for the usual `--build-id=sha1`, up to 32 for others.
 pub const MAX_BUILD_ID_LEN: usize = 32;
 
-/// Longest [LogRecord::target] in bytes. Raising it is compatible.
+/// Longest [`LogRecord::target`] in bytes. Raising it is compatible.
 pub const MAX_TARGET_LEN: usize = 48;
 
-/// Longest [LogRecord::message] in bytes; a longer message is cut and marked [LogRecord::truncated]. Raising it is
+/// Longest [`LogRecord::message`] in bytes; a longer message is cut and marked [`LogRecord::truncated`]. Raising it is
 /// compatible.
 pub const MAX_MESSAGE_LEN: usize = 256;
 

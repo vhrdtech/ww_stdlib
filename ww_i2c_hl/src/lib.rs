@@ -12,25 +12,25 @@
 //!
 //! Every `embedded-hal` call (`write`, `read`, `write_read`, `transaction`) is one `ww_i2c` call, so one round trip
 //! to the device. `embedded-hal` runs contiguous operations of the same direction without a repeated start, while
-//! `ww_i2c` puts one before every operation (`I2c::i2c_transaction`), so [I2cMaster] merges them first: writes into
+//! `ww_i2c` puts one before every operation (`I2c::i2c_transaction`), so [`I2cMaster`] merges them first: writes into
 //! one write, reads into one read whose bytes are split again from the answer. Then it picks the call:
 //!
 //! | Operations after merging | Call                                             |
 //! |--------------------------|--------------------------------------------------|
 //! | one write                | `i2c_write`                                      |
 //! | one read                 | `i2c_read`, `I2cReadKind::Plain`                 |
-//! | a write, then a read     | `i2c_read`, `I2cReadKind::RepeatedStart`, while the write fits [I2cLimits::max_write_read_len] |
+//! | a write, then a read     | `i2c_read`, `I2cReadKind::RepeatedStart`, while the write fits [`I2cLimits::max_write_read_len`] |
 //! | anything else            | `i2c_transaction`                                |
 //!
-//! A transaction the device doesn't take in one call (more merged operations than [I2cLimits::max_ops], a write
-//! or the reads together longer than it takes) is refused with [Error::TooManyOps], [Error::WriteTooLong] or
-//! [Error::ReadTooLong] before anything is sent, never split: a split would put a stop and a new start where the
-//! driver expects none. The limits are the device's `I2c::i2c_capabilities`, read once by [I2cMaster::new].
+//! A transaction the device doesn't take in one call (more merged operations than [`I2cLimits::max_ops`], a write
+//! or the reads together longer than it takes) is refused with [`Error::TooManyOps`], [`Error::WriteTooLong`] or
+//! [`Error::ReadTooLong`] before anything is sent, never split: a split would put a stop and a new start where the
+//! driver expects none. The limits are the device's `I2c::i2c_capabilities`, read once by [`I2cMaster::new`].
 //!
 //! # Priority
 //!
 //! A latency-bound driver (a USB PD sink answering within tReceiverResponse) sets its requests urgent:
-//! [I2cMaster::urgent] or [I2cMaster::set_priority]. An urgent request leaves the host at once and the device sends
+//! [`I2cMaster::urgent`] or [`I2cMaster::set_priority`]. An urgent request leaves the host at once and the device sends
 //! its answer at once, instead of after the accumulation window of the link (CLT-50,
 //! `docs/transport/ww_framer.md`). The priority is the handle's own: other handles on the same client keep theirs.
 //!
@@ -59,7 +59,7 @@ use ww_i2c::{
     MAX_READ_LEN, MAX_WRITE_LEN, MAX_WRITE_READ_LEN,
 };
 
-/// What a device takes in one call, from `I2c::i2c_capabilities` (see [I2cMaster::new]).
+/// What a device takes in one call, from `I2c::i2c_capabilities` (see [`I2cMaster::new`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct I2cLimits {
     /// Longest write.
@@ -73,7 +73,7 @@ pub struct I2cLimits {
 }
 
 impl Default for I2cLimits {
-    /// The largest the `ww_i2c` wire format carries ([MAX_WRITE_LEN], ...): what a device takes at most.
+    /// The largest the `ww_i2c` wire format carries ([`MAX_WRITE_LEN`], ...): what a device takes at most.
     fn default() -> Self {
         I2cLimits {
             max_write_len: MAX_WRITE_LEN as u16,
@@ -85,7 +85,7 @@ impl Default for I2cLimits {
 }
 
 impl From<&I2cCapabilitiesOwned> for I2cLimits {
-    /// The device's limits, never above what the wire format carries: their bounds ([MAX_WRITE_LEN], ...) are
+    /// The device's limits, never above what the wire format carries: their bounds ([`MAX_WRITE_LEN`], ...) are
     /// checked on decode.
     fn from(caps: &I2cCapabilitiesOwned) -> Self {
         I2cLimits {
@@ -183,7 +183,7 @@ impl I2cMaster {
         Ok(Self::with_limits_of(client, I2cLimits::from(&caps)))
     }
 
-    /// Blocking variant of [Self::new]; don't call it from an async task.
+    /// Blocking variant of [`Self::new`]; don't call it from an async task.
     pub fn new_blocking(attachment: Attachment) -> Result<Self, Error> {
         let client = Self::client(attachment)?;
         let caps = client.i2c_capabilities().blocking_call()?;
@@ -222,8 +222,8 @@ impl I2cMaster {
         &self.limits
     }
 
-    /// Priority of this master's requests from now on, [Priority::NORMAL] unless the client was configured with
-    /// another default. [Priority::URGENT] and above go out at once and are answered at once.
+    /// Priority of this master's requests from now on, [`Priority::NORMAL`] unless the client was configured with
+    /// another default. [`Priority::URGENT`] and above go out at once and are answered at once.
     pub fn set_priority(&mut self, priority: Priority) {
         self.client.cmd.set_default_priority(priority);
     }
@@ -233,7 +233,7 @@ impl I2cMaster {
         self.client.cmd.default_priority()
     }
 
-    /// This master with every request urgent ([Priority::URGENT]): for latency-bound drivers.
+    /// This master with every request urgent ([`Priority::URGENT`]): for latency-bound drivers.
     pub fn urgent(mut self) -> Self {
         self.set_priority(Priority::URGENT);
         self

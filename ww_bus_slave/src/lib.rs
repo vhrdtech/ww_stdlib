@@ -1,10 +1,10 @@
 //! Device side of the I2C and SPI slave modes of `ww_i2c` and `ww_spi` (STD-35): what a firmware wires its slave
 //! peripheral to, so that every device answers a master the same way the API docs promise.
 //!
-//! - [I2cSlave]: the register map (pointer bytes, auto-increment, wrap at `len`, page wrap, `read_only`), the answer
+//! - [`I2cSlave`]: the register map (pointer bytes, auto-increment, wrap at `len`, page wrap, `read_only`), the answer
 //!   queue with the underrun policies of `I2cSlaveUnderrun` (`Fill`, `Stretch { max }` with its deadline, `Nack`),
 //!   `I2cSlaveEvent::ReadWaiting`, and one `I2cSlaveTransfer` per transaction.
-//! - [SpiSlave]: frame answers from the queue (`idle`, `repeat_last`) or the register map laid out by `SpiRegisters`
+//! - [`SpiSlave`]: frame answers from the queue (`idle`, `repeat_last`) or the register map laid out by `SpiRegisters`
 //!   (address, `rw` bit, dummy bytes), and one `SpiSlaveFrame` per CS assertion.
 //!
 //! Both are sans-IO: the firmware calls byte-level hooks from its interrupt handler (an address matched, a byte

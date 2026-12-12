@@ -1,6 +1,6 @@
 //! Shared pieces for commands that read or write a board through its chip's boot ROM, straight through PICOBOOT
-//! (RP2040 / RP2350 BOOTSEL) or DfuSe (the STM32 system bootloader): the [RomFlash] adapters over each
-//! ([PicobootRom], [DfuseRom], used by `ww dfu rp flash`, `ww dfu stm32 flash`, `ww info` and `ww board rework
+//! (RP2040 / RP2350 BOOTSEL) or DfuSe (the STM32 system bootloader): the [`RomFlash`] adapters over each
+//! ([`PicobootRom`], [`DfuseRom`], used by `ww dfu rp flash`, `ww dfu stm32 flash`, `ww info` and `ww board rework
 //! allow|disallow`), and finding and opening the one boot ROM device that matches a [Selection] (TOOL-30).
 
 use anyhow::{Result, bail};
@@ -34,7 +34,7 @@ pub(crate) fn updater_is_boot_rom(profile: Profile, offers: Offers) -> bool {
     !own_updater
 }
 
-/// [RomFlash] over PICOBOOT.
+/// [`RomFlash`] over PICOBOOT.
 pub(crate) struct PicobootRom<'a>(pub(crate) &'a mut Picoboot<PicobootNusbIo>);
 
 impl RomFlash for PicobootRom<'_> {
@@ -62,7 +62,7 @@ impl RomFlash for PicobootRom<'_> {
     }
 }
 
-/// [RomFlash] over the STM32 ROM's DfuSe.
+/// [`RomFlash`] over the STM32 ROM's DfuSe.
 pub(crate) struct DfuseRom<'a>(pub(crate) &'a mut Dfuse<DfuseNusbIo>);
 
 impl RomFlash for DfuseRom<'_> {
@@ -144,7 +144,7 @@ pub(crate) async fn find_rom(selection: &Selection) -> Result<Option<RomTarget>>
     }
 }
 
-/// Open PICOBOOT by the exact serial [find_rom] gave.
+/// Open PICOBOOT by the exact serial [`find_rom`] gave.
 pub(crate) async fn open_rp(serial: &str) -> Result<Picoboot<PicobootNusbIo>> {
     let devices = ww_boot_rom::ww_picoboot::usb::list().await?;
     let info = devices
@@ -168,7 +168,7 @@ pub(crate) async fn open_picoboot(info: &nusb::DeviceInfo) -> Result<Picoboot<Pi
     Ok(Picoboot::new(io).await?)
 }
 
-/// Open the STM32 system bootloader's DFU interface by the exact serial [find_rom] gave, retried briefly: it can be
+/// Open the STM32 system bootloader's DFU interface by the exact serial [`find_rom`] gave, retried briefly: it can be
 /// listed before the host's USB stack lets it be opened.
 pub(crate) async fn open_stm32(serial: &str) -> Result<Dfuse<DfuseNusbIo>> {
     let info = stm32_usb::find(Some(serial)).await?;

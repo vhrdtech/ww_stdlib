@@ -11,7 +11,7 @@ mod tests {
     use ww_si::{Index, units};
     use ww_stream::tx::Counted;
 
-    /// Bytes per sample of `fmt`, see [SampleFormat].
+    /// Bytes per sample of `fmt`, see [`SampleFormat`].
     fn sample_bytes(fmt: SampleFormat) -> usize {
         match fmt {
             SampleFormat::U8 => 1,
@@ -40,7 +40,7 @@ mod tests {
     }
 
     struct CaptureSim {
-        /// Sets of the capture currently armed, triggered or done, for [CaptureStatus::Done].
+        /// Sets of the capture currently armed, triggered or done, for [`CaptureStatus::Done`].
         sets: Count<Scan, u32>,
         status: CaptureStatus,
         data: Vec<u8>,

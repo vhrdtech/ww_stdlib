@@ -1,13 +1,13 @@
 // ww_counters 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 3cc97dcf8d0ddc004898d87cd9980e5203a6574259317f32333a4c893fd175e8
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 28f0c6ec62a8cc44b09402c5d39b26a09988a2fe1c420d42e1114bf55344679a
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "The device\'s [`cnt`](https://crates.io/crates/cnt) counters over WireWeaver (STD-25).",
     "",
     "`cnt` counts into two buffers of 32-bit words, RAM (zeroed at boot) and backup (survives a reset); a `u64` counter",
     "is two words, low first. What each word is (name, group, type, unit, severity) is only in the firmware\'s ELF, in",
     "symbol names the linker places, so the device sends **raw words** and the host decodes them with the ELF, as",
-    "`cnt` does over a debug probe. The ELF is found by [CountersInfo::build_id] (GNU build id in flash):",
+    "`cnt` does over a debug probe. The ELF is found by [`CountersInfo::build_id`] (GNU build id in flash):",
     "`ww counters` and `cnt_core` look in `target/`, `WW_ELF_PATH` and `~/.cache/ww/elf`, and refuse an ELF of other",
     "firmware.",
     "",
@@ -15,7 +15,7 @@
     "",
     "The firmware serves `INFO` from a `fn` (its used words and build id are fixed at link time,",
     "`const_model = \"INFO=fn\"`) and the methods with the helpers here, over `cnt`\'s buffers, with a scratch of",
-    "[MAX_WORDS] words in the server struct (`scratch: [UVlq32; MAX_WORDS]`, 256 bytes). `watch` is optional and left",
+    "[`MAX_WORDS`] words in the server struct (`scratch: [UVlq32; MAX_WORDS]`, 256 bytes). `watch` is optional and left",
     "out here (`omit = [\"counters.watch\"]`):",
     "",
     "```ignore",
@@ -274,7 +274,7 @@
                 "Unsupported",
             ])),
         ])), multiplicity: Flat, since: None, ident: "read", docs: [
-            "Words of a buffer from word `offset`, up to [MAX_WORDS] and never past its used words: empty at the end. The",
+            "Words of a buffer from word `offset`, up to [`MAX_WORDS`] and never past its used words: empty at the end. The",
             "words of one call are copied at once, so a page is one snapshot (a `u64` counter can still tear between two",
             "calls, or within one if an interrupt carries into its high word; the host reads such a counter again).",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
@@ -302,7 +302,7 @@
             ])),
         ]), batched: None, batch_item_ty: None), multiplicity: Flat, since: None, ident: "watch", docs: [
             "Words that changed since the last event, sent every `period` (at least the device\'s minimum, which opening",
-            "answers): for slow links where polling [Counters::read] costs too much. A counted stream, unit: event.",
+            "answers): for slow links where polling [`Counters::read`] costs too much. A counted stream, unit: event.",
             "",
             "Optional: a device leaves it out (`omit = [\"counters.watch\"]`), polling `read` works everywhere.",
         ], optional: Some((group: None)), meta: None, identity: None),
@@ -315,4 +315,4 @@
     Some((line: 2, revision: 0)),
     None,
     Some((line: 5, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

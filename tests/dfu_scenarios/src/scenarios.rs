@@ -33,7 +33,7 @@ fn run(scenario: impl Future<Output = ()>) {
 /// ahead whenever all tasks wait, timeouts don't depend on how loaded the machine is, and a timeout (the host's or the
 /// device's) only fires when nothing else can happen. The accumulation windows of both ends and the host's link setup
 /// retries run on it too, so which messages share a packet or datagram, the frame counters after it and the order of
-/// both ends' frames are the same every run. [Link::UdpSocket] and [Link::WebSocketTcp] go through real sockets the
+/// both ends' frames are the same every run. [`Link::UdpSocket`] and [`Link::WebSocketTcp`] go through real sockets the
 /// runtime can't see into, a paused clock could jump past bytes still in the kernel, so they keep the real clock.
 async fn start(code: &str, link: Link, flash: Flash, fw: Firmware) -> Device {
     let _ = tracing_subscriber::fmt::try_init();

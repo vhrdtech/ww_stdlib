@@ -114,7 +114,7 @@ pub struct Label {
     pub persistent: bool,
 }
 
-/// `ww_firmware_info::LastReset`, ready to print. The stack and fault registers are raw: [crate::report] symbolizes
+/// `ww_firmware_info::LastReset`, ready to print. The stack and fault registers are raw: [`crate::report`] symbolizes
 /// them with the ELF.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct LastReset {

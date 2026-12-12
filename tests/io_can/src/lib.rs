@@ -27,7 +27,7 @@ mod tests {
     /// Controller clock of the mock: 80 MHz, as an STM32H7 FDCAN kernel clock.
     const CLOCK_HZ: u32 = 80_000_000;
 
-    /// [CLOCK_HZ] as the [Hertz] `BitTiming::bit_rate` takes.
+    /// [`CLOCK_HZ`] as the [Hertz] `BitTiming::bit_rate` takes.
     fn clock_hz() -> Hertz {
         Hertz::base(CLOCK_HZ)
     }
@@ -255,7 +255,7 @@ mod tests {
         }
     }
 
-    /// M_CAN-like limits; [Capabilities::data] `None` on the minimal node (classic only).
+    /// M_CAN-like limits; [`Capabilities::data`] `None` on the minimal node (classic only).
     fn capabilities(full: bool) -> Capabilities<'static> {
         let termination: &'static [Ohm] = Box::leak(Box::new([ohms_120()]));
         Capabilities {

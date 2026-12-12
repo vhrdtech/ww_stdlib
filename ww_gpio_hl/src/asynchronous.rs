@@ -1,5 +1,5 @@
-//! Async flavor: [Flex], [PushPullOutput], [Input], [OpenDrainOutput] and [Bank] over the async client, for code
-//! in an async task. [Flex], [Input] and [OpenDrainOutput] implement `embedded_hal_async::digital::Wait`.
+//! Async flavor: [Flex], [`PushPullOutput`], [Input], [`OpenDrainOutput`] and [Bank] over the async client, for code
+//! in an async task. [Flex], [Input] and [`OpenDrainOutput`] implement `embedded_hal_async::digital::Wait`.
 //!
 //! # Waiting without a race
 //!
@@ -8,7 +8,7 @@
 //! The stream is closed again when the wait returns or is dropped. Opening the stream is one round trip, reading the
 //! level another; a pin already at the level returns after these two.
 //!
-//! [Flex::last_edge_time] keeps the device time of the edge that ended the last wait (when the device sends one),
+//! [`Flex::last_edge_time`] keeps the device time of the edge that ended the last wait (when the device sends one),
 //! to measure from the moment the line moved, not from when the host heard about it.
 //!
 //! A gap in the stream (the device dropped events) ends an edge wait, since the edge asked for may be among the
@@ -46,7 +46,7 @@ pub struct OpenDrainOutput {
 }
 
 /// GPIO that can be reconfigured on the fly.
-/// Supports all features of [PushPullOutput], [Input] and [OpenDrainOutput].
+/// Supports all features of [`PushPullOutput`], [Input] and [`OpenDrainOutput`].
 ///
 /// Modeled after embassy Flex.
 /// Async flavor.
@@ -77,7 +77,7 @@ enum Until {
 impl Flex {
     /// Create Flex pin and send a request to get its mode right away.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::Bank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().pin(pin_idx).attachment()`
     pub async fn new_get_mode(gpio_pin: Attachment) -> Result<Flex, Error> {
         let mut s = Self::new_ignore_mode(gpio_pin)?;
@@ -88,7 +88,7 @@ impl Flex {
     /// Create Flex pin assuming unknown mode.
     /// The intended use is to immediately call one of the into_ methods to save on one remote call.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::Bank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().pin(pin_idx).attachment()`
     pub fn new_ignore_mode(gpio_pin: Attachment) -> Result<Flex, Error> {
         let (io, index) = GpioClient::from_attachment(gpio_pin)?;
@@ -100,8 +100,8 @@ impl Flex {
         })
     }
 
-    /// Priority of this pin's requests from now on, [Priority::NORMAL] unless the client was configured with
-    /// another default. [Priority::URGENT] and above go out at once and are answered at once.
+    /// Priority of this pin's requests from now on, [`Priority::NORMAL`] unless the client was configured with
+    /// another default. [`Priority::URGENT`] and above go out at once and are answered at once.
     pub fn set_priority(&mut self, priority: Priority) {
         self.io.set_priority(priority);
     }
@@ -111,7 +111,7 @@ impl Flex {
         self.io.priority()
     }
 
-    /// This pin with every request urgent ([Priority::URGENT]): for latency-bound drivers.
+    /// This pin with every request urgent ([`Priority::URGENT`]): for latency-bound drivers.
     pub fn urgent(mut self) -> Self {
         self.set_priority(Priority::URGENT);
         self
@@ -123,7 +123,7 @@ impl Flex {
     }
 
     /// Consume self, optionally set the initial level and put the pin into push-pull output mode, return
-    /// [PushPullOutput].
+    /// [`PushPullOutput`].
     pub async fn into_output(mut self, initial: Option<Level>) -> Result<PushPullOutput, Error> {
         self.set_as_output(initial).await?;
         Ok(PushPullOutput { flex: self })
@@ -156,7 +156,7 @@ impl Flex {
         self.set_mode(Mode::OpenDrainOutput, None).await
     }
 
-    /// Consume self, put the pin into input + open-drain output mode, return [OpenDrainOutput].
+    /// Consume self, put the pin into input + open-drain output mode, return [`OpenDrainOutput`].
     ///
     /// The internal pull-up or pull-down resistor can optionally be enabled according to pull.
     pub async fn into_open_drain_output(mut self, pull: Pull) -> Result<OpenDrainOutput, Error> {
@@ -173,7 +173,7 @@ impl Flex {
     }
 
     /// Returns current pin mode as cached locally.
-    /// None is returned if the mode is unknown (created by [Self::new_ignore_mode])
+    /// None is returned if the mode is unknown (created by [`Self::new_ignore_mode`])
     pub fn mode_cached(&self) -> Option<Mode> {
         self.mode
     }
@@ -213,7 +213,7 @@ impl Flex {
         Ok(())
     }
 
-    /// Get the output level, previously set with [set_level](Self::set_level).
+    /// Get the output level, previously set with [`set_level`](Self::set_level).
     pub async fn output_level(&self) -> Result<Level, Error> {
         Ok(self.io.output_level().call().await?)
     }
@@ -379,7 +379,7 @@ impl Input {
         self.flex.set_pull(pull).await
     }
 
-    /// See [Flex::last_edge_time].
+    /// See [`Flex::last_edge_time`].
     pub fn last_edge_time(&self) -> Option<Second> {
         self.flex.last_edge_time()
     }
@@ -416,7 +416,7 @@ impl OpenDrainOutput {
         self.flex.input_level().await
     }
 
-    /// See [Flex::last_edge_time].
+    /// See [`Flex::last_edge_time`].
     pub fn last_edge_time(&self) -> Option<Second> {
         self.flex.last_edge_time()
     }
@@ -462,7 +462,7 @@ wait_through_flex!(Input, OpenDrainOutput);
 impl Bank {
     /// Create a Bank client and send a request to get available pins right away.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::Bank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().attachment()`
     pub async fn new(attachment: Attachment) -> Result<Bank, Error> {
         let bank = BankClient::new(attachment)?;
@@ -526,7 +526,7 @@ impl Bank {
     /// Get pin at `pin_idx` as a [Flex], assuming unknown mode.
     /// The intended use is to immediately call one of the into_ methods to save on one remote call.
     ///
-    /// Returns [Error::Usage] if `pin_idx` is not one of [Self::available_pins].
+    /// Returns [`Error::Usage`] if `pin_idx` is not one of [`Self::available_pins`].
     pub fn pin(&self, pin_idx: PinIndex) -> Result<Flex, Error> {
         self.check_idx(pin_idx)?;
         Flex::new_ignore_mode(self.bank.pin(pin_idx.get()).attachment())
@@ -534,7 +534,7 @@ impl Bank {
 
     /// Get pin at `pin_idx` as a [Flex] and send a request to get its mode right away.
     ///
-    /// Returns [Error::Usage] if `pin_idx` is not one of [Self::available_pins].
+    /// Returns [`Error::Usage`] if `pin_idx` is not one of [`Self::available_pins`].
     pub async fn pin_get_mode(&self, pin_idx: PinIndex) -> Result<Flex, Error> {
         self.check_idx(pin_idx)?;
         Flex::new_get_mode(self.bank.pin(pin_idx.get()).attachment()).await

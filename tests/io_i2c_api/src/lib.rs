@@ -19,7 +19,7 @@ pub trait IoI2cTest {
 // --8<-- [end:root]
 
 /// Test API root for `ww_i2c`'s slave mode, used by `tests/io_i2c`: a device built on `ww_bus_slave::I2cSlave`,
-/// driven by [SlaveBusOp] instead of a real bus, with a fake clock advanced by [SlaveBusOp::Advance].
+/// driven by [SlaveBusOp] instead of a real bus, with a fake clock advanced by [`SlaveBusOp::Advance`].
 #[ww_api_root]
 #[effect(edit)]
 pub trait IoI2cSlaveTest {

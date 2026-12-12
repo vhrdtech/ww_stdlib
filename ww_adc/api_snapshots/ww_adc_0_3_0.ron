@@ -1,7 +1,7 @@
 // ww_adc 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: df124fd5216bd84cdf0dbf5ba5b3c9eeb50fa042ec8a2a9d59462ac48e16ec3f
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 5f7398e6174cd60a64e982a55a8f06572572e403ed8c32eb8b592d720fa806d2
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "Analog inputs over WireWeaver: single calibrated readings, continuous sampling, and lossless captures into device",
     "RAM.",
     "",
@@ -27,33 +27,33 @@
     "",
     "# Channels and units",
     "",
-    "Channels are numbered `0..n` in [AdcCapabilities::channels], the order the device lists them. Each channel has a",
-    "physical unit and SI prefix ([ChannelInfo::unit], [ChannelInfo::prefix]): a voltage input reads in V or mV, a",
-    "current sense input in mA, the die temperature in °C. [Reading::value] is a number in that unit, in whatever",
+    "Channels are numbered `0..n` in [`AdcCapabilities::channels`], the order the device lists them. Each channel has a",
+    "physical unit and SI prefix ([`ChannelInfo::unit`], [`ChannelInfo::prefix`]): a voltage input reads in V or mV, a",
+    "current sense input in mA, the die temperature in °C. [`Reading::value`] is a number in that unit, in whatever",
     "number type the device finds convenient (an `f32` after calibration, an `i32` of µV), so a host shows \"3.297 V\"",
     "without knowing the device.",
     "",
     "`Adc::read` returns calibrated values. Streams and captures carry **raw** samples, to keep them compact; a host",
-    "converts them with [ChannelInfo::raw_to_value] (`value = raw * scale + offset`).",
+    "converts them with [`ChannelInfo::raw_to_value`] (`value = raw * scale + offset`).",
     "",
     "# Simultaneous readings",
     "",
     "Readings of several channels taken at the same instant (three phase currents) are a capture of one sample set:",
-    "`AdcCapture::capture` with `sets: 1` and [Trigger::Now], if [CaptureCapabilities::simultaneous] says the",
+    "`AdcCapture::capture` with `sets: 1` and [`Trigger::Now`], if [`CaptureCapabilities::simultaneous`] says the",
     "hardware samples the channels together. Several `Adc::read`s, even in one multi-call, are taken one after the",
     "other.",
     "",
     "# Streams",
     "",
-    "`AdcStream::samples` is a counted stream function: the host opens it with a [StreamConfig] and gets the rate",
+    "`AdcStream::samples` is a counted stream function: the host opens it with a [`StreamConfig`] and gets the rate",
     "actually set back, closing it stops sampling. The unit of its positions is a sample set (one sample of every",
     "channel), so the host knows exactly how many sets the device dropped and where, and each block may carry the",
-    "device time of its first set; a [SampleBlock] itself is pure data. Opening it again starts a new session with the",
+    "device time of its first set; a [`SampleBlock`] itself is pure data. Opening it again starts a new session with the",
     "new configuration. See `docs/api/stream_reliability.md` for positions, losses and timestamps.",
     "",
     "# Errors",
     "",
-    "All traits return [AdcError] (`NoSuchChannel`); the common errors (`ww_error::CommonError`) come beside it, as every",
+    "All traits return [`AdcError`] (`NoSuchChannel`); the common errors (`ww_error::CommonError`) come beside it, as every",
     "item\'s do. Each method lists the errors it returns (`#[errors]`).",
 ], crate_idx: 0, trait_name: "ww_adc", items: [
     (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "Adc", docs: [], optional: None, meta: None, identity: None),
@@ -656,7 +656,7 @@
             ])),
             (ident: "NoSuchChannel", nested: None),
         ])), multiplicity: Flat, since: None, ident: "capture", docs: [
-            "Arms a capture. With [Trigger::Now] it starts at once; otherwise it samples `pre_trigger` sets continuously",
+            "Arms a capture. With [`Trigger::Now`] it starts at once; otherwise it samples `pre_trigger` sets continuously",
             "and keeps them, waits for the trigger, then takes the rest. Replaces a previous capture and its data.",
             "`InvalidArgument`: rate, depth or trigger level out of range; `Unsupported`: format or trigger; `Busy`: a stream",
             "runs.",
@@ -683,7 +683,7 @@
             ])),
         ])), multiplicity: Flat, since: None, ident: "capture_read", docs: [
             "Reads `len` bytes of the captured data from `offset`. The data is raw samples, interleaved in the order of",
-            "[CaptureConfig::channels], `CaptureActual::bytes` long; the first `pre_trigger` sets come before the trigger.",
+            "[`CaptureConfig::channels`], `CaptureActual::bytes` long; the first `pre_trigger` sets come before the trigger.",
             "`WrongState`: no finished capture; `InvalidArgument`: outside the data.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None)), identity: None),
         (id: 4, kind: Method(args: [], return_ty: None, errors: None), multiplicity: Flat, since: None, ident: "capture_abort", docs: [
@@ -708,7 +708,7 @@
             ])),
         ]), batched: None, batch_item_ty: None), multiplicity: Flat, since: None, ident: "samples", docs: [
             "Raw samples of `config.channels` at `config.rate` sample sets per second, whole sample sets interleaved in",
-            "the order of [StreamConfig::channels]. Opening returns what was actually set (the nearest rate the hardware",
+            "the order of [`StreamConfig::channels`]. Opening returns what was actually set (the nearest rate the hardware",
             "can do), closing stops sampling (blocks already sampled are still sent). Unit: sample set. `InvalidArgument`",
             "for a rate or channel count out of range, `Unsupported` for the format, `Busy` while a capture runs.",
         ], optional: None, meta: None, identity: None),
@@ -726,4 +726,4 @@
     None,
     Some((line: 2, revision: 0)),
     Some((line: 5, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

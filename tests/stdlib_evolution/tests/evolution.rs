@@ -4,7 +4,7 @@
 //! `exact_units`) through cargo's feature unification, which would break a narrow feature-set test of a crate that
 //! took it itself. `WW_API_SAVE=1 cargo test -p stdlib_evolution --test evolution <crate>` saves that crate's
 //! current version's snapshot (`ww api save <crate>` does the same). Consecutive saved versions of every crate are
-//! checked too. The snapshots of the crates these depend on (exact_units, the base crates, the framework) are read
+//! checked too. The snapshots of the crates these depend on (`exact_units`, the base crates, the framework) are read
 //! from their checkouts that `Cargo.lock` pins.
 
 use std::path::{Path, PathBuf};
@@ -50,8 +50,8 @@ fn crate_dirs() -> Vec<PathBuf> {
     crate_dirs
 }
 
-/// A resolver over [crate_dirs] and the checkouts `Cargo.lock` pins of the other crates with `api_snapshots/`
-/// (exact_units, the base crates, the framework), whose snapshots these refer to, and nothing else: no cache, no
+/// A resolver over [`crate_dirs`] and the checkouts `Cargo.lock` pins of the other crates with `api_snapshots/`
+/// (`exact_units`, the base crates, the framework), whose snapshots these refer to, and nothing else: no cache, no
 /// network.
 fn resolver() -> Resolver {
     let mut sources = ww_snapshots::cargo::CargoSources::default();
@@ -73,7 +73,7 @@ fn resolver() -> Resolver {
     Resolver::new().with_crate_dirs(crate_dirs().into_iter().chain(dependencies))
 }
 
-/// Consecutive versions in each crate's `api_snapshots/` follow the rules: every crate of [crate_dirs].
+/// Consecutive versions in each crate's `api_snapshots/` follow the rules: every crate of [`crate_dirs`].
 #[test]
 fn saved_snapshots_evolve_correctly() {
     for crate_dir in crate_dirs() {
@@ -233,7 +233,7 @@ fn ww_user_info() {
 }
 
 /// Every skipped trait and type in a saved snapshot is found in the snapshot of its crate, with the same signature.
-/// The one gap: `shrink_wrap` has no snapshot and `TailBytes` no form in the model (INT-9), so ww_client_server's
+/// The one gap: `shrink_wrap` has no snapshot and `TailBytes` no form in the model (INT-9), so `ww_client_server`'s
 /// reference to it stays a reference.
 #[test]
 fn snapshots_can_be_inlined() {
@@ -319,7 +319,7 @@ fn superseded_definitions_load() {
     }
 }
 
-/// The shrink_wrap bytes of a bundle, to compare two.
+/// The `shrink_wrap` bytes of a bundle, to compare two.
 fn bytes(bundle: &ApiBundleOwned) -> Vec<u8> {
     ww_snapshots::ww_self::snapshot::encode(bundle).unwrap()
 }
@@ -348,7 +348,7 @@ fn parse_superseded(path: &Path) -> (ApiBundleOwned, Kind, String, Vec<u8>) {
 /// refers to it). Deployed devices refer to this definition by signature. It changed since (EVO-22, EVO-58, ...):
 /// since EVO-68 a refresh in place keeps the definition it replaces, which keeps a pinned signature known. The pin is
 /// read from the file that holds it, `ww_board_info` 0.1.0's snapshot (EVO-70): no signature bytes are written here
-/// by hand. The same check of a trait with a unit marker (`ww_timebase::Clock`) is wire_weaver's.
+/// by hand. The same check of a trait with a unit marker (`ww_timebase::Clock`) is `wire_weaver`'s.
 #[test]
 fn signatures_from_before_marker_definitions() {
     let resolver = resolver();

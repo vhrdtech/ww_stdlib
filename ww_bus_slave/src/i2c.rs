@@ -10,14 +10,14 @@ use ww_i2c::{
 };
 use ww_si::{Overflow, Prefix, Rounding, Second};
 
-/// What to put on the bus for a byte the master reads, from [I2cSlave::read].
+/// What to put on the bus for a byte the master reads, from [`I2cSlave::read`].
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum ReadByte {
     /// Send this byte.
     Byte(u8),
-    /// No answer is queued and the policy is `Stretch`: keep SCL low (DW_apb_i2c and STM32 do so on their own while
-    /// the TX register is empty), arm a timer for [I2cSlave::stretch_deadline], and call [I2cSlave::resume] when it
+    /// No answer is queued and the policy is `Stretch`: keep SCL low (`DW_apb_i2c` and STM32 do so on their own while
+    /// the TX register is empty), arm a timer for [`I2cSlave::stretch_deadline`], and call [`I2cSlave::resume`] when it
     /// fires and after each answer the host queues; it gives the byte to send.
     Stretch,
 }
@@ -113,8 +113,8 @@ impl<const B: usize> Slot for I2cRecord<B> {
 /// direction), [write](Self::write) per byte the master wrote, [read](Self::read) per byte it reads (and
 /// [resume](Self::resume) while stretching), [stop](Self::stop) at the stop condition. A repeated start shows as the
 /// next `address` (or a byte of the other direction); [restart](Self::restart) marks it where the peripheral reports
-/// it. Task side: [configure](Self::configure), [map_write](Self::map_write) / [map_read](Self::map_read),
-/// [push_answer](Self::push_answer), [peek_event](Self::peek_event) / [pop_event](Self::pop_event).
+/// it. Task side: [configure](Self::configure), [`map_write`](Self::map_write) / [`map_read`](Self::map_read),
+/// [`push_answer`](Self::push_answer), [`peek_event`](Self::peek_event) / [`pop_event`](Self::pop_event).
 pub struct I2cSlave<
     const MAP: usize,
     const STAGE: usize,
@@ -297,13 +297,13 @@ impl<
         !matches!(self.mode, Mode::Off)
     }
 
-    /// No transaction going on: a [map_write](Self::map_write) now takes effect at once.
+    /// No transaction going on: a [`map_write`](Self::map_write) now takes effect at once.
     pub fn is_idle(&self) -> bool {
         !self.in_transaction
     }
 
     /// `slave_map_write`: writes into the map now if no transaction goes on, else at its stop. `Busy` when the
-    /// staging room is full: wait for [is_idle](Self::is_idle) (the firmware's stop interrupt) and try again.
+    /// staging room is full: wait for [`is_idle`](Self::is_idle) (the firmware's stop interrupt) and try again.
     pub fn map_write(&mut self, offset: u32, data: &[u8]) -> Result<(), MapError> {
         self.map.write(offset, data, !self.in_transaction)
     }
@@ -318,9 +318,9 @@ impl<
         &self.map.bytes
     }
 
-    /// A host answer from `slave_answers`. After it, while [is_stretching](Self::is_stretching), call
+    /// A host answer from `slave_answers`. After it, while [`is_stretching`](Self::is_stretching), call
     /// [resume](Self::resume) for the byte to send; with `Nack`, the address is acknowledged again
-    /// ([acks_address](Self::acks_address)).
+    /// ([`acks_address`](Self::acks_address)).
     pub fn push_answer(&mut self, answer: &[u8]) -> Result<(), QueueError> {
         self.queue.push(answer)
     }
@@ -341,7 +341,7 @@ impl<
     }
 
     /// The oldest event not read yet, with its time (the start condition of a transfer, or when stretching began
-    /// for `ReadWaiting`). Stays until [pop_event](Self::pop_event), so a full stream can take it later.
+    /// for `ReadWaiting`). Stays until [`pop_event`](Self::pop_event), so a full stream can take it later.
     pub fn peek_event(&self) -> Option<(Second, I2cSlaveEvent<'_>)> {
         if let Some(r) = self.events.oldest() {
             if r.waiting {
@@ -378,7 +378,7 @@ impl<
         None
     }
 
-    /// Drops the event [peek_event](Self::peek_event) gave.
+    /// Drops the event [`peek_event`](Self::peek_event) gave.
     pub fn pop_event(&mut self) {
         if let Some(r) = self.events.oldest_mut() {
             if r.waiting {
@@ -404,8 +404,8 @@ impl<
     }
 
     /// Whether the address should be acknowledged now: off, or `Nack` with no answer queued, it shouldn't. For a
-    /// peripheral that acknowledges by itself (DW_apb_i2c), enable its slave address by this after
-    /// [configure](Self::configure), [push_answer](Self::push_answer) and [stop](Self::stop).
+    /// peripheral that acknowledges by itself (`DW_apb_i2c`), enable its slave address by this after
+    /// [configure](Self::configure), [`push_answer`](Self::push_answer) and [stop](Self::stop).
     pub fn acks_address(&self) -> bool {
         match self.mode {
             Mode::Off => false,
@@ -419,7 +419,7 @@ impl<
     // ---- interrupt side ----
 
     /// The master addressed this device (start or repeated start), `read` from the R/W bit; ends a transfer going
-    /// on as a repeated start. Returns whether to acknowledge, see [acks_address](Self::acks_address); a NACKed
+    /// on as a repeated start. Returns whether to acknowledge, see [`acks_address`](Self::acks_address); a NACKed
     /// address is not reported.
     #[inline]
     pub fn address(&mut self, read: bool, now: u32) -> bool {
@@ -433,7 +433,7 @@ impl<
         true
     }
 
-    /// A repeated start the peripheral reports (DW_apb_i2c `RESTART_DET`): ends the transfer going on.
+    /// A repeated start the peripheral reports (`DW_apb_i2c` `RESTART_DET`): ends the transfer going on.
     #[inline]
     pub fn restart(&mut self, now: u32) {
         if self.segment != Segment::None {
@@ -562,7 +562,7 @@ impl<
         }
     }
 
-    /// SCL is held waiting for an answer ([ReadByte::Stretch]).
+    /// SCL is held waiting for an answer ([`ReadByte::Stretch`]).
     pub fn is_stretching(&self) -> bool {
         self.stretching
     }

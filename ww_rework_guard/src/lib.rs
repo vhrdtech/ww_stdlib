@@ -2,10 +2,10 @@
 //!
 //! A host runs the same reader over the bytes it read through a boot ROM (`ww_report::rework_record`).
 //!
-//! [boot_check] reads the bench record and the allowance where the image table's [Locator] says (the same place a
+//! [`boot_check`] reads the bench record and the allowance where the image table's [Locator] says (the same place a
 //! flasher reads through the ROM bootloader) and calls [decide] with the reworks the image knows for the board
-//! revision. The allowance is an [AllowanceGroup] in the board's `ww_settings` store. Only `ww` writes it, through
-//! the ROM bootloader; the firmware only reads it. The decision itself and its types are in [ww_board_info::guard].
+//! revision. The allowance is an [`AllowanceGroup`] in the board's `ww_settings` store. Only `ww` writes it, through
+//! the ROM bootloader; the firmware only reads it. The decision itself and its types are in [`ww_board_info::guard`].
 #![cfg_attr(not(test), no_std)]
 
 use embedded_storage_async::nor_flash::NorFlash;
@@ -21,10 +21,10 @@ pub use ww_board_info::guard::ImageId;
 #[derive(ww_settings::Settings, Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct AllowanceGroup {
-    /// [StoredAllowance::image]
+    /// [`StoredAllowance::image`]
     #[setting(slot = 0, default = 0)]
     pub image: u64,
-    /// [StoredAllowance::reworks], bit n = rework n
+    /// [`StoredAllowance::reworks`], bit n = rework n
     #[setting(slot = 1, default = 0)]
     pub reworks: u64,
 }
@@ -90,7 +90,7 @@ impl<E> From<StoreError<E>> for ReadError<E> {
 /// Most bytes of the bench record a reader looks at: it carries a revision and a set of reworks, a few bytes.
 pub const MAX_RECORD: usize = 128;
 
-/// Read the bench record and the allowance from `store` (over the range [Locator::store] of the board's flash).
+/// Read the bench record and the allowance from `store` (over the range [`Locator::store`] of the board's flash).
 /// No record: an empty one.
 pub async fn read_bench<S: NorFlash, const B: usize, const K: usize>(
     store: &mut Store<S, B, K>,
@@ -137,7 +137,7 @@ fn slot<T: for<'a> ww_settings::shrink_wrap::DeserializeShrinkWrap<'a>, E>(
 /// The boot check every guarding firmware runs first thing in `main`: read the bench record and the allowance from
 /// `flash` (the board's flash, offsets as its driver counts: a `ww_settings::mapped::MappedFlash` before any
 /// driver is up) where the image table's locator says, and [decide] for the board `name` with the image's own
-/// [ImageId]. `Err` when the record can't be read: refuse as for [Guard::Refuse].
+/// [`ImageId`]. `Err` when the record can't be read: refuse as for [`Guard::Refuse`].
 pub async fn boot_check<S: NorFlash>(
     table: &ImageTable<'_>,
     flash: S,

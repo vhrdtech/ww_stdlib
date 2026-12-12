@@ -17,7 +17,7 @@ pub struct BankPromise {
 impl BankPromise {
     /// Create a promise-based Bank client from the attachment.
     ///
-    /// Get the correct [Attachment] from a client that implements ww_gpio::Bank:
+    /// Get the correct [Attachment] from a client that implements `ww_gpio::Bank`:
     /// `my_client.my_gpio_bank().attachment()`
     pub fn new(attachment: Attachment) -> Result<BankPromise, Error> {
         let bank = BankClient::new(attachment)?;

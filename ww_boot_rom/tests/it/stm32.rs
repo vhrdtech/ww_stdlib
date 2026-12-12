@@ -1,6 +1,6 @@
-//! The STM32 system bootloader as the updater of a [follow_reboot::SimDevice]: [ww_stm32_dfu::sim::SimStm32Dfu] comes back
+//! The STM32 system bootloader as the updater of a [`follow_reboot::SimDevice`]: [`ww_stm32_dfu::sim::SimStm32Dfu`] comes back
 //! as `0483:df11` under the serial number the bootloader forms from the chip's unique id
-//! ([ww_stm32_dfu::rom_serial]), takes a new image over DfuSe and jumps to flash.
+//! ([`ww_stm32_dfu::rom_serial`]), takes a new image over DfuSe and jumps to flash.
 
 use std::time::Duration;
 

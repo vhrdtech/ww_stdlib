@@ -1,6 +1,6 @@
 //! `ww report`, and the standard library's part of `ww info` (an [`InfoExtension`]): what a device says about
 //! itself and a bug report of it, through the global info traits (CLT-25). `ww info` also works on a device already
-//! in its boot ROM ([info_rom], TOOL-30).
+//! in its boot ROM ([`info_rom`], TOOL-30).
 
 use anyhow::{Context, Result};
 use clap::{Args, FromArgMatches, ValueHint};
@@ -24,7 +24,7 @@ use wire_weaver_cli::registry::{
 #[derive(Args)]
 pub(crate) struct ReportArgs {
     /// Firmware ELF to decode counters, log and crash with: the global `--elf` given on the command line. By default
-    /// the one with the build id the device reports: `target/` of the cargo project here, WW_ELF_PATH or
+    /// the one with the build id the device reports: `target/` of the cargo project here, `WW_ELF_PATH` or
     /// ~/.cache/ww/elf (`ww elf add` fills it)
     #[arg(skip)]
     pub(crate) elf: Option<PathBuf>,
@@ -52,7 +52,7 @@ fn info<'a>(device: &'a DynClient) -> BoxFuture<'a, Result<Section>> {
 }
 
 /// `ww info` on a device already in its boot ROM: the image in flash, the board's bench record and the verdict a
-/// reboot would reach right now ([ww_report::rework_check], TOOL-30). `None` when no device of the selection sits
+/// reboot would reach right now ([`ww_report::rework_check`], TOOL-30). `None` when no device of the selection sits
 /// in a boot ROM.
 fn info_rom<'a>(selection: &'a Selection) -> BoxFuture<'a, Result<Option<Section>>> {
     Box::pin(async move {
@@ -103,7 +103,7 @@ async fn read_rom(
     Ok((image, board))
 }
 
-/// [info_rom]'s `--format json`.
+/// [`info_rom`]'s `--format json`.
 #[derive(Debug, Serialize)]
 struct RomInfoJson {
     /// The bootloader reads its flash: the image and the board could be looked at

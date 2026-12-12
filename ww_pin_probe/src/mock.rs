@@ -26,7 +26,7 @@ pub struct MockPoint {
     pub name: String,
     pub group: String,
     pub caps: PointCaps,
-    /// Index into [MockBoard::nets].
+    /// Index into [`MockBoard::nets`].
     pub net: usize,
     /// Held by a function: `set` answers `InUse`.
     pub held_by: Option<String>,

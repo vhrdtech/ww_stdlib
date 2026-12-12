@@ -8,7 +8,7 @@ use wire_weaver_client::{Commander, DynClient};
 
 #[derive(Args)]
 struct IndicationArgs {
-    /// Also write this indication mode (ww_indication) on every device; their animations line up on UTC
+    /// Also write this indication mode (`ww_indication`) on every device; their animations line up on UTC
     #[arg(long, value_enum)]
     mode: Option<IndicationMode>,
 }

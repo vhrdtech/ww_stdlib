@@ -1,6 +1,6 @@
 //! Board presets: where a device's points sit on the board's connectors, for the live view (`ww pins tui`, TOOL-21).
 //!
-//! A preset is the board description of boardmap (embedded_bedrock's `bedrock_board`) read as it is: ww takes the
+//! A preset is the board description of boardmap (`embedded_bedrock`'s `bedrock_board`) read as it is: ww takes the
 //! keys below and leaves the rest (parts, power tree, solder bridges) to boardmap. The header pads, their numbers,
 //! positions and nets come from the geometry JSON the description names, so the view shows each connector as it
 //! is on the board. A preset written for ww alone may leave the geometry out and list the nets of each connector.

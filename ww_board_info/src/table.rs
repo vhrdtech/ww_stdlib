@@ -1,9 +1,9 @@
-//! Answering [BoardInfo::REWORKS](crate::BoardInfo::REWORKS) and
-//! [BoardInfo::set_reworks](crate::BoardInfo::set_reworks) from the firmware's own rework table (STD-98).
+//! Answering [`BoardInfo::REWORKS`](crate::BoardInfo::REWORKS) and
+//! [`BoardInfo::set_reworks`](crate::BoardInfo::set_reworks) from the firmware's own rework table (STD-98).
 //!
-//! The firmware keeps the titles in a [ReworkTable] (flash, never the record); the unit's record keeps a bit per
-//! number, a [ReworkSet]. Both calls then answer the same on every board: [ReworkTable::apply] checks a request
-//! (unknown numbers, conflicts, all or nothing), [ReworkTable::list] builds the list, with the applied numbers the
+//! The firmware keeps the titles in a [`ReworkTable`] (flash, never the record); the unit's record keeps a bit per
+//! number, a [`ReworkSet`]. Both calls then answer the same on every board: [`ReworkTable::apply`] checks a request
+//! (unknown numbers, conflicts, all or nothing), [`ReworkTable::list`] builds the list, with the applied numbers the
 //! table doesn't have at the end, `title: None`.
 //!
 //! ```
@@ -42,8 +42,8 @@ pub struct ReworkDef {
 }
 
 impl ReworkDef {
-    /// Panics (at compile time in a `const`) when the number doesn't fit a [ReworkSet] or the title is longer than
-    /// [MAX_TITLE].
+    /// Panics (at compile time in a `const`) when the number doesn't fit a [`ReworkSet`] or the title is longer than
+    /// [`MAX_TITLE`].
     pub const fn new(id: u16, title: &'static str) -> Self {
         assert!(
             (id as u32) < ReworkSet::BITS,
@@ -74,7 +74,7 @@ impl ReworkSet {
         (id.0 as u32) < Self::BITS && self.0 & (1 << id.0) != 0
     }
 
-    /// The set with `id` applied or not; a number past [Self::BITS] leaves it as it is.
+    /// The set with `id` applied or not; a number past [`Self::BITS`] leaves it as it is.
     pub const fn with(self, id: ReworkId, applied: bool) -> Self {
         if (id.0 as u32) >= Self::BITS {
             return self;
@@ -122,7 +122,7 @@ impl<'a> ReworkTable<'a> {
     }
 
     /// The applied numbers this firmware doesn't know (written by a newer one): while there is one, the board boots
-    /// guarded ([crate::guard]).
+    /// guarded ([`crate::guard`]).
     pub fn unknown(&self, applied: ReworkSet) -> ReworkSet {
         ReworkSet(applied.0 & !self.known().0)
     }
@@ -133,8 +133,8 @@ impl<'a> ReworkTable<'a> {
     }
 
     /// The set after `changes`, every change or none: a number the table doesn't have is
-    /// [ReworkError::UnknownRework] (also to undo it: the firmware can't judge it), a result with both reworks of a
-    /// conflicting pair [ReworkError::Conflict]. Applied numbers the table doesn't know stay as they are.
+    /// [`ReworkError::UnknownRework`] (also to undo it: the firmware can't judge it), a result with both reworks of a
+    /// conflicting pair [`ReworkError::Conflict`]. Applied numbers the table doesn't know stay as they are.
     pub fn apply(
         &self,
         applied: ReworkSet,
@@ -164,7 +164,7 @@ impl<'a> ReworkTable<'a> {
     }
 
     /// The `REWORKS` list of a unit with `applied`: the table in its order, then the applied numbers it doesn't
-    /// have, `title: None`; at most [MAX_REWORKS].
+    /// have, `title: None`; at most [`MAX_REWORKS`].
     pub fn list(&self, applied: ReworkSet) -> impl Iterator<Item = Rework<'a>> + use<'a> {
         let known = self.reworks.iter().map(move |r| Rework {
             id: r.id,

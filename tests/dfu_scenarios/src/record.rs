@@ -1,7 +1,7 @@
 //! Records what goes over the link on the device side, at two levels: `ww_link` messages (decoded into method calls
 //! and replies with the API model of the firmware that runs) and the wire units of the medium (USB packets, UDP
-//! datagrams, WebSocket frames). [Recorder::transcript] renders both as the markdown the docs include, and
-//! [check_or_update] compares it with the golden file (or writes it with `DFU_TRANSCRIPTS=update`).
+//! datagrams, WebSocket frames). [`Recorder::transcript`] renders both as the markdown the docs include, and
+//! [`check_or_update`] compares it with the golden file (or writes it with `DFU_TRANSCRIPTS=update`).
 //!
 //! Link setup (`Nop`, `Hello`, `LinkSetup`, `LinkReady`, the WebSocket upgrade) is the same on every
 //! connection and carries crate versions that change with every release, so it is summarized in one line and its
@@ -502,7 +502,7 @@ fn fmt_sideband(s: &ww_client_server::StreamSideband) -> String {
     }
 }
 
-/// Compact form of a value: numbers plain, also inside a one-field wrapper (a newtype id, exact_units' `Fixed`,
+/// Compact form of a value: numbers plain, also inside a one-field wrapper (a newtype id, `exact_units`' `Fixed`,
 /// `Index`, `Niched`), byte arrays as hex, structs with their field names.
 pub fn fmt_value(v: &ValueOwned) -> String {
     match v {
@@ -593,7 +593,7 @@ fn fmt_bytes(bytes: &[u8], array: bool) -> String {
 
 // ---- taps
 
-/// [ww_device::MessageTx] that records every message.
+/// [`ww_device::MessageTx`] that records every message.
 pub struct TapTx<T> {
     pub inner: T,
     pub rec: Recorder,
@@ -620,7 +620,7 @@ impl<T: ww_device::MessageTx> ww_device::MessageTx for TapTx<T> {
     }
 }
 
-/// [ww_device::MessageRx] that records every message once.
+/// [`ww_device::MessageRx`] that records every message once.
 pub struct TapRx<R> {
     pub inner: R,
     pub rec: Recorder,
@@ -668,7 +668,7 @@ impl<R: ww_device::MessageRx> ww_device::MessageRx for TapRx<R> {
     }
 }
 
-/// [ww_device::PacketSink] and [ww_device::PacketSource] that record every packet (USB).
+/// [`ww_device::PacketSink`] and [`ww_device::PacketSource`] that record every packet (USB).
 pub struct TapPackets<P> {
     pub inner: P,
     pub rec: Recorder,
@@ -790,7 +790,7 @@ fn normalize_mask(frame: &[u8]) -> Vec<u8> {
     f
 }
 
-/// Payload of a WebSocket frame (unmasked by [normalize_mask]).
+/// Payload of a WebSocket frame (unmasked by [`normalize_mask`]).
 fn ws_payload(frame: &[u8]) -> Option<&[u8]> {
     if frame.first()? & 0x0F != 2 {
         return None;

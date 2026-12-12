@@ -31,7 +31,7 @@ pub(crate) enum BootselCommand {
     ///
     /// The device is chosen with --serial (part of it is enough when only one matches), or the only one connected.
     /// Given the serial of a running WireWeaver device (part of it is enough), the board's reworks are checked
-    /// against the image first, then the device is rebooted into BOOTSEL (ww_dfu BootControl::reboot(Updater)) and
+    /// against the image first, then the device is rebooted into BOOTSEL (`ww_dfu::BootControl::reboot(Updater)`) and
     /// waited for (--wait, 10 s by default); --follow waits for the firmware to come back. When the image lacks a
     /// rework applied on the board, it is written only if you agree (or --allow-unknown-reworks names those numbers):
     /// the allowance is stored for the image first. A device already in BOOTSEL can't be checked: give its full

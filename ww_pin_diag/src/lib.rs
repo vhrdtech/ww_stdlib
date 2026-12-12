@@ -1,18 +1,18 @@
 //! Raw access to a board's digital points for bring-up, verification and production tests (STD-47).
 //!
 //! A *point* is anything digital the firmware lets a test touch: an MCU pin, an output of a shift register or an
-//! I/O expander. The firmware lists its points in [PinDiag::POINTS] with what each can do; a host sets and reads them
+//! I/O expander. The firmware lists its points in [`PinDiag::POINTS`] with what each can do; a host sets and reads them
 //! one call at a time (the framer packs many small calls into one frame) and finds shorts to GND, to the supply and
 //! between points, external pull resistors and floating pins, or which pins follow an expander output.
 //!
 //! How a point is made, and what is safe to do with it, stays in the firmware. A shift register output is a point
 //! like any other: the host asks for a level, the firmware checks its board's rules (interlocks between outputs, pins
 //! a function holds, pins that must never drive) and does it or refuses. So a board's safety lives where the board
-//! knowledge is, and the trait only carries the outcome: [PinDiagError::NotCapable] for what a point can never do,
-//! `Common(InUse)` for a point a function holds, [PinDiagError::Refused] with the rule's name for what the board's
+//! knowledge is, and the trait only carries the outcome: [`PinDiagError::NotCapable`] for what a point can never do,
+//! `Common(InUse)` for a point a function holds, [`PinDiagError::Refused`] with the rule's name for what the board's
 //! rules forbid now.
 //!
-//! The drive strength and slew rate of an output are the firmware's choice, except that [Drive::Weak] asks for the
+//! The drive strength and slew rate of an output are the firmware's choice, except that [`Drive::Weak`] asks for the
 //! weakest drive the point has: a short-to-GND test drives high weakly and reads back, so a short loses and an
 //! external pull-down doesn't.
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -39,7 +39,7 @@ pub trait PinDiag {
     const POINTS: RefVec<'i, Point<'i>>;
 
     /// Sets a point to an input with a pull, or to an output at a level. Takes the point from its normal function
-    /// until [PinDiag::release_all]. Refused when the point can't do that at all, a function holds it, or the
+    /// until [`PinDiag::release_all`]. Refused when the point can't do that at all, a function holds it, or the
     /// board's rules forbid it in the current state of the other points.
     #[errors(NoSuchPoint, NotCapable, Refused, CommonError(InUse))]
     #[effect(actuate)]

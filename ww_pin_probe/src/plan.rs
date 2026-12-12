@@ -124,7 +124,7 @@ pub struct Resolved {
     /// Every point the plan names, in order: what is tested when the command line names none.
     pub mentioned: Vec<u16>,
     pub expect: HashMap<u16, PullClass>,
-    /// What the plan allows per point, all of [PointCaps] where it says nothing.
+    /// What the plan allows per point, all of [`PointCaps`] where it says nothing.
     pub allow: HashMap<u16, PointCaps>,
     pub among: Option<Vec<u16>>,
     pub same_net: Vec<Vec<u16>>,

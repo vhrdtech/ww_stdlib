@@ -4,8 +4,8 @@
 //! for it, watch both lines of a link between two other devices on the optional `monitor` stream. Being one trait,
 //! a device with several ports is one array, `ww_impl!(uart[]: ww_uart::Uart)`, monitoring included.
 //!
-//! Received bytes come in chunks ([RxChunk]): a chunk ends when the line stays idle for more than
-//! [UartConfig::idle_chars] character times, when it is full, or on a line error. So a chunk is one burst of
+//! Received bytes come in chunks ([`RxChunk`]): a chunk ends when the line stays idle for more than
+//! [`UartConfig::idle_chars`] character times, when it is full, or on a line error. So a chunk is one burst of
 //! back-to-back characters (a frame of most protocols), or the part of a longer one that fit. The receive streams are
 //! counted, in bytes: the event head carries each chunk's position and exactly how many bytes the device dropped
 //! before it.
@@ -16,7 +16,7 @@
 //! that timestamps everything else the device captures:
 //!
 //! - when its first byte arrived (the end of that byte's stop bit): the time in the event head, always set;
-//! - when its last byte arrived: [RxChunk::end], set by devices that measure it, `None` from those that don't.
+//! - when its last byte arrived: [`RxChunk::end`], set by devices that measure it, `None` from those that don't.
 //!
 //! The bytes of a chunk came back to back, so the time of each one follows from the first: byte `i` (from 0) of a
 //! chunk of `n` arrived at
@@ -24,14 +24,14 @@
 //! - `first + i * (end - first) / (n - 1)` when `end` is set (this takes up the sender's baud rate error: 2-3 % off
 //!   the nominal rate, which UARTs accept, adds up to milliseconds over a long burst);
 //! - `first + i * frame_bits / baud` when it isn't, `frame_bits` being start + data + parity + stop bits
-//!   ([UartConfig::frame_bits]) and `baud` the rate `configure` answered. The chunk's last byte is then at
+//!   ([`UartConfig::frame_bits`]) and `baud` the rate `configure` answered. The chunk's last byte is then at
 //!   `first + (n - 1) * frame_bits / baud`.
 //!
 //! All are [Second]s since the device's clock started, in the prefix and number type the device picks (usually a
 //! `u32` of microseconds, which wraps every 71.6 minutes; the host unwraps it around `Clock::now()`). So a host lines up
 //! the bytes of a serial link with the device's other data (a GPIO edge, an ADC sample, an I2C transaction), tells
 //! the request and the answer of a `monitor` link apart in time, and sees the gaps between chunks: a chunk ends on a
-//! silence of more than [UartConfig::idle_chars] character times, so the next chunk's first byte comes at least that
+//! silence of more than [`UartConfig::idle_chars`] character times, so the next chunk's first byte comes at least that
 //! much after the previous chunk's last one.
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -47,13 +47,13 @@ pub const UART_TX_MAX: usize = 256;
 /// Largest chunk of received bytes.
 pub const UART_CHUNK_MAX: usize = 512;
 
-/// Suggested [UartConfig::idle_chars]: a gap of more than two character times ends a chunk. One would split the
+/// Suggested [`UartConfig::idle_chars`]: a gap of more than two character times ends a chunk. One would split the
 /// output of senders that leave a short pause between characters (a CPU feeding its UART byte by byte, a USB-serial
 /// bridge between its USB packets), more would merge frames of protocols that keep only a short gap between them
 /// (Modbus RTU separates frames by 3.5 character times, this still splits them).
 pub const IDLE_CHARS_DEFAULT: u8 = 2;
 
-/// Most discrete IO levels a device lists in [Capabilities::io_levels].
+/// Most discrete IO levels a device lists in [`Capabilities::io_levels`].
 pub const MAX_IO_LEVELS: usize = 8;
 
 // --8<-- [start:uart]
@@ -62,13 +62,13 @@ pub const MAX_IO_LEVELS: usize = 8;
 #[claim(exclusive)]
 pub trait Uart {
     /// Received bytes, chunked as they arrive (see [RxChunk]); a chunk ends when the line is idle for more than
-    /// [UartConfig::idle_chars] character times, when it is full, or on a line error. A counted stream, unit: byte;
-    /// the head's time is when the chunk's first byte arrived (always set), [RxChunk::end] when its last one did.
+    /// [`UartConfig::idle_chars`] character times, when it is full, or on a line error. A counted stream, unit: byte;
+    /// the head's time is when the chunk's first byte arrived (always set), [`RxChunk::end`] when its last one did.
     #[counted]
     stream!(rx: RxChunk<'i>);
 
     /// Bytes to send. Credit-based (API-28): the host never sends more than the device's TX buffer
-    /// ([Capabilities::tx_buffer]) holds.
+    /// ([`Capabilities::tx_buffer`]) holds.
     #[credit]
     #[effect(outbound)]
     sink!(tx: MaxLen<RefVec<'i, u8>, UART_TX_MAX>);
@@ -80,14 +80,14 @@ pub trait Uart {
     /// Configures the port in one step and returns what was actually set: the baud rate the divider settled on
     /// (the nearest it can do), the idle time that ends a chunk (the nearest the receiver can time), and the IO
     /// level now in effect. A baud rate outside
-    /// [Capabilities::min_baud_rate]..=[Capabilities::max_baud_rate], or a mode, parity, bit count, back-feed detector
+    /// [`Capabilities::min_baud_rate`]..=[`Capabilities::max_baud_rate`], or a mode, parity, bit count, back-feed detector
     /// or IO level this device doesn't have is `Unsupported`; `Refused` when e.g. the line already sits at a higher
     /// voltage than `io_level`.
     #[errors(CommonError(Unsupported, InUse, NoPower, Refused))]
     #[effect(edit)]
     fn configure(config: UartConfig) -> UartConfig;
 
-    /// Manually control pins, only in [Mode::Test].
+    /// Manually control pins, only in [`Mode::Test`].
     ///
     /// `WrongState` in any other mode.
     #[errors(CommonError(WrongState, InUse, NoPower))]
@@ -95,7 +95,7 @@ pub trait Uart {
     fn set_pin_level(pin: Pin, is_high: bool);
 
     /// Holds TX low for `duration` (a break), after the bytes already queued.
-    /// `WrongState` in [Mode::HighZ] or [Mode::Test], `Refused` when longer than this device allows.
+    /// `WrongState` in [`Mode::HighZ`] or [`Mode::Test`], `Refused` when longer than this device allows.
     #[errors(CommonError(WrongState, InUse, NoPower, Refused))]
     #[effect(outbound)]
     fn send_break(duration: Second);
@@ -108,7 +108,7 @@ pub trait Uart {
     /// directions carry, in the order it arrived, decoded with `config`; each chunk says which line it came from.
     /// Opening starts receiving and answers the configuration actually set (the baud rate the receiver settled on,
     /// the IO level in effect), closing stops it. A counted stream, unit: byte (of both lines); the head's time is
-    /// when the chunk's first byte arrived (always set), [RxChunk::end] when its last one did.
+    /// when the chunk's first byte arrived (always set), [`RxChunk::end`] when its last one did.
     ///
     /// Optional: a port without monitoring hardware leaves it out (`omit = ["uart.monitor"]`), and a host sees that
     /// in the device's introspection. `Unsupported` for a baud rate, mode or parity this monitor can't decode.
@@ -215,7 +215,7 @@ impl UartConfig {
 }
 
 impl MonitorConfig {
-    /// Bits of one character of the watched link, as [UartConfig::frame_bits].
+    /// Bits of one character of the watched link, as [`UartConfig::frame_bits`].
     pub fn frame_bits(&self) -> Option<Fixed<Bit, One, u32>> {
         frame_bits(self.data_bits, self.parity, self.stop_bits)
     }

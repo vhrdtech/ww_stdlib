@@ -6,9 +6,9 @@ use ww_si::{Bytes, Count, Fixed, Index, Range};
 
 use crate::{BootState, Error};
 
-/// Largest data payload of one `Stage::write` call or one [PlanSegment], in bytes, for every node.
+/// Largest data payload of one `Stage::write` call or one [`PlanSegment`], in bytes, for every node.
 ///
-/// A node takes at most its own [StageLimits::max_piece], which may be smaller. Raising this bound later is a
+/// A node takes at most its own [`StageLimits::max_piece`], which may be smaller. Raising this bound later is a
 /// compatible change (old nodes and hosts keep working, the wire form doesn't change); lowering it is breaking.
 pub const MAX_PIECE_LEN: usize = 1024;
 
@@ -17,10 +17,10 @@ pub const MAX_PIECE_LEN: usize = 1024;
 pub const MAX_HEADER_LEN: usize = 256;
 
 // --8<-- [start:trait]
-/// Receive a plan step by step, apply it ([Target::Live]) or store it ([Target::Stored]), and finish it.
+/// Receive a plan step by step, apply it ([`Target::Live`]) or store it ([`Target::Stored`]), and finish it.
 ///
 /// One session at a time per node. The step methods must arrive in plan order: a step with a higher index than
-/// expected is [Error::OutOfOrder] with the index the node expects, so the host can go back; a step with a lower
+/// expected is [`Error::OutOfOrder`] with the index the node expects, so the host can go back; a step with a lower
 /// index is accepted again and skipped (its reply was lost), as long as it is the same step.
 #[ww_trait]
 #[claim(exclusive)]
@@ -37,10 +37,10 @@ pub trait Stage {
     /// state ([BootState::may_stage]), the target against [StageLimits], and for [Target::Stored] that the plan fits
     /// the plan area. A refusal here costs the host nothing but this call, which matters on a slow link.
     ///
-    /// [Error::BadHeader]/[Error::BadSignature]: the header or its signature doesn't parse or verify;
-    /// [Error::Unsupported]: `target` isn't one of [StageLimits::live]/[StageLimits::stored];
-    /// [Error::WrongGeometry]: another flash layout; [Error::BelowFloor]: security counter below the floor;
-    /// [Error::PlanTooBig]: [Target::Stored] doesn't fit the plan area; [Error::WrongState]: the boot state
+    /// [`Error::BadHeader`]/[`Error::BadSignature`]: the header or its signature doesn't parse or verify;
+    /// [`Error::Unsupported`]: `target` isn't one of [`StageLimits::live`]/[`StageLimits::stored`];
+    /// [`Error::WrongGeometry`]: another flash layout; [`Error::BelowFloor`]: security counter below the floor;
+    /// [`Error::PlanTooBig`]: [Target::Stored] doesn't fit the plan area; [`Error::WrongState`]: the boot state
     /// doesn't allow staging ([BootState::may_stage]).
     #[errors(
         BadHeader,
@@ -59,10 +59,10 @@ pub trait Stage {
 
     /// Step `index`: erase erase-block `block` of the slot being written.
     ///
-    /// [Error::NoSession]: no session in progress; [Error::OutOfRange]: `index` is past [Session::steps];
-    /// [Error::OutOfOrder]: `index` is ahead of what the node expects; [Error::StepMismatch]: a resend under an
-    /// index the node already has, but a different step; [Error::PlanTooBig]: [Target::Stored] overflows the plan
-    /// area; [Error::Flash]/[Error::Ecc]: the flash itself faulted.
+    /// [`Error::NoSession`]: no session in progress; [`Error::OutOfRange`]: `index` is past [`Session::steps`];
+    /// [`Error::OutOfOrder`]: `index` is ahead of what the node expects; [`Error::StepMismatch`]: a resend under an
+    /// index the node already has, but a different step; [`Error::PlanTooBig`]: [`Target::Stored`] overflows the plan
+    /// area; [`Error::Flash`]/[`Error::Ecc`]: the flash itself faulted.
     #[errors(
         NoSession,
         OutOfRange,
@@ -78,7 +78,7 @@ pub trait Stage {
     /// Step `index`: copy chunk `src` of the running image into chunk `dst` of the slot being written.
     ///
     /// The node hashes `src` first; when it doesn't match `hash`, nothing is written and the answer is
-    /// [Error::SourceMismatch] (the host planned against a manifest that is no longer true; it should read the
+    /// [`Error::SourceMismatch`] (the host planned against a manifest that is no longer true; it should read the
     /// manifest again or send the chunk as a WRITE). In place, the planner never copies from a chunk an earlier step
     /// has overwritten. See `erase` for the other step errors.
     #[errors(
@@ -103,9 +103,9 @@ pub trait Stage {
     ///
     /// A chunk bigger than [StageLimits::max_piece] comes in pieces, in order, each saying where it goes in the chunk
     /// (`offset`, bytes from the chunk's start). The node hashes the chunk as the pieces arrive and checks `hash` when
-    /// the last byte of the chunk is in; a mismatch is [Error::HashMismatch] and the host sends the whole chunk again
+    /// the last byte of the chunk is in; a mismatch is [`Error::HashMismatch`] and the host sends the whole chunk again
     /// from offset 0. Every piece repeats `dst` and `hash`, so a piece is never applied to the wrong step.
-    /// [Error::PieceTooBig]: `data` is longer than [StageLimits::max_piece]. See `erase` for the other step errors.
+    /// [`Error::PieceTooBig`]: `data` is longer than [StageLimits::max_piece]. See `erase` for the other step errors.
     #[errors(
         NoSession,
         OutOfRange,
@@ -128,7 +128,7 @@ pub trait Stage {
 
     /// Where the current session stands: the next step the node expects, and how far into it.
     ///
-    /// [Error::NoSession] when nothing is in progress.
+    /// [`Error::NoSession`] when nothing is in progress.
     #[errors(NoSession)]
     #[effect(read)]
     fn progress() -> Result<Progress, Error>;
@@ -136,7 +136,7 @@ pub trait Stage {
     /// All steps are in: verify and stage.
     ///
     /// - [Target::Live] in the inactive slot (A/B): the image is checked against the descriptor (hash and
-    ///   signature) and marked staged; it boots for its trial after `BootControl::reboot` with [BootTarget::App].
+    ///   signature) and marked staged; it boots for its trial after `BootControl::reboot` with [`BootTarget::App`].
     /// - [Target::Stored]: the stored plan is checked for completeness and its header signature; it is applied by
     ///   the bootloader at the next reset.
     /// - [Target::Live] in place (an updater): the new image is checked against the descriptor and marked bootable.
@@ -144,9 +144,9 @@ pub trait Stage {
     /// Verification hashes the whole image and may take a few seconds; the node answers when it is done and reports
     /// progress on `event` meanwhile. The answer is the boot state the node is now in.
     ///
-    /// [Error::NoSession]: nothing in progress; [Error::Incomplete]: not every step is in yet;
-    /// [Error::VerifyFailed]: the finished image doesn't match its descriptor; [Error::BadHeader]: the stored
-    /// header doesn't parse ([Target::Stored]); [Error::OutOfRange]/[Error::SourceMismatch]/[Error::HashMismatch]:
+    /// [`Error::NoSession`]: nothing in progress; [`Error::Incomplete`]: not every step is in yet;
+    /// [`Error::VerifyFailed`]: the finished image doesn't match its descriptor; [`Error::BadHeader`]: the stored
+    /// header doesn't parse ([Target::Stored]); [`Error::OutOfRange`]/[`Error::SourceMismatch`]/[`Error::HashMismatch`]:
     /// the stored plan's own re-check fails ([Target::Stored]).
     #[errors(
         NoSession,
@@ -176,7 +176,7 @@ pub trait Stage {
 ///
 /// Uses the session control of `Stage` on the same node (`Stage::progress`, `Stage::finish`, `Stage::abort`); only
 /// the start and the data path differ. The plan after its header is a byte stream: the steps with each WRITE's data
-/// right after its step, exactly the protocol spec's wire form, so with [Target::Stored] the node writes these bytes
+/// right after its step, exactly the protocol spec's wire form, so with [`Target::Stored`] the node writes these bytes
 /// to its plan area unchanged.
 ///
 /// Flow: `begin_bulk` → segments on `plan` (a credit sink) until `total_len` bytes are in, each placed by its offset
@@ -189,9 +189,9 @@ pub trait StageBulk {
     /// `total_len` is the length of the plan after the header. `ack_every` asks the node to acknowledge at least
     /// every so many bytes even when nothing went wrong; none (`AckEvery::from(None)`, `0` on the wire) means only at
     /// the end (and on a failure), the right choice on a reliable link (one acknowledgement per update). The answer's
-    /// [Session::resume_byte] says from which byte to start sending (0 for a new session).
+    /// [`Session::resume_byte`] says from which byte to start sending (0 for a new session).
     ///
-    /// Same checks as `Stage::begin`, plus [Error::BadHeader] when `total_len` doesn't match the header.
+    /// Same checks as `Stage::begin`, plus [`Error::BadHeader`] when `total_len` doesn't match the header.
     #[errors(
         BadHeader,
         BadSignature,
@@ -209,15 +209,15 @@ pub trait StageBulk {
         ack_every: AckEvery,
     ) -> Result<Session, Error>;
 
-    /// Plan bytes from the host. A segment may be any size up to [StageLimits::max_piece]; each says where its bytes
+    /// Plan bytes from the host. A segment may be any size up to [`StageLimits::max_piece`]; each says where its bytes
     /// go.
     ///
     /// A credit sink: credit counts the bytes of segments as sent (data plus the offset and encoding around it), so
     /// a buffer of any size holds as many segments as fit, small ones don't take the room of a large one. The node
     /// grants as it frees bytes; its buffer must hold at least the largest segment, `max_piece` of data plus up to
-    /// 7 bytes (the generated `PLAN_MAX_ITEM_BYTES` gives it for [MAX_PIECE_LEN], `SinkCredit::sized_for` checks it).
+    /// 7 bytes (the generated `PLAN_MAX_ITEM_BYTES` gives it for [`MAX_PIECE_LEN`], `SinkCredit::sized_for` checks it).
     /// A lost segment is detected and sent again by the sink's flow control (go-back-N), segments arrive in order. A segment whose offset does not
-    /// continue what the node has (e.g., the host resumed from the wrong place) answers [BulkStatus::Gap] on
+    /// continue what the node has (e.g., the host resumed from the wrong place) answers [`BulkStatus::Gap`] on
     /// `plan_ack`.
     #[credit]
     #[effect(persist)]
@@ -314,7 +314,7 @@ pub struct Progress {
 /// only at the end.
 pub type AckEvery = Niched<Fixed<Byte, One, u32, Range<1, 4294967295>>, Null<0>, u32>;
 
-/// [StageLimits::plan_area]: the plan area's size, or `None` (`0` on the wire) without one.
+/// [`StageLimits::plan_area`]: the plan area's size, or `None` (`0` on the wire) without one.
 pub type PlanArea = Niched<Fixed<Byte, One, u32, Range<1, 4294967295>>, Null<0>, u32>;
 
 /// A segment of a bulk plan, sent on `StageBulk`'s `plan` sink.

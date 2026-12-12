@@ -2,10 +2,10 @@ Write a UF2 file, an ELF file or a binary into flash, verify it and reboot
 
 The device is chosen with --serial (part of it is enough when only one matches), or the only one connected. Given the
 serial of a running WireWeaver device (part of it is enough), the board's reworks are checked against the image first,
-then the device is rebooted into BOOTSEL (ww_dfu BootControl::reboot(Updater)) and waited for (--wait, 10 s by default);
---follow waits for the firmware to come back. When the image lacks a rework applied on the board, it is written only if
-you agree (or --allow-unknown-reworks names those numbers): the allowance is stored for the image first. A device
-already in BOOTSEL can't be checked: give its full serial number with --wait to wait for it.
+then the device is rebooted into BOOTSEL (`ww_dfu::BootControl::reboot(Updater)`) and waited for (--wait, 10 s by
+default); --follow waits for the firmware to come back. When the image lacks a rework applied on the board, it is
+written only if you agree (or --allow-unknown-reworks names those numbers): the allowance is stored for the image first.
+A device already in BOOTSEL can't be checked: give its full serial number with --wait to wait for it.
 
 Example: ww dfu rp flash target/thumbv8m.main-none-eabihf/release/app --wait 10 --follow -s E661640843522C2F
 

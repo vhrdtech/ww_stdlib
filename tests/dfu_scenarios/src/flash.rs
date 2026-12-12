@@ -45,7 +45,7 @@ pub enum Cut {
 }
 // --8<-- [end:cut]
 
-/// The stored plan (in place, [ww_dfu::Target::Stored]).
+/// The stored plan (in place, [`ww_dfu::Target::Stored`]).
 #[derive(Clone, Debug, Default)]
 pub struct PlanArea {
     pub header: Vec<u8>,

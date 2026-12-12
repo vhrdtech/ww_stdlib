@@ -19,24 +19,24 @@
 //!
 //! # How a frame travels
 //!
-//! 1. A `defmt` macro anywhere (thread mode, any interrupt) takes a critical section in [DefmtLogger::acquire],
+//! 1. A `defmt` macro anywhere (thread mode, any interrupt) takes a critical section in [`DefmtLogger::acquire`],
 //!    encodes the frame (rzCOBS or raw, as `defmt` is built) and copies it into the ring and the RTT tee's frame.
-//! 2. [DefmtLogger::release] commits the whole frame to the ring at once, with its length in front: the ring never
+//! 2. [`DefmtLogger::release`] commits the whole frame to the ring at once, with its length in front: the ring never
 //!    holds half a frame. A frame that doesn't fit the free space, or is longer than
-//!    [MAX_FRAMES_LEN], is dropped whole and counted. The frame goes to the RTT channel in one write that never
+//!    [`MAX_FRAMES_LEN`], is dropped whole and counted. The frame goes to the RTT channel in one write that never
 //!    blocks, whatever mode a probe set: whole, or skipped and counted (`DefmtLogger::rtt_skipped`, with the `rtt` feature).
-//! 3. [DefmtLogger::pump], called from the event loop, takes the committed frames out of the ring without a critical
+//! 3. [`DefmtLogger::pump`], called from the event loop, takes the committed frames out of the ring without a critical
 //!    section, packs up to 512 bytes of whole frames into one `DefmtFrames` item and pushes it into the stream's
 //!    store, `units` = frames. Frames the ring dropped become the stream's `lost` exactly where they were dropped, so
 //!    the host knows how many log messages it misses and where.
 //!
 //! The store then keeps the frames until the host acknowledges them, also while no host is connected: start a
-//! session at boot ([Reliable::start_session]) and the logs from before the host connects arrive when it does.
+//! session at boot ([`Reliable::start_session`]) and the logs from before the host connects arrive when it does.
 //! What happens when the store is full is its `FullPolicy`; `DropOldest` keeps the latest logs.
 //!
 //! # RAM
 //!
-//! The ring (`N` bytes, a power of two; each frame takes its encoded length plus [FRAME_OVERHEAD] bytes) and about
+//! The ring (`N` bytes, a power of two; each frame takes its encoded length plus [`FRAME_OVERHEAD`] bytes) and about
 //! 1 KiB for packing and serializing an item, with the `rtt` feature 512 bytes more for the frame being teed. The
 //! ring only has to cover the logs made between two `pump` calls; the store holds the rest.
 //!
@@ -64,11 +64,11 @@ pub use defmt;
 /// was committed (4).
 pub const FRAME_OVERHEAD: usize = 6;
 
-/// Room for one serialized `DefmtFrames` with [MAX_FRAMES_LEN] bytes of frames.
+/// Room for one serialized `DefmtFrames` with [`MAX_FRAMES_LEN`] bytes of frames.
 const SER_LEN: usize = MAX_FRAMES_LEN + 16;
 
-/// Makes a [DefmtLogger] with a ring of `$size` bytes the `#[defmt::global_logger]` of the firmware, as a `static`
-/// named `$name` to call [DefmtLogger::pump] and `DefmtLogger::set_rtt_channel` on.
+/// Makes a [`DefmtLogger`] with a ring of `$size` bytes the `#[defmt::global_logger]` of the firmware, as a `static`
+/// named `$name` to call [`DefmtLogger::pump`] and `DefmtLogger::set_rtt_channel` on.
 ///
 /// The crate using it must depend on `defmt` (the `#[defmt::global_logger]` expansion names it), and must not link
 /// another global logger (`defmt-rtt`, `rtt-target`'s `defmt` feature).
@@ -144,7 +144,7 @@ struct RttTee {
 }
 
 /// The ring, its producer (`defmt`'s `Logger` calls) and its consumer ([pump](Self::pump)), see the
-/// [crate docs](crate). `N` is a power of two; usually made a `static` by [global_logger!].
+/// [crate docs](crate). `N` is a power of two; usually made a `static` by [`global_logger`!].
 pub struct DefmtLogger<const N: usize> {
     taken: AtomicBool,
     cs_restore: UnsafeCell<RestoreState>,
@@ -240,10 +240,10 @@ impl<const N: usize> DefmtLogger<N> {
     /// `probe-rs` decodes it.
     ///
     /// The tee never blocks, with or without a probe attached: each frame goes to the channel in one write, whole
-    /// or not at all when the channel has no room for it ([rtt_skipped](Self::rtt_skipped)), so the decoder on the
+    /// or not at all when the channel has no room for it ([`rtt_skipped`](Self::rtt_skipped)), so the decoder on the
     /// host never sees half a frame. The channel's mode is set to `NoBlockSkip` before every write, as a host may
     /// switch it to blocking when it attaches (`probe-rs` does); its own mode is not used. Frames longer than
-    /// [MAX_FRAMES_LEN] are not teed (nor kept in the ring).
+    /// [`MAX_FRAMES_LEN`] are not teed (nor kept in the ring).
     #[cfg(feature = "rtt")]
     pub fn set_rtt_channel(&self, channel: rtt_target::UpChannel) {
         critical_section::with(|_| {
@@ -448,8 +448,8 @@ impl<const N: usize> DefmtLogger<N> {
     }
 
     /// Moves the committed frames from the ring into `stream`'s store, whole frames, up to
-    /// [MAX_FRAMES_LEN] bytes of them per item, `units` = frames. Frames the
-    /// ring dropped go into the stream's `lost` ([Reliable::lost]) in their place. Returns how many frames were
+    /// [`MAX_FRAMES_LEN`] bytes of them per item, `units` = frames. Frames the
+    /// ring dropped go into the stream's `lost` ([`Reliable::lost`]) in their place. Returns how many frames were
     /// moved; 0 at once while another `pump` runs.
     ///
     /// Never waits for the link: call it from the event loop as often as logs come (each turn, or on a timer), and

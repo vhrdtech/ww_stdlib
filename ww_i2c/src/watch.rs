@@ -5,7 +5,7 @@ use ww_si::{Bytes, Count, Range, Second};
 use crate::I2cReadKindOwned;
 use crate::{I2cAddress, I2cError, I2cReadKind, Watch};
 
-/// Most watches one `I2cWatch` device holds at once (it may hold fewer, see [I2cWatchCapabilities]).
+/// Most watches one `I2cWatch` device holds at once (it may hold fewer, see [`I2cWatchCapabilities`]).
 pub const MAX_WATCHES: usize = 512;
 
 /// Longest read of one watch, in bytes.
@@ -30,7 +30,7 @@ pub trait I2cWatch {
     #[effect(read)]
     fn watch_capabilities() -> I2cWatchCapabilities;
 
-    /// Adds a watch and returns its slot, used by the other methods and in [I2cWatchEvent::slot].
+    /// Adds a watch and returns its slot, used by the other methods and in [`I2cWatchEvent::slot`].
     /// `InvalidArgument` for a period below the device's minimum or a mask or match rule not as long as the read,
     /// `BufferTooBig` for a read longer than this device watches, `WrongState` while not a master.
     #[errors(

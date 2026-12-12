@@ -32,7 +32,7 @@ Options:
           run with --plan is a pass/fail test
 
       --at <AT>
-          Where PinDiag is in the device's API (`diag.pins`), when it has more than one; default: the plan's target
+          Where `PinDiag` is in the device's API (`diag.pins`), when it has more than one; default: the plan's target
 
   -h, --help
           Print help (see a summary with '-h')

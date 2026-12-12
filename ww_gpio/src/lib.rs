@@ -7,10 +7,10 @@ use ww_api::prelude::*;
 pub use ww_si::prefix::Milli;
 pub use ww_si::{Fixed, Index, units};
 
-/// Most discrete IO levels a bank lists in [BankCapabilities::io_levels].
+/// Most discrete IO levels a bank lists in [`BankCapabilities::io_levels`].
 pub const MAX_IO_LEVELS: usize = 8;
 
-/// A bank's IO level, in mV: [BankConfig::io_level], [BankCapabilities::io_levels], `io_level_min` / `io_level_max`.
+/// A bank's IO level, in mV: [`BankConfig::io_level`], [`BankCapabilities::io_levels`], `io_level_min` / `io_level_max`.
 pub type IoLevel = Fixed<units::Volt, Milli, u16>;
 
 ww_si::unit! {
@@ -26,7 +26,7 @@ ww_si::unit! {
 
 // --8<-- [start:bank]
 /// A bank of related IO pins.
-/// Every pin of a bank uses the same IO level, adjustable on hardware with level translators ([BankConfig]).
+/// Every pin of a bank uses the same IO level, adjustable on hardware with level translators ([`BankConfig`]).
 #[ww_trait]
 #[claim(exclusive)]
 pub trait Bank {

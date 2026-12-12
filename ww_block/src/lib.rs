@@ -1,21 +1,21 @@
 //! A block device over WireWeaver (STD-39): an SD card, eMMC or flash read, checked, written and erased in whole
 //! blocks by their address (LBA).
 //!
-//! [BlockDevice] is a thin layer over the driver a firmware has anyway, and it lets a host do almost everything
+//! [`BlockDevice`] is a thin layer over the driver a firmware has anyway, and it lets a host do almost everything
 //! else: read a live card with a PC tool as if it were in a card reader, lay out a filesystem on the PC and write
 //! it out, image a card over the link, or test a card with writes, CRCs and timings.
 //!
-//! - **Reads are free**: [BlockDevice::read], [BlockDevice::crc] and the bulk [BlockDevice::read_runs] work at any
+//! - **Reads are free**: [`BlockDevice::read`], [`BlockDevice::crc`] and the bulk [`BlockDevice::read_runs`] work at any
 //!   time, also while the device writes the card itself (it serialises the bus).
-//! - **Writes need a lease**: [BlockDevice::claim] stops the card's own user first (a recorder syncs and unmounts
+//! - **Writes need a lease**: [`BlockDevice::claim`] stops the card's own user first (a recorder syncs and unmounts
 //!   its log), and every write and erase carries the [Lease] it returned. One lease at a time, it lapses after the
-//!   seconds given without a call, [BlockDevice::release] gives the card back.
-//! - **Bulk** (`#[optional(bulk)]`): runs of blocks on the [BlockDevice::write_runs] credit sink, acknowledged on
-//!   [BlockDevice::written], and a whole range read on the [BlockDevice::read_runs] stream, for slow links and long
+//!   seconds given without a call, [`BlockDevice::release`] gives the card back.
+//! - **Bulk** (`#[optional(bulk)]`): runs of blocks on the [`BlockDevice::write_runs`] credit sink, acknowledged on
+//!   [`BlockDevice::written`], and a whole range read on the [`BlockDevice::read_runs`] stream, for slow links and long
 //!   jobs. A device without it leaves the group out (`omit = ["card.bulk"]`).
 //!
 //! Who may claim the card and write it is the firmware's choice per link (e.g. USB and RTT yes, a remote UDP link
-//! no): a link that may not answers [BlockDevice::claim] with `Common(Refused)`. This crate has no access rules of
+//! no): a link that may not answers [`BlockDevice::claim`] with `Common(Refused)`. This crate has no access rules of
 //! its own.
 //!
 //! Register-level access to memory or a chip is `ww_memory`; raw SD commands and registers are `ww_sd`.
@@ -28,12 +28,12 @@ use ww_si::units::Block;
 use ww_si::{Bytes, Count, Index, Secs};
 
 // --8<-- [start:max_transfer]
-/// Most bytes one [BlockDevice::read], [BlockDevice::write] or bulk run carries: 8 blocks of 512 bytes, or one
-/// 4 KiB flash sector. A device with smaller messages or buffers takes less, see [Geometry::max_blocks].
+/// Most bytes one [`BlockDevice::read`], [`BlockDevice::write`] or bulk run carries: 8 blocks of 512 bytes, or one
+/// 4 KiB flash sector. A device with smaller messages or buffers takes less, see [`Geometry::max_blocks`].
 pub const MAX_TRANSFER: usize = 4096;
 // --8<-- [end:max_transfer]
 
-/// Longest name in [Geometry::name], in bytes.
+/// Longest name in [`Geometry::name`], in bytes.
 pub const MAX_NAME: usize = 32;
 
 // --8<-- [start:block_device]
@@ -41,7 +41,7 @@ pub const MAX_NAME: usize = 32;
 ///
 /// # Errors
 ///
-/// [BlockError]: the `Common` variants and the block device's own, listed on each call.
+/// [`BlockError`]: the `Common` variants and the block device's own, listed on each call.
 #[ww_trait]
 pub trait BlockDevice {
     /// Block size and count, blocks per call, erase unit, what erased blocks read as, read-only flag. `NoMedium`
@@ -106,7 +106,7 @@ pub trait BlockDevice {
     ) -> Result<(), BlockError<'i>>;
 
     /// Erases `count` blocks from `lba` (CMD38 on an SD card, a sector erase on flash, a discard on eMMC). Whole
-    /// erase units ([Geometry::erase_blocks]) where it can; afterwards the blocks read as [Geometry::erased].
+    /// erase units ([`Geometry::erase_blocks`]) where it can; afterwards the blocks read as [`Geometry::erased`].
     /// Takes as long as the medium needs.
     #[errors(NoMedium, OutOfRange, BadLease, WriteFailed)]
     #[effect(persist, destructive)]
@@ -116,20 +116,20 @@ pub trait BlockDevice {
         count: Count<Block, u32>,
     ) -> Result<(), BlockError<'i>>;
 
-    /// Bulk write: runs of blocks, each with the lease from [BlockDevice::claim], acknowledged one by one on
-    /// [BlockDevice::written] once on the medium (or refused). Credit-based (API-28): the host never sends more
+    /// Bulk write: runs of blocks, each with the lease from [`BlockDevice::claim`], acknowledged one by one on
+    /// [`BlockDevice::written`] once on the medium (or refused). Credit-based (API-28): the host never sends more
     /// than the device has room for. For long jobs and slow links: writing a prepared filesystem, an image.
     #[optional(bulk)]
     #[credit]
     #[effect(persist)]
     sink!(write_runs: WriteRun<'i>);
 
-    /// The outcome of each run of [BlockDevice::write_runs], in the order they came. A counted stream, unit: run.
+    /// The outcome of each run of [`BlockDevice::write_runs`], in the order they came. A counted stream, unit: run.
     #[optional(bulk)]
     #[counted]
     stream!(written: RunAck);
 
-    /// Bulk read: `count` blocks from `lba` as runs of up to [Geometry::max_blocks] on this stream, at the link's
+    /// Bulk read: `count` blocks from `lba` as runs of up to [`Geometry::max_blocks`] on this stream, at the link's
     /// full speed instead of one call per run. The stream ends when the last run is sent; opening it again starts
     /// another range. A counted stream, unit: block.
     #[optional(bulk)]
@@ -321,11 +321,11 @@ ww_api::api_error!(BlockError<'i>);
 #[cfg(feature = "std")]
 ww_api::api_error!(BlockErrorOwned);
 
-/// CRC-32 of `data` as [BlockDevice::crc], [BlockDevice::write] and [WriteRun] use it: CRC-32/ISO-HDLC, the one of
+/// CRC-32 of `data` as [`BlockDevice::crc`], [`BlockDevice::write`] and [`WriteRun`] use it: CRC-32/ISO-HDLC, the one of
 /// zip, PNG and Ethernet (polynomial `0x04c11db7` reflected, init and final xor `0xffffffff`; `crc32(b"123456789")`
 /// is `0xcbf43926`). The same as an STM32 CRC unit set to reflect input and output, with the result inverted.
 ///
-/// Computed by [ww_crc::CRC32_ISO_HDLC], the table `ww_link`'s UDP framing uses too, its size picked by `ww_crc`'s
+/// Computed by [`ww_crc::CRC32_ISO_HDLC`], the table `ww_link`'s UDP framing uses too, its size picked by `ww_crc`'s
 /// `table-*` features: none by default (bitwise, smallest flash), `table-256` (1 KiB) or `table-slice16` (16 KiB,
 /// fastest). All three give identical results, see `docs/std_library/ww_block.md`.
 pub fn crc32(data: &[u8]) -> u32 {

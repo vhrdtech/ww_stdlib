@@ -133,7 +133,7 @@ impl Pins for DevicePins {
     }
 }
 
-/// Turns [InternedOwned] names into text: `Text` as it is, an `Id` from the firmware's ELF found by build id.
+/// Turns [`InternedOwned`] names into text: `Text` as it is, an `Id` from the firmware's ELF found by build id.
 #[derive(Clone, Debug, Default)]
 pub struct Names {
     /// The firmware's ELF, found by the build id the device reports.

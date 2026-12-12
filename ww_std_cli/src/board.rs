@@ -106,7 +106,7 @@ pub(crate) async fn board(
     }
 }
 
-/// `ww board rework allow N...` (`ids: Some`) or `disallow` (`ids: None`), on whichever boot ROM [rom::find_rom]
+/// `ww board rework allow N...` (`ids: Some`) or `disallow` (`ids: None`), on whichever boot ROM [`rom::find_rom`]
 /// finds matching `selection`.
 async fn rom_allowance(selection: &Selection, ids: Option<&[u16]>, dry_run: bool) -> Result<()> {
     let Some(target) = rom::find_rom(selection).await? else {

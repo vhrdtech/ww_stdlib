@@ -1,5 +1,5 @@
 //! The update logic of a node (app or updater), on top of [Flash]: what the `ww_dfu` traits do, with the checks the
-//! docs promise. The generated servers in [crate::firmware] forward every handler here.
+//! docs promise. The generated servers in [`crate::firmware`] forward every handler here.
 
 use std::sync::{Arc, Mutex, MutexGuard};
 

@@ -1,15 +1,15 @@
 // ww_uart 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 1b455f02cafc13bdbca0ce195f2628ae64913aef9b67c9c17c96d79e6d2aeb41
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 7b8face8ed9689d8b9763cceaf4dfdb1f0a7be81b3fabf57cd2f1e505b85ddd5
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "UART over WireWeaver: a device bridges a serial port to the host, or watches the two lines of a serial link.",
     "",
     "`Uart` is one port: configure it, receive on `rx`, send on the `tx` credit sink, and, on ports with the hardware",
     "for it, watch both lines of a link between two other devices on the optional `monitor` stream. Being one trait,",
     "a device with several ports is one array, `ww_impl!(uart[]: ww_uart::Uart)`, monitoring included.",
     "",
-    "Received bytes come in chunks ([RxChunk]): a chunk ends when the line stays idle for more than",
-    "[UartConfig::idle_chars] character times, when it is full, or on a line error. So a chunk is one burst of",
+    "Received bytes come in chunks ([`RxChunk`]): a chunk ends when the line stays idle for more than",
+    "[`UartConfig::idle_chars`] character times, when it is full, or on a line error. So a chunk is one burst of",
     "back-to-back characters (a frame of most protocols), or the part of a longer one that fit. The receive streams are",
     "counted, in bytes: the event head carries each chunk\'s position and exactly how many bytes the device dropped",
     "before it.",
@@ -20,7 +20,7 @@
     "that timestamps everything else the device captures:",
     "",
     "- when its first byte arrived (the end of that byte\'s stop bit): the time in the event head, always set;",
-    "- when its last byte arrived: [RxChunk::end], set by devices that measure it, `None` from those that don\'t.",
+    "- when its last byte arrived: [`RxChunk::end`], set by devices that measure it, `None` from those that don\'t.",
     "",
     "The bytes of a chunk came back to back, so the time of each one follows from the first: byte `i` (from 0) of a",
     "chunk of `n` arrived at",
@@ -28,14 +28,14 @@
     "- `first + i * (end - first) / (n - 1)` when `end` is set (this takes up the sender\'s baud rate error: 2-3 % off",
     "  the nominal rate, which UARTs accept, adds up to milliseconds over a long burst);",
     "- `first + i * frame_bits / baud` when it isn\'t, `frame_bits` being start + data + parity + stop bits",
-    "  ([UartConfig::frame_bits]) and `baud` the rate `configure` answered. The chunk\'s last byte is then at",
+    "  ([`UartConfig::frame_bits`]) and `baud` the rate `configure` answered. The chunk\'s last byte is then at",
     "  `first + (n - 1) * frame_bits / baud`.",
     "",
     "All are [Second]s since the device\'s clock started, in the prefix and number type the device picks (usually a",
     "`u32` of microseconds, which wraps every 71.6 minutes; the host unwraps it around `Clock::now()`). So a host lines up",
     "the bytes of a serial link with the device\'s other data (a GPIO edge, an ADC sample, an I2C transaction), tells",
     "the request and the answer of a `monitor` link apart in time, and sees the gaps between chunks: a chunk ends on a",
-    "silence of more than [UartConfig::idle_chars] character times, so the next chunk\'s first byte comes at least that",
+    "silence of more than [`UartConfig::idle_chars`] character times, so the next chunk\'s first byte comes at least that",
     "much after the previous chunk\'s last one.",
 ], crate_idx: 0, trait_name: "ww_uart", items: [
     (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "Uart", docs: [], optional: None, meta: None, identity: None),
@@ -458,12 +458,12 @@
     ], crate_idx: 0, trait_name: "Uart", items: [
         (id: 0, kind: StreamFn(ty: OutOfLine(type_idx: 0), delivery: Counted, args: [], return_ty: None, errors: None, batched: None, batch_item_ty: None), multiplicity: Flat, since: None, ident: "rx", docs: [
             "Received bytes, chunked as they arrive (see [RxChunk]); a chunk ends when the line is idle for more than",
-            "[UartConfig::idle_chars] character times, when it is full, or on a line error. A counted stream, unit: byte;",
-            "the head\'s time is when the chunk\'s first byte arrived (always set), [RxChunk::end] when its last one did.",
+            "[`UartConfig::idle_chars`] character times, when it is full, or on a line error. A counted stream, unit: byte;",
+            "the head\'s time is when the chunk\'s first byte arrived (always set), [`RxChunk::end`] when its last one did.",
         ], optional: None, meta: None, identity: None),
         (id: 1, kind: FlowSink(ty: MaxLen(max_len: Fixed(256), ty: Vec(NumericAny(Base(U8)))), flow: Credit), multiplicity: Flat, since: None, ident: "tx", docs: [
             "Bytes to send. Credit-based (API-28): the host never sends more than the device\'s TX buffer",
-            "([Capabilities::tx_buffer]) holds.",
+            "([`Capabilities::tx_buffer`]) holds.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (32), track: None)), identity: None),
         (id: 2, kind: Method(args: [], return_ty: Some(OutOfLine(type_idx: 1)), errors: None), multiplicity: Flat, since: None, ident: "capabilities", docs: [
             "Supported baud rates, modes, IO levels and other features.",
@@ -481,7 +481,7 @@
             "Configures the port in one step and returns what was actually set: the baud rate the divider settled on",
             "(the nearest it can do), the idle time that ends a chunk (the nearest the receiver can time), and the IO",
             "level now in effect. A baud rate outside",
-            "[Capabilities::min_baud_rate]..=[Capabilities::max_baud_rate], or a mode, parity, bit count, back-feed detector",
+            "[`Capabilities::min_baud_rate`]..=[`Capabilities::max_baud_rate`], or a mode, parity, bit count, back-feed detector",
             "or IO level this device doesn\'t have is `Unsupported`; `Refused` when e.g. the line already sits at a higher",
             "voltage than `io_level`.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None)), identity: None),
@@ -495,7 +495,7 @@
                 "NoPower",
             ])),
         ])), multiplicity: Flat, since: None, ident: "set_pin_level", docs: [
-            "Manually control pins, only in [Mode::Test].",
+            "Manually control pins, only in [`Mode::Test`].",
             "",
             "`WrongState` in any other mode.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (96), track: None)), identity: None),
@@ -513,7 +513,7 @@
             ])),
         ])), multiplicity: Flat, since: None, ident: "send_break", docs: [
             "Holds TX low for `duration` (a break), after the bytes already queued.",
-            "`WrongState` in [Mode::HighZ] or [Mode::Test], `Refused` when longer than this device allows.",
+            "`WrongState` in [`Mode::HighZ`] or [`Mode::Test`], `Refused` when longer than this device allows.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (32), track: None)), identity: None),
         (id: 6, kind: Method(args: [], return_ty: Some(Instance(type_idx: 7, args: [
             Type(OutOfLine(type_idx: 8)),
@@ -536,7 +536,7 @@
             "directions carry, in the order it arrived, decoded with `config`; each chunk says which line it came from.",
             "Opening starts receiving and answers the configuration actually set (the baud rate the receiver settled on,",
             "the IO level in effect), closing stops it. A counted stream, unit: byte (of both lines); the head\'s time is",
-            "when the chunk\'s first byte arrived (always set), [RxChunk::end] when its last one did.",
+            "when the chunk\'s first byte arrived (always set), [`RxChunk::end`] when its last one did.",
             "",
             "Optional: a port without monitoring hardware leaves it out (`omit = [\"uart.monitor\"]`), and a host sees that",
             "in the device\'s introspection. `Unsupported` for a baud rate, mode or parity this monitor can\'t decode.",
@@ -549,4 +549,4 @@
 ], root_omitted: None, wire: Some((line: 2, revision: 0)), ext_wire: Some([
     Some((line: 2, revision: 0)),
     Some((line: 5, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)

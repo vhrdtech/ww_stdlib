@@ -52,7 +52,7 @@ pub(crate) enum DeviceDfu {
     ///
     /// Works with any device implementing `ww_dfu::BootControl` anywhere in its API, whatever the API and its
     /// version: the call carries a global trait path the device resolves itself. Only a device updated in place by an
-    /// updater of its own (Profile::InPlace with staging) reboots into that updater; any other (an A/B app that takes
+    /// updater of its own (`Profile::InPlace` with staging) reboots into that updater; any other (an A/B app that takes
     /// updates itself, firmware the boot ROM writes in place) reboots into the chip's boot ROM (STM32 ROM DFU, RP2350
     /// BOOTSEL), which `ww dfu stm32 flash` or `ww dfu rp flash` write.
     Reboot {
@@ -63,7 +63,7 @@ pub(crate) enum DeviceDfu {
 
     /// Update a chunky device (`chunky_ww`): send what changed, reboot into the trial, wait for its confirm
     ///
-    /// Runs `ww chunky flash` (from the chunky_mcu_updater repository: linked into the ww binary, or the `ww-chunky`
+    /// Runs `ww chunky flash` (from the `chunky_mcu_updater` repository: linked into the ww binary, or the `ww-chunky`
     /// plugin found on PATH) with these arguments and the device selection; `ww dfu flash --help` shows its help. It reads what the device holds,
     /// plans a delta against it (chunks the device has are copied on the device, only the rest goes over the wire),
     /// sends the steps, has the device verify and stage the image, reboots it into a trial and waits until the new

@@ -629,7 +629,7 @@ mod tests {
         events.close().await.unwrap();
     }
 
-    /// What `ww pins tui` does on a device with GPIO banks and no PinDiag: every pin a point, found through the
+    /// What `ww pins tui` does on a device with GPIO banks and no `PinDiag`: every pin a point, found through the
     /// introspection data, driven and read through `ww_pin_probe::live`, modes and pulls put back on release.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn pins_view_over_banks() {

@@ -1,4 +1,4 @@
-//! Records of [LastReset](crate::LastReset).
+//! Records of [`LastReset`](crate::LastReset).
 
 use ww_api::prelude::*;
 use ww_si::{Count, Second, units::Boot};

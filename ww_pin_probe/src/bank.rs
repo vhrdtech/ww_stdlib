@@ -2,7 +2,7 @@
 //! `ww_pin_diag::PinDiag` (TOOL-21): every pin of every bank is a point, found through the device's introspection
 //! data, arrays of banks and pins by their valid indices.
 //!
-//! A pin set for the first time has its mode and pull saved, and [Pins::release_all] puts them back: GPIO has no
+//! A pin set for the first time has its mode and pull saved, and [`Pins::release_all`] puts them back: GPIO has no
 //! "give the pin back to its function" call, and no board rules either. What the device refuses comes back as a
 //! refusal (`Unsupported` as not capable), but nothing stops a drive the board can't take: that is what `PinDiag`
 //! is for.

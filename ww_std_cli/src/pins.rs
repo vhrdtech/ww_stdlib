@@ -47,7 +47,7 @@ pub(crate) enum PinsCommand {
 
     /// Every point live, laid out per connector from a board preset: drive, pull, read, release
     ///
-    /// The points of PinDiag, or the pins of the device's ww_gpio banks when it has no PinDiag (or with --gpio):
+    /// The points of `PinDiag`, or the pins of the device's `ww_gpio` banks when it has no `PinDiag` (or with --gpio):
     /// then each pin's mode and pull are saved when it is first set and put back on release.
     ///
     /// Reads all points every --interval-ms and shows each on its pad: ● high, ○ low, × refused; what was set
@@ -55,7 +55,7 @@ pub(crate) enum PinsCommand {
     /// next connector, 1 / 0 drive high / low, t toggle, u / d / n input with pull-up / pull-down / none, w weak
     /// drive, r read now, x release all, p pause reading, q quit. Every point is released on quit, Ctrl-C and errors.
     /// The preset is a boardmap board description (with its geometry JSON) or a small preset for ww alone, see the
-    /// `ww pins` page of the book (docs/cli_pins.md). Without one, a panel per group. Examples:
+    /// `ww pins` page of the book (`docs/cli_pins.md`). Without one, a panel per group. Examples:
     ///
     ///   ww pins tui --board docs/board/nucleo_g0b1re.toml   in a nucleo_g0b1re_template checkout
     ///   ww pins tui                                         a panel per group of points
@@ -69,7 +69,7 @@ pub(crate) struct TuiArgs {
     #[arg(long, value_hint = ValueHint::FilePath)]
     board: Option<PathBuf>,
 
-    /// Where PinDiag is in the device's API (`diag.pins`), when it has more than one
+    /// Where `PinDiag` is in the device's API (`diag.pins`), when it has more than one
     #[arg(long)]
     at: Option<String>,
 
@@ -77,14 +77,14 @@ pub(crate) struct TuiArgs {
     #[arg(long, default_value_t = 250)]
     interval_ms: u64,
 
-    /// The pins of the device's ww_gpio banks, also when it serves PinDiag (without PinDiag they are used anyway)
+    /// The pins of the device's `ww_gpio` banks, also when it serves `PinDiag` (without `PinDiag` they are used anyway)
     #[arg(long, conflicts_with = "at")]
     gpio: bool,
 }
 
 #[derive(Args)]
 pub(crate) struct ListArgs {
-    /// Where PinDiag is in the device's API (`diag.pins`), when it has more than one
+    /// Where `PinDiag` is in the device's API (`diag.pins`), when it has more than one
     #[arg(long)]
     at: Option<String>,
 
@@ -123,7 +123,7 @@ pub(crate) struct TestArgs {
     #[arg(long, value_hint = ValueHint::FilePath)]
     save: Option<PathBuf>,
 
-    /// Where PinDiag is in the device's API (`diag.pins`), when it has more than one; default: the plan's target
+    /// Where `PinDiag` is in the device's API (`diag.pins`), when it has more than one; default: the plan's target
     #[arg(long)]
     at: Option<String>,
 }

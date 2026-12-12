@@ -1,8 +1,8 @@
-//! The GPIO expander example device ([all_gpio_api]): every pin of a board as a standard `ww_gpio` trait, the
+//! The GPIO expander example device ([`all_gpio_api`]): every pin of a board as a standard `ww_gpio` trait, the
 //! server written once.
 //!
 //! The API is one line, `port[]: ww_gpio::Bank`. This crate answers the calls of that standard trait by asking a
-//! [Board] for its pins. A device simulated on a PC serves it with [SimBoard]; a firmware serves it with a [Board]
+//! [Board] for its pins. A device simulated on a PC serves it with [`SimBoard`]; a firmware serves it with a [Board]
 //! over its GPIO registers. What differs between them is only the [Board] and the transport given to [serve].
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -406,7 +406,7 @@ impl WireWeaverAsyncApiBackend for AllGpio {
 }
 
 /// Serves `gpio` on `server` until `stop` resolves: the one event loop of the simulated device and the firmware. A
-/// firmware that never stops passes [core::future::pending].
+/// firmware that never stops passes [`core::future::pending`].
 pub async fn serve<Tx: MessageTx, Rx: MessageRx, C: Clock>(
     server: &mut Server<'_, Tx, Rx, C>,
     gpio: &mut AllGpio,

@@ -1,7 +1,7 @@
-//! Client of the UART bridge example device ([uart_api]), and the device simulated on a PC.
+//! Client of the UART bridge example device ([`uart_api`]), and the device simulated on a PC.
 //!
-//! [UartBridge] is the host side: the generated calls `uart(i).configure(..)`, `uart(i).rx()`, `uart(i).tx()`
-//! and the rest of `ww_uart`'s `Uart`. [simulated] runs the device itself, `uart_device` on its [SimBoard], over
+//! [`UartBridge`] is the host side: the generated calls `uart(i).configure(..)`, `uart(i).rx()`, `uart(i).tx()`
+//! and the rest of `ww_uart`'s `Uart`. [simulated] runs the device itself, `uart_device` on its [`SimBoard`], over
 //! WebSocket: from a TCP listener in the `uart_sim` example, or in process for tests.
 //!
 //! ```text
@@ -29,7 +29,7 @@ pub const SIM_PORT: u16 = 8082;
 /// Longest message either side sends.
 const MAX_MESSAGE_LEN: usize = 1024;
 
-/// The host side of a UART bridge: the calls `ww_codegen!` generates for [uart_api::UartBridge] live on it.
+/// The host side of a UART bridge: the calls `ww_codegen!` generates for [`uart_api::UartBridge`] live on it.
 pub struct UartBridge {
     cmd: Commander,
 }
@@ -58,7 +58,7 @@ mod api_client {
     );
 }
 
-/// Serves a UART bridge on a [SimBoard] to the WebSocket clients `incoming` yields, one at a time, until `stop`
+/// Serves a UART bridge on a [`SimBoard`] to the WebSocket clients `incoming` yields, one at a time, until `stop`
 /// resolves. The device's futures are not `Send`: run it on a current-thread runtime or in a `LocalSet`.
 pub async fn simulated<I, S>(incoming: I, stop: impl Future<Output = ()>)
 where

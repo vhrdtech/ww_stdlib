@@ -1,12 +1,12 @@
 // ww_user_info 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: e63f729564b67a8fe186e1e7561881bc55ca14b5aecdc4fbc9405161f8b39294
-(magic: 2837124336, ww_self_version: (major: 0, minor: 10, patch: 0), root: (docs: [
+// shrink_wrap sha256: 95e46d6bdf44bdeefb486b6f01832af57cd8e18dc196758c13f21116086c9dc0
+(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
     "A name and notes the user gives a unit (STD-24), shown by `ww list`.",
     "",
     "# Persistence",
     "",
-    "[UserInfo::CAPABILITIES] says whether a written value survives a power cycle (`persistent`). When it does, a write",
+    "[`UserInfo::CAPABILITIES`] says whether a written value survives a power cycle (`persistent`). When it does, a write",
     "is saved **before the call answers**: an `Ok` means the value survives a power cut. A device writes its storage",
     "only when the value actually changed (flash wear), so a host may write the same value again freely. A device",
     "that cannot save returns `Fault`, one that cannot interrupt a flash operation `Busy`.",
@@ -154,7 +154,7 @@
         "",
         "# Errors",
         "",
-        "Writes return [UserInfoError]: `TooLong` for a value above what [UserInfo::CAPABILITIES] says, `Common(Busy)`",
+        "Writes return [`UserInfoError`]: `TooLong` for a value above what [`UserInfo::CAPABILITIES`] says, `Common(Busy)`",
         "while storage can\'t be touched, `Common(Fault)` when saving failed.",
     ], crate_idx: 0, trait_name: "UserInfo", items: [
         (id: 0, kind: Property(ty: OutOfLine(type_idx: 0), access: Const, write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "CAPABILITIES", docs: [
@@ -184,4 +184,4 @@
     (crate_id: "exact_units", version: (major: 0, minor: 1, patch: 1, pre: None, build: None)),
 ], root_omitted: None, wire: Some((line: 4, revision: 0)), ext_wire: Some([
     Some((line: 4, revision: 0)),
-]), settings: None, moved_types: None)
+]), settings: None, moved_types: None, detail: None)
