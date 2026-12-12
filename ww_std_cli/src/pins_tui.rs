@@ -101,13 +101,13 @@ impl App {
             }
             KeyCode::Char('1') => Command::Drive(Level::High),
             KeyCode::Char('0') => Command::Drive(Level::Low),
-            KeyCode::Char('t') | KeyCode::Char(' ') => Command::Toggle,
+            KeyCode::Char('t' | ' ') => Command::Toggle,
             KeyCode::Char('u') => Command::Input(Pull::Up),
             KeyCode::Char('d') => Command::Input(Pull::Down),
             KeyCode::Char('n') => Command::Input(Pull::None),
             KeyCode::Char('w') => Command::Weak,
             KeyCode::Char('r') => Command::ReadAll,
-            KeyCode::Char('x') | KeyCode::Char('R') => Command::Release,
+            KeyCode::Char('x' | 'R') => Command::Release,
             _ => return Ok(true),
         };
         let point = self.point();

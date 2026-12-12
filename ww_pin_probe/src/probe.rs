@@ -697,8 +697,8 @@ fn classify(
     let refused = || Check::Refused(refusals.join("; "));
     match (up, down) {
         (Some(High), Some(Low)) => Check::Done(PullClass::Floating),
-        (Some(High), Some(High)) | (None, Some(High)) => Check::Done(PullClass::PullUp),
-        (Some(Low), Some(Low)) | (Some(Low), None) => Check::Done(PullClass::PullDown),
+        (Some(High) | None, Some(High)) => Check::Done(PullClass::PullUp),
+        (Some(Low), Some(Low) | None) => Check::Done(PullClass::PullDown),
         (Some(Low), Some(High)) => Check::Done(PullClass::Odd),
         _ if !refusals.is_empty() => refused(),
         (Some(High), None) => Check::NotChecked(
