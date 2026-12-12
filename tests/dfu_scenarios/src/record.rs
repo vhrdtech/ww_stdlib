@@ -258,27 +258,27 @@ fn write_hex_lines(out: &mut String, arrow: &str, bytes: &[u8]) {
 
 // ---- decoding with the API model
 
-/// API model of each firmware, from the API crates' source.
-fn bundle(fw: Firmware) -> Arc<ApiBundleOwned> {
-    static BUNDLES: LazyLock<Mutex<HashMap<&'static str, Arc<ApiBundleOwned>>>> =
-        LazyLock::new(Default::default);
-    let (dir, name) = match fw {
-        Firmware::App => ("dfu_app_api", "DfuApp"),
-        Firmware::LeanApp => ("dfu_lean_app_api", "DfuLeanApp"),
-        Firmware::Updater => ("dfu_updater_api", "DfuUpdater"),
-    };
-    BUNDLES
-        .lock()
-        .unwrap()
-        .entry(dir)
-        .or_insert_with(|| {
-            let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(dir);
-            let mut bundle = wire_weaver_core::load(&path, Some(name.into()), false).unwrap();
-            // instances of generic types (exact_units' Fixed, Index, Niched) made concrete for dynamic decoding
-            wire_weaver_client::ww_self::generics::prepare(&mut bundle).unwrap();
-            Arc::new(bundle)
-        })
-        .clone()
+/// API model of each firmware, from the API crates' source, loaded once.
+fn bundle(fw: Firmware) -> &'static ApiBundleOwned {
+    static APP: LazyLock<ApiBundleOwned> = LazyLock::new(|| load_bundle("dfu_app_api", "DfuApp"));
+    static LEAN_APP: LazyLock<ApiBundleOwned> =
+        LazyLock::new(|| load_bundle("dfu_lean_app_api", "DfuLeanApp"));
+    static UPDATER: LazyLock<ApiBundleOwned> =
+        LazyLock::new(|| load_bundle("dfu_updater_api", "DfuUpdater"));
+    match fw {
+        Firmware::App => &APP,
+        Firmware::LeanApp => &LEAN_APP,
+        Firmware::Updater => &UPDATER,
+    }
+}
+
+/// The API model of the API crate in `dir`, its root trait `name`.
+fn load_bundle(dir: &str, name: &str) -> ApiBundleOwned {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(dir);
+    let mut bundle = wire_weaver_core::load(&path, Some(name.into()), false).unwrap();
+    // instances of generic types (exact_units' Fixed, Index, Niched) made concrete for dynamic decoding
+    wire_weaver_client::ww_self::generics::prepare(&mut bundle).unwrap();
+    bundle
 }
 
 /// A resource found by its index path: dotted name and kind.
@@ -308,7 +308,7 @@ impl Decoder {
         match self.fw {
             Some(fw) => {
                 let b = bundle(fw);
-                b.root.crate_name(&b).unwrap_or("?").to_string()
+                b.root.crate_name(b).unwrap_or("?").to_string()
             }
             None => "?".into(),
         }
@@ -357,7 +357,7 @@ impl Decoder {
         let text = match (&req.kind, &res.kind) {
             (RequestKind::Call { args }, ApiItemKindOwned::Method { args: defs, .. }) => {
                 let values =
-                    ValueOwned::des_shrink_wrap_vec_dyn(args.0, defs.iter().map(|a| &a.ty), &b)
+                    ValueOwned::des_shrink_wrap_vec_dyn(args.0, defs.iter().map(|a| &a.ty), b)
                         .map_err(|e| format!("{e:#}"))?;
                 let args: Vec<String> = defs
                     .iter()
@@ -372,7 +372,7 @@ impl Decoder {
             ) => {
                 let (units, pos, data) = kind.as_sink_write().ok_or("not a sink write")?;
                 let v =
-                    ValueOwned::des_shrink_wrap_dyn(data, ty, &b).map_err(|e| format!("{e:#}"))?;
+                    ValueOwned::des_shrink_wrap_dyn(data, ty, b).map_err(|e| format!("{e:#}"))?;
                 format!(
                     "{} ⇐ {} (sink position {pos}, {units} unit{})",
                     res.name,
@@ -390,8 +390,8 @@ impl Decoder {
                 format!("{}: open its session at {}", res.name, cursor.pos.0)
             }
             (RequestKind::Write { data }, ApiItemKindOwned::Stream { ty, .. }) => {
-                let v = ValueOwned::des_shrink_wrap_dyn(data.0, ty, &b)
-                    .map_err(|e| format!("{e:#}"))?;
+                let v =
+                    ValueOwned::des_shrink_wrap_dyn(data.0, ty, b).map_err(|e| format!("{e:#}"))?;
                 format!("{} ⇐ {}", res.name, fmt_value(&v))
             }
             (RequestKind::StreamSideband { sideband }, _) => {
@@ -420,7 +420,7 @@ impl Decoder {
                         return_ty: Some(ty),
                         ..
                     } => fmt_value(
-                        &ValueOwned::des_shrink_wrap_dyn(data.0, ty, &b)
+                        &ValueOwned::des_shrink_wrap_dyn(data.0, ty, b)
                             .map_err(|e| format!("{e:#}"))?,
                     ),
                     ApiItemKindOwned::FlowSink { .. } => {
@@ -447,7 +447,7 @@ impl Decoder {
                 let ApiItemKindOwned::Stream { ty, .. } = &res.kind else {
                     return Err("not a stream".into());
                 };
-                let v = ValueOwned::des_shrink_wrap_dyn(TailBytes(data.0).0, ty, &b)
+                let v = ValueOwned::des_shrink_wrap_dyn(TailBytes(data.0).0, ty, b)
                     .map_err(|e| format!("{e:#}"))?;
                 format!("{} ⇒ {}", res.name, fmt_value(&v))
             }
