@@ -4,7 +4,7 @@
 //! The calls themselves go through a client the host generates for [Counters](ww_counters::Counters) (with its API, or as
 //! a global trait client like `ww counters` does), wrapped in [`CountersDevice`].
 
-use anyhow::{anyhow, bail};
+use anyhow::{Context, bail};
 use cnt_core::{Counters, Source, Storage};
 use std::path::Path;
 use ww_counters::{CounterBuffer, CountersInfoOwned, Index, Word};
@@ -92,7 +92,7 @@ impl<D: CountersDevice> Source for WwSource<D> {
         while done < words.len() {
             let at = offset + done as u64;
             let at = u16::try_from(at)
-                .map_err(|_| anyhow!("word {at} is past what Counters::read reaches"))?;
+                .with_context(|| format!("word {at} is past what Counters::read reaches"))?;
             let page = self.device.read(buffer(storage), Index::new(at))?;
             if page.is_empty() {
                 bail!(
