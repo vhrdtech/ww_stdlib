@@ -47,6 +47,13 @@ Writing goes like this:
 2. Call `write` with the lease, the address, the data and the CRC-32 of the data. The device checks the CRC before it writes anything, and answers `BadCrc` otherwise. Call `erase` to erase a range.
 3. Call `release`. The user of the card opens it again and finds what the host wrote.
 
+The figure shows the three calls, and what the user of the card does meanwhile.
+
+<figure class="vz-figure" markdown="0">
+--8<-- "docs/figures/block_lease.svg"
+<figcaption>A lease stops the user of the card from <code>claim</code> to <code>release</code>; every write renews it.</figcaption>
+</figure>
+
 Every call with the lease renews it. When the time passes without a call, or when the card is removed, the lease lapses and the card returns to its user. A host that crashes mid-job therefore leaves the device working again. The test goes through all three calls, including a write with a wrong CRC that changes nothing:
 
 ```rust
