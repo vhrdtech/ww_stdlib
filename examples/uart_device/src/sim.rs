@@ -6,7 +6,9 @@ use core::time::Duration;
 use wire_weaver::prelude::CommonError;
 use ww_device::Instant;
 use ww_si::{Fixed, prefix::One, units};
-use ww_uart::{Baud, Count, DataBits, IDLE_CHARS_DEFAULT, Mode, Parity, StopBits, UartConfig};
+use ww_uart::{
+    Baud, Bytes, Count, DataBits, IDLE_CHARS_DEFAULT, Mode, Parity, StopBits, UartConfig,
+};
 
 use crate::{Board, PORTS_MAX, Received};
 
@@ -27,8 +29,8 @@ const RATE_MIN: SymbolRate = SymbolRate::new(1200);
 const RATE_MAX: SymbolRate = SymbolRate::new(1_000_000);
 /// Longest sentence of the GPS receiver.
 const SENTENCE_MAX: usize = 96;
-/// Bytes the loopback holds before they arrive back.
-const LOOPBACK_MAX: usize = 512;
+/// What the loopback holds before it arrives back.
+const LOOPBACK_ROOM: Bytes<u32> = Bytes::new(512);
 
 // --8<-- [start:sim]
 /// A board with two serial ports.
@@ -41,11 +43,11 @@ const LOOPBACK_MAX: usize = 512;
 #[derive(Debug, Clone)]
 pub struct SimBoard {
     config: [UartConfig; PORTS_MAX],
-    /// The second whose GPS sentence comes next, from 1.
-    gps_second: u32,
+    /// The number of the GPS sentence that comes next, from 1: sentence n is sent n seconds after the start.
+    gps_next: u32,
     /// When the GPS receiver last started: second 0 of its sentences.
     gps_origin: Instant,
-    loopback: [u8; LOOPBACK_MAX],
+    loopback: [u8; LOOPBACK_ROOM.get() as usize],
     loopback_len: usize,
     loopback_first: Instant,
     loopback_end: Instant,
@@ -65,9 +67,9 @@ impl Default for SimBoard {
         };
         Self {
             config: [config.clone(), config],
-            gps_second: 1,
+            gps_next: 1,
             gps_origin: Instant::from_micros(0),
-            loopback: [0; LOOPBACK_MAX],
+            loopback: [0; LOOPBACK_ROOM.get() as usize],
             loopback_len: 0,
             loopback_first: Instant::from_micros(0),
             loopback_end: Instant::from_micros(0),
@@ -84,16 +86,16 @@ impl SimBoard {
         Duration::from_micros((bits * 1_000_000).div_ceil(baud))
     }
 
-    /// When the GPS receiver's sentence of `second` starts to arrive.
-    fn gps_start(&self, second: u32) -> Instant {
-        self.gps_origin + GPS_PERIOD * second
+    /// When the GPS receiver's sentence number `n` starts to arrive.
+    fn gps_start(&self, n: u32) -> Instant {
+        self.gps_origin + GPS_PERIOD * n
     }
 
     /// When the GPS receiver's next sentence has arrived in full.
     fn gps_end(&self) -> Instant {
-        let len = gps_sentence(self.gps_second, &mut [0; SENTENCE_MAX]) as u32;
+        let len = gps_sentence(self.gps_next, &mut [0; SENTENCE_MAX]) as u32;
         let char_time = Duration::from_micros((10 * 1_000_000u64).div_ceil(GPS_RATE.get().into()));
-        self.gps_start(self.gps_second) + char_time * (len - 1)
+        self.gps_start(self.gps_next) + char_time * (len - 1)
     }
 
     /// Whether port 0 runs at the GPS receiver's line settings.
@@ -128,7 +130,7 @@ impl Board for SimBoard {
         self.config[port as usize] = config.clone();
         if port == GPS {
             self.gps_origin = now;
-            self.gps_second = 1;
+            self.gps_next = 1;
         }
         Ok(config)
     }
@@ -139,7 +141,7 @@ impl Board for SimBoard {
             return;
         }
         let char_time = self.char_time(port);
-        let room = LOOPBACK_MAX - self.loopback_len;
+        let room = LOOPBACK_ROOM.get() as usize - self.loopback_len;
         let bytes = &bytes[..bytes.len().min(room)];
         if self.loopback_len == 0 {
             self.loopback_first = now + char_time;
@@ -172,22 +174,22 @@ impl Board for SimBoard {
             });
         }
         // a sentence whose time has passed while nobody asked is skipped, but the latest one
-        while self.gps_start(self.gps_second + 1) <= now {
-            self.gps_second += 1;
+        while self.gps_start(self.gps_next + 1) <= now {
+            self.gps_next += 1;
         }
         let end = self.gps_end();
         if end > now || buf.len() < SENTENCE_MAX {
             return None;
         }
-        let len = gps_sentence(self.gps_second, buf);
+        let len = gps_sentence(self.gps_next, buf);
         let framing_error = !self.gps_line_matches();
         if framing_error {
             for b in &mut buf[..len] {
                 *b ^= 0xa5;
             }
         }
-        let first = self.gps_start(self.gps_second);
-        self.gps_second += 1;
+        let first = self.gps_start(self.gps_next);
+        self.gps_next += 1;
         Some(Received {
             port: GPS,
             len,
@@ -198,10 +200,10 @@ impl Board for SimBoard {
     }
 }
 
-/// The GGA sentence of `second` into `buf`; returns its length.
-fn gps_sentence(second: u32, buf: &mut [u8]) -> usize {
+/// The GGA sentence number `n` into `buf`, its time `n` seconds after 12:00:00; returns its length.
+fn gps_sentence(n: u32, buf: &mut [u8]) -> usize {
     let mut out = Buf { buf, len: 0 };
-    let t = 12 * 3600 + u64::from(second);
+    let t = 12 * 3600 + u64::from(n);
     let body_start = 1;
     _ = write!(
         out,
