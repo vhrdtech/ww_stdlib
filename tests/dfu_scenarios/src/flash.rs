@@ -212,6 +212,10 @@ impl Flash {
 
     /// Parse and check a stored plan before anything is touched: well formed, as many steps and bytes as the header
     /// says, every COPY source still has its hash, every WRITE's data has its hash.
+    #[expect(
+        clippy::map_err_ignore,
+        reason = "the device answers with a wire error code, which has no room for the cause"
+    )]
     pub fn check_stored_plan(&self) -> Result<(), Error> {
         let header = Header::parse(&self.plan_area.header).map_err(|_| Error::BadHeader)?;
         if self.plan_area.body.len() != header.body_len as usize {

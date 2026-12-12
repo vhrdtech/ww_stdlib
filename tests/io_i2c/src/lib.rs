@@ -220,6 +220,10 @@ mod tests {
     }
 
     /// Builds the owned equivalent of a borrowed `I2cWatchReport` to store beyond the call that carried it.
+    #[expect(
+        clippy::map_err_ignore,
+        reason = "the device answers with a wire error code, which has no room for the cause"
+    )]
     fn report_to_owned(
         report: &ww_i2c::I2cWatchReport<'_>,
     ) -> Result<I2cWatchReportOwned, wire_weaver::Error<'static, I2cError>> {

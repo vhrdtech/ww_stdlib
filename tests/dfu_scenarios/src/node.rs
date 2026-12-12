@@ -474,6 +474,10 @@ impl Node {
 
     // ---- StageBulk
 
+    #[expect(
+        clippy::map_err_ignore,
+        reason = "the device answers with a wire error code, which has no room for the cause"
+    )]
     pub fn begin_bulk(
         &mut self,
         target: Target,
