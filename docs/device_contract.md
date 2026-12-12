@@ -71,8 +71,8 @@ Three lines make a firmware report it:
 
 3. The firmware reads it where the traits ask for it, `ww_firmware_info::build_id()` (feature `build-id`). The same
    value goes into `FirmwareInfo::BUILD_ID`, `DefmtInfo::build_id` and `CountersInfo::build_id`, so each trait is
-   usable alone. `build.rs` of the firmware calls `ww_firmware_info::build::emit()` for the rest of
-   `FirmwareInfo::FIRMWARE` (see [`ww_firmware_info`](ww_firmware_info.md)).
+   usable alone. `build.rs` of the firmware calls `ww_firmware_info::build::emit(std::io::stdout().lock())` for the
+   rest of `FirmwareInfo::FIRMWARE` (see [`ww_firmware_info`](ww_firmware_info.md)).
 
 Without the note the build id is empty. `ww` then can't tell which ELF belongs to the device: it uses only an ELF
 passed with `--elf`, and says it couldn't check it.

@@ -17,13 +17,15 @@
 //! ww_firmware_info = { version = "0.1", features = ["build"] }
 //! ```
 //!
-//! `build.rs` calls `build::emit`, the firmware builds the value with [`firmware_summary`!], at compile time. The
-//! items of [`FirmwareInfo`] are `const` items, served without a handler from the server's consts impl (API-36);
-//! the build id is known at link time only, so it is a `fn` there (`const_model = "BUILD_ID=fn"`):
+//! `build.rs` calls `build::emit` with its stdout, the firmware builds the value with [`firmware_summary`!], at
+//! compile time. The items of [`FirmwareInfo`] are `const` items, served without a handler from the server's consts
+//! impl (API-36); the build id is known at link time only, so it is a `fn` there (`const_model = "BUILD_ID=fn"`):
 //!
 //! ```ignore
 //! // build.rs
-//! fn main() { ww_firmware_info::build::emit(); }
+//! fn main() -> std::io::Result<()> {
+//!     ww_firmware_info::build::emit(std::io::stdout().lock())
+//! }
 //!
 //! // firmware, `firmware: FirmwareInfo` in the API root `Device`, ww_codegen!(.., const_model = "BUILD_ID=fn")
 //! impl api_impl::DeviceConsts for Server {

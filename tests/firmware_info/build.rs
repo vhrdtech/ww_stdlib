@@ -1,3 +1,3 @@
-fn main() {
-    ww_firmware_info::build::emit();
+fn main() -> std::io::Result<()> {
+    ww_firmware_info::build::emit(std::io::stdout().lock())
 }
