@@ -295,7 +295,7 @@ mod tests {
                     .filter(|r| (0..i).all(|b| bit_at(r, b) == bit_at(&prefix, b)))
                     .collect();
                 let (id_bit, cmp_bit) = triplet_bits(&candidates, i);
-                let chosen = if id_bit != cmp_bit { id_bit } else { direction };
+                let chosen = if id_bit == cmp_bit { direction } else { id_bit };
                 set_bit(&mut session.accum, i, chosen);
                 session.bit_index += 1;
                 let result = ww_onewire::Triplet {
