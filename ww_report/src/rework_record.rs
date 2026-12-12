@@ -164,8 +164,10 @@ fn run<J: StoreJob>(
 
 fn read_error<E>(e: ReadError<E>) -> RecordError {
     match e {
-        ReadError::Locator => RecordError::NoRecord,
-        ReadError::Store(_) | ReadError::Unreadable => RecordError::Unreadable,
+        ReadError::Locator(_) => RecordError::NoRecord,
+        ReadError::Store(_) | ReadError::Record(_) | ReadError::Slot(_) | ReadError::Unreadable => {
+            RecordError::Unreadable
+        }
     }
 }
 
