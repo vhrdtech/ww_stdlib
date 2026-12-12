@@ -14,9 +14,9 @@ use wire_weaver_cli::registry::{
     BoxFuture, CommandDef, Connection, DeviceUse, GlobalFlags, Ran, Run,
 };
 use wire_weaver_client::DynClient;
-use ww_counters::host::WwSource;
 use ww_report::clients::CountersClient;
 use ww_report::counters::BlockingCounters;
+use ww_report::counters_source::WwSource;
 
 #[derive(Args)]
 pub(crate) struct CountersArgs {

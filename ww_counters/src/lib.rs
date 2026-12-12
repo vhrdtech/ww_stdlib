@@ -53,9 +53,6 @@
 //! See `tests/counters` for a complete server.
 #![cfg_attr(not(feature = "std"), no_std)]
 
-#[cfg(feature = "host")]
-pub mod host;
-
 use core::sync::atomic::{AtomicU32, Ordering};
 use ww_api::prelude::*;
 use ww_error::{CommonError, Detail};

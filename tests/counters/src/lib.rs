@@ -13,8 +13,8 @@ mod tests {
     use std::sync::atomic::{AtomicU32, Ordering};
     use tests_common::TestDevice;
     use wire_weaver::prelude::*;
-    use ww_counters::host::{CountersDevice, WwSource};
     use ww_counters::{CounterBuffer, CountersInfoOwned, Index, Word};
+    use ww_report::counters_source::{CountersDevice, WwSource};
 
     /// Words the test firmware's counters take: RAM 7 of 16, BKP 4 of 8 (`CNT_*_BUFFER_SIZE_WORDS` of the fixture).
     const RAM_USED: usize = 7;

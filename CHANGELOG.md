@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- `ww_counters::host` moved to `ww_report::counters_source`: the API crate no longer depends on `cnt_core`.
 - The crate map `layers.toml` gives every crate its layer; `spl check` holds dependency edges and no_std builds to it.
 - `deny.toml` refuses duplicate crate versions; each third-party duplicate is listed with the crates that pull it.
 - Locks take cnt 0.5.5 with ruzstd 0.9.1 (RUSTSEC-2026-0344) and a cap on decompressed release archives.

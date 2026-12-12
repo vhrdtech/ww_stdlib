@@ -1,21 +1,21 @@
-//! Host side (feature `host`): a device's counters as a [cnt_core::Source], so `cnt_core` decodes them with the
+//! A device's counters as a [cnt_core::Source], so `cnt_core` decodes them with the
 //! firmware's ELF and `cnt_view` shows them as it does over a probe (`ww counters`).
 //!
-//! The calls themselves go through a client the host generates for [Counters](crate::Counters) (with its API, or as
+//! The calls themselves go through a client the host generates for [Counters](ww_counters::Counters) (with its API, or as
 //! a global trait client like `ww counters` does), wrapped in [CountersDevice].
 
-use crate::{CounterBuffer, CountersInfoOwned, Index, Word};
 use anyhow::{anyhow, bail};
 use cnt_core::{Counters, Source, Storage};
 use std::path::Path;
+use ww_counters::{CounterBuffer, CountersInfoOwned, Index, Word};
 
-/// The calls of [Counters](crate::Counters) on a connected device, blocking: implemented on a generated client with
+/// The calls of [Counters](ww_counters::Counters) on a connected device, blocking: implemented on a generated client with
 /// `blocking_call()`.
 pub trait CountersDevice {
-    /// [Counters::read](crate::Counters::read): words of `buffer` from `offset`, empty past the used words.
+    /// [Counters::read](ww_counters::Counters::read): words of `buffer` from `offset`, empty past the used words.
     fn read(&mut self, buffer: CounterBuffer, offset: Index<Word, u16>)
     -> anyhow::Result<Vec<u32>>;
-    /// [Counters::reset](crate::Counters::reset).
+    /// [Counters::reset](ww_counters::Counters::reset).
     fn reset(&mut self, buffer: CounterBuffer) -> anyhow::Result<()>;
 }
 
@@ -26,7 +26,7 @@ pub struct WwSource<D> {
 }
 
 impl<D: CountersDevice> WwSource<D> {
-    /// The device and its [Counters::INFO](crate::Counters::INFO), read by the caller.
+    /// The device and its [Counters::INFO](ww_counters::Counters::INFO), read by the caller.
     pub fn new(device: D, info: CountersInfoOwned) -> Self {
         WwSource { device, info }
     }

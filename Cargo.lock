@@ -747,6 +747,7 @@ dependencies = [
  "wire_weaver_client",
  "ww_client_server",
  "ww_counters",
+ "ww_report",
  "ww_si",
  "ww_stream",
 ]
@@ -5481,8 +5482,6 @@ dependencies = [
 name = "ww_counters"
 version = "0.1.0"
 dependencies = [
- "anyhow",
- "cnt_core",
  "defmt",
  "ww_api",
  "ww_error",

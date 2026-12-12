@@ -1,6 +1,7 @@
 //! The device's counters through `ww_counters::Counters`, decoded with its ELF.
 
 use crate::clients::CountersClient;
+use crate::counters_source::{CountersDevice, WwSource};
 use crate::info::Part;
 use anyhow::{Result, anyhow};
 use cnt_core::{Counters, Storage};
@@ -8,7 +9,6 @@ use serde::Serialize;
 use std::path::Path;
 use std::sync::Arc;
 use tokio::sync::Mutex;
-use ww_counters::host::{CountersDevice, WwSource};
 use ww_counters::{CounterBuffer, CountersInfoOwned, Index, Word};
 
 /// The calls `WwSource` makes, blocking: run from `spawn_blocking`.

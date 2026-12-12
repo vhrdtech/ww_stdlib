@@ -2,6 +2,7 @@
 
 ### ⚠️ Breaking
 
+- Feature and module `host` moved to `ww_report::counters_source` (`WwSource`, `CountersDevice`): the API crate no longer pulls `cnt_core`.
 - `read_words` is generic over the device's common-error detail type: `Result<_, CommonError<'static, D>>` (STD-139).
 - `Counters` has global id 146 instead of 13 (API-20): a rare read whose payload outweighs the id.
 - Wire `w2.0` (STD-16): `CountersError` is gone, it held only the common errors: `read`, `reset` and `watch` have no error type, a device refuses with a `CommonError`; `read_words` returns `Result<_, CommonError<'static>>`, `unsupported()` is gone.

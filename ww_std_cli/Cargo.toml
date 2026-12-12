@@ -34,7 +34,7 @@ wire_weaver_cli.workspace = true
 wire_weaver_client = { workspace = true, features = ["clock_sync", "hub", "usb"] }
 ww_board_info = { workspace = true, features = ["std"] }
 ww_boot_rom.workspace = true
-ww_counters = { workspace = true, features = ["std", "host"] }
+ww_counters = { workspace = true, features = ["std"] }
 ww_dfu = { workspace = true, features = ["std"] }
 ww_indication = { workspace = true, features = ["std"] }
 ww_pin_probe.workspace = true

@@ -104,7 +104,7 @@ its high word changed or its value went down, until the high word reads the same
 
 ### Reading counters from your own program
 
-The `host` feature of `ww_counters` provides `WwSource`, a source of counter words for the `cnt_core` crate. It needs
+`ww_report::counters_source` provides `WwSource`, a source of counter words for the `cnt_core` crate. It needs
 the two calls of a generated [[client]], which you implement once:
 
 ```rust

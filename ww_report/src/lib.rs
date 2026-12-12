@@ -23,6 +23,7 @@
 
 pub mod clients;
 pub mod counters;
+pub mod counters_source;
 pub mod crash;
 pub mod info;
 pub mod log;

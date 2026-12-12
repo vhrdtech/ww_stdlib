@@ -12,6 +12,7 @@
 
 ### 🚀 Features
 
+- `counters_source::{WwSource, CountersDevice}`: a device's counters as a `cnt_core::Source`, moved from `ww_counters::host`.
 - `report::render_contract`: the device contract part of `ww info`, without the API and hello lines `render_info` adds.
 - A counters read refused with a common error is reported by its text (STD-16).
 - `ww info` and `ww report` show the device's wire version next to its crate version, and the hello generations
