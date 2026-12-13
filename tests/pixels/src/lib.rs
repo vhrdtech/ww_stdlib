@@ -332,6 +332,7 @@ mod tests {
     async fn settings_roundtrip() {
         let (device, strip) = start_full("pixels/settings");
         let client = connect(&device).await;
+        // --8<-- [start:settings]
         let s = client.strip();
 
         s.write_effect(Effect::Breath).write().await.unwrap();
@@ -344,6 +345,7 @@ mod tests {
             .write()
             .await
             .unwrap();
+        // --8<-- [end:settings]
 
         assert_eq!(s.read_effect().read().await.unwrap(), Effect::Breath);
         assert_eq!(
@@ -392,6 +394,7 @@ mod tests {
     async fn frames_draw_the_strip() {
         let (device, strip) = start_full("pixels/frames");
         let client = connect(&device).await;
+        // --8<-- [start:frame]
         let mut frame = client.strip().frame().await.unwrap();
 
         let red = Rgb::new(255, 0, 0);
@@ -404,6 +407,7 @@ mod tests {
             .await
             .unwrap();
         frame.flush().await.unwrap();
+        // --8<-- [end:frame]
         client.strip().read_effect().read().await.unwrap();
         assert_eq!(strip.lock().unwrap().frames, 1);
         assert_eq!(strip.lock().unwrap().shown, None);

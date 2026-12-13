@@ -1,6 +1,6 @@
 # ww_pixels
 
-Addressable pixel strip (WS2812, SK6812 RGBW) API: effect, colour, period, brightness, host-drawn frames.
+Addressable pixel strip (WS2812, SK6812) API: effect, colour, period, brightness, host-drawn frames.
 
 Read [the documentation page](../docs/ww_pixels.md) for how it works and how to use it.
 

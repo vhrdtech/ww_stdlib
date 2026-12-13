@@ -1,0 +1,29 @@
+<svg class="vz-svg" viewBox="0 0 680 190" width="680" height="190" role="img" aria-label="A strip whose effect is Breath. A host sends four frames, half a second apart. From the first frame on, the strip shows the frames. One second after the last frame, the hold time, the strip shows its effect again." xmlns="http://www.w3.org/2000/svg">
+  <title>A strip returns to its effect after the last frame</title>
+  <desc>A time line of the strip: the effect, then the frames of the host for as long as they come and one second more, then the effect again.</desc>
+  <!-- the frames of the host -->
+  <text x="62" y="44" text-anchor="end" class="small">frames</text>
+  <path d="M180.0 30 V64" class="accent-line"/>
+  <path d="M180.0 72 l-4 -8 h8 Z" class="accent-line head"/>
+  <path d="M235.0 30 V64" class="accent-line"/>
+  <path d="M235.0 72 l-4 -8 h8 Z" class="accent-line head"/>
+  <path d="M290.0 30 V64" class="accent-line"/>
+  <path d="M290.0 72 l-4 -8 h8 Z" class="accent-line head"/>
+  <path d="M345.0 30 V64" class="accent-line"/>
+  <path d="M345.0 72 l-4 -8 h8 Z" class="accent-line head"/>
+  <!-- what the strip shows -->
+  <text x="62" y="97" text-anchor="end" class="small">strip</text>
+  <rect x="70.5" y="78" width="109.5" height="30" rx="2" class="tint-blue"/>
+  <text x="125" y="97" text-anchor="middle" class="small">effect</text>
+  <rect x="180.0" y="78" width="275.0" height="30" rx="2" class="tint-amber"/>
+  <text x="318" y="97" text-anchor="middle" class="small">frames of the host</text>
+  <rect x="455.0" y="78" width="195.0" height="30" rx="2" class="tint-blue"/>
+  <text x="552" y="97" text-anchor="middle" class="small">effect</text>
+  <!-- the hold time after the last frame -->
+  <path d="M345.0 118 V128 H455.0 V118" class="line"/>
+  <text x="400" y="146" text-anchor="middle" class="mono small">FRAME_HOLD</text>
+  <!-- time -->
+  <path d="M70 172 H652" class="thin"/>
+  <path d="M660 172 l-8 -4 v8 Z" class="line head"/>
+  <text x="62" y="176" text-anchor="end" class="soft small">time</text>
+</svg>
