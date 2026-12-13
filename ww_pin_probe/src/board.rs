@@ -32,6 +32,9 @@
 
 use crate::Point;
 use anyhow::{Context, Result, bail};
+use exact_units::prefix::{Milli, Pow10};
+use exact_units::units::Meter;
+use exact_units::{Fixed, Rounding};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -131,9 +134,34 @@ pub struct Connector {
     pub label: String,
     /// `rows[r][c]`, `None` where the grid has no pad.
     pub rows: Vec<Vec<Option<Pad>>>,
-    /// Where its pads are on the board, `[x_min, y_min, x_max, y_max]` in mm (y down), when the geometry gives
-    /// it: connectors are shown in board order.
-    pub span: Option<[f64; 4]>,
+    /// Where its pads are on the board, when the geometry gives it: connectors are shown in board order.
+    pub span: Option<Span>,
+}
+
+/// A place or a distance on the board, as the geometry gives it (y down). Never NaN, so places sort.
+pub type Millimeters = Fixed<Meter, Milli, f64>;
+
+/// The rectangle around a connector's pad centers, on the board seen from the top.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct Span {
+    pub left: Millimeters,
+    pub top: Millimeters,
+    pub right: Millimeters,
+    pub bottom: Millimeters,
+}
+
+impl Span {
+    /// `None` without pads.
+    fn around(pads: &[&GeoPad]) -> Option<Self> {
+        let x = || pads.iter().map(|p| p.at[0]);
+        let y = || pads.iter().map(|p| p.at[1]);
+        Some(Self {
+            left: x().min()?,
+            top: y().min()?,
+            right: x().max()?,
+            bottom: y().max()?,
+        })
+    }
 }
 
 /// A board preset, see the [module](self) documentation.
@@ -198,7 +226,8 @@ struct Footprint {
 #[derive(Deserialize)]
 struct GeoPad {
     number: String,
-    at: [f64; 2],
+    /// x, y (down).
+    at: [Millimeters; 2],
     net: Option<String>,
 }
 
@@ -297,23 +326,25 @@ impl Board {
                 .span
                 .expect("every connector has a span, checked above")
         };
-        order.sort_by(|&a, &b| span(a)[0].total_cmp(&span(b)[0]));
-        let mut columns: Vec<(f64, Vec<usize>)> = vec![];
+        order.sort_by_key(|&i| span(i).left);
+        // pads of one column may lie this far apart across and still count as one above the other
+        const SPARE: Millimeters = Millimeters::bounded(0.5);
+        let mut columns: Vec<(Millimeters, Vec<usize>)> = vec![];
         for i in order {
-            let [x0, _, x1, _] = span(i);
+            let Span { left, right, .. } = span(i);
             match columns.last_mut() {
-                // pads overlapping across (half a millimetre to spare): one above the other, as the Arduino sockets
-                Some((right, col)) if x0 < *right + 0.5 => {
+                // pads overlapping across: one above the other, as the Arduino sockets
+                Some((edge, col)) if (*edge + SPARE).gt_or(left, false) => {
                     col.push(i);
-                    *right = right.max(x1);
+                    *edge = right.max(*edge);
                 }
-                _ => columns.push((x1, vec![i])),
+                _ => columns.push((right, vec![i])),
             }
         }
         columns
             .into_iter()
             .map(|(_, mut col)| {
-                col.sort_by(|&a, &b| span(a)[1].total_cmp(&span(b)[1]));
+                col.sort_by_key(|&i| span(i).top);
                 col
             })
             .collect()
@@ -354,9 +385,10 @@ fn from_nets(r#ref: String, label: String, nets: &[String], columns: usize) -> R
 fn from_footprint(r#ref: String, label: String, fp: &Footprint, bridges: &Bridges) -> Connector {
     let pads: Vec<&GeoPad> = fp.pads.iter().filter(|p| !p.number.is_empty()).collect();
     // positions on a 0.1 mm grid, so rounding noise doesn't split a row
-    let key = |v: f64| (v * 10.0).round() as i64;
-    let distinct = |f: &dyn Fn(&GeoPad) -> f64| {
-        let mut v: Vec<i64> = pads.iter().map(|p| key(f(p))).collect();
+    type Tenths = Fixed<Meter, Pow10<-4>, i64>;
+    let key = |v: Millimeters| -> Tenths { v.to_saturating(Rounding::NearestAway) };
+    let distinct = |f: &dyn Fn(&GeoPad) -> Millimeters| {
+        let mut v: Vec<Tenths> = pads.iter().map(|p| key(f(p))).collect();
         v.sort_unstable();
         v.dedup();
         v
@@ -397,22 +429,11 @@ fn from_footprint(r#ref: String, label: String, fp: &Footprint, bridges: &Bridge
             rows.reverse();
         }
     }
-    let span = pads.iter().fold(
-        [f64::MAX, f64::MAX, f64::MIN, f64::MIN],
-        |[x0, y0, x1, y1], p| {
-            [
-                x0.min(p.at[0]),
-                y0.min(p.at[1]),
-                x1.max(p.at[0]),
-                y1.max(p.at[1]),
-            ]
-        },
-    );
     Connector {
         r#ref,
         label,
         rows,
-        span: (!pads.is_empty()).then_some(span),
+        span: Span::around(&pads),
     }
 }
 
