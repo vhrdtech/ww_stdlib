@@ -13,8 +13,9 @@ mod tests {
         RunAck, RunStatus, WriteRunOwned, crc32,
     };
     use ww_sd::{
-        Access, BusState, BusWidth, CardKind, CardState, CardStatus, DataPhaseOwned, InitStep,
-        Interface, Outcome, RawCommandOwned, ResponseType, SdError, SpeedMode,
+        Access, BusState, BusWidth, CardKind, CardState, CardStatus, CardStatusFlag, CurrentState,
+        DataPhaseOwned, InitStep, Interface, Outcome, RawCommandOwned, ResponseType, SdError,
+        SpeedMode,
     };
     use ww_si::prefix::Kilo;
     use ww_si::units::{Block, Hertz};
@@ -78,9 +79,7 @@ mod tests {
             /// The mock's card: it answers CMD13 and CMD17, and times out on anything else.
             fn run_command(&mut self, cmd: &ww_sd::RawCommand<'_>) -> ww_sd::RawResponse<'_> {
                 self.m.lock().unwrap().commands.push((cmd.app, cmd.index));
-                let tran = CardStatus {
-                    bits: (4 << 9) | CardStatus::READY_FOR_DATA,
-                };
+                let tran = CardStatus::from_r1((4 << 9) | (1 << 8));
                 let (outcome, status) = match (cmd.app, cmd.index) {
                     (false, 13) => (Outcome::Ok, Some(tran)),
                     (false, 17) => {
@@ -95,7 +94,7 @@ mod tests {
                 }
                 let response: &[u8] = match status {
                     Some(s) => {
-                        self.sd_response = s.bits.to_be_bytes();
+                        self.sd_response = s.to_r1().to_be_bytes();
                         &self.sd_response
                     }
                     None => &[],
@@ -866,7 +865,9 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(r.outcome, Outcome::Ok);
-        assert_eq!(r.status.unwrap().current_state(), 4);
+        let status = r.status.unwrap();
+        assert_eq!(status.state, CurrentState::Tran);
+        assert_eq!(status.flags.set, CardStatusFlag::ReadyForData);
         assert_eq!(r.response.len(), 4);
         let r = client
             .sd()

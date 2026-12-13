@@ -1,7 +1,7 @@
 // ww_sd 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 5fbbf1953e9df5b62272c8cbde4ff70d24d2b36a92a0b343b4ab236fa9e15500
-(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
+// shrink_wrap sha256: 9fb47e0bcabd1a6bc8eba1dc7671d250a006e9b2faad2284f0a30cc83b6242d4
+(magic: 2837124336, ww_self_version: (major: 0, minor: 13, patch: 0), root: (docs: [
     "Raw access to an SD card over WireWeaver (STD-40): its state, its registers as the card sent them, the init",
     "sequence with what each step answered, and single raw commands with their response, status bits and timing.",
     "",
@@ -252,7 +252,7 @@
             "last byte as the controller delivered it); empty for none or when it didn\'t come.",
         ], slot: None, series_opaque: false),
         (ident: Some("status"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 24)), docs: [
-            "The card status bits of an R1 or R1b response (an R6\'s 16 status bits are mapped into it), `None` for other",
+            "The card status of an R1 or R1b response (an R6\'s 16 status bits are mapped into it), `None` for other",
             "responses.",
         ], slot: None, series_opaque: false),
         (ident: Some("data"), default: None, since: None, ty: MaxLen(max_len: Fixed(4096), ty: Vec(NumericAny(Base(U8)))), docs: [
@@ -477,9 +477,14 @@
         ]), discriminant: 6, since: None),
     ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
     InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
-        "Card status bits of an R1 response (SD Physical Layer spec, card status), see [RawResponse::status].",
+        "Card status of an R1 response (SD Physical Layer spec, card status), see [RawResponse::status].",
     ], ident: "CardStatus", generics: [], fields: Named([
-        (ident: Some("bits"), default: None, since: None, ty: NumericAny(Base(U32)), docs: [], slot: None, series_opaque: false),
+        (ident: Some("flags"), default: None, since: None, ty: EnumSet(OutOfLine(type_idx: 31)), docs: [
+            "The bits that are set, the reserved ones among them in `unknown`.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("state"), default: None, since: None, ty: OutOfLine(type_idx: 32), docs: [
+            "The state the card was in.",
+        ], slot: None, series_opaque: false),
     ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
     InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
         "How long a command took, see [RawResponse::timing]. Microseconds from sending the command.",
@@ -596,6 +601,102 @@
         81,
         143,
     ]),
+    InLine(ty: Enum((size: UnsizedFinalStructure, repr: UNib32, crate_idx: 0, docs: [
+        "One bit of the card status (SD Physical Layer spec, card status), see [`CardStatus::flags`].",
+        "",
+        "The discriminant of a variant is its bit in the R1 response.",
+    ], ident: "CardStatusFlag", generics: [], variants: [
+        (docs: [
+            "`AKE_SEQ_ERROR`: wrong order in the authentication sequence.",
+        ], ident: "AkeSeqError", fields: Unit, discriminant: 3, since: None),
+        (docs: [
+            "`APP_CMD`: the card takes the next command as an application command.",
+        ], ident: "AppCmd", fields: Unit, discriminant: 5, since: None),
+        (docs: [
+            "`FX_EVENT`: an extension function has an event.",
+        ], ident: "FxEvent", fields: Unit, discriminant: 6, since: None),
+        (docs: [
+            "`READY_FOR_DATA`: the card\'s buffer is empty.",
+        ], ident: "ReadyForData", fields: Unit, discriminant: 8, since: None),
+        (docs: [
+            "`ERASE_RESET`: a command outside the erase sequence cleared it.",
+        ], ident: "EraseReset", fields: Unit, discriminant: 13, since: None),
+        (docs: [
+            "`CARD_ECC_DISABLED`: the command ran without the card\'s internal ECC.",
+        ], ident: "CardEccDisabled", fields: Unit, discriminant: 14, since: None),
+        (docs: [
+            "`WP_ERASE_SKIP`: the erase left write-protected blocks out.",
+        ], ident: "WpEraseSkip", fields: Unit, discriminant: 15, since: None),
+        (docs: [
+            "`CSD_OVERWRITE`: the new CSD doesn\'t match the card, or changes a read-only part.",
+        ], ident: "CsdOverwrite", fields: Unit, discriminant: 16, since: None),
+        (docs: [
+            "`ERROR`: a general or unknown error.",
+        ], ident: "Error", fields: Unit, discriminant: 19, since: None),
+        (docs: [
+            "`CC_ERROR`: an error of the card\'s controller.",
+        ], ident: "CcError", fields: Unit, discriminant: 20, since: None),
+        (docs: [
+            "`CARD_ECC_FAILED`: the card\'s internal ECC could not correct the data.",
+        ], ident: "CardEccFailed", fields: Unit, discriminant: 21, since: None),
+        (docs: [
+            "`ILLEGAL_COMMAND`: the command is not legal in the card\'s state.",
+        ], ident: "IllegalCommand", fields: Unit, discriminant: 22, since: None),
+        (docs: [
+            "`COM_CRC_ERROR`: the CRC of the previous command failed.",
+        ], ident: "ComCrcError", fields: Unit, discriminant: 23, since: None),
+        (docs: [
+            "`LOCK_UNLOCK_FAILED`: a lock or unlock command failed.",
+        ], ident: "LockUnlockFailed", fields: Unit, discriminant: 24, since: None),
+        (docs: [
+            "`CARD_IS_LOCKED`: the host locked the card.",
+        ], ident: "CardIsLocked", fields: Unit, discriminant: 25, since: None),
+        (docs: [
+            "`WP_VIOLATION`: a write to a write-protected block.",
+        ], ident: "WpViolation", fields: Unit, discriminant: 26, since: None),
+        (docs: [
+            "`ERASE_PARAM`: an invalid choice of blocks to erase.",
+        ], ident: "EraseParam", fields: Unit, discriminant: 27, since: None),
+        (docs: [
+            "`ERASE_SEQ_ERROR`: the erase commands came in the wrong order.",
+        ], ident: "EraseSeqError", fields: Unit, discriminant: 28, since: None),
+        (docs: [
+            "`BLOCK_LEN_ERROR`: a block length the card doesn\'t allow, or other than the bytes sent.",
+        ], ident: "BlockLenError", fields: Unit, discriminant: 29, since: None),
+        (docs: [
+            "`ADDRESS_ERROR`: an address that doesn\'t fit the block length.",
+        ], ident: "AddressError", fields: Unit, discriminant: 30, since: None),
+        (docs: [
+            "`OUT_OF_RANGE`: an argument outside the card\'s range.",
+        ], ident: "OutOfRange", fields: Unit, discriminant: 31, since: None),
+    ], path: None, instance_of: None, future_version: Some(Off))), crate_idx: 0),
+    InLine(ty: Enum((size: SelfDescribing, repr: Nibble, crate_idx: 0, docs: [
+        "The card\'s state when it got the command (card status `CURRENT_STATE`), see [CardStatus::state].",
+    ], ident: "CurrentState", generics: [], variants: [
+        (docs: [], ident: "Idle", fields: Unit, discriminant: 0, since: None),
+        (docs: [], ident: "Ready", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "Identification.",
+        ], ident: "Ident", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "Stand-by: not selected.",
+        ], ident: "Stby", fields: Unit, discriminant: 3, since: None),
+        (docs: [
+            "Transfer: selected, takes data commands.",
+        ], ident: "Tran", fields: Unit, discriminant: 4, since: None),
+        (docs: [
+            "Sending data.",
+        ], ident: "Data", fields: Unit, discriminant: 5, since: None),
+        (docs: [
+            "Receiving data.",
+        ], ident: "Rcv", fields: Unit, discriminant: 6, since: None),
+        (docs: [
+            "Programming.",
+        ], ident: "Prg", fields: Unit, discriminant: 7, since: None),
+        (docs: [
+            "Disconnected while programming.",
+        ], ident: "Dis", fields: Unit, discriminant: 8, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: Some(8))))), crate_idx: 0),
 ], traits: [
     InLine(level: (docs: [
         "Raw access to an SD card: registers, init, single commands.",
@@ -675,7 +776,7 @@
     (crate_id: "ww_sd", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
     (crate_id: "ww_block", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
     (crate_id: "exact_units", version: (major: 0, minor: 1, patch: 1, pre: None, build: None)),
-], root_omitted: None, wire: Some((line: 2, revision: 0)), ext_wire: Some([
-    Some((line: 2, revision: 0)),
+], root_omitted: None, wire: Some((line: 3, revision: 0)), ext_wire: Some([
+    Some((line: 3, revision: 0)),
     Some((line: 2, revision: 0)),
 ]), settings: None, moved_types: None, detail: None)

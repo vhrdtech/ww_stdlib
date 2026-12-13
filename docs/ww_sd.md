@@ -53,7 +53,7 @@ The answer `RawResponse` has:
 
 - `outcome`: `Ok`, `ResponseTimeout`, `ResponseCrc`, `DataTimeout`, `DataCrc`, `BusyTimeout` or `Other { code }`. What the card did is data, not a failure of the call, so the bytes and the timing come back on a failure too. R3 has no CRC, so a controller that checks it anyway reports `ResponseCrc` with good bytes.
 - `response`: the response bytes, MSB first, without start bit, index and CRC. They are 4 bytes, or 16 for R2. SPI mode differs; see [below](#in-spi-mode).
-- `status`: the card status bits of an R1 or R1b response as `CardStatus`. It has the bits as constants (`CardStatus::ILLEGAL_COMMAND`, ...), `current_state()` and `is_error()`.
+- `status`: the card status of an R1 or R1b response as `CardStatus`. Its `flags` are a set of `CardStatusFlag` (`IllegalCommand`, ...), which keeps reserved bits in `flags.unknown`. Its `state` is the card's `CurrentState` (`Tran`, ...). `has(flag)` and `is_error()` read the flags. A device makes it with `CardStatus::from_r1(r1)` from the 32 bits of the response, and `to_r1()` gives them back.
 - `data`: what the data phase read.
 - `timing`: the microseconds from sending the command to the end of the response, of the data phase, and of busy. The timing is what makes raw commands worth having, for bring-up and for judging cards.
 

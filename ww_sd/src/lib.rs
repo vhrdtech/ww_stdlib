@@ -23,7 +23,9 @@
 //! Serve it with `ww api scaffold`, which prints the handler stubs for the `ww_codegen!` call you use.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+use enumset::{EnumSet, EnumSetType, enum_set};
 use ww_api::prelude::*;
+use ww_api::shrink_wrap::enum_set::EnumSetWithUnknown;
 use ww_block::Lease;
 use ww_si::prefix::Kilo;
 use ww_si::units::{self, Block, Item};
@@ -339,7 +341,7 @@ pub struct RawResponse<'i> {
     /// Response bytes, MSB first, without start bit, index and CRC: 4 for R1, R1b, R3, R6 and R7, 16 for R2 (its
     /// last byte as the controller delivered it); empty for none or when it didn't come.
     pub response: MaxLen<RefVec<'i, u8>, 16>,
-    /// The card status bits of an R1 or R1b response (an R6's 16 status bits are mapped into it), `None` for other
+    /// The card status of an R1 or R1b response (an R6's 16 status bits are mapped into it), `None` for other
     /// responses.
     pub status: Option<CardStatus>,
     /// Data read in the data phase, empty for none. On a data CRC error, what arrived.
@@ -375,56 +377,173 @@ pub enum Outcome {
     Other { code: u8 },
 }
 
-/// Card status bits of an R1 response (SD Physical Layer spec, card status), see [RawResponse::status].
+/// One bit of the card status (SD Physical Layer spec, card status), see [`CardStatus::flags`].
+///
+/// The discriminant of a variant is its bit in the R1 response.
+#[derive(EnumSetType, Debug)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub enum CardStatusFlag {
+    /// `AKE_SEQ_ERROR`: wrong order in the authentication sequence.
+    AkeSeqError = 3,
+    /// `APP_CMD`: the card takes the next command as an application command.
+    AppCmd = 5,
+    /// `FX_EVENT`: an extension function has an event.
+    FxEvent = 6,
+    /// `READY_FOR_DATA`: the card's buffer is empty.
+    ReadyForData = 8,
+    /// `ERASE_RESET`: a command outside the erase sequence cleared it.
+    EraseReset = 13,
+    /// `CARD_ECC_DISABLED`: the command ran without the card's internal ECC.
+    CardEccDisabled = 14,
+    /// `WP_ERASE_SKIP`: the erase left write-protected blocks out.
+    WpEraseSkip = 15,
+    /// `CSD_OVERWRITE`: the new CSD doesn't match the card, or changes a read-only part.
+    CsdOverwrite = 16,
+    /// `ERROR`: a general or unknown error.
+    Error = 19,
+    /// `CC_ERROR`: an error of the card's controller.
+    CcError = 20,
+    /// `CARD_ECC_FAILED`: the card's internal ECC could not correct the data.
+    CardEccFailed = 21,
+    /// `ILLEGAL_COMMAND`: the command is not legal in the card's state.
+    IllegalCommand = 22,
+    /// `COM_CRC_ERROR`: the CRC of the previous command failed.
+    ComCrcError = 23,
+    /// `LOCK_UNLOCK_FAILED`: a lock or unlock command failed.
+    LockUnlockFailed = 24,
+    /// `CARD_IS_LOCKED`: the host locked the card.
+    CardIsLocked = 25,
+    /// `WP_VIOLATION`: a write to a write-protected block.
+    WpViolation = 26,
+    /// `ERASE_PARAM`: an invalid choice of blocks to erase.
+    EraseParam = 27,
+    /// `ERASE_SEQ_ERROR`: the erase commands came in the wrong order.
+    EraseSeqError = 28,
+    /// `BLOCK_LEN_ERROR`: a block length the card doesn't allow, or other than the bytes sent.
+    BlockLenError = 29,
+    /// `ADDRESS_ERROR`: an address that doesn't fit the block length.
+    AddressError = 30,
+    /// `OUT_OF_RANGE`: an argument outside the card's range.
+    OutOfRange = 31,
+}
+
+/// The card's state when it got the command (card status `CURRENT_STATE`), see [CardStatus::state].
 #[derive_shrink_wrap(
     borrowed,
     owned(feature = "std"),
     cfg_attr_borrowed(feature = "defmt", derive(defmt::Format)),
+    derive(Copy, Clone, Debug, PartialEq, Eq),
+    self_describing,
+    ww_repr = nib
+)]
+pub enum CurrentState {
+    Idle = 0,
+    Ready = 1,
+    /// Identification.
+    Ident = 2,
+    /// Stand-by: not selected.
+    Stby = 3,
+    /// Transfer: selected, takes data commands.
+    Tran = 4,
+    /// Sending data.
+    Data = 5,
+    /// Receiving data.
+    Rcv = 6,
+    /// Programming.
+    Prg = 7,
+    /// Disconnected while programming.
+    Dis = 8,
+    /// A state this version has no variant for, 9 to 15.
+    #[future_version]
+    Unknown(u8),
+}
+
+/// Card status of an R1 response (SD Physical Layer spec, card status), see [RawResponse::status].
+#[derive_shrink_wrap(
+    borrowed,
+    owned(feature = "std"),
     derive(Copy, Clone, Debug, PartialEq, Eq)
 )]
 pub struct CardStatus {
-    // spirit-level: allow(C0033) the R1 status register's flag bits, not a count of bits
-    pub bits: u32,
+    /// The bits that are set, the reserved ones among them in `unknown`.
+    pub flags: EnumSetWithUnknown<CardStatusFlag>,
+    /// The state the card was in.
+    pub state: CurrentState,
 }
 
 impl CardStatus {
-    pub const OUT_OF_RANGE: u32 = 1 << 31;
-    pub const ADDRESS_ERROR: u32 = 1 << 30;
-    pub const BLOCK_LEN_ERROR: u32 = 1 << 29;
-    pub const ERASE_SEQ_ERROR: u32 = 1 << 28;
-    pub const ERASE_PARAM: u32 = 1 << 27;
-    pub const WP_VIOLATION: u32 = 1 << 26;
-    pub const CARD_IS_LOCKED: u32 = 1 << 25;
-    pub const LOCK_UNLOCK_FAILED: u32 = 1 << 24;
-    pub const COM_CRC_ERROR: u32 = 1 << 23;
-    pub const ILLEGAL_COMMAND: u32 = 1 << 22;
-    pub const CARD_ECC_FAILED: u32 = 1 << 21;
-    pub const CC_ERROR: u32 = 1 << 20;
-    pub const ERROR: u32 = 1 << 19;
-    pub const CSD_OVERWRITE: u32 = 1 << 16;
-    pub const WP_ERASE_SKIP: u32 = 1 << 15;
-    pub const CARD_ECC_DISABLED: u32 = 1 << 14;
-    pub const ERASE_RESET: u32 = 1 << 13;
-    pub const READY_FOR_DATA: u32 = 1 << 8;
-    pub const FX_EVENT: u32 = 1 << 6;
-    pub const APP_CMD: u32 = 1 << 5;
-    pub const AKE_SEQ_ERROR: u32 = 1 << 3;
-    /// The error bits (31..=26, 24..=19, 16, 15, 3): any of them set means the command (or an earlier one) failed.
-    pub const ERRORS: u32 = 0xfdf9_8008;
+    /// The error flags: any of them set means the command (or an earlier one) failed.
+    pub const ERRORS: EnumSet<CardStatusFlag> = enum_set!(
+        CardStatusFlag::OutOfRange
+            | CardStatusFlag::AddressError
+            | CardStatusFlag::BlockLenError
+            | CardStatusFlag::EraseSeqError
+            | CardStatusFlag::EraseParam
+            | CardStatusFlag::WpViolation
+            | CardStatusFlag::LockUnlockFailed
+            | CardStatusFlag::ComCrcError
+            | CardStatusFlag::IllegalCommand
+            | CardStatusFlag::CardEccFailed
+            | CardStatusFlag::CcError
+            | CardStatusFlag::Error
+            | CardStatusFlag::CsdOverwrite
+            | CardStatusFlag::WpEraseSkip
+            | CardStatusFlag::AkeSeqError
+    );
 
-    /// `CURRENT_STATE` (bits 12:9): 0 idle, 1 ready, 2 ident, 3 stby, 4 tran, 5 data, 6 rcv, 7 prg, 8 dis.
-    pub const fn current_state(&self) -> u8 {
-        ((self.bits >> 9) & 0xf) as u8
+    /// Lowest bit of `CURRENT_STATE` in the R1 response.
+    const STATE_SHIFT: u32 = 9;
+    /// The bits of `CURRENT_STATE` in the R1 response.
+    const STATE_MASK: u32 = 0xf << Self::STATE_SHIFT;
+
+    /// The status in the 32 bits of an R1 response, as the controller delivers them; [`Self::to_r1`] gives every bit
+    /// back.
+    pub fn from_r1(r1: u32) -> Self {
+        Self {
+            flags: EnumSetWithUnknown::from_bits(r1 & !Self::STATE_MASK),
+            state: match (r1 & Self::STATE_MASK) >> Self::STATE_SHIFT {
+                0 => CurrentState::Idle,
+                1 => CurrentState::Ready,
+                2 => CurrentState::Ident,
+                3 => CurrentState::Stby,
+                4 => CurrentState::Tran,
+                5 => CurrentState::Data,
+                6 => CurrentState::Rcv,
+                7 => CurrentState::Prg,
+                8 => CurrentState::Dis,
+                state => CurrentState::Unknown(state as u8),
+            },
+        }
     }
 
-    /// Whether `bit` (one of the constants) is set.
-    pub const fn has(&self, bit: u32) -> bool {
-        self.bits & bit != 0
+    /// The 32 bits of the R1 response.
+    pub fn to_r1(&self) -> u32 {
+        let state = u32::from(self.state.discriminant()) << Self::STATE_SHIFT;
+        (self.flags.bits() & !Self::STATE_MASK) | (state & Self::STATE_MASK)
     }
 
-    /// Any error bit set.
-    pub const fn is_error(&self) -> bool {
-        self.bits & Self::ERRORS != 0
+    /// Whether `flag` is set.
+    pub fn has(&self, flag: CardStatusFlag) -> bool {
+        self.flags.set.contains(flag)
+    }
+
+    /// Whether any of [`Self::ERRORS`] is set.
+    pub fn is_error(&self) -> bool {
+        !self.flags.set.is_disjoint(Self::ERRORS)
+    }
+}
+
+/// The names of the flags set, the reserved bits and the state.
+#[cfg(feature = "defmt")]
+impl defmt::Format for CardStatus {
+    fn format(&self, f: defmt::Formatter<'_>) {
+        defmt::write!(
+            f,
+            "CardStatus {{ flags: {}, unknown: {=u32:#x}, state: {} }}",
+            self.flags.set,
+            self.flags.unknown,
+            self.state
+        );
     }
 }
 
@@ -583,18 +702,40 @@ mod tests {
     }
 
     #[test]
-    fn card_status_bits() {
+    fn card_status_of_an_r1() {
         // tran state, ready for data, app cmd
-        let s = CardStatus {
-            bits: (4 << 9) | CardStatus::READY_FOR_DATA | CardStatus::APP_CMD,
-        };
-        assert_eq!(s.current_state(), 4);
+        let s = CardStatus::from_r1((4 << 9) | (1 << 8) | (1 << 5));
+        assert_eq!(s.state, CurrentState::Tran);
+        assert_eq!(
+            s.flags.set,
+            CardStatusFlag::ReadyForData | CardStatusFlag::AppCmd
+        );
+        assert!(!s.flags.has_unknown());
         assert!(!s.is_error());
-        assert!(
-            CardStatus {
-                bits: CardStatus::ILLEGAL_COMMAND
-            }
-            .is_error()
+        assert!(s.has(CardStatusFlag::AppCmd) && !s.has(CardStatusFlag::IllegalCommand));
+        assert!(CardStatus::from_r1(1 << 22).is_error());
+        // bits 31..=26, 24..=19, 16, 15 and 3 are the errors
+        assert_eq!(CardStatus::ERRORS.as_u32(), 0xfdf9_8008);
+        // a locked card is a state, not an error
+        assert!(!CardStatus::from_r1(1 << 25).is_error());
+    }
+
+    /// Every bit of a response comes back, in memory and over the wire: the reserved ones and the reserved states too.
+    #[test]
+    fn card_status_keeps_every_bit() {
+        let bits = (0..u32::BITS).map(|bit| 1 << bit);
+        let states = (0..16).map(|state| state << 9);
+        for r1 in bits.chain(states).chain([0, u32::MAX, 0x0000_0900]) {
+            let s = CardStatus::from_r1(r1);
+            assert_eq!(s.to_r1(), r1, "{s:?}");
+            let mut buf = [0u8; 16];
+            let bytes = s.to_ww_bytes(&mut buf).unwrap();
+            assert_eq!(CardStatus::from_ww_bytes(bytes).unwrap(), s);
+        }
+        let s = CardStatus::from_r1((9 << 9) | (1 << 7));
+        assert_eq!(
+            (s.state, s.flags.unknown),
+            (CurrentState::Unknown(9), 1 << 7)
         );
     }
 

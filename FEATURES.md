@@ -299,7 +299,7 @@ and what is planned. It serves humans and AI agents alike.
 - 🚧 **STD-40 `ww_sd`** · `v0.5.x` — raw SD card access over WireWeaver.
   - `SdCard` with `capabilities`, `state`, the `detect` stream, raw `registers` (CID, CSD, OCR, RCA, SCR, SD Status),
     `reinit` with a per-step `InitReport`, and `command`.
-  - `command`: one raw command with an optional data phase. It answers response bytes, `CardStatus` bits, the
+  - `command`: one raw command with an optional data phase. It answers response bytes, a typed `CardStatus`, the
     `Outcome` and timing.
   - Commands are `Free`, need the `ww_block` lease, or are `Restricted` (CMD42, CMD27) unless the firmware builds
     with `raw-sd-unrestricted` (`ww_sd::check_access`).

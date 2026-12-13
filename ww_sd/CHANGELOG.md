@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `CardStatus` has `flags` (a set of `CardStatusFlag`) and `state` (`CurrentState`), not `bits`: use `from_r1`, `to_r1`; wire `w3.0`.
 - `MAX_DATA` is a `Bytes<u16>` (was `usize`): take the number with `.get()`; same wire.
 - Wire `w2.0` (STD-16): `SdError` lost its `Common` variant and its lifetime (no `SdErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, SdError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

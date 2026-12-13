@@ -10,6 +10,7 @@ the repository.
 ### Changed
 
 - **Breaking:** byte limits of the API crates and helpers are typed (`Bytes`, `Count`) instead of `usize`; same wire.
+- **Breaking:** `ww_sd`'s `CardStatus` has typed flags and the card's state instead of a `u32`; wire `w3.0`.
 - **Breaking:** `ww_recorder`'s card speed classes are enums in an `Option` instead of `u8`; wire `w4.0`.
 - **Breaking:** `ww_pin_probe` gives a connector's `span` named edges in `Millimeters`.
 

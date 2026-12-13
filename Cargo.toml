@@ -64,6 +64,7 @@ embassy-futures = { version = "0.1", default-features = false }
 embedded-hal = { version = "1.0", default-features = false }
 embedded-hal-async = { version = "1.0", default-features = false }
 embedded-storage-async = { version = "0.4.2", default-features = false }
+enumset = { version = "1.1", default-features = false }
 futures = { version = "0.3", default-features = false, features = ["alloc"] }
 futures-util = { version = "0.3", default-features = false }
 gimli = { version = "0.34", default-features = false, features = ["endian-reader", "read", "std"] }
