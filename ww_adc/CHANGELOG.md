@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `MAX_NAME_LEN`, `MAX_BLOCK_LEN`, `MAX_CAPTURE_READ_LEN` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
 - `CaptureCapabilities::max_bytes` is `memory`; same wire.
 - Wire `w4.0` (STD-16): `AdcError` lost its `Common` variant and its lifetime (no `AdcErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, AdcError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

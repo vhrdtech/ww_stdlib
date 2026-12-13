@@ -56,7 +56,7 @@ fn first_steps(plan: &Plan, to: usize) -> Plan {
     }
 }
 
-fn header(plan: &Plan) -> MaxLen<Vec<u8>, { ww_dfu::MAX_HEADER_LEN }> {
+fn header(plan: &Plan) -> MaxLen<Vec<u8>, { ww_dfu::MAX_HEADER_LEN.get() as usize }> {
     MaxLen::new(plan.header.clone()).unwrap()
 }
 

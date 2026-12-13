@@ -57,12 +57,12 @@ use core::sync::atomic::{AtomicU32, Ordering};
 use ww_api::prelude::*;
 use ww_error::{CommonError, Detail};
 pub use ww_si::Second;
-pub use ww_si::{Count, Index, units::Word};
+pub use ww_si::{Bytes, Count, Index, units::Word};
 
 /// Most words one [`Counters::read`] returns.
 pub const MAX_WORDS: usize = 64;
 /// Longest build id, in bytes (20 with `--build-id=sha1`).
-pub const BUILD_ID_MAX_LEN: usize = 32;
+pub const BUILD_ID_MAX_LEN: Bytes<u16> = Bytes::new(32);
 
 // --8<-- [start:trait]
 /// The device's `cnt` counters: raw buffer words, decoded on the host with the firmware's ELF (`cnt_core`).
@@ -135,7 +135,7 @@ pub struct CountersInfo<'i> {
     pub backup: Option<BufferInfo>,
     /// GNU build id of the firmware (20 bytes with sha1), to find its ELF; empty when the firmware didn't keep the
     /// note in flash (the host then can't check its ELF). The same as `ww_firmware_info::FirmwareInfo::BUILD_ID`.
-    pub build_id: MaxLen<RefVec<'i, u8>, BUILD_ID_MAX_LEN>,
+    pub build_id: MaxLen<RefVec<'i, u8>, { BUILD_ID_MAX_LEN.get() as usize }>,
 }
 
 /// Size and use of one counter buffer, in 32-bit words.

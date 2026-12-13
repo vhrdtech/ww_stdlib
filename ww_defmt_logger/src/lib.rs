@@ -66,7 +66,7 @@ pub use defmt;
 pub const FRAME_OVERHEAD: Bytes<u8> = Bytes::new(6);
 
 /// Room for one serialized `DefmtFrames` with [`MAX_FRAMES_LEN`] bytes of frames.
-const SER_LEN: usize = MAX_FRAMES_LEN + 16;
+const SER_LEN: usize = MAX_FRAMES_LEN.get() as usize + 16;
 
 /// Makes a [`DefmtLogger`] with a ring of `$size` bytes the `#[defmt::global_logger]` of the firmware, as a `static`
 /// named `$name` to call [`DefmtLogger::pump`] and `DefmtLogger::set_rtt_channel` on.
@@ -138,7 +138,7 @@ struct Frame {
 #[cfg(feature = "rtt")]
 struct RttTee {
     channel: Option<rtt_target::UpChannel>,
-    frame: [u8; MAX_FRAMES_LEN],
+    frame: [u8; MAX_FRAMES_LEN.get() as usize],
     len: usize,
     /// The frame is longer than `frame`: not sent
     too_long: bool,
@@ -173,7 +173,7 @@ pub struct DefmtLogger<const N: usize> {
 struct Consumer {
     /// Dropped frames already reported to the stream
     dropped_seen: u32,
-    pack: [u8; MAX_FRAMES_LEN],
+    pack: [u8; MAX_FRAMES_LEN.get() as usize],
     ser: [u8; SER_LEN],
 }
 
@@ -222,7 +222,7 @@ impl<const N: usize> DefmtLogger<N> {
             #[cfg(feature = "rtt")]
             rtt: UnsafeCell::new(RttTee {
                 channel: None,
-                frame: [0; MAX_FRAMES_LEN],
+                frame: [0; MAX_FRAMES_LEN.get() as usize],
                 len: 0,
                 too_long: false,
             }),
@@ -235,7 +235,7 @@ impl<const N: usize> DefmtLogger<N> {
             pumping: AtomicBool::new(false),
             consumer: UnsafeCell::new(Consumer {
                 dropped_seen: 0,
-                pack: [0; MAX_FRAMES_LEN],
+                pack: [0; MAX_FRAMES_LEN.get() as usize],
                 ser: [0; SER_LEN],
             }),
         }
@@ -417,7 +417,7 @@ impl<const N: usize> DefmtLogger<N> {
         }
         let end = frame.cursor.wrapping_add(bytes.len());
         let len = end.wrapping_sub(frame.start) - FRAME_OVERHEAD.get() as usize;
-        if len > MAX_FRAMES_LEN {
+        if len > MAX_FRAMES_LEN.get() as usize {
             frame.dropped = true;
             return;
         }
@@ -516,7 +516,7 @@ impl<const N: usize> DefmtLogger<N> {
             let len = u16::from_le_bytes([header[0], header[1]]) as usize;
             let dropped = u32::from_le_bytes([header[2], header[3], header[4], header[5]]);
             let lost = dropped.wrapping_sub(consumer.dropped_seen);
-            if lost != 0 || packed + len > MAX_FRAMES_LEN {
+            if lost != 0 || packed + len > MAX_FRAMES_LEN.get() as usize {
                 self.push(consumer, stream, packed, frames, read).await?;
                 packed = 0;
                 frames = 0;

@@ -12,6 +12,7 @@
 
 ### Breaking
 
+- `MAX_PIECE_LEN`, `MAX_HEADER_LEN`, `MAX_PRODUCT_LEN` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
 - `Inventory` has global id 147 instead of 18 (API-20): a rare read whose payload outweighs the id.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
 - Typed numbers, on a new wire line `w2.0` (EVO-65, the P2401 stdlib units survey); the crate depends on `ww_si` (`counting`, `information`). Same bytes, new Rust types: step indices `Index<Step, u32>` (`Stage::erase`/`copy`/`write`'s `index`, `Progress::next_step`, `Error::OutOfOrder`) and counts `Count<Step, u32>` (`Session::steps`, `Progress::steps`, `StageEvent::Applying`); chunks `Index<Chunk, u16>` (`Inventory::chunks`' `first`, `copy`'s `dst`/`src`, `write`'s `dst`) and `Count<Chunk, u16>` (`chunks`' `count`, `StageEvent::Hashing`); erase blocks `Index<Block, u16>` (`erase`'s `block`); byte positions `Index<Byte, u32>` (`write`'s `offset`, `Progress::chunk_offset`, `PlanSegment::offset`, `PlanAck::have`); sizes `Bytes<u32>` (`begin_bulk`'s `total_len`, `SlotLayout::chunk_size`/`erase_size`, `StageEvent::Verifying`). Renamed: `SlotLayout::chunk_count` to `chunks: Count<Chunk, u16>`, `erase_count` to `erase_blocks: Count<Block, u16>`, `Progress::plan_bytes` to `plan_offset: Index<Byte, u32>`, `NodeInfo::geometry_id` to `geometry: GeometryId`. Build values with `Index::new(n)` / `Fixed::new(n)`, read them with `.get()`.

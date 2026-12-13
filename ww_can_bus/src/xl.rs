@@ -8,7 +8,7 @@ use crate::{CanError, TxMarker};
 
 /// Largest data of an [`XlFrame`], in bytes.
 #[cfg(feature = "xl")]
-pub const MAX_XL_DATA_LEN: usize = 2048;
+pub const MAX_XL_DATA_LEN: ww_si::Bytes<u16> = ww_si::Bytes::new(2048);
 
 // --8<-- [start:can_xl]
 /// CAN XL frames of one controller (behind the `xl` cargo feature, so devices without XL don't carry its 2 KiB
@@ -52,7 +52,7 @@ pub struct XlFrame<'i> {
     #[no_unit_hint = "a protocol field the receivers' filters match (a bit pattern), not a number"]
     pub af: u32,
     /// 1-2048 bytes.
-    pub data: MaxLen<RefVec<'i, u8>, MAX_XL_DATA_LEN>,
+    pub data: MaxLen<RefVec<'i, u8>, { MAX_XL_DATA_LEN.get() as usize }>,
 }
 
 /// Virtual CAN network ID of an [XlFrame] (8 bits, ISO 11898-1:2024).

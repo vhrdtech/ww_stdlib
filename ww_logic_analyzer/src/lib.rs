@@ -56,10 +56,10 @@ pub use ww_spi::SpiMode;
 pub const MAX_CHANNELS: usize = 32;
 
 /// Longest channel name ([`ChannelInfo::name`]).
-pub const MAX_NAME_LEN: usize = 32;
+pub const MAX_NAME_LEN: Bytes<u16> = Bytes::new(32);
 
 /// Largest raw data of one [`RawChunk`], in bytes; the worst case of a [`TransitionsChunk`] (128 edges) fits as well.
-pub const MAX_READ_LEN: usize = 768;
+pub const MAX_READ_LEN: Bytes<u16> = Bytes::new(768);
 
 /// Most edges of one [`TransitionsChunk`]: 128 indices take at most 610 bytes (`Series::<Index<Sample, u32>>::max_bytes(128)`,
 /// the same bytes as `u32`, [Index] being transparent), so a chunk fits a reply.
@@ -67,7 +67,7 @@ pub const MAX_EDGES: usize = 128;
 
 // the worst case of a chunk's edges fits a reply
 const _: () = assert!(
-    matches!(Series::<'static, Index<Sample, u32>>::max_bytes(MAX_EDGES), Some(n) if n <= MAX_READ_LEN)
+    matches!(Series::<'static, Index<Sample, u32>>::max_bytes(MAX_EDGES), Some(n) if n <= MAX_READ_LEN.get() as usize)
 );
 
 /// Most trigger stages of one [`Trigger::Stages`].
@@ -186,7 +186,7 @@ pub struct LaCapabilities<'i> {
 )]
 pub struct ChannelInfo<'i> {
     /// For the user: "D0", "CLK", "PA5".
-    pub name: MaxLen<&'i str, MAX_NAME_LEN>,
+    pub name: MaxLen<&'i str, { MAX_NAME_LEN.get() as usize }>,
     /// The same pin's index in the device's `ww_gpio::Bank`, if it has one.
     pub gpio_pin: Option<Index<Pin, u8>>,
     /// Range of [CaptureConfig::threshold], if the threshold is adjustable.
@@ -452,7 +452,7 @@ pub struct RawChunk<'i> {
     pub first: Index<Sample, u32>,
     pub samples: Count<Sample, u32>,
     /// `samples` words as in [RawLayout].
-    pub data: MaxLen<RefVec<'i, u8>, MAX_READ_LEN>,
+    pub data: MaxLen<RefVec<'i, u8>, { MAX_READ_LEN.get() as usize }>,
 }
 
 /// Edges of one channel in `from..scanned_to`, see [Encoding::Transitions].

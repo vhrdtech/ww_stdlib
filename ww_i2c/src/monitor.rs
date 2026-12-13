@@ -6,7 +6,7 @@ use crate::{I2cAddress, I2cError};
 
 /// Largest data of one monitor record ([`I2cRecord::bytes`]); a longer transaction is cut and marked
 /// [`I2cRecordKind::Truncated`].
-pub const MAX_RECORD_LEN: usize = 512;
+pub const MAX_RECORD_LEN: Bytes<u16> = Bytes::new(512);
 
 // --8<-- [start:i2c_monitor]
 /// Watches the bus without taking part: every transaction becomes one [`I2cRecord`] on the `records` stream.
@@ -42,7 +42,7 @@ pub struct I2cRecord<'i> {
     /// (`bytes[n - 1]`); the same count as [I2cError::Nack]'s `at`.
     pub nack_at: Option<Index<Byte, u16>>,
     /// Data bytes, without the address.
-    pub bytes: MaxLen<RefVec<'i, u8>, MAX_RECORD_LEN>,
+    pub bytes: MaxLen<RefVec<'i, u8>, { MAX_RECORD_LEN.get() as usize }>,
 }
 
 /// How a monitored transaction ended.
@@ -159,7 +159,7 @@ pub struct I2cSlaveTransfer<'i> {
     /// [I2cSlaveAnswers::Registers]: the pointer at the first data byte (after the pointer bytes of a write).
     pub pointer: Option<Index<Byte, u32>>,
     /// The data bytes: what the master wrote (pointer bytes included), or what this device sent.
-    pub bytes: MaxLen<RefVec<'i, u8>, MAX_RECORD_LEN>,
+    pub bytes: MaxLen<RefVec<'i, u8>, { MAX_RECORD_LEN.get() as usize }>,
     /// Bytes of a read sent as the fill byte because no answer was there (or came too late); 0 when all came from
     /// an answer or the map.
     pub filled: Bytes<u16>,

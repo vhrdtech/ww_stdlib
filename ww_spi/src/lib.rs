@@ -59,13 +59,7 @@ pub use ww_si::{Bytes, Count, Fixed, Hertz, Index, Range, Second};
 
 /// Largest data of one `Spi::transfer` or `Spi::write`, and of the reads of one `Spi::transaction` concatenated,
 /// in bytes.
-pub const SPI_MAX: usize = 512;
-/// [`SPI_MAX`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-const SPI_MAX_BOUND: i64 = SPI_MAX as i64;
+pub const SPI_MAX: Bytes<u16> = Bytes::new(512);
 
 /// Most operations in one `Spi::transaction`.
 pub const MAX_OPS: usize = 16;
@@ -88,8 +82,8 @@ pub trait Spi {
     #[errors(CommonError(WrongState, NoPower, Timeout), BufferTooBig)]
     #[effect(outbound)]
     fn transfer(
-        data: MaxLen<RefVec<'i, u8>, SPI_MAX>,
-    ) -> Result<MaxLen<RefVec<'i, u8>, SPI_MAX>, SpiError>;
+        data: MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>,
+    ) -> Result<MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>, SpiError>;
 
     /// CS asserted for every op of `ops`, released at the end; returns the bytes of every [`SpiOp::Read`] and
     /// [`SpiOp::Transfer`], concatenated in order. [`SpiOp::Delay`] waits between two ops without touching the lines.
@@ -99,12 +93,12 @@ pub trait Spi {
     #[effect(outbound)]
     fn transaction(
         ops: MaxLen<RefVec<'i, SpiOp<'i>>, MAX_OPS>,
-    ) -> Result<MaxLen<RefVec<'i, u8>, SPI_MAX>, SpiError>;
+    ) -> Result<MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>, SpiError>;
 
     /// Writes `data`, ignoring what comes back. Errors as `Spi::transfer`.
     #[errors(CommonError(WrongState, NoPower, Timeout), BufferTooBig)]
     #[effect(outbound)]
-    fn write(data: MaxLen<RefVec<'i, u8>, SPI_MAX>) -> Result<(), SpiError>;
+    fn write(data: MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>) -> Result<(), SpiError>;
 
     /// What this bus supports: frequency range, word sizes, master/slave, IO levels.
     #[effect(read)]
@@ -167,7 +161,7 @@ pub trait Spi {
     #[effect(edit)]
     fn slave_map_write(
         offset: Index<Byte, u32>,
-        data: MaxLen<RefVec<'i, u8>, SPI_MAX>,
+        data: MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>,
     ) -> Result<(), SpiError>;
 
     /// Reads `len` bytes of the register map from `offset` as the master sees it: a `Spi::slave_map_write` still
@@ -179,7 +173,7 @@ pub trait Spi {
     fn slave_map_read(
         offset: Index<Byte, u32>,
         len: Bytes<u16>,
-    ) -> Result<MaxLen<RefVec<'i, u8>, SPI_MAX>, SpiError>;
+    ) -> Result<MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>, SpiError>;
 
     /// Answers for [`SpiSlaveAnswers::Queue`], one item per frame, in order. A frame shorter than its answer leaves
     /// the rest unsent (dropped when CS goes inactive), a longer one gets the idle byte for the rest. An answer is
@@ -192,7 +186,7 @@ pub trait Spi {
     #[optional(slave)]
     #[credit]
     #[effect(outbound)]
-    sink!(slave_answers: MaxLen<RefVec<'i, u8>, SPI_MAX>);
+    sink!(slave_answers: MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>);
 
     /// Drops every queued answer and returns how many there were.
     #[optional(slave)]
@@ -296,11 +290,11 @@ pub enum CsMode {
 #[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug), ww_repr = unib32)]
 pub enum SpiOp<'i> {
     /// Write these bytes, ignoring what comes back.
-    Write(MaxLen<RefVec<'i, u8>, SPI_MAX>),
+    Write(MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>),
     /// Read this many bytes.
     Read(Bytes<u16>),
     /// Full duplex: write these bytes, keep what comes back.
-    Transfer(MaxLen<RefVec<'i, u8>, SPI_MAX>),
+    Transfer(MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>),
     /// Wait, without touching the lines; CS stays asserted.
     Delay(Second),
 }
@@ -313,9 +307,9 @@ pub struct SpiFrame<'i> {
     /// Longer than [SPI_MAX] bytes, the rest was cut.
     pub truncated: bool,
     /// What the host side (controller) drove, if monitored.
-    pub mosi: MaxLen<RefVec<'i, u8>, SPI_MAX>,
+    pub mosi: MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>,
     /// What the device side (peripheral) drove, if monitored.
-    pub miso: MaxLen<RefVec<'i, u8>, SPI_MAX>,
+    pub miso: MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>,
 }
 
 /// What this bus supports, see `Spi::capabilities`.
@@ -333,7 +327,7 @@ pub struct SpiCapabilities<'i> {
     /// Highest IO level of an adjustable supply, if the adapter has one.
     pub io_level_max: Option<Fixed<Volt, Milli, u16>>,
     /// Largest transfer this device does, 0 to [SPI_MAX] bytes.
-    pub max_len: Bytes<u16, Range<0, SPI_MAX_BOUND>>,
+    pub max_len: Bytes<u16, Range<0, { SPI_MAX.get() as i64 }>>,
 }
 
 /// Slave mode, see `Spi::slave_frames`.
@@ -422,9 +416,9 @@ pub struct SpiSlaveFrame<'i> {
     /// [SpiSlaveAnswers::Registers]: the address of the frame.
     pub addr: Option<Index<Byte, u32>>,
     /// What the master sent.
-    pub mosi: MaxLen<RefVec<'i, u8>, SPI_MAX>,
+    pub mosi: MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>,
     /// What this device sent.
-    pub miso: MaxLen<RefVec<'i, u8>, SPI_MAX>,
+    pub miso: MaxLen<RefVec<'i, u8>, { SPI_MAX.get() as usize }>,
 }
 
 /// What slave mode supports, see `Spi::slave_capabilities`.

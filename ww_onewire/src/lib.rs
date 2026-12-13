@@ -48,7 +48,7 @@ use ww_si::units::Pin;
 pub use ww_si::{Bytes, Index, IndexFrom1, Range, Second, Volt};
 
 /// Largest write or read of one transaction, in bytes.
-pub const OW_MAX: usize = 256;
+pub const OW_MAX: Bytes<u16> = Bytes::new(256);
 
 /// Most ROM ids in one search page.
 pub const MAX_ROMS: usize = 16;
@@ -75,7 +75,7 @@ pub trait OneWire {
     #[effect(outbound)]
     fn transaction(
         t: OneWireTransaction<'i>,
-    ) -> Result<MaxLen<RefVec<'i, u8>, OW_MAX>, OneWireError>;
+    ) -> Result<MaxLen<RefVec<'i, u8>, { OW_MAX.get() as usize }>, OneWireError>;
 
     /// Reset pulse; true when a device answered with a presence pulse.
     #[errors(CommonError(Busy, WrongState, NoPower), ShortCircuit)]
@@ -147,7 +147,7 @@ pub struct FamilyCode(pub u8);
 pub struct OneWireTransaction<'i> {
     /// `None` = skip ROM (one device on the bus).
     pub rom: Option<RomId>,
-    pub write: MaxLen<RefVec<'i, u8>, OW_MAX>,
+    pub write: MaxLen<RefVec<'i, u8>, { OW_MAX.get() as usize }>,
     pub read_len: Bytes<u16>,
     /// Drive the bus high this long after the last byte (parasite-powered parts converting or writing).
     pub strong_pullup: Option<Second>,

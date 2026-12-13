@@ -76,10 +76,10 @@ impl Default for I2cLimits {
     /// The largest the `ww_i2c` wire format carries ([`MAX_WRITE_LEN`], ...): what a device takes at most.
     fn default() -> Self {
         Self {
-            max_write_len: MAX_WRITE_LEN as u16,
-            max_read_len: MAX_READ_LEN as u16,
-            max_write_read_len: MAX_WRITE_READ_LEN as u16,
-            max_ops: MAX_OPS as u16,
+            max_write_len: MAX_WRITE_LEN.get(),
+            max_read_len: MAX_READ_LEN.get(),
+            max_write_read_len: MAX_WRITE_READ_LEN.get(),
+            max_ops: MAX_OPS.get().into(),
         }
     }
 }

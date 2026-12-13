@@ -102,7 +102,7 @@ mod firmware {
     impl api_impl::DeviceConsts for Server {
         const FIRMWARE_FIRMWARE: FirmwareSummary<'static> = ww_firmware_info::firmware_summary!();
 
-        fn firmware_build_id(&self) -> MaxLen<RefVec<'_, u8>, BUILD_ID_MAX_LEN> {
+        fn firmware_build_id(&self) -> MaxLen<RefVec<'_, u8>, { BUILD_ID_MAX_LEN.get() as usize }> {
             MaxLen::new_unchecked(RefVec::new_bytes(ww_firmware_info::build_id()))
         }
 

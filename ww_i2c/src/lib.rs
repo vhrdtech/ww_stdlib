@@ -101,46 +101,22 @@ pub use watch::{
 pub use watch::{I2cWatchConfigOwned, I2cWatchEventOwned, I2cWatchReportOwned};
 
 /// Largest data of one `I2c::i2c_write`, in bytes.
-pub const MAX_WRITE_LEN: usize = 512;
-/// [`MAX_WRITE_LEN`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-const MAX_WRITE_LEN_BOUND: i64 = MAX_WRITE_LEN as i64;
+pub const MAX_WRITE_LEN: Bytes<u16> = Bytes::new(512);
 
 /// Largest data of one read (`I2c::i2c_read`, the reads of an `I2c::i2c_transaction` together), in bytes.
-pub const MAX_READ_LEN: usize = 512;
-/// [`MAX_READ_LEN`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-const MAX_READ_LEN_BOUND: i64 = MAX_READ_LEN as i64;
+pub const MAX_READ_LEN: Bytes<u16> = Bytes::new(512);
 
 /// Largest write part of a write-read ([`I2cReadKind::RepeatedStart`]), usually a register address of 1-2 bytes.
-pub const MAX_WRITE_READ_LEN: usize = 64;
-/// [`MAX_WRITE_READ_LEN`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-const MAX_WRITE_READ_LEN_BOUND: i64 = MAX_WRITE_READ_LEN as i64;
+pub const MAX_WRITE_READ_LEN: Bytes<u16> = Bytes::new(64);
 
 /// Most operations in one `I2c::i2c_transaction`.
-pub const MAX_OPS: usize = 16;
-/// [`MAX_OPS`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-const MAX_OPS_BOUND: i64 = MAX_OPS as i64;
+pub const MAX_OPS: Count<Op, u8> = Count::new(16);
 
 /// Most addresses one `I2c::i2c_scan` returns: every 7-bit address.
 pub const MAX_SCAN: usize = 128;
 
 /// Longest name in [`I2cCapabilities::driver_name`].
-pub const MAX_NAME_LEN: usize = 32;
+pub const MAX_NAME_LEN: Bytes<u16> = Bytes::new(32);
 
 /// Most discrete IO levels a device lists in [`I2cCapabilities::io_levels`].
 pub const MAX_IO_LEVELS: usize = 8;
@@ -205,7 +181,7 @@ pub trait I2c {
     #[effect(outbound)]
     fn i2c_write(
         addr: I2cAddress,
-        data: MaxLen<RefVec<'i, u8>, MAX_WRITE_LEN>,
+        data: MaxLen<RefVec<'i, u8>, { MAX_WRITE_LEN.get() as usize }>,
         delay_after: Option<Second>,
     ) -> Result<I2cTransactionTimeRange, I2cError>;
 
@@ -268,7 +244,7 @@ pub trait I2c {
     #[effect(outbound)]
     fn i2c_transaction(
         addr: I2cAddress,
-        ops: MaxLen<RefVec<'i, I2cOp<'i>>, MAX_OPS>,
+        ops: MaxLen<RefVec<'i, I2cOp<'i>>, { MAX_OPS.get() as usize }>,
     ) -> Result<I2cTransactionResult<'i>, I2cError>;
 
     /// Levels of SCL and SDA now. Both are high on an idle bus; a line held low means a slave is stuck mid-byte,
@@ -330,7 +306,7 @@ pub trait I2c {
     #[effect(edit)]
     fn slave_map_write(
         offset: Index<Byte, u32>,
-        data: MaxLen<RefVec<'i, u8>, MAX_WRITE_LEN>,
+        data: MaxLen<RefVec<'i, u8>, { MAX_WRITE_LEN.get() as usize }>,
     ) -> Result<(), I2cError>;
 
     /// Reads `len` bytes of the register map from `offset` as the master sees it: what the master wrote, or what
@@ -343,7 +319,7 @@ pub trait I2c {
     fn slave_map_read(
         offset: Index<Byte, u32>,
         len: Bytes<u16>,
-    ) -> Result<MaxLen<RefVec<'i, u8>, MAX_READ_LEN>, I2cError>;
+    ) -> Result<MaxLen<RefVec<'i, u8>, { MAX_READ_LEN.get() as usize }>, I2cError>;
 
     /// Answers for [`I2cSlaveAnswers::Queue`], one item per read transaction of the master, in order. A master that
     /// reads fewer bytes than the answer has leaves the rest unsent (dropped at the stop or repeated start), one that
@@ -352,7 +328,7 @@ pub trait I2c {
     #[optional(slave)]
     #[credit]
     #[effect(outbound)]
-    sink!(slave_answers: MaxLen<RefVec<'i, u8>, MAX_READ_LEN>);
+    sink!(slave_answers: MaxLen<RefVec<'i, u8>, { MAX_READ_LEN.get() as usize }>);
 
     /// Drops every queued answer (after the master gave up on a request, say) and returns how many there were.
     #[optional(slave)]
@@ -443,7 +419,7 @@ pub enum I2cReadKind<'i> {
     Plain,
     /// Start, address with write bit, `write`, repeated start, address with read bit, `len` bytes, stop.
     RepeatedStart {
-        write: MaxLen<RefVec<'i, u8>, MAX_WRITE_READ_LEN>,
+        write: MaxLen<RefVec<'i, u8>, { MAX_WRITE_READ_LEN.get() as usize }>,
     },
 }
 
@@ -456,7 +432,7 @@ pub enum I2cReadKind<'i> {
 )]
 pub enum I2cOp<'i> {
     /// Write these bytes; none is an address-only write where [I2cCapabilities::zero_length_write] says so.
-    Write(MaxLen<RefVec<'i, u8>, MAX_WRITE_LEN>),
+    Write(MaxLen<RefVec<'i, u8>, { MAX_WRITE_LEN.get() as usize }>),
     /// Read this many bytes.
     Read(Bytes<u16>),
 }
@@ -481,7 +457,7 @@ pub struct I2cTransactionTimeRange {
 )]
 pub struct I2cReadEnvelope<'i> {
     pub duration: I2cTransactionTimeRange,
-    pub data: MaxLen<RefVec<'i, u8>, MAX_READ_LEN>,
+    pub data: MaxLen<RefVec<'i, u8>, { MAX_READ_LEN.get() as usize }>,
 }
 
 /// Result of `I2c::i2c_transaction`.
@@ -493,7 +469,7 @@ pub struct I2cReadEnvelope<'i> {
 pub struct I2cTransactionResult<'i> {
     pub duration: I2cTransactionTimeRange,
     /// The bytes of every [I2cOp::Read], concatenated in order.
-    pub read: MaxLen<RefVec<'i, u8>, MAX_READ_LEN>,
+    pub read: MaxLen<RefVec<'i, u8>, { MAX_READ_LEN.get() as usize }>,
 }
 
 /// Levels of the bus lines, see `I2c::i2c_lines_state`.
@@ -520,7 +496,7 @@ pub struct I2cLinesState {
 )]
 pub struct I2cCapabilities<'i> {
     /// Driver or controller, for the user: "STM32 I2C1", "RP2350 I2C0 + PIO monitor".
-    pub driver_name: MaxLen<&'i str, MAX_NAME_LEN>,
+    pub driver_name: MaxLen<&'i str, { MAX_NAME_LEN.get() as usize }>,
     /// [I2cMode::Master] works.
     pub master_supported: bool,
     /// [I2cMode::MonitorOnly] and the `monitor` flag of [I2cMode::Master] work.
@@ -547,14 +523,14 @@ pub struct I2cCapabilities<'i> {
     pub stretch_timeout: Option<I2cTimeRange>,
 
     /// Largest write this device takes, 0 to [MAX_WRITE_LEN] bytes.
-    pub max_write_len: Bytes<u16, Range<0, MAX_WRITE_LEN_BOUND>>,
+    pub max_write_len: Bytes<u16, Range<0, { MAX_WRITE_LEN.get() as i64 }>>,
     /// Largest read this device does, 0 to [MAX_READ_LEN] bytes.
-    pub max_read_len: Bytes<u16, Range<0, MAX_READ_LEN_BOUND>>,
+    pub max_read_len: Bytes<u16, Range<0, { MAX_READ_LEN.get() as i64 }>>,
     /// Longest write part of an [I2cReadKind::RepeatedStart] read this device takes, 0 to [MAX_WRITE_READ_LEN]
     /// bytes (0 without a master).
-    pub max_write_read_len: Bytes<u8, Range<0, MAX_WRITE_READ_LEN_BOUND>>,
+    pub max_write_read_len: Bytes<u8, Range<0, { MAX_WRITE_READ_LEN.get() as i64 }>>,
     /// Most operations of one `I2c::i2c_transaction` this device takes, 0 to [MAX_OPS] (0 without a master).
-    pub max_ops: Count<Op, u8, Range<0, MAX_OPS_BOUND>>,
+    pub max_ops: Count<Op, u8, Range<0, { MAX_OPS.get() as i64 }>>,
 
     /// 10-bit addresses work.
     pub ten_bit_addresses: bool,
@@ -771,9 +747,9 @@ mod tests {
         });
         let at = b.iter().zip(&nine).position(|(a, b)| a != b).unwrap();
         let mut over = b.clone();
-        over[at] = MAX_OPS as u8 + 1;
+        over[at] = MAX_OPS.get() + 1;
         assert!(I2cCapabilities::from_ww_bytes(&over).is_err());
-        over[at] = MAX_OPS as u8;
+        over[at] = MAX_OPS.get();
         assert_eq!(
             I2cCapabilities::from_ww_bytes(&over).unwrap().max_ops.get(),
             16
@@ -783,14 +759,14 @@ mod tests {
     #[test]
     fn watch_limits_are_bounded_by_their_consts() {
         let caps = I2cWatchCapabilities {
-            max_watches: Count::<_, u16, _>::bounded(MAX_WATCHES as u16),
-            max_len: Bytes::<u8, _>::bounded(MAX_WATCH_LEN as u8),
+            max_watches: Count::<_, u16, _>::bounded(MAX_WATCHES.get()),
+            max_len: Bytes::<u8, _>::bounded(MAX_WATCH_LEN.get() as u8),
             min_period: Second::milli(1u8),
         };
         let back = I2cWatchCapabilities::from_ww_bytes(&bytes_of(&caps)).unwrap();
         assert_eq!((back.max_watches.get(), back.max_len.get()), (512, 32));
-        assert!(Count::<Watch, u16, Range<1, { watch::MAX_WATCHES_BOUND }>>::try_new(0).is_err());
-        assert!(Count::<Watch, u16, Range<1, { watch::MAX_WATCHES_BOUND }>>::try_new(513).is_err());
-        assert!(Bytes::<u8, Range<1, { watch::MAX_WATCH_LEN_BOUND }>>::try_new(33).is_err());
+        assert!(Count::<Watch, u16, Range<1, { MAX_WATCHES.get() as i64 }>>::try_new(0).is_err());
+        assert!(Count::<Watch, u16, Range<1, { MAX_WATCHES.get() as i64 }>>::try_new(513).is_err());
+        assert!(Bytes::<u8, Range<1, { MAX_WATCH_LEN.get() as i64 }>>::try_new(33).is_err());
     }
 }

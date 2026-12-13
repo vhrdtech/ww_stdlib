@@ -12,26 +12,14 @@ use ww_api::prelude::*;
 pub use ww_si::{Bytes, Range, units::Byte};
 
 /// Longest name any device keeps, in bytes.
-pub const MAX_NAME_LEN: usize = 32;
-/// [`MAX_NAME_LEN`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-const MAX_NAME_LEN_BOUND: i64 = MAX_NAME_LEN as i64;
+pub const MAX_NAME_LEN: Bytes<u16> = Bytes::new(32);
 /// Longest notes any device keeps, in bytes.
-pub const MAX_NOTES_LEN: usize = 256;
-/// [`MAX_NOTES_LEN`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-const MAX_NOTES_LEN_BOUND: i64 = MAX_NOTES_LEN as i64;
+pub const MAX_NOTES_LEN: Bytes<u16> = Bytes::new(256);
 
 /// A device's name length cap, 0 to [`MAX_NAME_LEN`] bytes.
-pub type NameMax = Bytes<u8, Range<0, MAX_NAME_LEN_BOUND>>;
+pub type NameMax = Bytes<u8, Range<0, { MAX_NAME_LEN.get() as i64 }>>;
 /// A device's notes length cap, 0 to [`MAX_NOTES_LEN`] bytes (0 when notes are left out).
-pub type NotesMax = Bytes<u16, Range<0, MAX_NOTES_LEN_BOUND>>;
+pub type NotesMax = Bytes<u16, Range<0, { MAX_NOTES_LEN.get() as i64 }>>;
 
 // --8<-- [start:user_info]
 /// A name and notes the user gives this unit.
@@ -48,13 +36,13 @@ pub trait UserInfo {
     /// Short name of the unit, shown by `ww list`.
     #[errors(TooLong, CommonError(Busy, Fault))]
     #[effect(persist)]
-    property!(rw name: MaxLen<&'i str, MAX_NAME_LEN>, UserInfoError);
+    property!(rw name: MaxLen<&'i str, { MAX_NAME_LEN.get() as usize }>, UserInfoError);
 
     /// Free-form notes about the unit. A device with no room for them leaves this out.
     #[optional]
     #[errors(TooLong, CommonError(Busy, Fault))]
     #[effect(persist)]
-    property!(rw notes: MaxLen<&'i str, MAX_NOTES_LEN>, UserInfoError);
+    property!(rw notes: MaxLen<&'i str, { MAX_NOTES_LEN.get() as usize }>, UserInfoError);
 }
 // --8<-- [end:user_info]
 

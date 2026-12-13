@@ -81,7 +81,7 @@ pub struct UartBridge {
     stream_sessions: u32,
     /// Now on the server's clock, set by [serve] before each request.
     now: Instant,
-    buf: [u8; UART_CHUNK_MAX],
+    buf: [u8; UART_CHUNK_MAX.get() as usize],
     /// The IO level of every port: 3.3 V, without level translators.
     io_levels: [ww_si::Volt; 1],
 }
@@ -98,7 +98,7 @@ impl UartBridge {
             ],
             stream_sessions: 0,
             now: Instant::from_micros(0),
-            buf: [0; UART_CHUNK_MAX],
+            buf: [0; UART_CHUNK_MAX.get() as usize],
             io_levels: [ww_si::Volt::milli(3300u32)],
         }
     }
@@ -236,7 +236,7 @@ impl UartBridge {
             high_z_mode: false,
             test_mode: false,
             back_feed_detector: false,
-            rx_buffer: Bytes::new(UART_CHUNK_MAX as u32),
+            rx_buffer: Bytes::new(UART_CHUNK_MAX.get().into()),
             tx_buffer: TX_BUFFER,
         })
     }

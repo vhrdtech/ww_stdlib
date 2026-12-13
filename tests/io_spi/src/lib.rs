@@ -103,10 +103,10 @@ mod tests {
             fn spi_transfer(
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
-                data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
             ) -> RpcResult<
                 Result<
-                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
                     wire_weaver::Error<'_, SpiError>,
                 >,
             > {
@@ -131,7 +131,7 @@ mod tests {
                 ops: MaxLen<RefVec<'_, SpiOp<'_>>, { ww_spi::MAX_OPS }>,
             ) -> RpcResult<
                 Result<
-                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
                     wire_weaver::Error<'_, SpiError>,
                 >,
             > {
@@ -163,7 +163,7 @@ mod tests {
             fn spi_write(
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
-                data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
             ) -> RpcResult<Result<(), wire_weaver::Error<'_, SpiError>>> {
                 let master = matches!(
                     self.data.lock().unwrap().configured.map(|c| c.role),
@@ -602,7 +602,7 @@ mod tests {
             now: DeviceMicros,
             frames: Counted,
             slave_answers_credit: SinkCredit,
-            map_scratch: [u8; ww_spi::SPI_MAX],
+            map_scratch: [u8; ww_spi::SPI_MAX.get() as usize],
             stream_sessions: u32,
         }
 
@@ -617,7 +617,7 @@ mod tests {
                     now: DeviceMicros::from_raw(0),
                     frames: Counted::new(),
                     slave_answers_credit: SinkCredit::new(1024),
-                    map_scratch: [0u8; ww_spi::SPI_MAX],
+                    map_scratch: [0u8; ww_spi::SPI_MAX.get() as usize],
                     stream_sessions: 0,
                 }
             }
@@ -651,10 +651,10 @@ mod tests {
             fn spi_transfer(
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
-                _data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                _data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
             ) -> RpcResult<
                 Result<
-                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
                     wire_weaver::Error<'_, SpiError>,
                 >,
             > {
@@ -667,7 +667,7 @@ mod tests {
                 _ops: MaxLen<RefVec<'_, SpiOp<'_>>, { ww_spi::MAX_OPS }>,
             ) -> RpcResult<
                 Result<
-                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
                     wire_weaver::Error<'_, SpiError>,
                 >,
             > {
@@ -677,7 +677,7 @@ mod tests {
             fn spi_write(
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
-                _data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                _data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
             ) -> RpcResult<Result<(), wire_weaver::Error<'_, SpiError>>> {
                 Ready(Err(wrong_state()))
             }
@@ -695,7 +695,7 @@ mod tests {
                     io_levels: MaxLen::new(RefVec::Slice { slice: &[] }).unwrap(),
                     io_level_min: None,
                     io_level_max: None,
-                    max_len: Fixed::<_, _, u16, _>::bounded(ww_spi::SPI_MAX as u16),
+                    max_len: Fixed::<_, _, u16, _>::bounded(ww_spi::SPI_MAX.get()),
                 })
             }
 
@@ -758,7 +758,7 @@ mod tests {
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 offset: Index<Byte, u32>,
-                data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                data: MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
             ) -> RpcResult<Result<(), wire_weaver::Error<'_, SpiError>>> {
                 Ready(
                     self.engine
@@ -774,7 +774,7 @@ mod tests {
                 len: Fixed<Byte, ww_si::prefix::One, u16>,
             ) -> RpcResult<
                 Result<
-                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX }>,
+                    MaxLen<RefVec<'_, u8>, { ww_spi::SPI_MAX.get() as usize }>,
                     wire_weaver::Error<'_, SpiError>,
                 >,
             > {

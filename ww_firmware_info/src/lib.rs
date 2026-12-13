@@ -30,7 +30,7 @@
 //! // firmware, `firmware: FirmwareInfo` in the API root `Device`, ww_codegen!(.., const_model = "BUILD_ID=fn")
 //! impl api_impl::DeviceConsts for Server {
 //!     const FIRMWARE_FIRMWARE: FirmwareSummary<'static> = ww_firmware_info::firmware_summary!();
-//!     fn firmware_build_id(&self) -> MaxLen<RefVec<'_, u8>, BUILD_ID_MAX_LEN> {
+//!     fn firmware_build_id(&self) -> MaxLen<RefVec<'_, u8>, { BUILD_ID_MAX_LEN.get() as usize }> {
 //!         MaxLen::new_unchecked(RefVec::new_bytes(ww_firmware_info::build_id()))
 //!     }
 //! }
@@ -58,7 +58,7 @@
 use ww_api::prelude::*;
 pub use ww_date_time::DateTime;
 pub use ww_si::Second;
-pub use ww_si::{Count, units::Boot};
+pub use ww_si::{Bytes, Count, units::Boot};
 pub use ww_version::Version;
 #[cfg(feature = "std")]
 pub use ww_version::VersionOwned;
@@ -74,7 +74,7 @@ pub use build_id::{find_build_id, parse_build_id_note};
 pub use last_reset::*;
 
 /// Longest build id carried on the wire (sha1 is 20 bytes, `--build-id=sha256` 32).
-pub const BUILD_ID_MAX_LEN: usize = 32;
+pub const BUILD_ID_MAX_LEN: Bytes<u16> = Bytes::new(32);
 
 // --8<-- [start:firmware_info]
 /// Which firmware runs: what `--version` prints, and how to find its ELF.
@@ -87,7 +87,7 @@ pub trait FirmwareInfo {
 
     /// GNU build id of the image (20 bytes with sha1), empty when the firmware didn't keep the note. A host finds
     /// the ELF by it.
-    const BUILD_ID: MaxLen<RefVec<'i, u8>, BUILD_ID_MAX_LEN>;
+    const BUILD_ID: MaxLen<RefVec<'i, u8>, { BUILD_ID_MAX_LEN.get() as usize }>;
 
     /// The `bedrock_build_info` compact record as stored in flash (header with magic, length and CRC-32 included):
     /// crate features, dependencies, compiler, target. The full record is in the ELF only.

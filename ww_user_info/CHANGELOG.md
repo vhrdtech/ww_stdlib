@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `MAX_NAME_LEN`, `MAX_NOTES_LEN` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
 - `UserInfo` has global id 145 instead of 12 (API-20): a rare read whose payload outweighs the id.
 - Wire `w4.0` (STD-16): `UserInfoError` lost its `Common` variant and its lifetime (no `UserInfoErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, UserInfoError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

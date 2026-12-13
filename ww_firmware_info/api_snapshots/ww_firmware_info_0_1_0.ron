@@ -1,7 +1,7 @@
 // ww_firmware_info 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: eb9c9e6f8ee7f5da6150df2afeac326bf9d807e417a05b4007584a63190bd0ad
-(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
+// shrink_wrap sha256: 784c7c07b175f58cf5c5c7d20119b1cf9655709289df294187bb3990aea99d34
+(magic: 2837124336, ww_self_version: (major: 0, minor: 13, patch: 0), root: (docs: [
     "Which firmware runs and why the device last reset (STD-24).",
     "",
     "[`FirmwareInfo`] answers what `--version` of our CLIs prints (`b200_usb_io 0.5.0 (a1b2c3d-dirty, built 3 Oct 2026",
@@ -34,7 +34,7 @@
     "// firmware, `firmware: FirmwareInfo` in the API root `Device`, ww_codegen!(.., const_model = \"BUILD_ID=fn\")",
     "impl api_impl::DeviceConsts for Server {",
     "    const FIRMWARE_FIRMWARE: FirmwareSummary<\'static> = ww_firmware_info::firmware_summary!();",
-    "    fn firmware_build_id(&self) -> MaxLen<RefVec<\'_, u8>, BUILD_ID_MAX_LEN> {",
+    "    fn firmware_build_id(&self) -> MaxLen<RefVec<\'_, u8>, { BUILD_ID_MAX_LEN.get() as usize }> {",
     "        MaxLen::new_unchecked(RefVec::new_bytes(ww_firmware_info::build_id()))",
     "    }",
     "}",

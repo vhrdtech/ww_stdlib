@@ -6,7 +6,7 @@ use ww_si::{Bytes, Fixed, Mebibytes, Millis, Secs};
 use crate::UnknownableBytes;
 
 /// Longest name in the status and card facts (card product name), in bytes.
-pub const MAX_NAME: usize = 48;
+pub const MAX_NAME: Bytes<u16> = Bytes::new(48);
 
 // --8<-- [start:types]
 /// One-use token of a [FormatOffer], see [Recorder::format].
@@ -36,7 +36,7 @@ pub struct CardFacts<'i> {
     /// Capacity the card reports.
     pub capacity: Bytes<u64>,
     /// Product name (CID, e.g. `SD64G`), empty if the medium has none.
-    pub product: MaxLen<&'i str, MAX_NAME>,
+    pub product: MaxLen<&'i str, { MAX_NAME.get() as usize }>,
     /// Manufacturer id (CID).
     pub manufacturer: u8,
     /// Serial number (CID).

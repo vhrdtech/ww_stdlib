@@ -6,22 +6,10 @@ use crate::I2cReadKindOwned;
 use crate::{I2cAddress, I2cError, I2cReadKind, Watch};
 
 /// Most watches one `I2cWatch` device holds at once (it may hold fewer, see [`I2cWatchCapabilities`]).
-pub const MAX_WATCHES: usize = 512;
-/// [`MAX_WATCHES`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-pub(crate) const MAX_WATCHES_BOUND: i64 = MAX_WATCHES as i64;
+pub const MAX_WATCHES: Count<Watch, u16> = Count::new(512);
 
 /// Longest read of one watch, in bytes.
-pub const MAX_WATCH_LEN: usize = 32;
-/// [`MAX_WATCH_LEN`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-pub(crate) const MAX_WATCH_LEN_BOUND: i64 = MAX_WATCH_LEN as i64;
+pub const MAX_WATCH_LEN: Bytes<u16> = Bytes::new(32);
 
 // --8<-- [start:i2c_watch]
 /// Autonomous reads: the device repeats configured reads on its own and reports only what the host asked for
@@ -70,7 +58,7 @@ pub trait I2cWatch {
 
     /// Slots in use.
     #[effect(read)]
-    fn watch_list() -> MaxLen<RefVec<'i, WatchSlot>, MAX_WATCHES>;
+    fn watch_list() -> MaxLen<RefVec<'i, WatchSlot>, { MAX_WATCHES.get() as usize }>;
 }
 // --8<-- [end:i2c_watch]
 
@@ -94,9 +82,9 @@ pub struct WatchSlot(pub u32);
 )]
 pub struct I2cWatchCapabilities {
     /// Watches held at once, 1 to [MAX_WATCHES].
-    pub max_watches: Count<Watch, u16, Range<1, MAX_WATCHES_BOUND>>,
+    pub max_watches: Count<Watch, u16, Range<1, { MAX_WATCHES.get() as i64 }>>,
     /// Longest read of one watch, 1 to [MAX_WATCH_LEN] bytes.
-    pub max_len: Bytes<u8, Range<1, MAX_WATCH_LEN_BOUND>>,
+    pub max_len: Bytes<u8, Range<1, { MAX_WATCH_LEN.get() as i64 }>>,
     /// Shortest period of one watch.
     pub min_period: Second,
 }
@@ -112,7 +100,7 @@ pub struct I2cWatchConfig<'i> {
     /// Plain read, or a register read (write the register address, repeated start, read).
     pub kind: I2cReadKind<'i>,
     /// Bytes to read, 1 to [MAX_WATCH_LEN] (and at most [I2cWatchCapabilities::max_len]).
-    pub len: Bytes<u8, Range<1, MAX_WATCH_LEN_BOUND>>,
+    pub len: Bytes<u8, Range<1, { MAX_WATCH_LEN.get() as i64 }>>,
     /// How often to read.
     pub period: Second,
     /// When to send a result.
@@ -131,12 +119,12 @@ pub enum I2cWatchReport<'i> {
     Always,
     /// When `data & mask` differs from the previous read's (`mask` as long as the read; all ones to see any change).
     Changed {
-        mask: MaxLen<RefVec<'i, u8>, MAX_WATCH_LEN>,
+        mask: MaxLen<RefVec<'i, u8>, { MAX_WATCH_LEN.get() as usize }>,
     },
     /// When `data[i] & bytes[i].mask == bytes[i].value` for every byte starts or stops being true (an alert bit set,
     /// a status reaching a state); one [I2cMatchByte] per byte read.
     Matches {
-        bytes: MaxLen<RefVec<'i, I2cMatchByte>, MAX_WATCH_LEN>,
+        bytes: MaxLen<RefVec<'i, I2cMatchByte>, { MAX_WATCH_LEN.get() as usize }>,
     },
 }
 
@@ -163,5 +151,5 @@ pub struct I2cMatchByte {
 )]
 pub struct I2cWatchEvent<'i> {
     pub slot: WatchSlot,
-    pub result: Result<MaxLen<RefVec<'i, u8>, MAX_WATCH_LEN>, I2cError>,
+    pub result: Result<MaxLen<RefVec<'i, u8>, { MAX_WATCH_LEN.get() as usize }>, I2cError>,
 }

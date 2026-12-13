@@ -67,13 +67,13 @@ pub use ww_si::{
 pub const MAX_CHANNELS: usize = 32;
 
 /// Longest channel name ([`ChannelInfo::name`]).
-pub const MAX_NAME_LEN: usize = 32;
+pub const MAX_NAME_LEN: Bytes<u16> = Bytes::new(32);
 
 /// Largest sample data of one [`SampleBlock`], in bytes.
-pub const MAX_BLOCK_LEN: usize = 512;
+pub const MAX_BLOCK_LEN: Bytes<u16> = Bytes::new(512);
 
 /// Largest piece of one `AdcCapture::capture_read`, in bytes.
-pub const MAX_CAPTURE_READ_LEN: usize = 768;
+pub const MAX_CAPTURE_READ_LEN: Bytes<u16> = Bytes::new(768);
 
 /// Most sample formats a device lists.
 pub const MAX_FORMATS: usize = 8;
@@ -149,7 +149,7 @@ pub trait AdcCapture {
     fn capture_read(
         offset: Index<Byte, u32>,
         len: Bytes<u16>,
-    ) -> Result<MaxLen<RefVec<'i, u8>, MAX_CAPTURE_READ_LEN>, AdcError>;
+    ) -> Result<MaxLen<RefVec<'i, u8>, { MAX_CAPTURE_READ_LEN.get() as usize }>, AdcError>;
 
     /// Stops an armed or running capture and drops its data.
     #[effect(edit)]
@@ -192,7 +192,7 @@ pub struct AdcCapabilities<'i> {
 )]
 pub struct ChannelInfo<'i> {
     /// For the user: "IO0", "VBUS", "die temperature".
-    pub name: MaxLen<&'i str, MAX_NAME_LEN>,
+    pub name: MaxLen<&'i str, { MAX_NAME_LEN.get() as usize }>,
     /// Physical unit of [Reading::value], [ChannelInfo::min] and [ChannelInfo::max]: a unit of ww_si
     /// (`SIExpr::of::<ww_si::units::Volt>()`) or the device's own, in full, or a reference to one the API lists
     /// (`SIExpr::Ref`, [AnyQuantity](ww_si::AnyQuantity)'s compacted form), which a client reads through the API
@@ -297,7 +297,7 @@ pub struct StreamActual {
 )]
 pub struct SampleBlock<'i> {
     /// Whole sample sets, interleaved in the order of [StreamConfig::channels], packed as [StreamConfig::format].
-    pub data: MaxLen<RefVec<'i, u8>, MAX_BLOCK_LEN>,
+    pub data: MaxLen<RefVec<'i, u8>, { MAX_BLOCK_LEN.get() as usize }>,
 }
 
 /// What `AdcCapture` can do.

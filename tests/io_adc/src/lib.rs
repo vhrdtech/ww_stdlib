@@ -369,7 +369,7 @@ mod tests {
                 len: Bytes<u16>,
             ) -> RpcResult<
                 Result<
-                    MaxLen<RefVec<'_, u8>, MAX_CAPTURE_READ_LEN>,
+                    MaxLen<RefVec<'_, u8>, { MAX_CAPTURE_READ_LEN.get() as usize }>,
                     wire_weaver::Error<'_, AdcError>,
                 >,
             > {

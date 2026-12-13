@@ -95,7 +95,7 @@ fn check_lengths(merged: &[Merged], limits: &I2cLimits) -> Result<(), Error> {
 
 /// The operations as one `I2c::i2c_transaction`, refused past `max_ops`.
 fn transaction(merged: Vec<Merged>, limits: &I2cLimits) -> Result<Plan, Error> {
-    let max = limits.max_ops.min(MAX_OPS as u16);
+    let max = limits.max_ops.min(MAX_OPS.get().into());
     if merged.len() > max as usize {
         return Err(Error::TooManyOps {
             ops: merged.len(),

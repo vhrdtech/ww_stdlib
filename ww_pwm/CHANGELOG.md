@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `MAX_NAME_LEN` is a `Bytes<u16>` (was `usize`): take the number with `.get()`; same wire.
 - `PwmCapabilities::duty_bits` is `duty_resolution`; same wire.
 - Wire `w2.0` (STD-16): `PwmError` lost its `Common` variant and its lifetime (no `PwmErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, PwmError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

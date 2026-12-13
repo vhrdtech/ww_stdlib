@@ -143,7 +143,7 @@ mod tests {
                 t: ww_onewire::OneWireTransaction<'_>,
             ) -> RpcResult<
                 Result<
-                    MaxLen<RefVec<'_, u8>, { ww_onewire::OW_MAX }>,
+                    MaxLen<RefVec<'_, u8>, { ww_onewire::OW_MAX.get() as usize }>,
                     wire_weaver::Error<'_, OneWireError>,
                 >,
             > {
@@ -158,7 +158,7 @@ mod tests {
                 }
                 let write = t.write.as_slice();
                 let read_len = t.read_len.get() as usize;
-                if write.len() + read_len > ww_onewire::OW_MAX {
+                if write.len() + read_len > ww_onewire::OW_MAX.get() as usize {
                     return Ready(Err(CommonError::InvalidArgument {
                         arg: Index::new(0),
                         reason: Detail::text(""),

@@ -30,7 +30,7 @@ use ww_si::units::{self, Block, Item};
 use ww_si::{Bytes, Count, Fixed, Micros, Millis};
 
 /// Most bytes of a raw command's data phase, either direction: 8 blocks of 512 bytes.
-pub const MAX_DATA: usize = 4096;
+pub const MAX_DATA: Bytes<u16> = Bytes::new(4096);
 
 /// Most steps an [`InitReport`] lists.
 pub const MAX_INIT_STEPS: usize = 24;
@@ -328,7 +328,7 @@ pub enum DataPhase<'i> {
     /// Write `data` in blocks of `block_len` bytes.
     Write {
         block_len: Bytes<u16>,
-        data: MaxLen<RefVec<'i, u8>, MAX_DATA>,
+        data: MaxLen<RefVec<'i, u8>, { MAX_DATA.get() as usize }>,
     },
 }
 
@@ -343,7 +343,7 @@ pub struct RawResponse<'i> {
     /// responses.
     pub status: Option<CardStatus>,
     /// Data read in the data phase, empty for none. On a data CRC error, what arrived.
-    pub data: MaxLen<RefVec<'i, u8>, MAX_DATA>,
+    pub data: MaxLen<RefVec<'i, u8>, { MAX_DATA.get() as usize }>,
     pub timing: Timing,
 }
 

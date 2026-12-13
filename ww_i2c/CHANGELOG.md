@@ -4,6 +4,8 @@ Draft of the IO trait family (STD-13), under review; not published yet, so no ve
 
 ### Breaking
 
+- The `MAX_*_LEN` limits are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
+- `MAX_OPS` is a `Count<Op, u8>`, `MAX_WATCHES` a `Count<Watch, u16>` (were `usize`); same wire.
 - `I2cSlaveAnswers::Registers::pointer_bytes` is `pointer_len`, `I2cSlaveCapabilities::max_pointer_bytes` is `max_pointer_len`; same wire.
 - Wire `w3.0` (STD-16): `I2cError` lost its `Common` variant and its lifetime (no `I2cErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, I2cError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

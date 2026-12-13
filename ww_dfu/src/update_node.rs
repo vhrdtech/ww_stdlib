@@ -1,9 +1,10 @@
 use ww_api::prelude::*;
+use ww_si::Bytes;
 
 use crate::BootState;
 
 /// Longest product name in [`NodeInfo::product`], in bytes. Raising it is compatible.
-pub const MAX_PRODUCT_LEN: usize = 32;
+pub const MAX_PRODUCT_LEN: Bytes<u16> = Bytes::new(32);
 
 // --8<-- [start:trait]
 /// Who this node is and what it can do. Every node that takes part in updates implements it: the app, the
@@ -32,7 +33,7 @@ pub struct NodeInfo<'i> {
     /// How this device switches between images.
     pub profile: Profile,
     /// Product name, as the release's manifest names it; the host uses it to pick the release line.
-    pub product: MaxLen<&'i str, MAX_PRODUCT_LEN>,
+    pub product: MaxLen<&'i str, { MAX_PRODUCT_LEN.get() as usize }>,
     /// Flash geometry as the protocol spec names it (chip line, slot layout, chunk size). A plan is made for one
     /// geometry and is refused on any other.
     pub geometry: GeometryId,

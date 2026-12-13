@@ -7,6 +7,16 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** byte limits of the API crates and helpers are typed (`Bytes`, `Count`) instead of `usize`; same wire.
+- **Breaking:** `ww_pin_probe` gives a connector's `span` named edges in `Millimeters`.
+
+### Fixed
+
+- `ww_bus_slave` stops an I2C read's fill count at 65535 instead of overflowing.
+- `ww_rework_guard` has its 0.7.0 snapshot.
+
 ## [0.7.0] - 2026-12-13
 
 ### Changed

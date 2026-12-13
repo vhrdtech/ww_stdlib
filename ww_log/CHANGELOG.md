@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `MAX_TARGET_LEN`, `MAX_MESSAGE_LEN`, `MAX_FRAMES_LEN`, `MAX_BUILD_ID_LEN` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
 - `LogText` has global id 2^30 instead of 14 (API-20): a `GlobalCompact` call to it takes 5.5 bytes for the id.
 - Wire `w2.0` (STD-16): `LogError` is gone, it held only the common errors: `level` is `property!(rw level: LevelFilter)`, a device refuses a write with `CommonError::Unsupported`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

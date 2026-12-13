@@ -113,7 +113,7 @@ mod tests {
             test_mode: true,
             back_feed_detector: true,
             rx_buffer: Bytes::new(1024),
-            tx_buffer: Bytes::new(ww_uart::UART_TX_MAX as u32),
+            tx_buffer: Bytes::new(ww_uart::UART_TX_MAX.get() as u32),
         }
     }
 
@@ -377,7 +377,7 @@ mod tests {
         let m = Arc::new(Mutex::new(model));
         let server = sync_server::Server {
             m: m.clone(),
-            uart_tx_credit: ww_stream::sink::SinkCredit::new(ww_uart::UART_TX_MAX as u32),
+            uart_tx_credit: ww_stream::sink::SinkCredit::new(ww_uart::UART_TX_MAX.get() as u32),
             rx: Compressed::new(ww_lz4::Encoder::new(1024)),
             lines: Counted::new(),
             stream_sessions: 0,

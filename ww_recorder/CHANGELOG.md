@@ -29,6 +29,7 @@
 
 ### Breaking
 
+- `MAX_NAME`, `MAX_LABEL` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
 - `FormatOffer::rw_mb_default` / `_min` / `_max` are `rw_size_default` / `_min` / `_max`, `format`'s `rw_mb` is `rw_size`; same wire.
 - Wire `w3.0` (STD-16): `RecorderError` lost its `Common` variant and `unsupported()`; handlers return `Result<T, wire_weaver::Error<'_, RecorderError<'_>>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

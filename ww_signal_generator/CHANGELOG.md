@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `MAX_TABLE_CHUNK`, `MAX_NAME_LEN` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
 - `WgChannelInfo::bits` is `resolution: Fixed<Bit, One, u8>`, `Shape::Square::duty` a `Duty16`, `PgCapabilities::memory` a `Bytes<u32>`; same wire.
 - Wire `w2.0` (STD-16): `PgError` and `WgError` lost their `Common` variant and lifetime (no `Owned` types); handlers return `Result<T, wire_weaver::Error<'_, PgError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

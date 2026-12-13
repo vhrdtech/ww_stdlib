@@ -167,7 +167,10 @@ impl<
 > I2cSlave<MAP, STAGE, Q, A, EV, REC>
 {
     const SIZES_OK: () = {
-        assert!(REC <= MAX_RECORD_LEN, "REC above ww_i2c::MAX_RECORD_LEN");
+        assert!(
+            REC <= MAX_RECORD_LEN.get() as usize,
+            "REC above ww_i2c::MAX_RECORD_LEN"
+        );
         assert!(EV > 0, "EV: at least one event");
         assert!(A <= u16::MAX as usize, "A: answers up to 65535 bytes");
         assert!(

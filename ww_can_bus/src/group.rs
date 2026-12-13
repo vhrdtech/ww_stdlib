@@ -1,7 +1,7 @@
 use ww_api::prelude::*;
 use ww_si::prefix::One;
 use ww_si::units::{self, Per};
-use ww_si::{Fixed, Hertz, Index};
+use ww_si::{Bytes, Fixed, Hertz, Index};
 
 use crate::Can;
 use crate::error::CanError;
@@ -10,7 +10,7 @@ use crate::error::CanError;
 pub const MAX_CLOCK_SOURCES: usize = 8;
 
 /// Longest clock source name.
-pub const MAX_NAME_LEN: usize = 32;
+pub const MAX_NAME_LEN: Bytes<u16> = Bytes::new(32);
 
 // --8<-- [start:can_group]
 /// Controllers that share a clock, power and message memory, as all FDCAN instances of an STM32: none of them can be
@@ -102,7 +102,7 @@ pub enum GroupState {
 #[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug, PartialEq))]
 pub struct ClockSource<'i> {
     /// "HSE", "PLL1Q", "PLL2P".
-    pub name: MaxLen<&'i str, MAX_NAME_LEN>,
+    pub name: MaxLen<&'i str, { MAX_NAME_LEN.get() as usize }>,
     /// Lowest frequency the group's dividers make of it.
     pub min: Hertz,
     /// Highest one.

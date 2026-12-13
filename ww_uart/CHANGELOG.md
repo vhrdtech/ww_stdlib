@@ -9,6 +9,7 @@
 
 ### Breaking
 
+- `UART_TX_MAX`, `UART_CHUNK_MAX` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
 - `UartConfig::frame_bits` and `MonitorConfig::frame_bits` are `frame_len`.
 - Wire `w2.0` (STD-16): `UartError` is gone, it held only the common errors: `configure`, `set_pin_level` and the others have no error type, `monitor` returns `MonitorConfig`; a device refuses with a `CommonError`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.

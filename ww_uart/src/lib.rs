@@ -42,10 +42,10 @@ use ww_si::units::{Bit, Char};
 pub use ww_si::{Baud, Bytes, Count, Second, Volt};
 
 /// Largest item of the `tx` sink, in bytes.
-pub const UART_TX_MAX: usize = 256;
+pub const UART_TX_MAX: Bytes<u16> = Bytes::new(256);
 
 /// Largest chunk of received bytes.
-pub const UART_CHUNK_MAX: usize = 512;
+pub const UART_CHUNK_MAX: Bytes<u16> = Bytes::new(512);
 
 /// Suggested [`UartConfig::idle_chars`]: a gap of more than two character times ends a chunk.
 ///
@@ -72,7 +72,7 @@ pub trait Uart {
     /// ([`Capabilities::tx_buffer`]) holds.
     #[credit]
     #[effect(outbound)]
-    sink!(tx: MaxLen<RefVec<'i, u8>, UART_TX_MAX>);
+    sink!(tx: MaxLen<RefVec<'i, u8>, { UART_TX_MAX.get() as usize }>);
 
     /// Supported baud rates, modes, IO levels and other features.
     #[effect(read)]
@@ -131,7 +131,7 @@ pub struct RxChunk<'i> {
     /// Line errors seen while receiving this chunk, if any.
     pub flags: Option<RxFlags>,
     /// The received bytes.
-    pub bytes: MaxLen<RefVec<'i, u8>, UART_CHUNK_MAX>,
+    pub bytes: MaxLen<RefVec<'i, u8>, { UART_CHUNK_MAX.get() as usize }>,
 }
 
 /// Bytes of one line of the watched link, see `Uart::monitor`.

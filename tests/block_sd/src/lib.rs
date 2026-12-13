@@ -569,7 +569,7 @@ mod tests {
             next_lease: 0,
             read_left: None,
             write_runs_credit: ww_stream::sink::SinkCredit::new(
-                2 * ww_block::MAX_TRANSFER as u32 + 64,
+                2 * u32::from(ww_block::MAX_TRANSFER.get()) + 64,
             ),
             written_stream: Counted::new(),
             read_runs_stream: Counted::new(),

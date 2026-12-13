@@ -32,11 +32,11 @@ use ww_si::{Bytes, Count, Index, Secs};
 /// 4 KiB flash sector.
 ///
 /// A device with smaller messages or buffers takes less, see [`Geometry::max_blocks`].
-pub const MAX_TRANSFER: usize = 4096;
+pub const MAX_TRANSFER: Bytes<u16> = Bytes::new(4096);
 // --8<-- [end:max_transfer]
 
 /// Longest name in [`Geometry::name`], in bytes.
-pub const MAX_NAME: usize = 32;
+pub const MAX_NAME: Bytes<u16> = Bytes::new(32);
 
 // --8<-- [start:block_device]
 /// A block device: an SD card, eMMC, or a NOR or NAND flash, addressed in blocks.
@@ -61,7 +61,7 @@ pub trait BlockDevice {
     fn read(
         lba: Index<Block, u64>,
         count: Count<Block, u16>,
-    ) -> Result<MaxLen<RefVec<'i, u8>, MAX_TRANSFER>, BlockError<'i>>;
+    ) -> Result<MaxLen<RefVec<'i, u8>, { MAX_TRANSFER.get() as usize }>, BlockError<'i>>;
 
     /// CRC-32 (see [crc32]) of `count` blocks from `lba`, computed on the device: the host checks what it wrote
     /// without reading it back over a slow link. Takes as long as reading the blocks.
@@ -103,7 +103,7 @@ pub trait BlockDevice {
     fn write(
         lease: Lease,
         lba: Index<Block, u64>,
-        data: MaxLen<RefVec<'i, u8>, MAX_TRANSFER>,
+        data: MaxLen<RefVec<'i, u8>, { MAX_TRANSFER.get() as usize }>,
         crc: u32,
     ) -> Result<(), BlockError<'i>>;
 
@@ -169,7 +169,7 @@ pub struct Geometry<'i> {
     /// calls.
     pub medium_id: MediumId,
     /// Product name of the medium (CID of a card, JEDEC part of a flash), empty if unknown.
-    pub name: MaxLen<&'i str, MAX_NAME>,
+    pub name: MaxLen<&'i str, { MAX_NAME.get() as usize }>,
 }
 
 /// A write lease from [BlockDevice::claim], carried by every write and erase, and by `ww_sd`'s commands that change
@@ -241,14 +241,14 @@ pub struct WriteRun<'i> {
     pub lba: Index<Block, u64>,
     /// CRC-32 ([crc32]) of `data`, checked before anything is written.
     pub crc: u32,
-    pub data: MaxLen<RefVec<'i, u8>, MAX_TRANSFER>,
+    pub data: MaxLen<RefVec<'i, u8>, { MAX_TRANSFER.get() as usize }>,
 }
 
 /// One run of [BlockDevice::read_runs]: the blocks from `lba`.
 #[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug, PartialEq))]
 pub struct ReadRun<'i> {
     pub lba: Index<Block, u64>,
-    pub data: MaxLen<RefVec<'i, u8>, MAX_TRANSFER>,
+    pub data: MaxLen<RefVec<'i, u8>, { MAX_TRANSFER.get() as usize }>,
 }
 
 /// The outcome of one run of [BlockDevice::write_runs], on [BlockDevice::written].

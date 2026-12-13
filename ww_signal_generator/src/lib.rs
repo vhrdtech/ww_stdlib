@@ -40,7 +40,7 @@ pub use ww_si::{Bytes, Duty16, Fixed, Hertz, Second, Volt, prefix::One, units::B
 pub const MAX_CHANNELS: usize = 32;
 
 /// Longest channel name.
-pub const MAX_NAME_LEN: usize = 32;
+pub const MAX_NAME_LEN: Bytes<u16> = Bytes::new(32);
 
 /// Most entries of [`PgCapabilities::rates`].
 pub const MAX_RATE_LIMITS: usize = 8;
@@ -49,7 +49,7 @@ pub const MAX_RATE_LIMITS: usize = 8;
 pub const MAX_FORMATS: usize = 8;
 
 /// Largest piece of a waveform table sent to the `table` sink, in bytes.
-pub const MAX_TABLE_CHUNK: usize = 512;
+pub const MAX_TABLE_CHUNK: Bytes<u16> = Bytes::new(512);
 
 // --8<-- [start:pattern_generator]
 /// Digital channels driven from a pattern at a fixed rate, all switching on the same tick.
@@ -137,7 +137,7 @@ pub trait WaveformChannel {
     /// completes it. The credit is the free table memory.
     #[credit]
     #[effect(edit)]
-    sink!(table: MaxLen<RefVec<'i, u8>, MAX_TABLE_CHUNK>);
+    sink!(table: MaxLen<RefVec<'i, u8>, { MAX_TABLE_CHUNK.get() as usize }>);
 }
 // --8<-- [end:waveform_channel]
 
@@ -172,7 +172,7 @@ pub struct PgCapabilities<'i> {
 )]
 pub struct PgChannelInfo<'i> {
     /// For the user: "D0", "PB3".
-    pub name: MaxLen<&'i str, MAX_NAME_LEN>,
+    pub name: MaxLen<&'i str, { MAX_NAME_LEN.get() as usize }>,
     /// The same pin's index in the device's `ww_gpio::Bank`, if it has one.
     pub gpio_pin: Option<u8>,
 }
@@ -298,7 +298,7 @@ pub struct WgCapabilities<'i> {
 )]
 pub struct WgChannelInfo<'i> {
     /// For the user: "DAC1", "OUT A".
-    pub name: MaxLen<&'i str, MAX_NAME_LEN>,
+    pub name: MaxLen<&'i str, { MAX_NAME_LEN.get() as usize }>,
     /// Lowest output level.
     pub min: Volt,
     /// Highest output level.

@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `MAX_READ_LEN`, `MAX_NAME_LEN` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
 - Wire `w3.0` (STD-16): `LaError` lost its `Common` variant and its lifetime (no `LaErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, LaError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
 - Wire line `w2.0`: it follows `ww_gpio`'s `w2.0` (EVO-64), whose `Level` this crate re-exports. Its typed numbers (EVO-59, below) ride the same new line.

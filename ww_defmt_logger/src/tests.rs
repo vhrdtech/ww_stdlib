@@ -158,7 +158,11 @@ fn frames_packed_whole() {
     let expected: Vec<u8> = frames[..kept].concat();
     let got: Vec<u8> = events.iter().flat_map(|(_, b)| b.clone()).collect();
     assert_eq!(got, expected);
-    assert!(events.iter().all(|(_, b)| b.len() <= MAX_FRAMES_LEN));
+    assert!(
+        events
+            .iter()
+            .all(|(_, b)| b.len() <= MAX_FRAMES_LEN.get() as usize)
+    );
     let units: u64 = events.iter().map(|(h, _)| h.units).sum();
     assert_eq!(units, kept as u64);
     assert_eq!(logger.dropped_frames() as usize, payloads.len() - kept);
@@ -182,7 +186,7 @@ fn loss_reported_in_place() {
     log(&logger, &[4; 100]); // doesn't fit
     block_on(logger.pump(&mut stream)).unwrap();
     log(&logger, &[5; 10]);
-    log(&logger, &vec![6; MAX_FRAMES_LEN + 1]); // too long ever
+    log(&logger, &vec![6; MAX_FRAMES_LEN.get() as usize + 1]); // too long ever
     log(&logger, &[7; 10]);
     block_on(logger.pump(&mut stream)).unwrap();
     let events = items(&stream);
@@ -228,7 +232,7 @@ fn encoding_matches_encoder() {
 
 #[test]
 fn max_item_serializes() {
-    let pack = [0xffu8; MAX_FRAMES_LEN];
+    let pack = [0xffu8; MAX_FRAMES_LEN.get() as usize];
     let item = DefmtFrames {
         bytes: MaxLen::new_unchecked(RefVec::new_bytes(&pack)),
     };

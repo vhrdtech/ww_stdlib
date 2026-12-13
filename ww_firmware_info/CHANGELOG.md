@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `BUILD_ID_MAX_LEN` is a `Bytes<u16>` (was `usize`): take the number with `.get()`; same wire.
 - `build::format_utc` takes a `UnixSecs<i64>` (exact_units POSIX time) instead of bare `i64` seconds.
 - `build::emit(out)` writes the cargo directives to `out` and returns `io::Result`: `build.rs` passes `std::io::stdout().lock()`.
 - `LastReset` has global id 144 instead of 9 (API-20): a rare read whose payload outweighs the id.

@@ -43,20 +43,21 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
+use ww_si::Bytes;
 
 /// Most bytes of defmt frames in one [`DefmtFrames`] item. A frame longer than this can't be sent and is counted as
 /// lost. Raising it is compatible (the wire form doesn't change).
-pub const MAX_FRAMES_LEN: usize = 512;
+pub const MAX_FRAMES_LEN: Bytes<u16> = Bytes::new(512);
 
 /// Longest build id in [`DefmtInfo::build_id`]: 20 bytes for the usual `--build-id=sha1`, up to 32 for others.
-pub const MAX_BUILD_ID_LEN: usize = 32;
+pub const MAX_BUILD_ID_LEN: Bytes<u16> = Bytes::new(32);
 
 /// Longest [`LogRecord::target`] in bytes. Raising it is compatible.
-pub const MAX_TARGET_LEN: usize = 48;
+pub const MAX_TARGET_LEN: Bytes<u16> = Bytes::new(48);
 
 /// Longest [`LogRecord::message`] in bytes; a longer message is cut and marked [`LogRecord::truncated`]. Raising it is
 /// compatible.
-pub const MAX_MESSAGE_LEN: usize = 256;
+pub const MAX_MESSAGE_LEN: Bytes<u16> = Bytes::new(256);
 
 // --8<-- [start:log_defmt]
 /// defmt logs of the firmware, decoded on the host with its ELF (the format strings are interned there).
@@ -87,7 +88,7 @@ pub struct DefmtInfo<'i> {
     pub encoding: DefmtEncoding,
     /// GNU build id of the firmware (`.note.gnu.build-id`): which ELF decodes the frames. Empty when the firmware
     /// didn't keep the note; a host then falls back to the newest ELF it finds and warns.
-    pub build_id: MaxLen<RefVec<'i, u8>, MAX_BUILD_ID_LEN>,
+    pub build_id: MaxLen<RefVec<'i, u8>, { MAX_BUILD_ID_LEN.get() as usize }>,
 }
 // --8<-- [end:defmt_info]
 
@@ -115,7 +116,7 @@ pub enum DefmtEncoding {
     derive(Debug, PartialEq, Eq, Clone)
 )]
 pub struct DefmtFrames<'i> {
-    pub bytes: MaxLen<RefVec<'i, u8>, MAX_FRAMES_LEN>,
+    pub bytes: MaxLen<RefVec<'i, u8>, { MAX_FRAMES_LEN.get() as usize }>,
 }
 // --8<-- [end:defmt_frames]
 
@@ -148,9 +149,9 @@ pub trait LogText {
 pub struct LogRecord<'i> {
     pub severity: Severity,
     /// Where it was logged, usually the module path (`usb_io_fw::power`). Cut to fit.
-    pub target: MaxLen<&'i str, MAX_TARGET_LEN>,
+    pub target: MaxLen<&'i str, { MAX_TARGET_LEN.get() as usize }>,
     /// The formatted message, cut at the device's limit (at most [MAX_MESSAGE_LEN] bytes).
-    pub message: MaxLen<&'i str, MAX_MESSAGE_LEN>,
+    pub message: MaxLen<&'i str, { MAX_MESSAGE_LEN.get() as usize }>,
     /// The message was cut.
     pub truncated: bool,
 }

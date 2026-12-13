@@ -2,6 +2,7 @@
 
 ### Breaking
 
+- `BUILD_ID_MAX_LEN` is a `Bytes<u16>` (was `usize`): take the number with `.get()`; same wire.
 - Feature and module `host` moved to `ww_report::counters_source` (`WwSource`, `CountersDevice`): the API crate no longer pulls `cnt_core`.
 - `read_words` is generic over the device's common-error detail type: `Result<_, CommonError<'static, D>>` (STD-139).
 - `Counters` has global id 146 instead of 13 (API-20): a rare read whose payload outweighs the id.

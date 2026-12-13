@@ -5752,6 +5752,7 @@ version = "0.1.0"
 dependencies = [
  "defmt",
  "ww_api",
+ "ww_si",
 ]
 
 [[package]]

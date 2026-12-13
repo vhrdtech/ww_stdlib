@@ -42,13 +42,13 @@
 
 use ww_api::prelude::*;
 pub use ww_si::prefix::One;
-pub use ww_si::{Duty16, Fixed, Hertz, Prefix, Second, units};
+pub use ww_si::{Bytes, Duty16, Fixed, Hertz, Prefix, Second, units};
 
 /// Most channels a device lists, in [`PwmCapabilities::channels`] and `PwmCapture`'s own `channel[]`.
 pub const MAX_CHANNELS: usize = 32;
 
 /// Longest channel name ([`PwmChannelInfo::name`]).
-pub const MAX_NAME_LEN: usize = 16;
+pub const MAX_NAME_LEN: Bytes<u16> = Bytes::new(16);
 
 // --8<-- [start:pwm]
 /// PWM outputs: frequency, duty cycle and polarity, channel by channel.
@@ -261,7 +261,7 @@ pub struct PwmCapabilities<'i> {
 )]
 pub struct PwmChannelInfo<'i> {
     /// For the user: "TIM1_CH1", "servo", "fan".
-    pub name: MaxLen<&'i str, MAX_NAME_LEN>,
+    pub name: MaxLen<&'i str, { MAX_NAME_LEN.get() as usize }>,
     /// Channels with the same group share a timer and so a frequency, see the crate docs.
     pub group: TimerGroup,
     /// This channel is also in `PwmCapture`, at the same index.

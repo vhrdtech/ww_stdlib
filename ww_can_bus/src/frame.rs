@@ -1,10 +1,10 @@
 use ww_api::prelude::*;
-use ww_si::Second;
+use ww_si::{Bytes, Second};
 
 use crate::{FilterIndex, TxMarker};
 
 /// Largest data of a [Frame], in bytes (CAN FD).
-pub const MAX_DATA_LEN: usize = 64;
+pub const MAX_DATA_LEN: Bytes<u16> = Bytes::new(64);
 
 /// An 11-bit (standard) or 29-bit (extended) CAN identifier.
 #[derive_shrink_wrap(
@@ -62,7 +62,7 @@ pub struct Frame<'i> {
     pub kind: FrameKind,
     /// 0-8 bytes for a classic frame, empty for a remote frame, 0-8, 12, 16, 20, 24, 32, 48 or 64 bytes for an FD
     /// frame (a device pads other lengths up to the next one with zeroes).
-    pub data: MaxLen<RefVec<'i, u8>, MAX_DATA_LEN>,
+    pub data: MaxLen<RefVec<'i, u8>, { MAX_DATA_LEN.get() as usize }>,
 }
 // --8<-- [end:frame]
 

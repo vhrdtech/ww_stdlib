@@ -105,7 +105,7 @@ macro_rules! stage_handlers {
             &mut self,
             _cx: &mut Context<'_, impl BlockingEventOut>,
             target: Target,
-            header: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_HEADER_LEN }>,
+            header: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_HEADER_LEN.get() as usize }>,
         ) -> RpcResult<Result<Session, wire_weaver::Error<'_, Error>>> {
             let header = bytes(&header);
             Ready(self.node.begin(target, &header).map_err(Into::into))
@@ -138,7 +138,7 @@ macro_rules! stage_handlers {
             dst: Index<Chunk, u16>,
             hash: [u8; 8],
             offset: Index<Byte, u32>,
-            data: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_PIECE_LEN }>,
+            data: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_PIECE_LEN.get() as usize }>,
         ) -> RpcResult<Result<(), wire_weaver::Error<'_, Error>>> {
             let data = bytes(&data);
             Ready(
@@ -185,7 +185,7 @@ macro_rules! stage_handlers {
             &mut self,
             _cx: &mut Context<'_, impl BlockingEventOut>,
             target: Target,
-            header: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_HEADER_LEN }>,
+            header: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_HEADER_LEN.get() as usize }>,
             total_len: Bytes<u32>,
             ack_every: ww_dfu::AckEvery,
         ) -> RpcResult<Result<Session, wire_weaver::Error<'_, Error>>> {

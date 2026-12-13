@@ -276,9 +276,9 @@ mod tests {
         pub struct Server {
             pub model: Arc<Mutex<Model>>,
             pub watches: Vec<Option<WatchSlot>>,
-            read_scratch: [u8; MAX_READ_LEN],
+            read_scratch: [u8; MAX_READ_LEN.get() as usize],
             scan_scratch: [I2cAddress; MAX_SCAN],
-            watch_list_scratch: [WireWatchSlot; MAX_WATCHES],
+            watch_list_scratch: [WireWatchSlot; MAX_WATCHES.get() as usize],
             records: Counted,
             changes: Counted,
             stream_sessions: u32,
@@ -296,10 +296,10 @@ mod tests {
             pub fn new(model: Arc<Mutex<Model>>) -> Self {
                 Self {
                     model,
-                    watches: (0..MAX_WATCHES).map(|_| None).collect(),
-                    read_scratch: [0u8; MAX_READ_LEN],
+                    watches: (0..MAX_WATCHES.get()).map(|_| None).collect(),
+                    read_scratch: [0u8; MAX_READ_LEN.get() as usize],
                     scan_scratch: [I2cAddress::seven(0).unwrap(); MAX_SCAN],
-                    watch_list_scratch: [WireWatchSlot(0); MAX_WATCHES],
+                    watch_list_scratch: [WireWatchSlot(0); MAX_WATCHES.get() as usize],
                     records: Counted::new(),
                     changes: Counted::new(),
                     stream_sessions: 0,
@@ -325,10 +325,12 @@ mod tests {
                         min: Second::milli(1u8),
                         max: Second::base(1u8),
                     }),
-                    max_write_len: Bytes::<u16, _>::bounded(ww_i2c::MAX_WRITE_LEN as u16),
-                    max_read_len: Bytes::<u16, _>::bounded(MAX_READ_LEN as u16),
-                    max_write_read_len: Bytes::<u8, _>::bounded(ww_i2c::MAX_WRITE_READ_LEN as u8),
-                    max_ops: Count::<_, u8, _>::bounded(ww_i2c::MAX_OPS as u8),
+                    max_write_len: Bytes::<u16, _>::bounded(ww_i2c::MAX_WRITE_LEN.get()),
+                    max_read_len: Bytes::<u16, _>::bounded(MAX_READ_LEN.get()),
+                    max_write_read_len: Bytes::<u8, _>::bounded(
+                        ww_i2c::MAX_WRITE_READ_LEN.get() as u8
+                    ),
+                    max_ops: Count::<_, u8, _>::bounded(ww_i2c::MAX_OPS.get()),
                     ten_bit_addresses: true,
                     zero_length_write: false,
                     bus_recovery: true,
@@ -379,7 +381,7 @@ mod tests {
                 &mut self,
                 cx: &mut Context<'_, impl BlockingEventOut>,
                 addr: I2cAddress,
-                data: MaxLen<RefVec<'_, u8>, { ww_i2c::MAX_WRITE_LEN }>,
+                data: MaxLen<RefVec<'_, u8>, { ww_i2c::MAX_WRITE_LEN.get() as usize }>,
                 _delay_after: Option<Second>,
             ) -> RpcResult<Result<I2cTransactionTimeRange, wire_weaver::Error<'_, I2cError>>>
             {
@@ -516,7 +518,7 @@ mod tests {
                 &mut self,
                 cx: &mut Context<'_, impl BlockingEventOut>,
                 addr: I2cAddress,
-                ops: MaxLen<RefVec<'_, I2cOp<'_>>, { ww_i2c::MAX_OPS }>,
+                ops: MaxLen<RefVec<'_, I2cOp<'_>>, { ww_i2c::MAX_OPS.get() as usize }>,
             ) -> RpcResult<Result<I2cTransactionResult<'_>, wire_weaver::Error<'_, I2cError>>>
             {
                 let mut m = self.model.lock().unwrap();
@@ -635,8 +637,8 @@ mod tests {
                 _cx: &mut Context<'_, impl BlockingEventOut>,
             ) -> RpcResult<I2cWatchCapabilities> {
                 Ready(I2cWatchCapabilities {
-                    max_watches: Count::<_, u16, _>::bounded(MAX_WATCHES as u16),
-                    max_len: Bytes::<u8, _>::bounded(MAX_WATCH_LEN as u8),
+                    max_watches: Count::<_, u16, _>::bounded(MAX_WATCHES.get()),
+                    max_len: Bytes::<u8, _>::bounded(MAX_WATCH_LEN.get() as u8),
                     min_period: secs(0),
                 })
             }
@@ -705,7 +707,8 @@ mod tests {
             fn i2c_watch_watch_list(
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
-            ) -> RpcResult<MaxLen<RefVec<'_, WireWatchSlot>, MAX_WATCHES>> {
+            ) -> RpcResult<MaxLen<RefVec<'_, WireWatchSlot>, { MAX_WATCHES.get() as usize }>>
+            {
                 let list: Vec<WireWatchSlot> = self
                     .watches
                     .iter()
@@ -808,7 +811,7 @@ mod tests {
                         }
                     };
                     if let Some(result) = report {
-                        let mut scratch = [0u8; MAX_WATCH_LEN];
+                        let mut scratch = [0u8; MAX_WATCH_LEN.get() as usize];
                         let result = match result {
                             Ok(data) => {
                                 scratch[..data.len()].copy_from_slice(&data);
@@ -1063,7 +1066,7 @@ mod tests {
         assert_eq!(err.common(), Some(&CommonErrorOwned::Unsupported));
         let caps = client.i2c().i2c_capabilities().call().await.unwrap();
         assert!(!caps.zero_length_write);
-        assert_eq!(caps.max_ops.get(), ww_i2c::MAX_OPS as u8);
+        assert_eq!(caps.max_ops.get(), ww_i2c::MAX_OPS.get());
     }
 
     /// A slave stretching the clock past the timeout is `ClockStretch`; the timeout is set with `i2c_configure`
@@ -1489,7 +1492,7 @@ mod tests {
             now: DeviceMicros,
             events: Counted,
             slave_answers_credit: SinkCredit,
-            map_scratch: [u8; MAX_READ_LEN],
+            map_scratch: [u8; MAX_READ_LEN.get() as usize],
             stream_sessions: u32,
         }
 
@@ -1504,7 +1507,7 @@ mod tests {
                     now: DeviceMicros::from_raw(0),
                     events: Counted::new(),
                     slave_answers_credit: SinkCredit::new(1024),
-                    map_scratch: [0u8; MAX_READ_LEN],
+                    map_scratch: [0u8; MAX_READ_LEN.get() as usize],
                     stream_sessions: 0,
                 }
             }
@@ -1550,8 +1553,8 @@ mod tests {
                     max_freq: Hertz::kilo(400u16),
                     speeds: MaxLen::new(RefVec::Slice { slice: &[] }).unwrap(),
                     stretch_timeout: None,
-                    max_write_len: Bytes::<u16, _>::bounded(ww_i2c::MAX_WRITE_LEN as u16),
-                    max_read_len: Bytes::<u16, _>::bounded(MAX_READ_LEN as u16),
+                    max_write_len: Bytes::<u16, _>::bounded(ww_i2c::MAX_WRITE_LEN.get()),
+                    max_read_len: Bytes::<u16, _>::bounded(MAX_READ_LEN.get()),
                     max_write_read_len: Bytes::<u8, _>::bounded(0),
                     max_ops: Count::<_, u8, _>::bounded(0),
                     ten_bit_addresses: false,
@@ -1578,7 +1581,7 @@ mod tests {
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 _addr: I2cAddress,
-                _data: MaxLen<RefVec<'_, u8>, { ww_i2c::MAX_WRITE_LEN }>,
+                _data: MaxLen<RefVec<'_, u8>, { ww_i2c::MAX_WRITE_LEN.get() as usize }>,
                 _delay_after: Option<Second>,
             ) -> RpcResult<Result<I2cTransactionTimeRange, wire_weaver::Error<'_, I2cError>>>
             {
@@ -1610,7 +1613,7 @@ mod tests {
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 _addr: I2cAddress,
-                _ops: MaxLen<RefVec<'_, I2cOp<'_>>, { ww_i2c::MAX_OPS }>,
+                _ops: MaxLen<RefVec<'_, I2cOp<'_>>, { ww_i2c::MAX_OPS.get() as usize }>,
             ) -> RpcResult<Result<I2cTransactionResult<'_>, wire_weaver::Error<'_, I2cError>>>
             {
                 Ready(Err(wrong_state()))
@@ -1686,7 +1689,7 @@ mod tests {
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 offset: Index<Byte, u32>,
-                data: MaxLen<RefVec<'_, u8>, { ww_i2c::MAX_WRITE_LEN }>,
+                data: MaxLen<RefVec<'_, u8>, { ww_i2c::MAX_WRITE_LEN.get() as usize }>,
             ) -> RpcResult<Result<(), wire_weaver::Error<'_, I2cError>>> {
                 Ready(
                     self.engine
@@ -1701,7 +1704,10 @@ mod tests {
                 offset: Index<Byte, u32>,
                 len: Bytes<u16>,
             ) -> RpcResult<
-                Result<MaxLen<RefVec<'_, u8>, MAX_READ_LEN>, wire_weaver::Error<'_, I2cError>>,
+                Result<
+                    MaxLen<RefVec<'_, u8>, { MAX_READ_LEN.get() as usize }>,
+                    wire_weaver::Error<'_, I2cError>,
+                >,
             > {
                 let len = len.get() as usize;
                 if len > self.map_scratch.len() {
@@ -2650,7 +2656,7 @@ mod tests {
         async fn write_to_a_device(
             dev: &StdClient,
             addr: I2cAddress,
-            data: MaxLen<Vec<u8>, MAX_WRITE_LEN>,
+            data: MaxLen<Vec<u8>, { MAX_WRITE_LEN.get() as usize }>,
         ) -> Result<(), Box<dyn Error>> {
             // --8<-- [start:errors]
             match dev.i2c().i2c_write(addr, data.clone(), None).call().await {

@@ -10,19 +10,13 @@ use crate::{BootState, Error};
 ///
 /// A node takes at most its own [`StageLimits::max_piece`], which may be smaller. Raising this bound later is a
 /// compatible change (old nodes and hosts keep working, the wire form doesn't change); lowering it is breaking.
-pub const MAX_PIECE_LEN: usize = 1024;
-/// [`MAX_PIECE_LEN`] as the bound of a range.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "far below i64::MAX; WireWeaver refuses a bound that does not fit"
-)]
-pub(crate) const MAX_PIECE_LEN_BOUND: i64 = MAX_PIECE_LEN as i64;
+pub const MAX_PIECE_LEN: Bytes<u16> = Bytes::new(1024);
 
 /// Largest plan header in bytes, as `Stage::begin` and `StageBulk::begin_bulk` take it.
 ///
 /// The header's real length is fixed by the protocol spec and is far smaller; this only bounds the message. Raising it
 /// is compatible.
-pub const MAX_HEADER_LEN: usize = 256;
+pub const MAX_HEADER_LEN: Bytes<u16> = Bytes::new(256);
 
 // --8<-- [start:trait]
 /// Receive a plan step by step, apply it ([`Target::Live`]) or store it ([`Target::Stored`]), and finish it.
@@ -62,7 +56,7 @@ pub trait Stage {
     #[effect(job)]
     fn begin(
         target: Target,
-        header: MaxLen<RefVec<'i, u8>, MAX_HEADER_LEN>,
+        header: MaxLen<RefVec<'i, u8>, { MAX_HEADER_LEN.get() as usize }>,
     ) -> Result<Session, Error>;
 
     /// Step `index`: erase erase-block `block` of the slot being written.
@@ -131,7 +125,7 @@ pub trait Stage {
         dst: Index<Chunk, u16>,
         hash: [u8; 8],
         offset: Index<Byte, u32>,
-        data: MaxLen<RefVec<'i, u8>, MAX_PIECE_LEN>,
+        data: MaxLen<RefVec<'i, u8>, { MAX_PIECE_LEN.get() as usize }>,
     ) -> Result<(), Error>;
 
     /// Where the current session stands: the next step the node expects, and how far into it.
@@ -212,7 +206,7 @@ pub trait StageBulk {
     #[effect(job)]
     fn begin_bulk(
         target: Target,
-        header: MaxLen<RefVec<'i, u8>, MAX_HEADER_LEN>,
+        header: MaxLen<RefVec<'i, u8>, { MAX_HEADER_LEN.get() as usize }>,
         total_len: Bytes<u32>,
         ack_every: AckEvery,
     ) -> Result<Session, Error>;
@@ -266,7 +260,7 @@ pub enum Target {
 pub struct StageLimits {
     /// Largest data payload in one `Stage::write` or [PlanSegment], 1 to [MAX_PIECE_LEN] bytes. Chosen to fit the
     /// node's receive buffer.
-    pub max_piece: Bytes<u16, Range<1, MAX_PIECE_LEN_BOUND>>,
+    pub max_piece: Bytes<u16, Range<1, { MAX_PIECE_LEN.get() as i64 }>>,
     /// How many step calls the host may have outstanding at once, at least 1. `1` on a node that blocks while it
     /// writes flash.
     pub in_flight: Fixed<Request, One, u8, Range<1, 255>>,
@@ -335,7 +329,7 @@ pub struct PlanSegment<'i> {
     /// Where these bytes go: offset from the first byte after the plan header.
     pub offset: Index<Byte, u32>,
     /// Plan bytes, at most [StageLimits::max_piece] (and never more than [MAX_PIECE_LEN]).
-    pub data: MaxLen<RefVec<'i, u8>, MAX_PIECE_LEN>,
+    pub data: MaxLen<RefVec<'i, u8>, { MAX_PIECE_LEN.get() as usize }>,
 }
 
 /// An acknowledgement on `StageBulk`'s `plan_ack` stream.

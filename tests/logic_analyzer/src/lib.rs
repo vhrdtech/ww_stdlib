@@ -217,7 +217,7 @@ mod tests {
                 // one byte per sample, and a reply holds at most MAX_READ_LEN bytes
                 let end = (first + range.count.get() as usize)
                     .min(self.samples.len())
-                    .min(first + MAX_READ_LEN);
+                    .min(first + MAX_READ_LEN.get() as usize);
                 Ready(Ok(RawChunk {
                     first: range.first,
                     samples: Count::new((end - first) as u32),

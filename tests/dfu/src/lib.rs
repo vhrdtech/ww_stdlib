@@ -261,7 +261,7 @@ mod tests {
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 target: Target,
-                header: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_HEADER_LEN }>,
+                header: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_HEADER_LEN.get() as usize }>,
             ) -> RpcResult<Result<Session, wire_weaver::Error<'_, Error>>> {
                 let mut dev = self.dev.write().unwrap();
                 if target != Target::Live {
@@ -352,7 +352,7 @@ mod tests {
                 dst: Index<Chunk, u16>,
                 hash: [u8; 8],
                 offset: Index<Byte, u32>,
-                data: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_PIECE_LEN }>,
+                data: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_PIECE_LEN.get() as usize }>,
             ) -> RpcResult<Result<(), wire_weaver::Error<'_, Error>>> {
                 let mut dev = self.dev.write().unwrap();
                 match dev.check_order(index) {
@@ -443,7 +443,7 @@ mod tests {
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
                 _target: Target,
-                _header: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_HEADER_LEN }>,
+                _header: MaxLen<RefVec<'_, u8>, { ww_dfu::MAX_HEADER_LEN.get() as usize }>,
                 _total_len: ww_si::Bytes<u32>,
                 _ack_every: ww_dfu::AckEvery,
             ) -> RpcResult<Result<Session, wire_weaver::Error<'_, Error>>> {
@@ -709,7 +709,7 @@ mod tests {
             Some(&Error::PieceTooBig)
         );
         // Past the protocol-wide bound the client refuses to send at all; nothing reaches the device.
-        let too_long = MaxLen::new_unchecked(vec![0; ww_dfu::MAX_PIECE_LEN + 1]);
+        let too_long = MaxLen::new_unchecked(vec![0; ww_dfu::MAX_PIECE_LEN.get() as usize + 1]);
         assert!(
             stage
                 .write(step(2), chunk(1), hash, byte(0), too_long)

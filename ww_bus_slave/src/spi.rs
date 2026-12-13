@@ -127,7 +127,7 @@ impl<
 > SpiSlave<MAP, STAGE, Q, A, EV, REC>
 {
     const SIZES_OK: () = {
-        assert!(REC <= SPI_MAX, "REC above ww_spi::SPI_MAX");
+        assert!(REC <= SPI_MAX.get() as usize, "REC above ww_spi::SPI_MAX");
         assert!(EV > 0, "EV: at least one event");
         assert!(A <= u16::MAX as usize, "A: answers up to 65535 bytes");
         assert!(

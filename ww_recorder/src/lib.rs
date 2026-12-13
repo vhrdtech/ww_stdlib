@@ -27,7 +27,7 @@ pub use ww_si::Second;
 pub use ww_si::exact_units::niche::{Niched, Null};
 use ww_si::prefix::One;
 use ww_si::units::{Byte, Item, Per};
-use ww_si::{Fixed, Mebibytes, Range, Secs};
+use ww_si::{Bytes, Fixed, Mebibytes, Range, Secs};
 
 pub mod card;
 pub use card::{
@@ -58,7 +58,7 @@ pub use track::{ItemType, MAX_PATH, Track, TrackCounters, TrackInfo, TrackKey};
 /// Most recordings one [`Recorder::recordings`] call returns.
 pub const MAX_RECORDINGS: usize = 8;
 /// Longest label of a [`Recorder::marker`], in bytes.
-pub const MAX_LABEL: usize = 64;
+pub const MAX_LABEL: Bytes<u16> = Bytes::new(64);
 
 /// A size in bytes, `0` meaning unknown: [Niched] of [Null]`<0>`, the same 4 bytes as a plain `u32`. See
 /// [`CardFacts::au`] and [`CardFacts::recording_unit`].
@@ -166,7 +166,7 @@ pub trait Recorder {
     #[effect(persist)]
     fn marker(
         kind: MarkerKind,
-        label: MaxLen<&'i str, MAX_LABEL>,
+        label: MaxLen<&'i str, { MAX_LABEL.get() as usize }>,
         value: Option<i64>,
     ) -> Result<(), RecorderError<'i>>;
     // --8<-- [end:marker]
