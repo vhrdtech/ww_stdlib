@@ -11,7 +11,7 @@
 ### Fixes
 
 - The count of fill bytes of one I2C read stops at 65535 instead of overflowing.
-- Follows `ww_i2c`'s typed numbers (P2401#11nov-0948g): `I2cSlave::configure` reads `pointer_bytes` / `len` /
+- Follows `ww_i2c`'s typed numbers: `I2cSlave::configure` reads `pointer_bytes` / `len` /
   `page` through `.get()`, `peek_event`'s `I2cSlaveTransfer` wraps `pointer` / `filled` back into their wire
   types. The engine's own `map_write` / `map_read` / `clear_answers` stay plain `u32`.
 

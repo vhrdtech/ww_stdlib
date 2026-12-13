@@ -7,8 +7,8 @@
 - Wire `w4.0` (STD-16): `AdcError` lost its `Common` variant and its lifetime (no `AdcErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, AdcError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
 - Wire-compatible (`w3.0` unchanged). Channel indices, converter resolution, capture/stream byte and capture-read
-  offset counts, and sample-set counts are typed instead of bare integers. The rule is AGENTS.md "Numbers are typed"
-  (P2401#11nov-0948c). Every change is a transparent wrapper of the same bytes, so no wire line moves; only the Rust
+  offset counts, and sample-set counts are typed instead of bare integers. The rule is AGENTS.md "Numbers are typed".
+  Every change is a transparent wrapper of the same bytes, so no wire line moves; only the Rust
   types change. `ww_adc_0_3_0.ron` (never published) saved again in place.
   - `Adc::read`'s `channel`, `Trigger::Rising`/`Falling::channel`, `StreamConfig::channels`,
     `CaptureConfig::channels`: `u8` -> `ww_si::Index<ww_si::units::Channel, u8>`.

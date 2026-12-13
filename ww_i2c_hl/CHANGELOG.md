@@ -14,7 +14,7 @@
 
 ### Fixes
 
-- Follows `ww_i2c`'s typed numbers (P2401#11nov-0948g): `I2cLimits` stays plain `u16` for `embedded-hal`, so only
+- Follows `ww_i2c`'s typed numbers: `I2cLimits` stays plain `u16` for `embedded-hal`, so only
   `From<&I2cCapabilitiesOwned>` and `plan.rs`'s internal `Plan::Read` / `I2cOpOwned::Read` conversions change.
 
 ### Features

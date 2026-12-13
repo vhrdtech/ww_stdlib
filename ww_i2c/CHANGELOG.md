@@ -9,7 +9,7 @@ Draft of the IO trait family (STD-13), under review; not published yet, so no ve
 - `I2cSlaveAnswers::Registers::pointer_bytes` is `pointer_len`, `I2cSlaveCapabilities::max_pointer_bytes` is `max_pointer_len`; same wire.
 - Wire `w3.0` (STD-16): `I2cError` lost its `Common` variant and its lifetime (no `I2cErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, I2cError>>`, clients get a common error as `CallError::Common`.
 - Depends on `ww_api` instead of `wire_weaver` (API-68): the crate no longer pulls the runtime in; `std`/`defmt` forward to `ww_api`.
-- Capability limits bounded by their consts, wire line `w2.0` (EVO-72, P2401#13nov-0531):
+- Capability limits bounded by their consts, wire line `w2.0` (EVO-72):
   - Each limit documented "at most `MAX_..`" carries that const as its `Range` bound, in the smallest storage that
     holds it. A value past it is refused on decode.
   - `I2cCapabilities::max_write_len` / `max_read_len` are `Bytes<u16, Range<0, { MAX_WRITE_LEN as i64 }>>` and the same
@@ -25,7 +25,7 @@ Draft of the IO trait family (STD-13), under review; not published yet, so no ve
     0.1.0 snapshot is saved again in place. The replaced definitions are under `api_snapshots/superseded/`.
   - Tests: `capabilities_round_trip` (a `max_ops` past `MAX_OPS` refused on decode),
     `watch_limits_are_bounded_by_their_consts`.
-- Typed numbers (AGENTS.md, P2401#11nov-0948g): byte lengths, offsets, the operation index and watch slots are no
+- Typed numbers (AGENTS.md): byte lengths, offsets, the operation index and watch slots are no
   longer bare integers. Wire-compatible (transparent wrappers of the same `T`), Rust-breaking only.
     - Byte lengths and sizes are `ww_si::Bytes<T>`: `I2c::i2c_read`'s `len`, `I2cOp::Read`, `I2cWatchConfig::len`,
       `I2cWatchCapabilities::max_len`, `I2cSlaveTransfer::filled`, `I2cCapabilities::max_write_len` /

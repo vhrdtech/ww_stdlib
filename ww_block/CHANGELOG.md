@@ -36,7 +36,7 @@
     stream (`RunAck`, `RunStatus`), and the counted stream function `read_runs` of `ReadRun`.
   - `BlockError` with the `Common` variant and `NoMedium`, `OutOfRange`, `BadLease`, `BadCrc`, `ReadOnly`,
     `ReadFailed`, `WriteFailed`.
-  - Every number that means a block position, a block count, a size or a lease duration is typed (P2401#11nov-0947b).
+  - Every number that means a block position, a block count, a size or a lease duration is typed.
     It is not a bare integer: `ww_si`'s `Index<Block, _>`, `Count<Block, _>`, `Bytes` or `Secs`. The wire bytes are the
     same. The crate depends on `ww_si` (`time`, `information`, `counting`).
 - Wire version `w1.0` of its own (EVO-26), in `Cargo.toml` as `[package.metadata.wire_weaver] wire = "w1.0"`. `#[since]` in this crate names its revisions. A Rust-only break of the crate no longer touches the wire line of the APIs using it. The snapshot carries it (`wire`, `ext_wire`), so its hash changed.

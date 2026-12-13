@@ -66,7 +66,7 @@ and what is planned. It serves humans and AI agents alike.
   - `BitTiming::bit_rate` takes the `Hertz` of `Capabilities::clock`.
   - Raw protocol fields (TEC / REC, `TURCF`, the XL SDT and acceptance field) stay plain with `#[no_unit_hint]`.
   - Wire change EVO-62. Tests `tests/io_can`, `tests/io_can_group`. [Docs](docs/ww_can_bus.md#configuration).
-- ✅ **STD-113 `ww_onewire` / `ww_uart` typed numbers** · `v0.5` — the stdlib units survey's (P2401#11nov-0948f)
+- ✅ **STD-113 `ww_onewire` / `ww_uart` typed numbers** · `v0.5`
   ww_onewire/ww_uart piece of AGENTS.md "Numbers are typed":
   - `ww_onewire`'s `search`'s `family: Option<u8>` is `Option<FamilyCode>` (`FamilyCode(pub u8)`, a transparent
     newtype, same bytes).
