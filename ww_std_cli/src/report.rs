@@ -14,6 +14,8 @@ use ww_report::rework_check::{
     BoardReworks, ImageReworks, RomFlash, board_guard, guard_line, read_board, scan_installed_image,
 };
 
+use ww_si::Bytes;
+
 use crate::rom::{self, DfuseRom, PicobootRom, RP_SCAN, STM32_FLASH, STM32_SCAN};
 use wire_weaver_cli::cmd::info::{Format, InfoExtension, Section};
 use wire_weaver_cli::device::Selection;
@@ -96,7 +98,7 @@ async fn rom_section(target: &rom::RomTarget) -> Result<Section> {
 async fn read_rom(
     rom: &mut impl RomFlash,
     flash_base: u32,
-    scan_len: u32,
+    scan_len: Bytes<u32>,
 ) -> Result<(ImageReworks, Option<BoardReworks>)> {
     let image = scan_installed_image(rom, flash_base, scan_len).await?;
     let board = read_board(rom, &image, None, None).await?;

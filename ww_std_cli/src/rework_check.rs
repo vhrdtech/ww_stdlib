@@ -25,6 +25,8 @@ use ww_report::rework_check::{
     verdict,
 };
 
+use ww_si::Bytes;
+
 use crate::dfu_client::Dfu;
 use wire_weaver_cli::device::Selection;
 use wire_weaver_cli::untrusted::escape;
@@ -225,7 +227,7 @@ async fn titles_and_reboot(rom: Rom, device: &DynClient) -> Result<Titles> {
 pub(crate) async fn in_rom(
     io: &mut impl RomFlash,
     flash_base: u32,
-    flash_len: u32,
+    flash_len: Bytes<u32>,
     flash: &[u8],
     args: &ReworkCheckArgs,
     titles: &Titles,
@@ -234,7 +236,7 @@ pub(crate) async fn in_rom(
     // the image area ends where the store starts
     let scan_len = image
         .locator()
-        .map_or(flash_len, |l| l.store_start.min(flash_len));
+        .map_or(flash_len, |l| Bytes::new(l.store_start).min(flash_len));
     let installed = scan_installed(io, flash_base, scan_len).await?;
     let Some(board) = read_board(io, &image, installed.as_ref(), args.board.as_deref()).await?
     else {

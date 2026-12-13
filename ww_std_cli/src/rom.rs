@@ -11,6 +11,7 @@ use ww_boot_rom::ww_stm32_dfu::usb::{self as stm32_usb, NusbIo as DfuseNusbIo};
 use ww_boot_rom::{Kind, Timeouts, back_in_bootsel, back_in_stm32_dfu, open_retrying};
 use ww_dfu::{Offers, Profile};
 use ww_report::rework_check::{FlashOp, RomFlash};
+use ww_si::Bytes;
 
 use crate::rework_check::{Rom, RomWait, Titles, before_rom_flash};
 use console::style;
@@ -22,11 +23,11 @@ use wire_weaver_client::follow::{Follow, UsbBus};
 
 /// Most of the flash the check reads looking for the table of the image in flash (RP: QSPI reads past the chip's
 /// size wrap around, an erased 64 KiB ends the search sooner).
-pub(crate) const RP_SCAN: u32 = 4 * 1024 * 1024;
+pub(crate) const RP_SCAN: Bytes<u32> = Bytes::new(4 * 1024 * 1024);
 /// Internal flash of an STM32, where the image and its table are.
 pub(crate) const STM32_FLASH: u32 = 0x0800_0000;
 /// Most of it the check reads looking for the table of the image in flash.
-pub(crate) const STM32_SCAN: u32 = 2 * 1024 * 1024;
+pub(crate) const STM32_SCAN: Bytes<u32> = Bytes::new(2 * 1024 * 1024);
 /// Flash program unit of the RP2040 / RP2350 boot ROM.
 const RP_PAGE: u32 = 256;
 
@@ -43,8 +44,8 @@ pub(crate) fn updater_is_boot_rom(profile: Profile, offers: Offers) -> bool {
 pub(crate) struct PicobootRom<'a>(pub(crate) &'a mut Picoboot<PicobootNusbIo>);
 
 impl RomFlash for PicobootRom<'_> {
-    async fn read(&mut self, addr: u32, len: u32) -> Result<Vec<u8>> {
-        Ok(self.0.read(addr, len).await?)
+    async fn read(&mut self, addr: u32, len: Bytes<u32>) -> Result<Vec<u8>> {
+        Ok(self.0.read(addr, len.get()).await?)
     }
 
     async fn apply(&mut self, ops: &[FlashOp]) -> Result<()> {
@@ -71,13 +72,13 @@ impl RomFlash for PicobootRom<'_> {
 pub(crate) struct DfuseRom<'a>(pub(crate) &'a mut Dfuse<DfuseNusbIo>);
 
 impl RomFlash for DfuseRom<'_> {
-    async fn read(&mut self, addr: u32, len: u32) -> Result<Vec<u8>> {
+    async fn read(&mut self, addr: u32, len: Bytes<u32>) -> Result<Vec<u8>> {
         // past the end of the flash the ROM answers an error: read what there is
         let end = self
             .0
             .layout()
             .region_at(addr)
-            .map_or(addr, |r| r.end().min(addr as u64 + len as u64) as u32);
+            .map_or(addr, |r| r.end().min(addr as u64 + len.get() as u64) as u32);
         if end <= addr {
             return Ok(vec![]);
         }

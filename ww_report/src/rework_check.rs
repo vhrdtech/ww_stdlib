@@ -43,6 +43,7 @@ use ww_board_info::guard::{Guard, ImageId, StoredAllowance};
 use ww_board_info::image::{self, Check, ImageTable, ImageTableError, Locator};
 use ww_board_info::table::{IdRanges, ReworkSet};
 use ww_rework_guard::BenchRecord;
+use ww_si::Bytes;
 
 use crate::rework_record as record;
 
@@ -51,7 +52,7 @@ pub use ww_settings::fake_flash::FlashOp;
 /// Flash through a chip's ROM bootloader, at memory addresses.
 pub trait RomFlash {
     /// Read `len` bytes at `addr`.
-    fn read(&mut self, addr: u32, len: u32) -> impl Future<Output = Result<Vec<u8>>>;
+    fn read(&mut self, addr: u32, len: Bytes<u32>) -> impl Future<Output = Result<Vec<u8>>>;
     /// Erase and write, in this order: what [`record::set_allowance`] answers. Writes are within erased words or
     /// rewrite bytes as they are; an implementation pads them to its program unit with `0xFF`.
     fn apply(&mut self, ops: &[FlashOp]) -> impl Future<Output = Result<()>>;
@@ -119,16 +120,20 @@ impl ImageReworks {
 }
 
 /// Bytes [`scan_installed`] and [`scan_installed_image`] read at a time.
-pub const SCAN_CHUNK: u32 = 64 * 1024;
+pub const SCAN_CHUNK: Bytes<u32> = Bytes::new(64 * 1024);
 
 /// The image's bytes from `flash_base`: read chunk by chunk until its table is found, a chunk reads all erased (the
 /// image ended) or `max_len` is read.
-async fn scan_bytes(rom: &mut impl RomFlash, flash_base: u32, max_len: u32) -> Result<Vec<u8>> {
+async fn scan_bytes(
+    rom: &mut impl RomFlash,
+    flash_base: u32,
+    max_len: Bytes<u32>,
+) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    let mut at = 0;
+    let mut at = Bytes::new(0);
     while at < max_len {
         let len = SCAN_CHUNK.min(max_len - at);
-        let chunk = rom.read(flash_base + at, len).await?;
+        let chunk = rom.read(flash_base + at.get(), len).await?;
         let erased = chunk.iter().all(|b| *b == 0xff);
         bytes.extend_from_slice(&chunk);
         at += len;
@@ -150,7 +155,7 @@ async fn scan_bytes(rom: &mut impl RomFlash, flash_base: u32, max_len: u32) -> R
 pub async fn scan_installed(
     rom: &mut impl RomFlash,
     flash_base: u32,
-    max_len: u32,
+    max_len: Bytes<u32>,
 ) -> Result<Option<ImageReworks>> {
     let found = ImageReworks::from_flash(&scan_bytes(rom, flash_base, max_len).await?);
     Ok(found
@@ -165,7 +170,7 @@ pub async fn scan_installed(
 pub async fn scan_installed_image(
     rom: &mut impl RomFlash,
     flash_base: u32,
-    max_len: u32,
+    max_len: Bytes<u32>,
 ) -> Result<ImageReworks> {
     Ok(ImageReworks::from_flash(
         &scan_bytes(rom, flash_base, max_len).await?,
@@ -247,7 +252,7 @@ pub async fn read_board(
         return Ok(None);
     };
     let addr = locator.store_addr();
-    let store = rom.read(addr.start, locator.store_len.get()).await?;
+    let store = rom.read(addr.start, locator.store_len).await?;
     let bench: BenchRecord = record::read(&locator, &store)
         .map_err(|e| anyhow!("reading the board's record at {:#010x}: {e}", addr.start))?;
     let name = board_name(given_name, installed, Some(new))?;
@@ -275,7 +280,7 @@ pub async fn set_allowance(
     rom.apply(&change.ops).await?;
     // read back: the ROM wrote what the store would have
     let addr = board.locator.store_addr();
-    let read = rom.read(addr.start, board.locator.store_len.get()).await?;
+    let read = rom.read(addr.start, board.locator.store_len).await?;
     if read != change.image {
         bail!(
             "the board's settings store reads back different after writing the allowance ({:#010x})",
@@ -489,10 +494,10 @@ pub(crate) struct RamRom {
     reason = "the trait's method is async; this fake answers at once"
 )]
 impl RomFlash for RamRom {
-    async fn read(&mut self, addr: u32, len: u32) -> Result<Vec<u8>> {
+    async fn read(&mut self, addr: u32, len: Bytes<u32>) -> Result<Vec<u8>> {
         self.reads += 1;
         let at = (addr - self.base) as usize;
-        Ok(self.flash[at..at + len as usize].to_vec())
+        Ok(self.flash[at..at + len.get() as usize].to_vec())
     }
 
     async fn apply(&mut self, ops: &[FlashOp]) -> Result<()> {
@@ -692,7 +697,7 @@ mod tests {
         let mut rom = chip(&flash(true, 0x10), b'B', 1 << 3 | 1 << 9);
         let new = ImageReworks::from_flash(&flash(true, 0x40));
         embassy_futures::block_on(async {
-            let installed = scan_installed(&mut rom, BASE, 0x80000)
+            let installed = scan_installed(&mut rom, BASE, Bytes::new(0x80000))
                 .await
                 .unwrap()
                 .unwrap();
@@ -737,7 +742,12 @@ mod tests {
     fn scan_stops_at_erased_flash() {
         let mut rom = chip(&flash(false, 0x10), b'B', 0);
         embassy_futures::block_on(async {
-            assert_eq!(scan_installed(&mut rom, BASE, 0x80000).await.unwrap(), None);
+            assert_eq!(
+                scan_installed(&mut rom, BASE, Bytes::new(0x80000))
+                    .await
+                    .unwrap(),
+                None
+            );
         });
         // the first chunk has the old image, the second reads erased
         assert_eq!(rom.reads, 2);
@@ -748,10 +758,17 @@ mod tests {
         // an image from before the guard: no table, but scan_installed_image still gives the build id
         let mut rom = chip(&flash(false, 0x10), b'B', 0);
         embassy_futures::block_on(async {
-            let image = scan_installed_image(&mut rom, BASE, 0x80000).await.unwrap();
+            let image = scan_installed_image(&mut rom, BASE, Bytes::new(0x80000))
+                .await
+                .unwrap();
             assert!(!image.guards());
             assert_eq!(image.id.unwrap().0[0], 0x10);
-            assert_eq!(scan_installed(&mut rom, BASE, 0x80000).await.unwrap(), None);
+            assert_eq!(
+                scan_installed(&mut rom, BASE, Bytes::new(0x80000))
+                    .await
+                    .unwrap(),
+                None
+            );
         });
     }
 
@@ -760,7 +777,9 @@ mod tests {
         embassy_futures::block_on(async {
             // runs: every applied rework known
             let mut rom = chip(&flash(true, 0x10), b'B', 1 << 1);
-            let image = scan_installed_image(&mut rom, BASE, 0x80000).await.unwrap();
+            let image = scan_installed_image(&mut rom, BASE, Bytes::new(0x80000))
+                .await
+                .unwrap();
             let board = read_board(&mut rom, &image, None, None).await.unwrap();
             let text = rom_info_text(&image, board.as_ref());
             assert!(
@@ -778,7 +797,9 @@ mod tests {
 
             // refuses to boot: rework 9 applied, unknown, no allowance
             let mut rom = chip(&flash(true, 0x10), b'B', 1 << 3 | 1 << 9);
-            let image = scan_installed_image(&mut rom, BASE, 0x80000).await.unwrap();
+            let image = scan_installed_image(&mut rom, BASE, Bytes::new(0x80000))
+                .await
+                .unwrap();
             let board = read_board(&mut rom, &image, None, None)
                 .await
                 .unwrap()

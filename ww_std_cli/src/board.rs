@@ -20,6 +20,8 @@ use ww_report::rework_check::{
     RomFlash, allowance_line, board_guard, read_board, scan_installed_image, set_allowance,
 };
 
+use ww_si::Bytes;
+
 use crate::rom::{self, DfuseRom, PicobootRom, RP_SCAN, STM32_FLASH, STM32_SCAN};
 use wire_weaver_cli::device::Selection;
 
@@ -167,7 +169,7 @@ async fn rom_allowance(selection: &Selection, ids: Option<&[u16]>, dry_run: bool
 async fn in_rom(
     rom: &mut impl RomFlash,
     flash_base: u32,
-    scan_len: u32,
+    scan_len: Bytes<u32>,
     ids: Option<&[u16]>,
     dry_run: bool,
 ) -> Result<()> {

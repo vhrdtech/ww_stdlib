@@ -8,10 +8,6 @@ rust-version.workspace = true
 repository.workspace = true
 license.workspace = true
 
-# ww_si is used by the generated code of `ww_codegen!`, which cargo machete does not see
-[package.metadata.cargo-machete]
-ignored = ["ww_si"]
-
 [dependencies]
 anyhow.workspace = true
 clap = { workspace = true, features = ["derive", "env"] }
@@ -40,7 +36,7 @@ ww_indication = { workspace = true, features = ["std"] }
 ww_pin_probe.workspace = true
 ww_report.workspace = true
 # the codegen names exact_units types through this crate's re-export
-ww_si = { workspace = true, features = ["std"] }
+ww_si = { workspace = true, features = ["std", "information"] }
 
 [dev-dependencies]
 book_outputs.workspace = true
