@@ -53,8 +53,9 @@ between two boots, numbered for the life of the card. The status carries the ses
 [[recording]]. It also gives the device time of the newest record and how much of the ring holds data.
 
 `card` returns `None` when the slot is empty. Otherwise it returns the kind, capacity, product name, manufacturer and
-serial number of the card. It adds what the card reports about its write units and speed classes. It also says what is
-on the card and holds the result of the last check that [formatting](#formatting-a-card) ran.
+serial number of the card. It adds what the card reports about its write units and its speed. The speed class (`C10`),
+the UHS grade (`U3`) and the video class (`V30`) are each `None` when the card reports none. It also says what is on
+the card and holds the result of the last check that [formatting](#formatting-a-card) ran.
 
 The test asks the minimum recorder for its status and its card, and then tells it to write out its data:
 

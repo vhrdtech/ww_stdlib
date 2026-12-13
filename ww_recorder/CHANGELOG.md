@@ -29,6 +29,7 @@
 
 ### Breaking
 
+- `CardFacts` takes `Option` of `SpeedClass`, `UhsGrade`, `VideoClass` instead of `u8`: use `from_number`, `number`; wire `w4.0`.
 - `MAX_NAME`, `MAX_LABEL` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.
 - `FormatOffer::rw_mb_default` / `_min` / `_max` are `rw_size_default` / `_min` / `_max`, `format`'s `rw_mb` is `rw_size`; same wire.
 - Wire `w3.0` (STD-16): `RecorderError` lost its `Common` variant and `unsupported()`; handlers return `Result<T, wire_weaver::Error<'_, RecorderError<'_>>>`, clients get a common error as `CallError::Common`.

@@ -46,17 +46,89 @@ pub struct CardFacts<'i> {
     pub au: UnknownableBytes,
     /// Recording unit of the card's speed class (16 KB and up), unknown if not reported.
     pub recording_unit: UnknownableBytes,
-    /// Speed class (`SPEED_CLASS`: 2, 4, 6, 10), 0 unknown.
-    // spirit-level: allow(C0033) a grade the card reports, a label like `uhs_grade` and `video_class`
-    pub speed_class: u8,
-    /// UHS speed grade (1, 3), 0 unknown.
-    pub uhs_grade: u8,
-    /// Video speed class (6, 10, 30, 60, 90), 0 unknown.
-    pub video_class: u8,
+    /// Speed class (SD Status `SPEED_CLASS`), `None` if the card reports none.
+    pub speed_class: Option<SpeedClass>,
+    /// UHS speed grade (SD Status `UHS_SPEED_GRADE`), `None` if the card reports none.
+    pub uhs_grade: Option<UhsGrade>,
+    /// Video speed class (SD Status `VIDEO_SPEED_CLASS`), `None` if the card reports none.
+    pub video_class: Option<VideoClass>,
     /// What is on the card.
     pub content: CardContent,
     /// Result of the last card check, `None` before one.
     pub check: Option<CardCheck>,
+}
+
+/// Speed class of a card, see [CardFacts::speed_class].
+///
+/// The discriminant of a variant is its number on the card's label.
+#[derive_shrink_wrap(
+    borrowed,
+    owned(feature = "std"),
+    cfg_attr_borrowed(feature = "defmt", derive(defmt::Format)),
+    derive(Copy, Clone, Debug, PartialEq, Eq),
+    self_describing,
+    ww_repr = unib32
+)]
+pub enum SpeedClass {
+    /// At least 2 MB/s.
+    C2 = 2,
+    /// At least 4 MB/s.
+    C4 = 4,
+    /// At least 6 MB/s.
+    C6 = 6,
+    /// At least 10 MB/s.
+    C10 = 10,
+    /// A number this version has no variant for.
+    #[future_version]
+    Unknown(u8),
+}
+
+/// UHS speed grade of a card, see [CardFacts::uhs_grade].
+///
+/// The discriminant of a variant is its number on the card's label.
+#[derive_shrink_wrap(
+    borrowed,
+    owned(feature = "std"),
+    cfg_attr_borrowed(feature = "defmt", derive(defmt::Format)),
+    derive(Copy, Clone, Debug, PartialEq, Eq),
+    self_describing,
+    ww_repr = nib
+)]
+pub enum UhsGrade {
+    /// At least 10 MB/s.
+    U1 = 1,
+    /// At least 30 MB/s.
+    U3 = 3,
+    /// A number this version has no variant for.
+    #[future_version]
+    Unknown(u8),
+}
+
+/// Video speed class of a card, see [CardFacts::video_class].
+///
+/// The discriminant of a variant is its number on the card's label.
+#[derive_shrink_wrap(
+    borrowed,
+    owned(feature = "std"),
+    cfg_attr_borrowed(feature = "defmt", derive(defmt::Format)),
+    derive(Copy, Clone, Debug, PartialEq, Eq),
+    self_describing,
+    ww_repr = unib32
+)]
+pub enum VideoClass {
+    /// At least 6 MB/s.
+    V6 = 6,
+    /// At least 10 MB/s.
+    V10 = 10,
+    /// At least 30 MB/s.
+    V30 = 30,
+    /// At least 60 MB/s.
+    V60 = 60,
+    /// At least 90 MB/s.
+    V90 = 90,
+    /// A number this version has no variant for.
+    #[future_version]
+    Unknown(u8),
 }
 
 /// Kind of medium, see [CardFacts::kind].
@@ -172,3 +244,111 @@ pub struct FormatOffer<'i> {
     pub ring: Bytes<u64>,
 }
 // --8<-- [end:types]
+
+impl SpeedClass {
+    /// The class of its number, not of the code in `SPEED_CLASS` (4 there is class 10). `None` for 0, which a card that
+    /// reports none has.
+    pub const fn from_number(number: u8) -> Option<Self> {
+        match number {
+            0 => None,
+            2 => Some(Self::C2),
+            4 => Some(Self::C4),
+            6 => Some(Self::C6),
+            10 => Some(Self::C10),
+            _ => Some(Self::Unknown(number)),
+        }
+    }
+
+    /// The number of the class, as on the card's label.
+    pub const fn number(self) -> u8 {
+        match self {
+            Self::C2 => 2,
+            Self::C4 => 4,
+            Self::C6 => 6,
+            Self::C10 => 10,
+            Self::Unknown(number) => number,
+        }
+    }
+}
+
+impl UhsGrade {
+    /// The grade of its number: `None` for 0, which a card that reports none has.
+    pub const fn from_number(number: u8) -> Option<Self> {
+        match number {
+            0 => None,
+            1 => Some(Self::U1),
+            3 => Some(Self::U3),
+            _ => Some(Self::Unknown(number)),
+        }
+    }
+
+    /// The number of the grade, as on the card's label.
+    pub const fn number(self) -> u8 {
+        match self {
+            Self::U1 => 1,
+            Self::U3 => 3,
+            Self::Unknown(number) => number,
+        }
+    }
+}
+
+impl VideoClass {
+    /// The class of its number: `None` for 0, which a card that reports none has.
+    pub const fn from_number(number: u8) -> Option<Self> {
+        match number {
+            0 => None,
+            6 => Some(Self::V6),
+            10 => Some(Self::V10),
+            30 => Some(Self::V30),
+            60 => Some(Self::V60),
+            90 => Some(Self::V90),
+            _ => Some(Self::Unknown(number)),
+        }
+    }
+
+    /// The number of the class, as on the card's label.
+    pub const fn number(self) -> u8 {
+        match self {
+            Self::V6 => 6,
+            Self::V10 => 10,
+            Self::V30 => 30,
+            Self::V60 => 60,
+            Self::V90 => 90,
+            Self::Unknown(number) => number,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every number a card can report survives the enum and the wire, also one without a variant.
+    #[test]
+    fn grades_keep_every_number() {
+        assert_eq!(SpeedClass::from_number(10), Some(SpeedClass::C10));
+        assert_eq!(UhsGrade::from_number(3), Some(UhsGrade::U3));
+        assert_eq!(VideoClass::from_number(90), Some(VideoClass::V90));
+        let mut buf = [0u8; 8];
+        for n in 0..=u8::MAX {
+            let class = SpeedClass::from_number(n);
+            assert_eq!(class.map_or(0, SpeedClass::number), n);
+            let video = VideoClass::from_number(n);
+            assert_eq!(video.map_or(0, VideoClass::number), n);
+            if let (Some(class), Some(video)) = (class, video) {
+                let bytes = class.to_ww_bytes(&mut buf).unwrap();
+                assert_eq!(SpeedClass::from_ww_bytes(bytes).unwrap(), class);
+                let bytes = video.to_ww_bytes(&mut buf).unwrap();
+                assert_eq!(VideoClass::from_ww_bytes(bytes).unwrap(), video);
+            }
+        }
+        // `UHS_SPEED_GRADE` has 4 bits
+        assert_eq!(UhsGrade::from_number(0), None);
+        for n in 1..16 {
+            let grade = UhsGrade::from_number(n).unwrap();
+            assert_eq!(grade.number(), n);
+            let bytes = grade.to_ww_bytes(&mut buf).unwrap();
+            assert_eq!(UhsGrade::from_ww_bytes(bytes).unwrap(), grade);
+        }
+    }
+}

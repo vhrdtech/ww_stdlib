@@ -32,7 +32,7 @@ use ww_si::{Bytes, Fixed, Mebibytes, Range, Secs};
 pub mod card;
 pub use card::{
     CardCheck, CardContent, CardFacts, CardKind, CardSerial, FormatAction, FormatOffer,
-    FormatToken, MAX_NAME, Rating,
+    FormatToken, MAX_NAME, Rating, SpeedClass, UhsGrade, VideoClass,
 };
 #[cfg(feature = "std")]
 pub use card::{CardFactsOwned, FormatOfferOwned};
