@@ -9,7 +9,7 @@ the repository.
 
 ### Changed
 
-- Requires wire_weaver 0.8.0: protocol `w3.0`; hosts and devices of the older line refuse each other (SRV-98, API-80).
+- **Breaking:** requires wire_weaver 0.8.0: protocol `w3.0`; hosts and devices of the older line refuse each other (SRV-98, API-80).
 
 ## [0.6.0] - 2026-12-13
 
