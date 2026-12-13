@@ -8,6 +8,7 @@ use ww_i2c::{
     I2cRecordKind, I2cSlaveAnswers, I2cSlaveConfig, I2cSlaveEvent, I2cSlaveTransfer,
     I2cSlaveUnderrun, Index, MAX_RECORD_LEN,
 };
+use ww_si::exact_units::Saturating;
 use ww_si::{Bytes, Micros, Overflow, Prefix, Rounding, Second};
 
 /// What to put on the bus for a byte the master reads, from [`I2cSlave::read`].
@@ -73,7 +74,7 @@ pub(crate) struct I2cRecord<const B: usize> {
     pointer: Option<u32>,
     /// Bytes that went by; those past `B` are not kept (truncated).
     count: u32,
-    filled: u16,
+    filled: Bytes<u16>,
     stretched: Option<Micros<u32>>,
     /// A `ReadWaiting` comes before this transfer and wasn't read yet.
     waiting: bool,
@@ -90,7 +91,7 @@ impl<const B: usize> Slot for I2cRecord<B> {
         kind: I2cRecordKind::Complete,
         pointer: None,
         count: 0,
-        filled: 0,
+        filled: Bytes::new(0),
         stretched: None,
         waiting: false,
         waiting_at: DeviceMicros::from_raw(0),
@@ -134,8 +135,8 @@ pub struct I2cSlave<
     // queue
     source: Source,
     answer_pos: u16,
-    /// Bytes of this read sent as the fill byte.
-    filled: u16,
+    /// Bytes of this read sent as the fill byte; stays at the largest count when the master reads on past it.
+    filled: Bytes<u16, Saturating>,
     stretching: bool,
     stretch_since: DeviceMicros,
     /// A `ReadWaiting` of a transfer the ring had no room for.
@@ -192,7 +193,7 @@ impl<
             pointer_acc: 0,
             source: Source::Unset,
             answer_pos: 0,
-            filled: 0,
+            filled: Bytes::of(0),
             stretching: false,
             stretch_since: DeviceMicros::from_raw(0),
             orphan_waiting: false,
@@ -284,7 +285,7 @@ impl<
         self.pointer_got = 0;
         self.source = Source::Unset;
         self.answer_pos = 0;
-        self.filled = 0;
+        self.filled = Bytes::of(0);
         self.stretching = false;
         self.orphan_waiting = false;
         self.queue.finish();
@@ -360,7 +361,7 @@ impl<
                 kind,
                 pointer: r.pointer.map(Index::new),
                 bytes: MaxLen::new_unchecked(RefVec::new_bytes(&r.bytes[..kept])),
-                filled: r.filled.into(),
+                filled: r.filled,
                 stretched: r.stretched.map(|held| Second::micro(held.get())),
             };
             return Some((
@@ -549,7 +550,7 @@ impl<
             self.answer_pos += 1;
             b
         } else {
-            self.filled += 1;
+            self.filled += Bytes::of(1);
             match policy {
                 Underrun::Fill(f) | Underrun::Stretch { fill: f, .. } => f,
                 Underrun::Nack => 0xFF,
@@ -641,8 +642,8 @@ impl<
             }
             Mode::Queue { .. } => {
                 let n = n.min(u16::MAX as u32) as u16;
-                let from_fill = n.min(self.filled);
-                self.filled -= from_fill;
+                let from_fill = n.min(self.filled.get());
+                self.filled -= Bytes::of(from_fill);
                 let from_answer = (n - from_fill).min(self.answer_pos);
                 self.answer_pos -= from_answer;
             }
@@ -695,13 +696,13 @@ impl<
         }
         self.source = Source::Unset;
         self.answer_pos = 0;
-        self.filled = 0;
+        self.filled = Bytes::of(0);
         if let Some(r) = self.events.open() {
             r.start = now;
             r.read = read;
             r.pointer = pointer;
             r.count = 0;
-            r.filled = 0;
+            r.filled = Bytes::new(0);
             r.stretched = None;
             r.waiting = false;
         }
@@ -723,7 +724,7 @@ impl<
         if self.stretching {
             self.end_stretch(now);
         }
-        let filled = self.filled;
+        let filled = self.filled.unbounded();
         if let Some(r) = self.events.current() {
             r.end = now;
             r.kind = kind;

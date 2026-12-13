@@ -534,3 +534,20 @@ fn off_and_config_errors() {
     assert!(!s.address(true, at(0)));
     assert_eq!(s.map()[0], 7);
 }
+
+#[test]
+fn filled_stays_at_its_largest_count() {
+    let mut s = queue(I2cSlaveUnderrun::Fill(0xEE));
+    assert!(s.address(true, at(0)));
+    for _ in 0..=u32::from(u16::MAX) {
+        assert_eq!(s.read(at(0)), ReadByte::Byte(0xEE));
+    }
+    s.stop(at(1));
+    assert!(matches!(
+        &events(&mut s)[0],
+        Ev::T {
+            filled: u16::MAX,
+            ..
+        }
+    ));
+}

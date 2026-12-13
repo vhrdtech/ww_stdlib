@@ -1,7 +1,9 @@
 //! The register map both slaves answer from, and the host updates waiting for the end of a transaction.
 
+use ww_si::Bytes;
+
 /// Bytes a staged update takes in front of its data: the offset (`u32`) and the length (`u16`).
-const STAGED_HEAD: usize = 6;
+const STAGED_HEAD: Bytes<u8> = Bytes::new(6);
 
 /// A register map of `N` bytes, with room for `P` bytes of host updates that wait for the end of the master's
 /// transaction (each takes 6 bytes more than its data).
@@ -42,17 +44,18 @@ impl<const N: usize, const P: usize> RegisterMap<N, P> {
             return Ok(());
         }
         // staged: also when idle with older updates still staged, so they are applied in order
-        if STAGED_HEAD + data.len() > P {
+        let taken = STAGED_HEAD.get() as usize + data.len();
+        if taken > P {
             return Err(MapError::OutOfRange);
         }
-        if self.staged_len + STAGED_HEAD + data.len() > P {
+        if self.staged_len + taken > P {
             return Err(MapError::Busy);
         }
         let at = self.staged_len;
         self.staged[at..at + 4].copy_from_slice(&offset.to_le_bytes());
         self.staged[at + 4..at + 6].copy_from_slice(&(data.len() as u16).to_le_bytes());
         self.staged[at + 6..at + 6 + data.len()].copy_from_slice(data);
-        self.staged_len = at + STAGED_HEAD + data.len();
+        self.staged_len = at + taken;
         if idle {
             self.apply_staged();
         }
@@ -87,7 +90,7 @@ impl<const N: usize, const P: usize> RegisterMap<N, P> {
                 self.staged[at + 3],
             ]) as usize;
             let len = u16::from_le_bytes([self.staged[at + 4], self.staged[at + 5]]) as usize;
-            let data = at + STAGED_HEAD;
+            let data = at + STAGED_HEAD.get() as usize;
             self.bytes[offset..offset + len].copy_from_slice(&self.staged[data..data + len]);
             at = data + len;
         }
