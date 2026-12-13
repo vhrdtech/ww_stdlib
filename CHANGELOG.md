@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-13
+
 ### Changed
 
 - **Breaking:** byte limits of the API crates and helpers are typed (`Bytes`, `Count`) instead of `usize`; same wire.
