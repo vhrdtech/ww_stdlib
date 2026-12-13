@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.3.0] - 2026-12-13
+
 ### Breaking
 
 - `image::Locator` fields `store_len`, `page_size` and `word_size` are `ww_si::Bytes`; wrap literals in `Bytes::new`.

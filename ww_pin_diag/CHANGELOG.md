@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.1.0] - 2026-12-13
+
 ### Breaking
 
 - Wire `w2.0` (STD-16): `PinDiagError` lost its `Common` variant; handlers return `Result<T, wire_weaver::Error<'_, PinDiagError<'_>>>`, clients get `InUse` as `CallError::Common`.

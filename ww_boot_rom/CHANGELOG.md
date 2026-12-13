@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.8.0] - 2026-12-13
+
 ### Fixes
 
 - `rp2_update` flashes embassy RP2350 ELFs: picoboot_host 0.1.3 skips `.bss` segments that carry file bytes.

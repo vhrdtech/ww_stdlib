@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.2.0] - 2026-12-13
+
 Draft of the IO trait family (STD-13), under review; not published yet, so no version bump.
 
 ### Breaking

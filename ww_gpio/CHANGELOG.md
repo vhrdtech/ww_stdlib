@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.1.0] - 2026-12-13
+
 ### Breaking
 
 - Wire `w3.0` (STD-16): `GpioError` lost its `Common` variant and its lifetime (no `GpioErrorOwned`); handlers return `Result<T, wire_weaver::Error<'_, GpioError>>`, clients get a common error as `CallError::Common`.

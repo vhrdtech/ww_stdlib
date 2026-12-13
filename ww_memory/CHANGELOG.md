@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.1.0] - 2026-12-13
+
 Not published yet, so no version bump.
 
 ### Breaking

@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.4.0] - 2026-12-13
+
 ### Breaking
 
 - `MAX_NAME_LEN`, `MAX_BLOCK_LEN`, `MAX_CAPTURE_READ_LEN` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.

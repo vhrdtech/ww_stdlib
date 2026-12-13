@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.2.0] - 2026-12-13
+
 ### Breaking
 
 - `CardStatus` has `flags` (a set of `CardStatusFlag`) and `state` (`CurrentState`), not `bits`: use `from_r1`, `to_r1`; wire `w3.0`.

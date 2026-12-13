@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.8.0] - 2026-12-13
+
 ### Breaking
 
 - `board::Connector::span` is an `Option<Span>` with its edges in `Millimeters` (was four plain `f64`).

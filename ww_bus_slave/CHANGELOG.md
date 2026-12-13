@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.8.0] - 2026-12-13
+
 ### Breaking
 
 - Hooks take `now: DeviceMicros` and `stretch_deadline` returns one; wrap a timer count with `DeviceMicros::from_raw`.

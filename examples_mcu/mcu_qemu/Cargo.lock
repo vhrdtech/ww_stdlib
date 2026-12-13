@@ -931,7 +931,7 @@ dependencies = [
 
 [[package]]
 name = "ww_i2c"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_api",
  "ww_si",
@@ -1000,7 +1000,7 @@ dependencies = [
 
 [[package]]
 name = "ww_spi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_api",
  "ww_si",

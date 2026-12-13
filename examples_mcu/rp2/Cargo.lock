@@ -2307,7 +2307,7 @@ dependencies = [
 
 [[package]]
 name = "ww_adc"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ww_api",
  "ww_numeric",
@@ -2339,7 +2339,7 @@ dependencies = [
 
 [[package]]
 name = "ww_can_bus"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_api",
  "ww_si",
@@ -2417,7 +2417,7 @@ dependencies = [
 
 [[package]]
 name = "ww_firmware_info"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_api",
  "ww_date_time",
@@ -2454,7 +2454,7 @@ dependencies = [
 
 [[package]]
 name = "ww_i2c"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_api",
  "ww_si",
@@ -2475,7 +2475,7 @@ dependencies = [
 
 [[package]]
 name = "ww_log"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "defmt 1.1.1",
  "ww_api",
@@ -2484,7 +2484,7 @@ dependencies = [
 
 [[package]]
 name = "ww_logic_analyzer"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_api",
  "ww_gpio",
@@ -2513,7 +2513,7 @@ dependencies = [
 
 [[package]]
 name = "ww_onewire"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_api",
  "ww_si",
@@ -2581,7 +2581,7 @@ dependencies = [
 
 [[package]]
 name = "ww_signal_generator"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_adc",
  "ww_api",
@@ -2609,7 +2609,7 @@ dependencies = [
 
 [[package]]
 name = "ww_spi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_api",
  "ww_si",
@@ -2647,7 +2647,7 @@ dependencies = [
 
 [[package]]
 name = "ww_uart"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ww_api",
  "ww_si",

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.8.0] - 2026-12-13
+
 ### Breaking
 
 - `FRAME_OVERHEAD` is a `Bytes<u8>` (was `usize`): take the number with `.get()`.

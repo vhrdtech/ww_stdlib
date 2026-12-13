@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.2.0] - 2026-12-13
+
 ### Features
 
 - `Recorder`, `Track`: items declare what they do with `#[effect(..)]` (API-58).

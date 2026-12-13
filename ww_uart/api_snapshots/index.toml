@@ -22,3 +22,4 @@ index_format = 1
 "superseded/ww_uart_0_1_0-type-UartError-69429d79c5fa659b.ww" = "69429d79c5fa659b3e29db8c61b9a656026741a2214052782455e6c4e3a76c2e"
 "superseded/ww_uart_0_1_0-type-UartError-8f315d3d8d67b289.ww" = "8f315d3d8d67b2899428f282c661c14f67c9de37acf049f4dd7eb2d0aac24c9c"
 "ww_uart_0_1_0.ron" = "9e126fb452671acea02cb782ef96f702cc7240a5d935751ae3a99092495aef39"
+"ww_uart_0_2_0.ron" = "9cc885be7055562612f93316eb1510334227a4d95cf91f50613ef2f8009ad14b"

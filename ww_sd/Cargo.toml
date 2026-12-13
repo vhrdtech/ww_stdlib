@@ -1,6 +1,6 @@
 [package]
 name = "ww_sd"
-version = "0.1.0"
+version = "0.2.0"
 authors.workspace = true
 description = "Raw SD card access over WireWeaver: registers, init report, raw commands with timing"
 edition.workspace = true

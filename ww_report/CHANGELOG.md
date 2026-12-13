@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.8.0] - 2026-12-13
+
 ### Breaking
 
 - `rework_check`: `SCAN_CHUNK`, `RomFlash::read`'s `len` and the scans' `max_len` are `Bytes<u32>` (were `u32`).

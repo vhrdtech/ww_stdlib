@@ -40,3 +40,4 @@ index_format = 1
 "superseded/ww_pwm_0_1_0-type-PwmOutput-3566a14d4a082f8c.ww" = "3566a14d4a082f8c706cc8f5f12e42547885d19318960b98efbd463099cfa19b"
 "superseded/ww_pwm_0_1_0-type-PwmState-def39b09dd3400c8.ww" = "def39b09dd3400c8804181264082457e0fb975f2046ad63f6597e1cedd2990fa"
 "ww_pwm_0_1_0.ron" = "6607788058fb0fa0986021b333a6fddcef8ff3b21312569d53940ac6dceb198f"
+"ww_pwm_0_2_0.ron" = "85eab4345b4bc9e3ffbb75b5f3d57115dd6a448de1682c6798cdffcf7bff4fea"

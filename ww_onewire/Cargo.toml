@@ -1,6 +1,6 @@
 [package]
 name = "ww_onewire"
-version = "0.1.0"
+version = "0.2.0"
 authors.workspace = true
 description = "1-Wire bus data types and remote API"
 edition.workspace = true

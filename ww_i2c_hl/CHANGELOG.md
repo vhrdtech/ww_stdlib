@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.2.0] - 2026-12-13
+
 ### Breaking
 
 - `Error::Common` holds `wire_weaver_client::CommonReply`, which keeps a typed detail of the device (STD-139): `reply.common()` is the error as sent, `reply.typed::<D>()` decodes the detail.

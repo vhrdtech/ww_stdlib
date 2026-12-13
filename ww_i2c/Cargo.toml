@@ -1,6 +1,6 @@
 [package]
 name = "ww_i2c"
-version = "0.1.0"
+version = "0.2.0"
 authors.workspace = true
 description = "I2C bus data types and remote bridging API"
 edition.workspace = true

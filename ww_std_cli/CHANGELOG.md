@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.8.0] - 2026-12-13
+
 ### Fixes
 
 - `ww dfu rp flash` and `ww dfu reboot` take an in-place node without staging to its boot ROM.

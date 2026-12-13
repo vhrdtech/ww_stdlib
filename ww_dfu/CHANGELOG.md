@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.2.0] - 2026-12-13
+
 ### Miscellaneous Tasks
 
 - `src/lib.rs` split into topic modules: `update_node`, `boot_control`, `inventory`, `stage` (`Stage`, `StageBulk` and their shared types stay together, since `MAX_PIECE_LEN`/`MAX_HEADER_LEN` bound fields and request data in both traits), `error`. Every public path stays the same via re-exports; no API or wire change.

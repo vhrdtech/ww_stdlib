@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.2.0] - 2026-12-13
+
 ### Breaking
 
 - `MAX_NAME_LEN` is a `Bytes<u16>` (was `usize`): take the number with `.get()`; same wire.

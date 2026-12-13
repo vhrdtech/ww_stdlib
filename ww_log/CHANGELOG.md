@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.2.0] - 2026-12-13
+
 ### Breaking
 
 - `MAX_TARGET_LEN`, `MAX_MESSAGE_LEN`, `MAX_FRAMES_LEN`, `MAX_BUILD_ID_LEN` are `Bytes<u16>` (were `usize`): take the number with `.get()`; same wire.

@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.1.0] - 2026-12-13
+
 ### Breaking
 
 - Wire `w2.0` (STD-16): `identify(duration)` returns nothing; a device refuses with a `CommonError` (`#[errors(CommonError(Unsupported, Busy))]`).

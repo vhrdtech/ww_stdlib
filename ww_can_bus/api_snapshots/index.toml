@@ -62,3 +62,4 @@ index_format = 1
 "superseded/ww_can_bus_0_1_0-type-XlConfig-989e52b90e8794cc.ww" = "989e52b90e8794cc222ec85eb52516b7e8e3b91a3792274d5445d8c05c2fe6dc"
 "superseded/ww_can_bus_0_1_0-type-XlPwm-38794f9b2f695ad9.ww" = "38794f9b2f695ad97d6ab619b348196aee395323fac416a67c52e3f7e8a98644"
 "ww_can_bus_0_1_0.ron" = "d34bdeb3cdb05a1151c915760f29f86d19d58c1e21f0f4608c630cdf82241922"
+"ww_can_bus_0_2_0.ron" = "580d9119f65f1b31b9dace682f418096301bbb128c290cf0a47e716dbab6fe82"

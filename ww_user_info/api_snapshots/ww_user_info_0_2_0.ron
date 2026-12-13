@@ -1,0 +1,187 @@
+// ww_user_info 0.2.0 traits and types, saved by `ww api save`.
+// Do not edit, bump the crate version and save a new snapshot instead.
+// shrink_wrap sha256: a1a7865aa138ac7007ac008efe0e380d75ca6e78bcedfde495a1d37a972301db
+(magic: 2837124336, ww_self_version: (major: 0, minor: 13, patch: 0), root: (docs: [
+    "A name and notes the user gives a unit (STD-24), shown by `ww list`.",
+    "",
+    "# Persistence",
+    "",
+    "[`UserInfo::CAPABILITIES`] says whether a written value survives a power cycle (`persistent`). When it does, a write",
+    "is saved **before the call answers**: an `Ok` means the value survives a power cut. A device writes its storage",
+    "only when the value actually changed (flash wear), so a host may write the same value again freely. A device",
+    "that cannot save returns `Fault`, one that cannot interrupt a flash operation `Busy`.",
+], crate_idx: 0, trait_name: "ww_user_info", items: [
+    (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "UserInfo", docs: [], optional: None, meta: None, identity: None),
+], compact_id: None, meta: None), types: [
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "What a device keeps of the user\'s name and notes.",
+    ], ident: "UserInfoCaps", generics: [], fields: Named([
+        (ident: Some("name_max"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 3)),
+            Type(OutOfLine(type_idx: 4)),
+            Type(NumericAny(Base(U8))),
+            Type(Instance(type_idx: 5, args: [
+                Const(Numeric(I64(0))),
+                Const(Numeric(I64(32))),
+            ])),
+        ]), docs: [
+            "Longest name the device keeps, in bytes (at most [MAX_NAME_LEN]).",
+        ], slot: None, series_opaque: false),
+        (ident: Some("notes_max"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 3)),
+            Type(OutOfLine(type_idx: 4)),
+            Type(NumericAny(Base(U16))),
+            Type(Instance(type_idx: 5, args: [
+                Const(Numeric(I64(0))),
+                Const(Numeric(I64(256))),
+            ])),
+        ]), docs: [
+            "Longest notes the device keeps, in bytes (at most [MAX_NOTES_LEN], 0 when notes are left out).",
+        ], slot: None, series_opaque: false),
+        (ident: Some("persistent"), default: None, since: None, ty: Bool, docs: [
+            "A written value survives a power cycle.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "Errors of writing the name or notes.",
+    ], ident: "UserInfoError", generics: [], variants: [
+        (docs: [
+            "Longer than this device keeps ({max} bytes)",
+        ], ident: "TooLong", fields: Named([
+            (ident: Some("max"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 3)),
+                Type(OutOfLine(type_idx: 4)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 6)),
+            ]), docs: [
+                "What the device keeps, from `CAPABILITIES`.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "Fixed", signature: [
+        39,
+        178,
+        53,
+        34,
+        97,
+        14,
+        160,
+        86,
+        112,
+        38,
+        154,
+        64,
+        64,
+        128,
+        27,
+        14,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "units::Byte", signature: [
+        92,
+        254,
+        131,
+        164,
+        118,
+        148,
+        166,
+        160,
+        175,
+        34,
+        240,
+        114,
+        1,
+        83,
+        167,
+        37,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::One", signature: [
+        51,
+        105,
+        208,
+        177,
+        106,
+        76,
+        117,
+        160,
+        90,
+        219,
+        196,
+        81,
+        179,
+        6,
+        50,
+        131,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "Range", signature: [
+        2,
+        79,
+        19,
+        117,
+        197,
+        241,
+        204,
+        70,
+        79,
+        39,
+        59,
+        74,
+        53,
+        91,
+        199,
+        64,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "Unbounded", signature: [
+        163,
+        17,
+        172,
+        236,
+        159,
+        77,
+        136,
+        72,
+        182,
+        248,
+        162,
+        21,
+        113,
+        96,
+        177,
+        36,
+    ]),
+], traits: [
+    InLine(level: (docs: [
+        "A name and notes the user gives this unit.",
+        "",
+        "# Errors",
+        "",
+        "Writes return [`UserInfoError`]: `TooLong` for a value above what [`UserInfo::CAPABILITIES`] says, `Common(Busy)`",
+        "while storage can\'t be touched, `Common(Fault)` when saving failed.",
+    ], crate_idx: 0, trait_name: "UserInfo", items: [
+        (id: 0, kind: Property(ty: OutOfLine(type_idx: 0), access: Const, write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "CAPABILITIES", docs: [
+            "Lengths this device keeps and whether a written value survives a power cycle.",
+        ], optional: None, meta: None, identity: None),
+        (id: 1, kind: Property(ty: MaxLen(max_len: Fixed(32), ty: String), access: ReadWrite(observe: false), write_err_ty: Some(OutOfLine(type_idx: 1)), errors: Some([
+            (ident: "TooLong", nested: None),
+            (ident: "CommonError", nested: Some([
+                "Busy",
+                "Fault",
+            ])),
+        ]), batched: None), multiplicity: Flat, since: None, ident: "name", docs: [
+            "Short name of the unit, shown by `ww list`.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None)), identity: None),
+        (id: 2, kind: Property(ty: MaxLen(max_len: Fixed(256), ty: String), access: ReadWrite(observe: false), write_err_ty: Some(OutOfLine(type_idx: 1)), errors: Some([
+            (ident: "TooLong", nested: None),
+            (ident: "CommonError", nested: Some([
+                "Busy",
+                "Fault",
+            ])),
+        ]), batched: None), multiplicity: Flat, since: None, ident: "notes", docs: [
+            "Free-form notes about the unit. A device with no room for them leaves this out.",
+        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None)), identity: None),
+    ], compact_id: Some(145), meta: None), crate_idx: 0),
+], ext_crates: [
+    (crate_id: "ww_user_info", version: (major: 0, minor: 2, patch: 0, pre: None, build: None)),
+    (crate_id: "exact_units", version: (major: 0, minor: 1, patch: 1, pre: None, build: None)),
+], root_omitted: None, wire: Some((line: 4, revision: 0)), ext_wire: Some([
+    Some((line: 4, revision: 0)),
+]), settings: None, moved_types: None, detail: None)

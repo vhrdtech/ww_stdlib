@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [0.1.0] - 2026-12-13
+
 ### Breaking
 
 - `FlexBlocking::enable_interrupts` takes the new `blocking::Edges` (`Edges::RISING`, `FALLING`, `BOTH`, or the

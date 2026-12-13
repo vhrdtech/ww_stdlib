@@ -1,6 +1,6 @@
 [package]
 name = "ww_firmware_info"
-version = "0.1.0"
+version = "0.2.0"
 authors.workspace = true
 description = "Firmware information (name, version, git, build time, build id) and last reset record"
 edition.workspace = true
