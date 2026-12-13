@@ -172,18 +172,18 @@ impl App {
         };
         let placed = self.place(body.width);
         if let Some(c) = self.cursor
-            && let Some((_, y, _, _)) = placed.iter().find(|p| p.0 == c.panel).map(|p| p.1)
+            && let Some((_, place)) = placed.iter().find(|(panel, _)| *panel == c.panel)
         {
             // the cursor's line: the panel's border plus its row
-            let line = y + 1 + c.row as u16;
+            let line = place.y + 1 + c.row as u16;
             if line < self.scroll {
                 self.scroll = line.saturating_sub(1);
             } else if line + 2 > self.scroll + body.height {
                 self.scroll = line + 2 - body.height;
             }
         }
-        for (panel, (x, y, w, h)) in &placed {
-            self.draw_panel(buf, body, *panel, *x, *y, *w, *h);
+        for (panel, place) in placed {
+            self.draw_panel(buf, body, panel, place);
         }
 
         let bottom = area.y + area.height - 3;
@@ -206,8 +206,8 @@ impl App {
     }
 
     /// Where each panel goes on a virtual page `width` wide: the preset's columns left to right, a column that
-    /// doesn't fit starts a new band below. `(panel, (x, y, width, height))`.
-    fn place(&self, width: u16) -> Vec<(usize, (u16, u16, u16, u16))> {
+    /// doesn't fit starts a new band below.
+    fn place(&self, width: u16) -> Vec<(usize, Rect)> {
         let mut out = vec![];
         let (mut x, mut band_y, mut band_h) = (0u16, 0u16, 0u16);
         for col in &self.layout.columns {
@@ -224,7 +224,7 @@ impl App {
             let mut y = band_y;
             for &p in col {
                 let ph = self.layout.panels[p].rows.len() as u16 + 2;
-                out.push((p, (x, y, w, ph)));
+                out.push((p, Rect::new(x, y, w, ph)));
                 y += ph;
             }
             x += w + 1;
@@ -277,52 +277,40 @@ impl App {
             .unwrap_or_default()
     }
 
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the drawing context of one cell is passed as is"
-    )]
-    fn draw_panel(
-        &self,
-        buf: &mut Buffer,
-        body: Rect,
-        panel: usize,
-        x: u16,
-        y: u16,
-        w: u16,
-        h: u16,
-    ) {
+    /// Draws `panel` at `place` of the virtual page, of which `body` shows the lines from [`Self::scroll`] on.
+    fn draw_panel(&self, buf: &mut Buffer, body: Rect, panel: usize, place: Rect) {
         let p = &self.layout.panels[panel];
         let border = Style::new().fg(Color::DarkGray);
         let at = |line: u16| line.checked_sub(self.scroll);
-        let horizontal = "─".repeat(w.saturating_sub(2) as usize);
-        if let Some(l) = at(y) {
-            put(buf, body, x, l, &format!("┌{horizontal}┐"), border);
+        let horizontal = "─".repeat(place.width.saturating_sub(2) as usize);
+        if let Some(l) = at(place.y) {
+            put(buf, body, place.x, l, &format!("┌{horizontal}┐"), border);
             put(
                 buf,
                 body,
-                x + 2,
+                place.x + 2,
                 l,
                 &format!(" {} ", escape(&p.title)),
                 Style::new().fg(Color::Cyan),
             );
         }
-        if let Some(l) = at(y + h - 1) {
-            put(buf, body, x, l, &format!("└{horizontal}┘"), border);
+        if let Some(l) = at(place.bottom() - 1) {
+            put(buf, body, place.x, l, &format!("└{horizontal}┘"), border);
         }
         let widths = self.cell(panel);
         let cw = widths.2;
         let cols = p.rows.iter().map(Vec::len).max().unwrap_or(1);
         for (r, row) in p.rows.iter().enumerate() {
-            let Some(l) = at(y + 1 + r as u16) else {
+            let Some(l) = at(place.y + 1 + r as u16) else {
                 continue;
             };
-            put(buf, body, x, l, "│", border);
-            put(buf, body, x + w - 1, l, "│", border);
+            put(buf, body, place.x, l, "│", border);
+            put(buf, body, place.right() - 1, l, "│", border);
             for (c, slot) in row.iter().enumerate() {
                 let Some(slot) = slot else { continue };
                 // a two-row header: the left row mirrored, so the marks sit next to each other as the pads do
                 let mirrored = cols == 2 && c == 0;
-                let cx = x + 1 + (c * (cw + 2)) as u16;
+                let cx = place.x + 1 + (c * (cw + 2)) as u16;
                 let selected = self.cursor
                     == Some(Cursor {
                         panel,
@@ -719,6 +707,13 @@ mod tests {
         // small terminals wrap the columns into bands
         let s = screen(&mut app, 20, 20);
         assert!(s.lines().nth(8).unwrap().starts_with("┌─ chain"), "{s}");
+        // a screen with fewer lines than the page scrolls to keep the cursor's panel in view
+        app.cursor = app.layout.find(5);
+        let s = screen(&mut app, 20, 8);
+        let lines: Vec<&str> = s.lines().collect();
+        assert_eq!(lines[1], "└───────┘", "{s}");
+        assert_eq!(lines[2], "┌─ chain ─┐", "{s}");
+        assert!(lines[3].ends_with("EX0   │"), "{s}");
         // a failed link ends the view with the error
         b.fail_after = Some(b.calls);
         assert!(app.refresh(&mut b).await.is_err());
