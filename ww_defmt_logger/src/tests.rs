@@ -148,7 +148,7 @@ fn frames_packed_whole() {
     let kept = frames
         .iter()
         .take_while(|f| {
-            used += FRAME_OVERHEAD + f.len();
+            used += FRAME_OVERHEAD.get() as usize + f.len();
             used <= 1024
         })
         .count();

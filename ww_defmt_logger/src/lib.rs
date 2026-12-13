@@ -63,7 +63,7 @@ pub use defmt;
 
 /// Bytes a frame takes in the ring besides its own: its length (2) and the logger's count of dropped frames when it
 /// was committed (4).
-pub const FRAME_OVERHEAD: usize = 6;
+pub const FRAME_OVERHEAD: Bytes<u8> = Bytes::new(6);
 
 /// Room for one serialized `DefmtFrames` with [`MAX_FRAMES_LEN`] bytes of frames.
 const SER_LEN: usize = MAX_FRAMES_LEN + 16;
@@ -199,7 +199,7 @@ impl<const N: usize> DefmtLogger<N> {
     const CHECK: () = {
         assert!(N.is_power_of_two(), "DefmtLogger: N must be a power of two");
         assert!(
-            N >= FRAME_OVERHEAD + 16,
+            N >= FRAME_OVERHEAD.get() as usize + 16,
             "DefmtLogger: N must be at least 32 bytes"
         );
         assert!(N <= (1 << 30), "DefmtLogger: N must be at most 2^30 bytes");
@@ -299,7 +299,7 @@ impl<const N: usize> DefmtLogger<N> {
             let start = self.write.load(Ordering::Relaxed);
             *self.frame.get() = Frame {
                 start,
-                cursor: start.wrapping_add(FRAME_OVERHEAD),
+                cursor: start.wrapping_add(FRAME_OVERHEAD.get() as usize),
                 read: self.read.load(Ordering::Acquire),
                 dropped: false,
             };
@@ -349,8 +349,8 @@ impl<const N: usize> DefmtLogger<N> {
                 let len = frame
                     .cursor
                     .wrapping_sub(frame.start)
-                    .wrapping_sub(FRAME_OVERHEAD) as u16;
-                let mut header = [0u8; FRAME_OVERHEAD];
+                    .wrapping_sub(FRAME_OVERHEAD.get() as usize) as u16;
+                let mut header = [0u8; FRAME_OVERHEAD.get() as usize];
                 header[..2].copy_from_slice(&len.to_le_bytes());
                 header[2..].copy_from_slice(&dropped.to_le_bytes());
                 self.copy_in(frame.start, &header);
@@ -416,7 +416,7 @@ impl<const N: usize> DefmtLogger<N> {
             return;
         }
         let end = frame.cursor.wrapping_add(bytes.len());
-        let len = end.wrapping_sub(frame.start) - FRAME_OVERHEAD;
+        let len = end.wrapping_sub(frame.start) - FRAME_OVERHEAD.get() as usize;
         if len > MAX_FRAMES_LEN {
             frame.dropped = true;
             return;
@@ -510,7 +510,7 @@ impl<const N: usize> DefmtLogger<N> {
             if read == write {
                 break;
             }
-            let mut header = [0u8; FRAME_OVERHEAD];
+            let mut header = [0u8; FRAME_OVERHEAD.get() as usize];
             // SAFETY: a committed frame starts at `read`
             unsafe { self.copy_out(read, &mut header) };
             let len = u16::from_le_bytes([header[0], header[1]]) as usize;
@@ -528,14 +528,14 @@ impl<const N: usize> DefmtLogger<N> {
             // SAFETY: the frame is committed, `len <= MAX_FRAMES_LEN - packed`
             unsafe {
                 self.copy_out(
-                    read.wrapping_add(FRAME_OVERHEAD),
+                    read.wrapping_add(FRAME_OVERHEAD.get() as usize),
                     &mut consumer.pack[packed..packed + len],
                 );
             };
             packed += len;
             frames += 1;
             moved += 1;
-            read = read.wrapping_add(FRAME_OVERHEAD + len);
+            read = read.wrapping_add(FRAME_OVERHEAD.get() as usize + len);
         }
         self.push(consumer, stream, packed, frames, read).await?;
         // frames dropped after the last committed one: reported now when nothing was committed since, else they

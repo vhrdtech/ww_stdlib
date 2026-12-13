@@ -9,6 +9,6 @@ fn defmt_macros_log_into_the_ring() {
     assert_eq!(LOG.pending().get(), 0);
     defmt::error!("hello {}", 42u8);
     defmt::error!("second");
-    assert!(LOG.pending().get() as usize > 2 * ww_defmt_logger::FRAME_OVERHEAD);
+    assert!(LOG.pending().get() as usize > 2 * ww_defmt_logger::FRAME_OVERHEAD.get() as usize);
     assert_eq!(LOG.dropped_frames(), 0);
 }

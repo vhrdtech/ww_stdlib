@@ -4,6 +4,7 @@
 
 ### Breaking
 
+- `FRAME_OVERHEAD` is a `Bytes<u8>` (was `usize`): take the number with `.get()`.
 - `DefmtLogger::pending_bytes() -> usize` is `pending() -> Bytes<u32>`.
 
 ### Fixes
