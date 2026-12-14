@@ -2,6 +2,9 @@
 //! client through the real host event loop.
 
 #[cfg(test)]
+mod local;
+
+#[cfg(test)]
 mod tests {
     use std::sync::{Arc, Mutex};
     use std::time::Duration;

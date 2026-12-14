@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Features
+
+- `I2cLocal`, `I2cMonitorLocal`, `I2cWatchLocal` behind feature `local`: the traits as local Rust traits for in-process adapters (CLT-58).
+
 ## [0.2.0] - 2026-12-13
 
 Draft of the IO trait family (STD-13), under review; not published yet, so no version bump.

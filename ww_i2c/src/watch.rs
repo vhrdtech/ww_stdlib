@@ -19,7 +19,7 @@ pub const MAX_WATCH_LEN: Bytes<u16> = Bytes::new(32);
 /// runs a watch read only when no host transaction is waiting, so host calls are spliced in between autonomous
 /// ones and see no more delay than one watch read. A watch to an address under a `delay_after` waits like any
 /// transfer. Results go out on the `changes` stream.
-#[ww_trait]
+#[ww_trait(local = "I2cWatchLocal")]
 pub trait I2cWatch {
     /// Results the watches report, in the order they were read. A counted stream, unit: result; the head's time is
     /// when the read started, and the host learns exactly how many results the device dropped.

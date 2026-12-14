@@ -23,7 +23,7 @@ ww_stream = { workspace = true, features = ["std"] }
 [dev-dependencies]
 # stock embedded-hal drivers (blocking, async), run unchanged over ww_i2c_hl
 eeprom24x.workspace = true
-io_i2c_api.workspace = true
+io_i2c_api = { workspace = true, features = ["local"] }
 tests_common.workspace = true
 tmp1x2 = { workspace = true, features = ["async"] }
 tracing-subscriber.workspace = true

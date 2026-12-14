@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Added
+
+- `ww_i2c` and `ww_uart` traits as local Rust traits behind feature `local`, so parents' local traits reach them (CLT-58).
+
 ## [0.8.0] - 2026-12-13
 
 ### Changed

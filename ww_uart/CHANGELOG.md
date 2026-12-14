@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Features
+
+- `UartLocal` behind feature `local`: `Uart` as a local Rust trait for in-process adapters (CLT-58).
+
 ## [0.2.0] - 2026-12-13
 
 ### Features

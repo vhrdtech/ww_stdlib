@@ -17,9 +17,14 @@ wire = "w1.0"
 default = ["std"]
 # Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
 std = ["ww_api/std", "ww_uart/std"]
+# `IoUartLocalTest` as a local trait, `IoUartLocalTestLocal`, on `ww_uart::UartLocal`
+local = ["std", "dep:wire_weaver", "dep:ww_si", "ww_uart/local"]
 
 [dependencies]
+wire_weaver = { workspace = true, features = ["std"], optional = true }
 ww_api.workspace = true
+# generated code names the unit types of `ww_uart` through `ww_si`'s re-export of exact_units
+ww_si = { workspace = true, optional = true }
 ww_uart.workspace = true
 
 [lints]

@@ -20,7 +20,7 @@ ww_stream = { workspace = true, features = ["std", "lz4"] }
 ww_uart = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
-io_uart_api.workspace = true
+io_uart_api = { workspace = true, features = ["local"] }
 tests_common.workspace = true
 tracing-subscriber.workspace = true
 

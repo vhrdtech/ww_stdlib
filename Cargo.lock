@@ -2239,8 +2239,10 @@ dependencies = [
 name = "io_i2c_api"
 version = "0.1.0"
 dependencies = [
+ "wire_weaver",
  "ww_api",
  "ww_i2c",
+ "ww_si",
 ]
 
 [[package]]
@@ -2336,7 +2338,9 @@ dependencies = [
 name = "io_uart_api"
 version = "0.1.0"
 dependencies = [
+ "wire_weaver",
  "ww_api",
+ "ww_si",
  "ww_uart",
 ]
 
@@ -5732,6 +5736,7 @@ name = "ww_i2c"
 version = "0.2.0"
 dependencies = [
  "defmt",
+ "wire_weaver",
  "ww_api",
  "ww_si",
 ]
@@ -6163,6 +6168,7 @@ dependencies = [
 name = "ww_uart"
 version = "0.2.0"
 dependencies = [
+ "wire_weaver",
  "ww_api",
  "ww_si",
 ]

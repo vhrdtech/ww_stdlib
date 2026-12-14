@@ -57,9 +57,18 @@ pub const IDLE_CHARS_DEFAULT: u8 = 2;
 /// Most discrete IO levels a device lists in [`Capabilities::io_levels`].
 pub const MAX_IO_LEVELS: usize = 8;
 
+/// [Uart] as a local async Rust trait, `UartLocal`, with its `Dyn` companion. A parent whose local trait reaches a
+/// `Uart` level names it through them.
+#[cfg(feature = "local")]
+mod local {
+    wire_weaver::ww_codegen!(crate::Uart, local_trait = "UartLocal");
+}
+#[cfg(feature = "local")]
+pub use local::{UartLocal, UartLocalDyn};
+
 // --8<-- [start:uart]
 /// A serial port: configure, receive on `rx`, send on the `tx` credit sink.
-#[ww_trait]
+#[ww_trait(local = "UartLocal")]
 #[claim(exclusive)]
 pub trait Uart {
     /// Received bytes, chunked as they arrive (see [RxChunk]); a chunk ends when the line is idle for more than

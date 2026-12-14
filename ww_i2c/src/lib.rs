@@ -100,6 +100,19 @@ pub use watch::{
 #[cfg(feature = "std")]
 pub use watch::{I2cWatchConfigOwned, I2cWatchEventOwned, I2cWatchReportOwned};
 
+/// The traits as local async Rust traits: `I2cLocal`, `I2cMonitorLocal` and `I2cWatchLocal`, each with its `Dyn`
+/// companion. A parent whose local trait reaches one of these levels names it through them.
+#[cfg(feature = "local")]
+mod local {
+    wire_weaver::ww_codegen!(crate::I2c, local_trait = "I2cLocal");
+    wire_weaver::ww_codegen!(crate::I2cMonitor, local_trait = "I2cMonitorLocal");
+    wire_weaver::ww_codegen!(crate::I2cWatch, local_trait = "I2cWatchLocal");
+}
+#[cfg(feature = "local")]
+pub use local::{
+    I2cLocal, I2cLocalDyn, I2cMonitorLocal, I2cMonitorLocalDyn, I2cWatchLocal, I2cWatchLocalDyn,
+};
+
 /// Largest data of one `I2c::i2c_write`, in bytes.
 pub const MAX_WRITE_LEN: Bytes<u16> = Bytes::new(512);
 
@@ -143,7 +156,7 @@ ww_si::unit! {
 /// Every transfer starts with a start condition and the address, and ends with a stop; inside one call each
 /// operation starts with a repeated start and the address again (see `I2c::i2c_transaction`). A device never frees
 /// a stuck bus on its own: it answers [`I2cError::BusStuck`], and the host decides to call `I2c::i2c_wiggle_clock`.
-#[ww_trait]
+#[ww_trait(local = "I2cLocal")]
 #[claim(exclusive)]
 pub trait I2c {
     /// What this adapter supports: modes, frequencies, IO levels, buffer sizes, 10-bit addresses, pull-ups.

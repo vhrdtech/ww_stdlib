@@ -82,3 +82,17 @@ pub enum SlaveBusResult {
     Resumed(Option<u8>),
     Done,
 }
+
+/// Test API root for `ww_i2c`'s local trait, used by `tests/io_i2c`: two buses, served through the generated
+/// `IoI2cLocalTestLocal` that reaches each element's `ww_i2c::I2cLocal`.
+#[ww_api_root]
+pub trait IoI2cLocalTest {
+    ww_impl!(i2c[]: ww_i2c::I2c);
+}
+
+#[cfg(feature = "local")]
+mod local {
+    wire_weaver::ww_codegen!(crate::IoI2cLocalTest, local_trait = "IoI2cLocalTestLocal");
+}
+#[cfg(feature = "local")]
+pub use local::{IoI2cLocalTestLocal, IoI2cLocalTestLocalByPath};

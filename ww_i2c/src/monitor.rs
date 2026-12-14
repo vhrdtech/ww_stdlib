@@ -13,7 +13,7 @@ pub const MAX_RECORD_LEN: Bytes<u16> = Bytes::new(512);
 ///
 /// The same as [`I2cMode::MonitorOnly`] (or the `monitor` flag of [`I2cMode::Master`], to watch the adapter's own
 /// transfers too), for devices that only sniff and implement no `I2c`.
-#[ww_trait]
+#[ww_trait(local = "I2cMonitorLocal")]
 pub trait I2cMonitor {
     /// One record per transaction, in bus order. Opening starts monitoring, closing stops it. `io_level` as in
     /// [`I2cConfig::io_level`]; the adapter's pull-ups stay as they are (the watched bus has its own). A counted

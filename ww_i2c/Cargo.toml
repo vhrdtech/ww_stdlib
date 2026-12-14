@@ -18,9 +18,13 @@ default = ["std"]
 std = ["ww_api/std", "ww_si/std"]
 # `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
 defmt = ["dep:defmt", "ww_api/defmt", "ww_si/defmt"]
+# The traits as local async Rust traits (`I2cLocal`, `I2cMonitorLocal`, `I2cWatchLocal`), for an adapter served in the
+# host's own process and for parents whose local trait reaches these levels. Pulls the runtime in.
+local = ["std", "dep:wire_weaver"]
 
 [dependencies]
 defmt = { workspace = true, optional = true }
+wire_weaver = { workspace = true, features = ["std"], optional = true }
 ww_api = { workspace = true, default-features = false }
 ww_si = { workspace = true, default-features = false, features = ["time", "electrical", "information", "counting"] }
 
