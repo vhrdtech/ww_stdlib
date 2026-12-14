@@ -901,7 +901,7 @@ dependencies = [
 
 [[package]]
 name = "ww_bus_slave"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "wire_weaver",
  "ww_error",
