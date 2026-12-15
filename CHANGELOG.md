@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Added
+
+- `ww dfu rp flash` and `ww_boot_rom` write RP2350 boards with A/B partitions: into the partition that did not boot, with the firmware's own table only when asked (`--write-table`), and confirm a trial image with `--follow` (STD-143).
+
 ### Changed
 
 - **Breaking:** requires wire_weaver 0.9; protocol stays `w3.0`; `Unpack::unpack` returns `StreamError` (CLT-89).

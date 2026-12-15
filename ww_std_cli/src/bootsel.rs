@@ -9,10 +9,15 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use wire_weaver_cli::device::Selection;
 use wire_weaver_cli::untrusted::escape;
+use wire_weaver_client::{ClientMeta, DynClient};
+use ww_boot_rom::ab::{self, Layout, Placement, PlanError};
 use ww_boot_rom::ww_picoboot::image::family;
 use ww_boot_rom::ww_picoboot::proto::{FLASH_BASE, REBOOT_DELAY, Reboot2};
 use ww_boot_rom::ww_picoboot::usb::{self, NusbIo};
 use ww_boot_rom::ww_picoboot::{Image, Picoboot, Stage};
+use ww_dfu::BootState;
+
+use crate::dfu_client::Dfu;
 
 use crate::rom::{self, PicobootRom, RP_SCAN};
 
@@ -33,6 +38,11 @@ pub(crate) enum BootselCommand {
     /// rework applied on the board, it is written only if you agree (or --allow-unknown-reworks names those numbers):
     /// the allowance is stored for the image first. A device already in BOOTSEL can't be checked: give its full
     /// serial number with --wait to wait for it.
+    ///
+    /// An RP2350 with a partition table gets the image in the partition that did not boot (A/B), booted with
+    /// `FLASH_UPDATE`; a try-before-you-buy image runs on trial, and --follow confirms it once it is back. An ELF
+    /// brings its own table (section `.rp_partition_table`): when it differs from the board's, nothing is written
+    /// unless --write-table.
     ///
     /// Example: ww dfu rp flash target/thumbv8m.main-none-eabihf/release/app --wait 10 --follow -s E661640843522C2F
     Flash(FlashArgs),
@@ -71,6 +81,11 @@ pub(crate) struct FlashArgs {
     /// Do not reboot after writing
     #[arg(long, conflicts_with = "follow")]
     no_reboot: bool,
+
+    /// Write the ELF's partition table when the board's differs: the image goes into its B partition, the table to
+    /// the start of flash (an ELF without a table removes the board's)
+    #[arg(long)]
+    write_table: bool,
 
     #[command(flatten)]
     reworks: ReworkCheckArgs,
@@ -156,7 +171,9 @@ async fn open(serial: Option<&str>) -> Result<Picoboot<NusbIo>> {
 /// their ELF output `.axf` or leave it without an extension.
 const ELF_MAGIC: &[u8] = &[0x7f, b'E', b'L', b'F'];
 
-fn load(args: &FlashArgs) -> Result<Image> {
+/// The image and where it belongs: an ELF by its own partition table (or none), a UF2 where the boot ROM puts it,
+/// a raw binary at --addr.
+fn load(args: &FlashArgs) -> Result<(Image, Layout)> {
     let bytes =
         std::fs::read(&args.file).with_context(|| format!("reading {}", args.file.display()))?;
     let is_uf2 = args
@@ -164,7 +181,7 @@ fn load(args: &FlashArgs) -> Result<Image> {
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case("uf2"));
     let image = if bytes.starts_with(ELF_MAGIC) {
-        Image::from_elf(&bytes)?
+        (Image::from_elf(&bytes)?, Layout::from_elf(&bytes)?)
     } else if is_uf2 {
         let families: &[u32] = match args.family {
             Family::Rp2350 => &[
@@ -176,15 +193,15 @@ fn load(args: &FlashArgs) -> Result<Image> {
             Family::Rp2040 => &[family::RP2040],
             Family::Any => &[],
         };
-        Image::from_uf2(&bytes, families)?
+        (Image::from_uf2(&bytes, families)?, Layout::AsBootRom)
     } else {
-        Image::from_bin(args.addr, bytes)?
+        (Image::from_bin(args.addr, bytes)?, Layout::Absolute)
     };
     Ok(image)
 }
 
 async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -> Result<()> {
-    let image = load(&args)?;
+    let (image, layout) = load(&args)?;
     rom::need_serial(serial.as_deref(), args.wait, args.follow)?;
     let base = image.segments.first().map(|s| s.addr).unwrap_or(FLASH_BASE);
     eprintln!(
@@ -210,32 +227,128 @@ async fn flash(args: FlashArgs, selection: &Selection, serial: Option<String>) -
     let mut pb = crate::rom::open_picoboot(&target.info).await?;
     // the board's reworks against the image, the allowance stored or cleared: before anything of the image
     check_reworks(&mut pb, &contents, &args.reworks, &target.titles).await?;
-    write(&mut pb, &image, &target.full_serial).await?;
+    let plan = ab::plan(&mut pb, &image, &layout, args.write_table)
+        .await
+        .map_err(|e| match e {
+            PlanError::TableDiffers { .. } => anyhow!(
+                "{e}; nothing written: --write-table writes the image's table, and the board's partitions with it"
+            ),
+            e => e.into(),
+        })?;
+    if let Some(placement) = placement_text(&plan.placement) {
+        eprintln!("{} {placement}", style("into").bold());
+    }
+    write(&mut pb, &plan, &target.full_serial).await?;
     if args.no_reboot {
         return Ok(());
     }
-    // as `picotool load -x`: boot the image just written
-    pb.reboot2(Reboot2::FlashUpdate { base }, REBOOT_DELAY)
+    // as `picotool load -x`: boot the image just written; in a partition the boot ROM prefers it, on trial for a
+    // try-before-you-buy image
+    pb.reboot2(Reboot2::FlashUpdate { base: plan.boot }, REBOOT_DELAY)
         .await?;
     drop(pb);
-    if let Some(follow) = target.follow.filter(|_| args.follow) {
-        rom::follow_back(
-            &rom::RP_BOOTSEL,
-            &follow,
-            "waiting for",
-            Duration::from_secs(12),
-            &target.full_serial,
-        )
-        .await?;
+    let Some(follow) = target.follow.filter(|_| args.follow) else {
+        if plan.in_partition() {
+            eprintln!(
+                "{} a try-before-you-buy image runs on trial: it has to buy itself (or `ww dfu confirm`) within \
+                 about 15 s, or the board goes back to the previous image",
+                style("note").yellow().bold()
+            );
+        }
+        return Ok(());
+    };
+    let back = rom::follow_back(
+        &rom::RP_BOOTSEL,
+        &follow,
+        "waiting for",
+        Duration::from_secs(12),
+        &target.full_serial,
+    )
+    .await
+    .map_err(|e| {
+        if plan.in_partition() {
+            e.context(
+                "a try-before-you-buy image that does not buy itself gives way to the previous image after about \
+                 17 s",
+            )
+        } else {
+            e
+        }
+    })?;
+    if back.is_some() && plan.in_partition() {
+        confirm_trial(selection).await?;
     }
     Ok(())
 }
 
-/// Erases, writes and verifies `image`, with a bar of the stages.
-async fn write(pb: &mut Picoboot<NusbIo>, image: &Image, full_serial: &str) -> Result<()> {
+/// The placement in words, `None` for a plain write without a partition table.
+fn placement_text(placement: &Placement) -> Option<String> {
+    match placement {
+        Placement::Absolute => None,
+        Placement::Partition { number, start } => Some(format!(
+            "partition {number} at {start:#x} (the one that did not boot)"
+        )),
+        Placement::NewTable { number, start } => Some(format!(
+            "partition {number} at {start:#x} of the image's partition table, written to the start of flash"
+        )),
+        Placement::NoTable => {
+            Some("the start of flash; the board's partition table is removed".into())
+        }
+    }
+}
+
+/// Confirms the image the device runs if it runs on trial (`ww_dfu::BootControl`), and says what it runs.
+async fn confirm_trial(selection: &Selection) -> Result<()> {
+    let meta = ClientMeta::new();
+    let exclusive =
+        wire_weaver_cli::plugin::take_exclusive(selection, &meta, "ww dfu rp flash").await?;
+    let r = async {
+        let device =
+            DynClient::from_config(selection.client_config().traits_only().client_meta(meta))
+                .connect()
+                .await?;
+        let dfu = Dfu::new(&device);
+        let state = dfu.boot.boot_state().call().await?;
+        let r = if state == BootState::Trial {
+            dfu.boot
+                .confirm()
+                .call()
+                .await
+                .map_err(|e| anyhow!("confirming the trial image: {e:?}"))
+                .map(|()| "confirmed".to_owned())
+        } else {
+            Ok(format!("boot state {state:?}"))
+        };
+        _ = device.disconnect().asynch().await;
+        r
+    }
+    .await;
+    if let Some(exclusive) = exclusive
+        && let Err(e) = exclusive.release().await
+    {
+        eprintln!("{} {e:#}", style("note").yellow());
+    }
+    match r {
+        Ok(text) => {
+            eprintln!("{} {text}", style("✔").green());
+            Ok(())
+        }
+        Err(e) => {
+            // a firmware without ww_dfu has nothing to confirm
+            eprintln!(
+                "{} could not read or confirm its boot state: {e:#}",
+                style("note").yellow().bold()
+            );
+            Ok(())
+        }
+    }
+}
+
+/// Erases, writes and verifies the planned image, with a bar of the stages, then the plan's erases and table.
+async fn write(pb: &mut Picoboot<NusbIo>, plan: &ab::Plan, full_serial: &str) -> Result<()> {
     let started = Instant::now();
     let bar = rom::stage_bar()?;
-    pb.flash(image, &mut |stage: Stage, done: usize, total: usize| {
+    ab::apply(pb, plan, &mut |stage: Stage, done: usize, total: usize| {
         rom::show_stage(&bar, stage_name(stage), done as u64, total as u64);
     })
     .await?;

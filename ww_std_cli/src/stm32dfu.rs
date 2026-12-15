@@ -436,6 +436,7 @@ async fn after_leave(rom_id: Option<u8>, follow: Option<Follow>, full_serial: &s
         full_serial,
     )
     .await
+    .map(drop)
 }
 
 /// The rework check through the ROM (TOOL-29). A ROM that refuses to read (readout protection) can't be checked:

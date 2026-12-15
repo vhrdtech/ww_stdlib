@@ -327,18 +327,21 @@ pub(crate) async fn wait_in_rom(
     Ok(Some(found))
 }
 
-/// After the jump out of `rom`: waits up to `timeout` for the device `follow` names to come back, and says how.
+/// After the jump out of `rom`: waits up to `timeout` for the device `follow` names to come back, and says how;
+/// the device when it came back as WireWeaver.
 ///
-/// It may come back as WireWeaver, or, if it refuses to boot on an unknown rework (STD-101), blink the error code
-/// for about 10 s and land back in the boot ROM instead (TOOL-30). The ROM stays on the bus for a moment after the
-/// jump: judged only after it went away (bounded, a board that was never seen leaving is judged by what is there).
+/// It may come back as WireWeaver, or land back in the boot ROM: a firmware that refuses to boot on an unknown
+/// rework (STD-101, about 10 s of blinking first, TOOL-30), a rescue after repeated crashes, a BOOTSEL key held, or
+/// (RP2350) no image the boot ROM could boot. For BOOTSEL the board's own record of the last boot says which, where
+/// the firmware gave a reason. The ROM stays on the bus for a moment after the jump: judged only after it went away
+/// (bounded, a board that was never seen leaving is judged by what is there).
 pub(crate) async fn follow_back(
     rom: &RomBus,
     follow: &Follow,
     waiting: &str,
     timeout: Duration,
     full_serial: &str,
-) -> Result<()> {
+) -> Result<Option<DeviceInfo>> {
     let spinner = spinner(format!("{waiting} {} to come back", follow.serial));
     let in_rom = |i: &DeviceInfo| Kind::of(i) == rom.kind;
     follow
@@ -351,18 +354,34 @@ pub(crate) async fn follow_back(
         .await;
     spinner.finish_and_clear();
     let info = found?;
-    if in_rom(&info) {
-        eprintln!(
-            "{} it refused to boot (blink code 1: an applied rework this image doesn't know) and is back in \
-             {}; `ww info -s {}` shows it, `ww board rework allow` fixes it",
-            style("note").yellow().bold(),
-            rom.short,
-            escape(full_serial)
-        );
-    } else {
+    if !in_rom(&info) {
         eprintln!("{} {}", style("back").bold(), escape(&info.to_string()));
+        return Ok(Some(info));
     }
-    Ok(())
+    let why = if rom.kind == Kind::RpBootsel {
+        match bootsel_reason(full_serial).await {
+            Ok(reason) => reason,
+            Err(e) => format!("its reason could not be read ({e:#})"),
+        }
+    } else {
+        "it may have refused to boot (blink code 1: an applied rework this image doesn't know) or crashed".into()
+    };
+    eprintln!(
+        "{} it is back in {}, not in its firmware: {why}; `ww info -s {}` shows the board, `ww board rework allow` \
+         lets an image run with a rework it doesn't know",
+        style("note").yellow().bold(),
+        rom.short,
+        escape(full_serial)
+    );
+    Ok(None)
+}
+
+/// Why the board of `full_serial` is in BOOTSEL, from its boot ROM's record of the last boot.
+async fn bootsel_reason(full_serial: &str) -> Result<String> {
+    let mut pb = open_rp(full_serial).await?;
+    let info = pb.boot_info().await?;
+    tracing::debug!("{full_serial} boot info: {info:?}");
+    Ok(ww_boot_rom::ab::bootsel_reason(&info))
 }
 
 /// The bar of a flash's erase, write and verify stages.

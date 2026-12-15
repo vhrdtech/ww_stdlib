@@ -7,6 +7,10 @@ default); --follow waits for the firmware to come back. When the image lacks a r
 written only if you agree (or --allow-unknown-reworks names those numbers): the allowance is stored for the image first.
 A device already in BOOTSEL can't be checked: give its full serial number with --wait to wait for it.
 
+An RP2350 with a partition table gets the image in the partition that did not boot (A/B), booted with `FLASH_UPDATE`; a
+try-before-you-buy image runs on trial, and --follow confirms it once it is back. An ELF brings its own table (section
+`.rp_partition_table`): when it differs from the board's, nothing is written unless --write-table.
+
 Example: ww dfu rp flash target/thumbv8m.main-none-eabihf/release/app --wait 10 --follow -s E661640843522C2F
 
 Usage: ww dfu rp flash [OPTIONS] <FILE>
@@ -41,6 +45,10 @@ Options:
 
       --no-reboot
           Do not reboot after writing
+
+      --write-table
+          Write the ELF's partition table when the board's differs: the image goes into its B partition, the table to
+          the start of flash (an ELF without a table removes the board's)
 
       --allow-unknown-reworks <N,..>
           Let the image run the board with exactly these reworks it doesn't know (`7` or `7,9`), without asking

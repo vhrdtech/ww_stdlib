@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Features
+
+- `ww dfu rp flash` writes RP2350 boards with A/B partitions into the partition that did not boot; `--write-table` writes an ELF's own partition table when the board's differs, which otherwise stops the flash; `--follow` confirms a trial image (STD-143).
+
+### Fixes
+
+- `ww dfu rp flash --follow` says the board is back in BOOTSEL and why, from the board's record of its last boot, instead of always blaming an unknown rework (P2401#15dec-1633).
+
 ## [0.8.0] - 2026-12-13
 
 ### Fixes

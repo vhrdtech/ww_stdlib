@@ -14,6 +14,9 @@
 //! let back = ww_boot_rom::rp2_update(&serial, &image, &mut ()).await?; // finds BOOTSEL, flashes, reboots
 //! let app = App::config(|c| c.usb().serial_eq(serial)).connect().await?;
 //! ```
+//!
+//! On an RP2350 with a partition table the image goes where [`ab::plan`] says: into the A/B partition that did not
+//! boot, booted with `FLASH_UPDATE` (a try-before-you-buy image runs on trial until it buys itself).
 
 use std::time::Duration;
 
@@ -27,10 +30,11 @@ pub use ww_stm32_dfu;
 use ww_picoboot::proto::{RP2040_BOOTSEL_PID, RP2350_BOOTSEL_PID, RPI_VID};
 use ww_stm32_dfu::proto::{ROM_DFU_PID, ST_VID};
 
+pub mod ab;
 mod rp;
 mod stm32;
 
-pub use rp::{rp2_update, rp2_update_with};
+pub use rp::{rp2_update, rp2_update_planned_with, rp2_update_with};
 pub use stm32::{stm32_dfu_update, stm32_dfu_update_with};
 
 /// What a USB device turned out to be.
@@ -118,6 +122,12 @@ pub enum UpdateError {
     Picoboot {
         serial: String,
         source: ww_picoboot::Error,
+    },
+    /// The image has no place on the board as it is (RP2350 partition tables, [`ab::plan`]).
+    #[error("{serial} in BOOTSEL: {source}")]
+    Plan {
+        serial: String,
+        source: ab::PlanError,
     },
     /// DfuSe failed.
     #[error("{serial} in the STM32 DFU bootloader: {source}")]
