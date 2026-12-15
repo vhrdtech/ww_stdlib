@@ -231,7 +231,7 @@ and what is planned. It serves humans and AI agents alike.
   trait, optional watches, errors on `CommonError`, docs page). Known gaps are `TODO`s in their sources (e.g. SMBus
   and 7-bit addresses in `ww_i2c`; `ww_can_bus` is done in STD-29). `ww_log` (was `ww_log_bare_metal`) left for
   STD-26.
-- 🧪 **STD-143 RP2350 A/B partitions through the boot ROM** — `ww_boot_rom::ab` (`plan`, `apply`) and
+- ✅ **STD-143 RP2350 A/B partitions through the boot ROM** — `ww_boot_rom::ab` (`plan`, `apply`) and
   `ww dfu rp flash`, for every board: a board without a partition table is written as before. With a table the image
   goes into the partition the boot ROM names for an RP2350 Arm image (`GET_INFO UF2_TARGET_PARTITION`, the one of an
   A/B pair that did not boot), moved from the XIP base it is linked at, and booted with `FLASH_UPDATE` (a
@@ -243,7 +243,8 @@ and what is planned. It serves humans and AI agents alike.
   in BOOTSEL instead, `follow_back` reads `BOOT_INFO` and says why where the firmware recorded it (bedrock's reason
   in the reboot's `p1`: asked, crash rescue, key), else the possible causes (P2401#15dec-1633; it used to blame an
   unknown rework always). picoboot_host PROTO-7, IMG-6. Tests: `ww_boot_rom` `ab::tests` on the simulated boot ROM.
-  Hardware check open: truekeys (P2653) migrated to A/B and updated over USB.
+  On truekeys (P2653, RP2350 A2, 15 Dec 2026): refused a differing table, migrated with `--write-table`, updated
+  both partitions, confirmed with `--follow`, and `ww dfu rp info` read the rescue reason.
 - 🚧 **STD-12 `ww_dfu` firmware update API** — traits `UpdateNode`, `BootControl`, `Inventory`, `Stage`, `StageBulk`.
   - Each node (app, bootloader, recovery app) implements what it needs. Supported: A/B live, in place from a stored
     plan, in place live; step by step or bulk.
