@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** requires wire_weaver 0.9; protocol stays `w3.0`; `Unpack::unpack` returns `StreamError` (CLT-89).
+
 ## [0.9.0] - 2026-12-14
 
 ### Added
