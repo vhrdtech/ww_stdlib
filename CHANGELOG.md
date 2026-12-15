@@ -11,6 +11,10 @@ the repository.
 
 - **Breaking:** requires wire_weaver 0.9; protocol stays `w3.0`; `Unpack::unpack` returns `StreamError` (CLT-89).
 
+### Fixed
+
+- `ww_rework_guard` has its 0.9.0 snapshot.
+
 ## [0.9.0] - 2026-12-14
 
 ### Added
