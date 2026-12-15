@@ -26,7 +26,7 @@ pub(crate) enum BootselCommand {
     /// List RP2040 / RP2350 boot ROMs in BOOTSEL mode
     List,
 
-    /// Show the chip id of a BOOTSEL device (RP2350)
+    /// Show the chip id of a BOOTSEL device (RP2350) and why it is in BOOTSEL, from the boot ROM's record of the last boot
     Info,
 
     /// Write a UF2 file, an ELF file or a binary into flash, verify it and reboot
@@ -115,6 +115,10 @@ pub(crate) async fn bootsel(cmd: BootselCommand, selection: &Selection) -> Resul
             let mut pb = open(serial.as_deref()).await?;
             let id = pb.chip_id().await?;
             println!("chip id: {id:016X}");
+            // an RP2040 has no boot info: the chip id alone
+            if let Ok(info) = pb.boot_info().await {
+                println!("in BOOTSEL: {}", ab::bootsel_reason(&info));
+            }
             Ok(())
         }
         BootselCommand::Flash(args) => flash(args, selection, serial).await,
@@ -303,10 +307,21 @@ async fn confirm_trial(selection: &Selection) -> Result<()> {
     let exclusive =
         wire_weaver_cli::plugin::take_exclusive(selection, &meta, "ww dfu rp flash").await?;
     let r = async {
-        let device =
-            DynClient::from_config(selection.client_config().traits_only().client_meta(meta))
+        // udev can grant access a moment after the firmware shows up
+        let device = ww_boot_rom::open_retrying(
+            async || {
+                DynClient::from_config(
+                    selection
+                        .client_config()
+                        .traits_only()
+                        .client_meta(meta.clone()),
+                )
                 .connect()
-                .await?;
+                .await
+            },
+            ww_boot_rom::Timeouts::default().open,
+        )
+        .await?;
         let dfu = Dfu::new(&device);
         let state = dfu.boot.boot_state().call().await?;
         let r = if state == BootState::Trial {

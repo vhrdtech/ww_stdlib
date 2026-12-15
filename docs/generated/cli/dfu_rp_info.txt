@@ -1,4 +1,4 @@
-Show the chip id of a BOOTSEL device (RP2350)
+Show the chip id of a BOOTSEL device (RP2350) and why it is in BOOTSEL, from the boot ROM's record of the last boot
 
 Usage: ww dfu rp info [OPTIONS]
 

@@ -6,7 +6,8 @@ Usage: ww dfu rp [OPTIONS] <COMMAND>
 
 Commands:
   list    List RP2040 / RP2350 boot ROMs in BOOTSEL mode
-  info    Show the chip id of a BOOTSEL device (RP2350)
+  info    Show the chip id of a BOOTSEL device (RP2350) and why it is in BOOTSEL, from the boot ROM's record of the last
+          boot
   flash   Write a UF2 file, an ELF file or a binary into flash, verify it and reboot
   reboot  Reboot a BOOTSEL device (RP2350)
   help    Print this message or the help of the given subcommand(s)
