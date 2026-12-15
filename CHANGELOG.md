@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-15
+
 ### Added
 
 - `ww dfu rp flash` and `ww_boot_rom` write RP2350 boards with A/B partitions: into the partition that did not boot, with the firmware's own table only when asked (`--write-table`), and confirm a trial image with `--follow` (STD-143).
