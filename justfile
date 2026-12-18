@@ -87,6 +87,9 @@ save-snapshots *args:
     # the frozen fixture that follows these crates by path: its pins follow too (EVO-70)
     just refresh-fixture-pins
 
+# The files a release writes for its new versions; `perch release` runs it after the version bump
+release-files: save-snapshots
+
 # Refresh the pinned signatures of the nucleo_g0b1re_api evolution fixture to these crates' current source, keeping
 # its old snapshot format (EVO-70). Refused on a wire break, unless --accept-breaking.
 refresh-fixture-pins *args:
