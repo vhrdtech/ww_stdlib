@@ -27,4 +27,4 @@ index_format = 1
 "superseded/ww_gpio_0_1_0-type-PinCapabilities-689f39c51fc8452f.ww" = "689f39c51fc8452f9a7b6a675863bd5a90c2f024ec2cad7e2077d4ed4a69950a"
 "superseded/ww_gpio_0_1_0-type-Pull-ee2d417119883bf8.ww" = "ee2d417119883bf83f8e9a6bb86ef83017458acbe055df6e3600d724016e1ad3"
 "superseded/ww_gpio_0_1_0-type-Speed-38f7e41a526fb630.ww" = "38f7e41a526fb6301973bfc5643c98fa84d5c0d11f8a82e91c248a2beceda51f"
-"ww_gpio_0_1_0.ron" = "599662086607fdaa566cc3f3433d6bb85b4a2c45599f00fc5e393f518413388d"
+"ww_gpio_0_1_0.ron" = "8d64c6d3e0677728722ff3394c913cebd4e4839e5925fc33d0736203672456f1"

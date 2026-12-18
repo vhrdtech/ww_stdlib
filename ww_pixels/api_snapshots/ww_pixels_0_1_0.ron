@@ -1,7 +1,7 @@
 // ww_pixels 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: b19594c3b2abc952005d04cbaf3e038e1a45cccc8e4970c53f5861d61384a1a5
-(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
+// shrink_wrap sha256: 96bbd25aca89ca287a176161245f27c90c8f321e06540ebee9b5522e981ec21e
+(magic: 2837124336, ww_self_version: (major: 0, minor: 14, patch: 0), root: (docs: [
     "Addressable pixel strip control (STD-142): one strip of WS2812, SK6812 RGBW or similar pixels.",
     "",
     "[`PixelStrip`] selects an [effect](PixelStrip::effect) that the device runs by itself, so the strip works with no",
@@ -362,4 +362,4 @@
     (crate_id: "exact_units", version: (major: 0, minor: 1, patch: 1, pre: None, build: None)),
 ], root_omitted: None, wire: Some((line: 1, revision: 0)), ext_wire: Some([
     Some((line: 1, revision: 0)),
-]), settings: None, moved_types: None, detail: None)
+]), settings: None, moved_types: None, detail: None, short_name: None)

@@ -1,7 +1,7 @@
 // ww_pwm 0.2.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 5d4c6dc488f0a7c7c2f91128f9ce0ed62e5d90d3cbec6399793f7700e20a9d99
-(magic: 2837124336, ww_self_version: (major: 0, minor: 13, patch: 0), root: (docs: [
+// shrink_wrap sha256: 9db1891f5927b25afe46a8b32597838478e4cb5e09c8295f095224d309775757
+(magic: 2837124336, ww_self_version: (major: 0, minor: 14, patch: 0), root: (docs: [
     "PWM outputs and pulse measurement over WireWeaver.",
     "",
     "# Traits",
@@ -516,4 +516,4 @@
     Some((line: 2, revision: 0)),
     None,
     Some((line: 5, revision: 0)),
-]), settings: None, moved_types: None, detail: None)
+]), settings: None, moved_types: None, detail: None, short_name: None)

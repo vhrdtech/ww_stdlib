@@ -1,7 +1,7 @@
 // ww_gpio 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 29bf2e1110981f08c962c0b9ccba311ff7a952db724176448bf3510584a4b324
-(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
+// shrink_wrap sha256: 66c66e23bddeeaa111cd966dd686806d36c7f084d9cdbb8ad2da1eb5cec80435
+(magic: 2837124336, ww_self_version: (major: 0, minor: 14, patch: 0), root: (docs: [
     "GPIO control and remote bridging API: banks of pins (`Bank`), each with individually addressable pins (`Pin`)",
     "that can be read, driven, reconfigured (mode / pull / drive strength) and watched for edge events through a",
     "stream. See `docs/std_library/ww_gpio.md` for the full writeup with client and server examples.",
@@ -469,4 +469,4 @@
     (crate_id: "exact_units", version: (major: 0, minor: 1, patch: 1, pre: None, build: None)),
 ], root_omitted: None, wire: Some((line: 3, revision: 0)), ext_wire: Some([
     Some((line: 3, revision: 0)),
-]), settings: None, moved_types: None, detail: None)
+]), settings: None, moved_types: None, detail: None, short_name: None)

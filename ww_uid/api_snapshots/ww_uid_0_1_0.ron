@@ -1,7 +1,7 @@
 // ww_uid 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: dde0c04acccc913a286134416245a46e44ab6e269a91f03ff2ba4f51825d2be1
-(magic: 2837124336, ww_self_version: (major: 0, minor: 11, patch: 0), root: (docs: [
+// shrink_wrap sha256: f7db8d4034a3acbd514da56e19929eb0e946913023cdd7c845c2f171588418c9
+(magic: 2837124336, ww_self_version: (major: 0, minor: 14, patch: 0), root: (docs: [
     "Unique ids of a device (STD-24).",
     "",
     "A unit can carry several ids: a chip\'s factory-programmed unique id, a MAC address, an EUI-64 of a radio. They",
@@ -81,4 +81,4 @@
     (crate_id: "ww_uid", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
 ], root_omitted: None, wire: Some((line: 1, revision: 0)), ext_wire: Some([
     Some((line: 1, revision: 0)),
-]), settings: None, moved_types: None, detail: None)
+]), settings: None, moved_types: None, detail: None, short_name: None)
