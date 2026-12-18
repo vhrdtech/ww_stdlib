@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** requires wire_weaver 0.10; locks move to its landed `next` and ww_base `a009f32`.
+
 ## [0.10.0] - 2026-12-15
 
 ### Added
