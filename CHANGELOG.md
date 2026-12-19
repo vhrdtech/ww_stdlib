@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- Locks move to wire_weaver `next` 1ac9180 (0.10.1, client connect fix CLT-30) and shrink_wrap 543ee80.
+
 ## [0.11.0] - 2026-12-18
 
 ### Changed
