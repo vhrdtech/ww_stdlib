@@ -1,6 +1,6 @@
 [package]
 name = "ww_signal_generator"
-version = "0.2.0"
+version = "0.2.1"
 authors.workspace = true
 description = "Signal generator remote API: digital pattern generators replaying analyzer captures, DAC waveforms"
 edition.workspace = true

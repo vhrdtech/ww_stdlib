@@ -10,6 +10,7 @@ the repository.
 ### Changed
 
 - The crates take wire_weaver 0.12.0.
+- 22 API crates take a patch version for exact_units 0.1.2.
 
 ## [0.13.0] - 2026-12-20
 

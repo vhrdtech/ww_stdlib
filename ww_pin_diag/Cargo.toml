@@ -1,6 +1,6 @@
 [package]
 name = "ww_pin_diag"
-version = "0.1.0"
+version = "0.1.1"
 authors.workspace = true
 description = "Raw access to a board's digital points for bring-up and production tests: shorts, pulls, connectivity"
 edition.workspace = true

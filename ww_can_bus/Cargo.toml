@@ -1,6 +1,6 @@
 [package]
 name = "ww_can_bus"
-version = "0.2.0"
+version = "0.2.1"
 authors.workspace = true
 description = "CAN bus API: configure, send, receive, filters, status, for simple nodes up to analyzers"
 edition.workspace = true

@@ -1,5 +1,11 @@
 ## Unreleased
 
+## [0.2.1] - 2026-12-20
+
+### Fixes
+
+- Takes exact_units 0.1.2 (was 0.1.1); the API snapshot's type signatures follow it, same wire.
+
 ### Features
 
 - `I2cLocal`, `I2cMonitorLocal`, `I2cWatchLocal` behind feature `local`: the traits as local Rust traits for in-process adapters (CLT-58).

@@ -1,6 +1,6 @@
 [package]
 name = "ww_pixels"
-version = "0.1.0"
+version = "0.1.1"
 authors.workspace = true
 description = "Addressable pixel strip (WS2812, SK6812) API: effect, colour, period, brightness, host-drawn frames"
 edition.workspace = true

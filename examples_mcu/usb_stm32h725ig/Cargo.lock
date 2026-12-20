@@ -2023,7 +2023,7 @@ dependencies = [
 
 [[package]]
 name = "ww_gpio"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ww_api",
  "ww_si",
@@ -2137,7 +2137,7 @@ dependencies = [
 
 [[package]]
 name = "ww_uart"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ww_api",
  "ww_si",
