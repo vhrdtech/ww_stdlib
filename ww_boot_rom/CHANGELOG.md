@@ -4,6 +4,7 @@
 
 ### Features
 
+- `is_rp_bootsel` and `is_stm32_dfu` match with `ww_usb_id::UsbMatch`, as the removed `follow::usb_id` is gone (STD-139).
 - `ab::plan` and `ab::apply`: on an RP2350 with a partition table the image goes into the partition that did not boot and is booted with `FLASH_UPDATE`; a firmware's own table (`Layout::from_elf`) must match the board's or replaces it only when asked (STD-143).
 - `rp2_update_planned_with` takes the image's `Layout`; `rp2_update_with` places the image as the boot ROM places a UF2.
 - `ab::bootsel_reason` says why a board is in BOOTSEL from its boot ROM's record of the last boot.

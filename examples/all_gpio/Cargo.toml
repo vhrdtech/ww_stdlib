@@ -22,6 +22,7 @@ wire_weaver.workspace = true
 wire_weaver_client = { workspace = true, features = ["clock_sync", "in_process", "usb", "ws"] }
 ww_device = { workspace = true, features = ["futures-io"] }
 ww_gpio = { workspace = true, features = ["std"] }
+ww_usb_id.workspace = true
 
 [dev-dependencies]
 anyhow.workspace = true

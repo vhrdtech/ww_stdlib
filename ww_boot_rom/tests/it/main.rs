@@ -183,11 +183,13 @@ impl Bus for OneBootsel {
             serials: vec![self.0.serial()],
             user_label: String::new(),
             api: None,
-            usb: Some(wire_weaver_client::UsbLocation {
-                bus_id: "1".into(),
-                port_chain: vec![1],
-                vid: ww_picoboot::proto::RPI_VID,
-                pid: ww_picoboot::proto::RP2350_BOOTSEL_PID,
+            usb: Some(ww_usb_id::UsbDevice {
+                id: ww_usb_id::UsbId::new(
+                    ww_picoboot::proto::RPI_VID,
+                    ww_picoboot::proto::RP2350_BOOTSEL_PID,
+                ),
+                serial: None,
+                path: ww_usb_id::UsbPath::new("1", &[1]).ok(),
             }),
         }])
     }

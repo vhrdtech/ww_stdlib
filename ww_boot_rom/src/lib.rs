@@ -22,7 +22,8 @@ use std::time::Duration;
 
 use tokio::time::Instant;
 use wire_weaver_client::DeviceInfo;
-use wire_weaver_client::follow::{Bus, Follow, FollowError, is_wire_weaver, usb_id};
+use wire_weaver_client::follow::{Bus, Follow, FollowError, is_wire_weaver, usb_match};
+use ww_usb_id::{UsbId, UsbMatch};
 
 pub use ww_picoboot;
 pub use ww_stm32_dfu;
@@ -67,12 +68,14 @@ impl Kind {
 
 /// Whether `info` is an RP2040 or RP2350 boot ROM in BOOTSEL mode.
 pub fn is_rp_bootsel(info: &DeviceInfo) -> bool {
-    usb_id(RPI_VID, &[RP2040_BOOTSEL_PID, RP2350_BOOTSEL_PID])(info)
+    [RP2040_BOOTSEL_PID, RP2350_BOOTSEL_PID]
+        .into_iter()
+        .any(|pid| usb_match(UsbMatch::id(UsbId::new(RPI_VID, pid)))(info))
 }
 
 /// Whether `info` is an STM32 system bootloader in DFU mode.
 pub fn is_stm32_dfu(info: &DeviceInfo) -> bool {
-    usb_id(ST_VID, &[ROM_DFU_PID])(info)
+    usb_match(UsbMatch::id(UsbId::new(ST_VID, ROM_DFU_PID)))(info)
 }
 
 /// The serial number the STM32 system bootloader reports for a chip with unique id words `uid`, see
