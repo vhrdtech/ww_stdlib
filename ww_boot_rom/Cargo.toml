@@ -13,9 +13,9 @@ thiserror.workspace = true
 tokio = { workspace = true, features = ["time"] }
 tracing.workspace = true
 wire_weaver_client = { workspace = true, features = ["usb"] }
-ww_usb_id.workspace = true
 ww_picoboot = { workspace = true, features = ["elf", "usb"] }
 ww_stm32_dfu = { workspace = true, features = ["elf", "usb"] }
+ww_usb_id.workspace = true
 
 [dev-dependencies]
 anyhow.workspace = true
