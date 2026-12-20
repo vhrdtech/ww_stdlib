@@ -16,7 +16,7 @@ use embassy_futures::select::{Either, select};
 use wire_weaver::WireWeaverAsyncApiBackend;
 use wire_weaver::prelude::*;
 use ww_client_server::ResourceIndex;
-use ww_device::{Clock, Instant, LinkConfig, MessageRx, MessageTx, Server};
+use ww_device::{Clock, Instant, LinkConfig, MessageRx, MessageTx, Server, SessionKey};
 use ww_gpio::{
     BankCapabilities, BankConfig, GpioError, IoLevel, IoPinEnabledEvents, Level, Mode,
     PinCapabilities, Pull, Speed,
@@ -412,12 +412,14 @@ impl WireWeaverAsyncApiBackend for AllGpio {
 
     async fn process_bytes<'a>(
         &mut self,
+        origin: &wire_weaver::CallContext,
         out: &mut wire_weaver::EventQueue<'_, Self::Lock>,
         medium: (),
         data: &[u8],
         scratch: &'a mut [u8],
     ) -> Result<&'a [u8], shrink_wrap::Error> {
-        self.process_request_bytes(data, scratch, out, medium).await
+        self.process_request_from(origin, data, scratch, out, medium)
+            .await
     }
 
     fn version(&self) -> FullVersion<'_> {
@@ -427,8 +429,13 @@ impl WireWeaverAsyncApiBackend for AllGpio {
 
 /// Serves `gpio` on `server` until `stop` resolves: the one event loop of the simulated device and the firmware. A
 /// firmware that never stops passes [`core::future::pending`].
-pub async fn serve<Tx: MessageTx, Rx: MessageRx, C: Clock>(
-    server: &mut Server<'_, Tx, Rx, C>,
+pub async fn serve<
+    Tx: MessageTx<Key = Rx::Key>,
+    Rx: MessageRx<Key: SessionKey>,
+    C: Clock,
+    const N: usize,
+>(
+    server: &mut Server<'_, Tx, Rx, C, (), N>,
     gpio: &mut AllGpio,
     stop: impl Future<Output = ()>,
 ) {

@@ -321,27 +321,28 @@ async fn serve_udp<F: Firmware, S: ww_device::udp::DatagramSocket>(
     stop: &mut mpsc::UnboundedReceiver<()>,
 ) -> End
 where
+    S::Addr: ww_device::SessionKey,
     S::RecvError: core::fmt::Debug,
     S::SendError: core::fmt::Debug,
 {
-    use ww_device::udp::{UdpConnection, UdpSink, UdpSource};
+    use ww_device::udp::{SocketSink, SocketSource};
     const DATAGRAM: usize = ww_link::UDP_MAX_DATAGRAM_LEN;
-    let conn = UdpConnection::new(UdpTap {
+    let socket = UdpTap {
         socket,
         rec: rec.clone(),
-    });
-    let tx = ww_device::FramedTx::new(UdpSink::new(&conn, 0), &mut tx_buf[..DATAGRAM]);
+    };
+    let tx = ww_device::FramedTx::new(SocketSink::new(&socket), &mut tx_buf[..DATAGRAM]);
     let rx = ww_device::FramedRx::new(
-        UdpSource::new(&conn, 0),
+        SocketSource::new(&socket),
         &mut rx_buf[..MAX_MESSAGE + DATAGRAM],
     );
     serve(fw, tx, rx, rec, stop).await
 }
 
-async fn serve<F: Firmware>(
+async fn serve<F: Firmware, K: ww_device::SessionKey>(
     fw: F,
-    tx: impl ww_device::MessageTx,
-    rx: impl ww_device::MessageRx,
+    tx: impl ww_device::MessageTx<Key = K>,
+    rx: impl ww_device::MessageRx<Key = K>,
     rec: &Recorder,
     stop: &mut mpsc::UnboundedReceiver<()>,
 ) -> End {
@@ -414,6 +415,7 @@ impl<F: Firmware> WireWeaverAsyncApiBackend for Backend<F> {
 
     async fn process_bytes<'a>(
         &mut self,
+        _origin: &wire_weaver::CallContext,
         out: &mut wire_weaver::EventQueue<'_, Self::Lock>,
         _medium: (),
         data: &[u8],

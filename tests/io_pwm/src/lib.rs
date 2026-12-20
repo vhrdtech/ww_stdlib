@@ -267,8 +267,9 @@ mod tests {
         impl TestProcessEvents for Server {
             type Medium = ();
 
-            fn process_request_bytes<'a>(
+            fn process_request_from<'a>(
                 &mut self,
+                origin: &wire_weaver::CallContext,
                 bytes: &[u8],
                 scratch: &'a mut [u8],
                 out: &mut impl BlockingEventOut,
@@ -276,7 +277,7 @@ mod tests {
             ) -> Result<&'a [u8], ShrinkWrapError> {
                 // the mock's producer runs between requests
                 self.produce(out);
-                self.process_request_bytes(bytes, scratch, out, medium)
+                self.process_request_from(origin, bytes, scratch, out, medium)
             }
         }
     }
