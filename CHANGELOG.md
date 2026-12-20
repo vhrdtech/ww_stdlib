@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-20
+
 ### Added
 
 - `ww_can_bus::FULL_VERSION` and `WIRE` name the crate's version and wire version (STD-144).
