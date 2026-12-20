@@ -1,6 +1,6 @@
 [package]
 name = "ww_interned"
-version = "0.1.0"
+version = "0.1.1"
 authors.workspace = true
 description = "Strings sent as an index into the firmware's string table, resolved on the host from its ELF"
 edition.workspace = true

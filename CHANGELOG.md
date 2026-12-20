@@ -11,6 +11,13 @@ the repository.
 
 - **Breaking:** needs wire_weaver's TR-28: backends pass `process_bytes`' origin on, `serve` helpers take any session count.
 
+## [0.14.0] - 2026-12-21
+
+### Changed
+
+- The crates take wire_weaver 0.12.0.
+- 22 API crates take a patch version for exact_units 0.1.2.
+
 ## [0.13.0] - 2026-12-20
 
 ### Added

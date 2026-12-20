@@ -1,5 +1,11 @@
 ## Unreleased
 
+## [0.2.1] - 2026-12-20
+
+### Fixes
+
+- Takes exact_units 0.1.2 (was 0.1.1); the API snapshot's type signatures follow it, same wire.
+
 ### Added
 
 - `FULL_VERSION` and `WIRE`: the crate's version and wire version, for a recording that stores its frames (STD-144).

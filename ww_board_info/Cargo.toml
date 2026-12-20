@@ -1,6 +1,6 @@
 [package]
 name = "ww_board_info"
-version = "0.3.0"
+version = "0.3.1"
 authors.workspace = true
 description = "PCB/PCBA information (name, revision, etc.) and requesting API"
 edition.workspace = true

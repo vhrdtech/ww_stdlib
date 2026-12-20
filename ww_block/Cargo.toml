@@ -1,6 +1,6 @@
 [package]
 name = "ww_block"
-version = "0.2.0"
+version = "0.2.1"
 authors.workspace = true
 description = "Read, write and erase a block device (SD card, eMMC, flash) over WireWeaver, writes under a lease"
 edition.workspace = true

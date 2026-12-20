@@ -1,6 +1,6 @@
 [package]
 name = "ww_adc"
-version = "0.4.0"
+version = "0.4.1"
 authors.workspace = true
 description = "Analog input (ADC) data types and remote API: readings, streams, captures"
 edition.workspace = true

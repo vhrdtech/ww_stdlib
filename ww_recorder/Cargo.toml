@@ -1,6 +1,6 @@
 [package]
 name = "ww_recorder"
-version = "0.2.0"
+version = "0.2.1"
 authors.workspace = true
 description = "Control a recorder (a logger writing many tracks to an SD card or flash) over WireWeaver"
 edition.workspace = true
