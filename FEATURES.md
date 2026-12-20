@@ -51,6 +51,9 @@ and what is planned. It serves humans and AI agents alike.
   `ww_counters::read_words` and `ww_bus_slave` are generic over the detail type, while `ww_gpio_hl`, `ww_i2c_hl` and
   `ww_pin_probe` keep `CommonReply`. `tests/gpio_detail` mounts `ww_gpio::Bank` and refuses a pin claim typed.
   [Docs](docs/io_family.md#typed-details-of-common-errors).
+- ✅ **STD-144 `ww_can_bus` versions** — `FULL_VERSION` and `WIRE` name the crate's version and wire version, so a
+  recording that stores frames names their type's crate (`ww_can_bus/src/lib.rs`, unit test
+  `the_versions_are_the_manifests`).
 - ✅ **STD-114 `ww_can_bus` typed numbers** · `v0.5` — the CAN traits' bare integers as exact_units types through
   `ww_si` (AGENTS.md "Numbers are typed", the stdlib units survey):
   - Bit timing segments and limits as `Fixed<TimeQuantum, One, _>`, the prescaler as `Prescaler`

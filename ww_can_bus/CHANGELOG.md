@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Added
+
+- `FULL_VERSION` and `WIRE`: the crate's version and wire version, for a recording that stores its frames (STD-144).
+
 ## [0.2.0] - 2026-12-13
 
 ### Breaking

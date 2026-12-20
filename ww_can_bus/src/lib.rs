@@ -56,6 +56,12 @@ use ww_si::units::{self, Per};
 pub use ww_si::{Baud, Hertz, Ohm, Second};
 use ww_si::{Fixed, Index, Range};
 
+/// The crate's name and version, as a recording names the crate of the frames it stores (STD-144).
+pub const FULL_VERSION: ww_api::ww_version::FullVersion<'static> = ww_api::full_version!();
+
+/// The wire version of the crate's types, as `[package.metadata.wire_weaver]` in its `Cargo.toml` declares it.
+pub const WIRE: ww_api::ww_version::WireVersion = ww_api::wire_version!();
+
 pub mod capabilities;
 #[cfg(feature = "std")]
 pub use capabilities::CapabilitiesOwned;
@@ -322,6 +328,19 @@ mod tests {
     fn bytes<T: SerializeShrinkWrap>(v: &T) -> Vec<u8> {
         let mut buf = [0u8; 64];
         v.to_ww_bytes(&mut buf).unwrap().to_vec()
+    }
+
+    /// The crate's version and wire version are those its `Cargo.toml` declares (STD-144).
+    #[test]
+    fn the_versions_are_the_manifests() {
+        assert_eq!(FULL_VERSION.crate_id, env!("CARGO_PKG_NAME"));
+        let version = &FULL_VERSION.version;
+        let numbers = format!(
+            "{}.{}.{}",
+            version.major.0, version.minor.0, version.patch.0
+        );
+        assert_eq!(numbers, env!("CARGO_PKG_VERSION"));
+        assert_eq!((WIRE.line.0, WIRE.revision.0), (3, 0), "wire w3.0");
     }
 
     /// The newtypes and typed numbers are the bytes of their plain number (DER-18, DER-20).

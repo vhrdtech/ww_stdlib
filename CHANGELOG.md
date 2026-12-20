@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Added
+
+- `ww_can_bus::FULL_VERSION` and `WIRE` name the crate's version and wire version (STD-144).
+
 ### Changed
 
 - Moves to ww_usb_id (STD-139): `ww_boot_rom` and the examples use `UsbMatch`, `UsbId` and `UsbDevice`.
