@@ -36,7 +36,7 @@ pub struct AllGpio {
 
 impl WwClient for AllGpio {
     fn default_config() -> ClientConfig {
-        ClientConfig::new().usb_vid_pid(0xc0de, 0xcafe)
+        ClientConfig::new().usb_id(ww_usb_id::UsbId::new(0xc0de, 0xcafe))
     }
 
     fn try_from_cmd(cmd: Commander) -> Result<Self, wire_weaver_client::Error> {

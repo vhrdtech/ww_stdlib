@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- Moves to ww_usb_id (STD-139): `ww_boot_rom` and the examples use `UsbMatch`, `UsbId` and `UsbDevice`.
 - **Breaking:** requires wire_weaver 0.11; locks move to its landed `next` 395a5525 and shrink_wrap 109d1c2.
   wire_weaver_client promises now run on im_promise (CLT-101); `ww_gpio_hl` follows.
 
