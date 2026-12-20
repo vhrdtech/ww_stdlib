@@ -5587,6 +5587,7 @@ name = "ww_can_bus"
 version = "0.2.0"
 dependencies = [
  "ww_api",
+ "ww_self",
  "ww_si",
 ]
 

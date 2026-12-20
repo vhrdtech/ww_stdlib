@@ -25,5 +25,9 @@ xl = []
 ww_api = { workspace = true, default-features = false }
 ww_si = { workspace = true, default-features = false, features = ["time", "electrical", "dimensionless", "information", "counting"] }
 
+[dev-dependencies]
+# decodes the embedded bundle in a test
+ww_self = { workspace = true }
+
 [lints]
 workspace = true

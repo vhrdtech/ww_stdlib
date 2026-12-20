@@ -54,6 +54,9 @@ and what is planned. It serves humans and AI agents alike.
 - ✅ **STD-144 `ww_can_bus` versions** — `FULL_VERSION` and `WIRE` name the crate's version and wire version, so a
   recording that stores frames names their type's crate (`ww_can_bus/src/lib.rs`, unit test
   `the_versions_are_the_manifests`).
+- ✅ **STD-145 `ww_can_bus` bundle** — `SNAPSHOT_BUNDLE` and `SNAPSHOT_API_HASH` embed the crate's saved API
+  snapshot, so a recording of frames carries their type and a reader decodes their fields without this crate
+  (`ww_can_bus/src/lib.rs`, unit test `the_bundle_is_the_saved_snapshot`).
 - ✅ **STD-114 `ww_can_bus` typed numbers** · `v0.5` — the CAN traits' bare integers as exact_units types through
   `ww_si` (AGENTS.md "Numbers are typed", the stdlib units survey):
   - Bit timing segments and limits as `Fixed<TimeQuantum, One, _>`, the prescaler as `Prescaler`

@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Added
+
+- `ww_can_bus::SNAPSHOT_BUNDLE` embeds the crate's API bundle, so a recording of frames describes their type (STD-145).
+
 ## [0.12.0] - 2026-12-20
 
 ### Added

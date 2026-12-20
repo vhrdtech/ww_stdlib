@@ -3,6 +3,7 @@
 ### Added
 
 - `FULL_VERSION` and `WIRE`: the crate's version and wire version, for a recording that stores its frames (STD-144).
+- `SNAPSHOT_BUNDLE` and `SNAPSHOT_API_HASH`: the crate's saved API snapshot, which a recording of frames carries (STD-145).
 
 ## [0.2.0] - 2026-12-13
 

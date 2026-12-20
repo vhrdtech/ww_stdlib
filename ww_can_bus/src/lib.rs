@@ -62,6 +62,10 @@ pub const FULL_VERSION: ww_api::ww_version::FullVersion<'static> = ww_api::full_
 /// The wire version of the crate's types, as `[package.metadata.wire_weaver]` in its `Cargo.toml` declares it.
 pub const WIRE: ww_api::ww_version::WireVersion = ww_api::wire_version!();
 
+// SNAPSHOT_BUNDLE, the crate's API bundle from its saved snapshot, which a recording of frames carries so a reader
+// knows their type without this crate, and SNAPSHOT_API_HASH, its API hash (STD-145)
+ww_api::own_snapshot!();
+
 pub mod capabilities;
 #[cfg(feature = "std")]
 pub use capabilities::CapabilitiesOwned;
@@ -341,6 +345,15 @@ mod tests {
         );
         assert_eq!(numbers, env!("CARGO_PKG_VERSION"));
         assert_eq!((WIRE.line.0, WIRE.revision.0), (3, 0), "wire w3.0");
+    }
+
+    /// The embedded bundle is the saved snapshot of this version and defines the received frame (STD-145).
+    #[test]
+    fn the_bundle_is_the_saved_snapshot() {
+        let bundle = ww_self::snapshot::decode(SNAPSHOT_BUNDLE).unwrap();
+        assert!(
+            ww_self::inline::find_type(&bundle, &FULL_VERSION.make_owned(), "RxFrame").is_some()
+        );
     }
 
     /// The newtypes and typed numbers are the bytes of their plain number (DER-18, DER-20).
