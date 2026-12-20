@@ -693,15 +693,16 @@ impl<P: ww_device::PacketSink> ww_device::PacketSink for TapPackets<P> {
 impl<P: ww_device::PacketSource> ww_device::PacketSource for TapPackets<P> {
     type Error = P::Error;
     type Framing = P::Framing;
+    type Key = P::Key;
 
     fn max_packet_len(&self) -> usize {
         self.inner.max_packet_len()
     }
 
-    async fn read_packet(&mut self, buf: &mut [u8]) -> Result<usize, P::Error> {
-        let len = self.inner.read_packet(buf).await?;
+    async fn read_packet(&mut self, buf: &mut [u8]) -> Result<(usize, P::Key), P::Error> {
+        let (len, key) = self.inner.read_packet(buf).await?;
         self.rec.packet(Dir::ToDevice, &buf[..len]);
-        Ok(len)
+        Ok((len, key))
     }
 
     async fn wait_connected(&mut self) {

@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- The crates take wire_weaver 0.12.0.
+
 ## [0.13.0] - 2026-12-20
 
 ### Added
