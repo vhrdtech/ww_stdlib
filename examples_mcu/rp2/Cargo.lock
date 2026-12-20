@@ -2369,7 +2369,7 @@ dependencies = [
 [[package]]
 name = "ww_date_time"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/ww_base#a009f324afbb3418d97d728ab86cadd089304434"
+source = "git+https://github.com/vhrdtech/ww_base#1ee3065a3478edb063dbeb389eac9b2d62394c3b"
 dependencies = [
  "exact_units",
  "shrink_wrap",
