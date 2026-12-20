@@ -1,5 +1,10 @@
 ## Unreleased
 
+### Breaking
+
+- `BankPromise::sync_poll` / `FlexPromise::sync_poll` are `poll` (CLT-101, im_promise). `set_output_level_state`
+  takes `&mut self` and returns `wire_weaver_client::im_promise::State`, not `PromiseState` (gone).
+
 ## [0.1.0] - 2026-12-13
 
 ### Breaking

@@ -3,7 +3,8 @@ use crate::{Error, PinIndex};
 use std::sync::Arc;
 use wire_weaver::ValidIndicesOwned;
 use wire_weaver_client::Attachment;
-use wire_weaver_client::{CallError, Promise, PromiseState};
+use wire_weaver_client::im_promise::State;
+use wire_weaver_client::{CallError, Promise};
 use ww_gpio::{Level, Mode, Pull, Speed};
 
 pub struct BankPromise {
@@ -51,14 +52,12 @@ impl BankPromise {
         })
     }
 
-    pub fn sync_poll(&mut self) {
-        self.valid_pin_indices_promise.sync_poll();
+    pub fn poll(&mut self) {
         if let Some(valid_pin_indices) = self.valid_pin_indices_promise.take_ready() {
             self.valid_pin_indices = Some(Arc::new(
                 valid_pin_indices.iter().map(PinIndex::new).collect(),
             ));
         }
-        self.bank_name_promise.sync_poll();
         if let Some(bank_name) = self.bank_name_promise.take_ready() {
             self.bank_name = Some(bank_name);
         }
@@ -238,7 +237,7 @@ impl FlexPromise {
         self.toggle = self.bank.pin(self.pin_idx).toggle().call_promise("");
     }
 
-    pub fn set_output_level_state(&self) -> PromiseState<'_, ()> {
+    pub fn set_output_level_state(&mut self) -> State<'_, (), wire_weaver_client::Error> {
         self.set_output_level.state()
     }
 
@@ -311,31 +310,26 @@ impl FlexPromise {
         self.request_pull();
     }
 
-    pub fn sync_poll(&mut self) {
-        self.mode.sync_poll();
-        if let Some(mode) = self.mode.peek_done() {
+    pub fn poll(&mut self) {
+        if let Some(mode) = self.mode.ready() {
             self.mode_cached = Some(*mode);
         }
-        self.set_mode.sync_poll();
-        self.output_level.sync_poll();
-        if let Some(level) = self.output_level.peek_done() {
+        self.set_mode.poll();
+        if let Some(level) = self.output_level.ready() {
             self.output_level_cached = Some(*level);
         }
-        self.set_output_level.sync_poll();
-        self.toggle.sync_poll();
-        self.input_level.sync_poll();
-        if let Some(level) = self.input_level.peek_done() {
+        self.set_output_level.poll();
+        self.toggle.poll();
+        if let Some(level) = self.input_level.ready() {
             self.input_level_cached = Some(*level);
         }
-        self.speed.sync_poll();
-        if let Some(speed) = self.speed.peek_done() {
+        if let Some(speed) = self.speed.ready() {
             self.speed_cached = Some(*speed);
         }
-        self.set_speed.sync_poll();
-        self.pull.sync_poll();
-        if let Some(pull) = self.pull.peek_done() {
+        self.set_speed.poll();
+        if let Some(pull) = self.pull.ready() {
             self.pull_cached = Some(*pull);
         }
-        self.set_pull.sync_poll();
+        self.set_pull.poll();
     }
 }

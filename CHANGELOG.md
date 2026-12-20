@@ -9,7 +9,8 @@ the repository.
 
 ### Changed
 
-- Locks move to wire_weaver `next` 1ac9180 (0.10.1, client connect fix CLT-30) and shrink_wrap 543ee80.
+- **Breaking:** requires wire_weaver 0.11; locks move to its landed `next` 395a5525 and shrink_wrap 109d1c2.
+  wire_weaver_client promises now run on im_promise (CLT-101); `ww_gpio_hl` follows.
 
 ## [0.11.0] - 2026-12-18
 
