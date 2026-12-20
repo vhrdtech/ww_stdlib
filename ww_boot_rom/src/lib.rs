@@ -68,9 +68,9 @@ impl Kind {
 
 /// Whether `info` is an RP2040 or RP2350 boot ROM in BOOTSEL mode.
 pub fn is_rp_bootsel(info: &DeviceInfo) -> bool {
-    usb_match(
-        UsbMatch::ids(RPI_VID, &[RP2040_BOOTSEL_PID, RP2350_BOOTSEL_PID]).expect("two ids fit"),
-    )(info)
+    [RP2040_BOOTSEL_PID, RP2350_BOOTSEL_PID]
+        .into_iter()
+        .any(|pid| usb_match(UsbMatch::id(UsbId::new(RPI_VID, pid)))(info))
 }
 
 /// Whether `info` is an STM32 system bootloader in DFU mode.
