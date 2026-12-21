@@ -5626,6 +5626,8 @@ dependencies = [
  "ww_can_bus",
  "ww_report",
  "ww_si",
+ "ww_snapshots",
+ "ww_version",
 ]
 
 [[package]]

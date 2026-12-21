@@ -6,7 +6,7 @@
 //!
 //! | Name                          | Opens                                                              |
 //! |-------------------------------|--------------------------------------------------------------------|
-//! | `ww_can@500k`                 | the only USB device, its only channel, classic CAN at 500 kbit/s   |
+//! | `ww_can@500k`                 | the only USB device serving `ww_can_bus`, its only channel, classic CAN at 500 kbit/s |
 //! | `ww_can:0035003A5642#1@1M/5M` | channel 1 of the device with that serial, CAN FD with a 5 Mbit/s data phase |
 //!
 //! The device serves `Can` once, or as an array (`ww_impl!(can[]: ww_can_bus::Can)`); `#CHANNEL` is the index into
@@ -20,6 +20,7 @@
 
 mod channel;
 mod interface;
+mod pick;
 
 use anyhow::Context as _;
 use wire_weaver_client::ClientConfig;
@@ -89,10 +90,16 @@ pub fn default_sample_point(rate: BitRate) -> Share {
 pub fn open(name: String) -> OpenFuture {
     Box::pin(async move {
         let adapter = AdapterName::parse(PREFIX, &name)?;
-        let mut device = ClientConfig::new().usb();
-        if let Some(serial) = adapter.serial {
-            device = device.serial_eq(serial);
-        }
+        let serial = if let Some(serial) = adapter.serial {
+            serial
+        } else {
+            let devices = wire_weaver_client::list_usb_devices()
+                .await
+                .context("listing USB devices")?;
+            let resolver = ww_snapshots::Resolver::global();
+            pick::pick(&devices, |api| pick::serves_can(resolver, api), &name)?
+        };
+        let device = ClientConfig::new().usb().serial_eq(serial);
         open_with(name, device, BridgeConfig::new()).await
     })
 }

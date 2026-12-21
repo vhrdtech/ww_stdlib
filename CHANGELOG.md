@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+- `ww_can@RATE` picks the one USB device serving `ww_can_bus`. See `ww_can_bridge`.
+
 ## [0.16.0] - 2026-12-21
 
 ### Added

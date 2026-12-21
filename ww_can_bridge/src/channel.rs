@@ -6,7 +6,7 @@ use wire_weaver_client::DynClient;
 use wire_weaver_client::ww_client_server::ResourceIndex;
 use ww_report::path::{TraitAt, find_all_trait_arrays, find_all_traits};
 
-const CRATE: &str = "ww_can_bus";
+pub(crate) const CRATE: &str = "ww_can_bus";
 const TRAIT: &str = "Can";
 
 /// The channel `channel` of the device's `Can`: an index into its only array of `Can`, or its only `Can` (channel 0

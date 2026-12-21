@@ -22,6 +22,8 @@ wire_weaver_client = { workspace = true, features = ["can", "usb"] }
 ww_can_bus = { workspace = true, features = ["std"] }
 ww_report.workspace = true
 ww_si.workspace = true
+ww_snapshots.workspace = true
+ww_version.workspace = true
 
 [lints]
 workspace = true
