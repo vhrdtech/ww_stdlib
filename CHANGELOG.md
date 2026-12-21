@@ -11,6 +11,10 @@ the repository.
 
 - `ww_can_bridge`: a `ww_can_bus` device as the host's CAN interface, `ww_can` in `ww` (STD-146).
 
+### Changed
+
+- **Breaking:** takes wire_weaver 0.15.0: its API crates and firmware need the same.
+
 ## [0.15.0] - 2026-12-21
 
 ### Changed
