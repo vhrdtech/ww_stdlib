@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Features
+
+- `path::find_all_trait_arrays`: arrays of a trait's implementations, such as `can[]` of `ww_can_bus::Can` (STD-146).
+
 ## [0.8.0] - 2026-12-13
 
 ### Breaking
