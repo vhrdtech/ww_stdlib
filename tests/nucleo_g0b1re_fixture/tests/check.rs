@@ -154,10 +154,12 @@ fn old_format_snapshot_passes_against_unchanged_source() {
     // ItemStruct::extra (DER-18 transparent, INT-13 marker) came later still, then ApiBundle::wire (EVO-24),
     // ApiBundle::ext_wire (EVO-26), ApiItem::identity (INT-17), Meta::effects (API-58, model format 0.5.0) and
     // Meta::track (API-71, model format 0.6.0), then ApiBundle::moved_types and ApiBundle::settings (wire_weaver 0.7.0),
-    // then ApiBundle::detail (API-80) and ApiBundle::short_name (API-81, model format 0.14.0)
+    // then ApiBundle::detail (API-80) and ApiBundle::short_name (API-81, model format 0.14.0), then Meta::staged
+    // (API-66) and ApiBundle::bus (CBUS-1, model format 0.15.0)
     assert_eq!(
         unrecorded(&outcome),
         [
+            "ApiBundle::bus",
             "ApiBundle::detail",
             "ApiBundle::ext_wire",
             "ApiBundle::moved_types",
@@ -168,13 +170,14 @@ fn old_format_snapshot_passes_against_unchanged_source() {
             "ItemEnum::future_version",
             "ItemStruct::extra",
             "Meta::effects",
+            "Meta::staged",
             "Meta::track"
         ]
     );
     has_all(
         &outcome.to_string(),
         &[
-            "not compared: ApiBundle::detail, ApiBundle::ext_wire, ApiBundle::moved_types, ApiBundle::settings, ApiBundle::short_name, ApiBundle::wire, ApiItem::identity, ItemEnum::future_version, ItemStruct::extra, Meta::effects, Meta::track, \
+            "not compared: ApiBundle::bus, ApiBundle::detail, ApiBundle::ext_wire, ApiBundle::moved_types, ApiBundle::settings, ApiBundle::short_name, ApiBundle::wire, ApiItem::identity, ItemEnum::future_version, ItemStruct::extra, Meta::effects, Meta::staged, Meta::track, \
             which a snapshot saved by an older wire_weaver",
         ],
     );
