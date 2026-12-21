@@ -1,0 +1,36 @@
+[package]
+name = "can_bridge"
+version = "0.1.0"
+description = "ww_can_bridge end to end: a simulated bridge board between the host and a node on a simulated CAN bus"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# the code ww_codegen! generates uses these crates; cargo-machete cannot see it
+[package.metadata.cargo-machete]
+ignored = ["ww_client_server", "ww_si"]
+
+[dependencies]
+can_bridge_api.workspace = true
+tests_common.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
+uid_api.workspace = true
+wire_weaver = { workspace = true, features = ["std"] }
+wire_weaver_client = { workspace = true, features = ["can", "in_process"] }
+ww_can_bus = { workspace = true, features = ["std"] }
+ww_can_sim = { workspace = true, features = ["ww_device"] }
+ww_client_server.workspace = true
+ww_device = { workspace = true, features = ["std"] }
+ww_link.workspace = true
+ww_si.workspace = true
+ww_stream = { workspace = true, features = ["std"] }
+ww_uid = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+ww_can_bridge.workspace = true
+
+[lints]
+workspace = true

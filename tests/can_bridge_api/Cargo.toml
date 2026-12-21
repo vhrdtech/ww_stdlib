@@ -1,0 +1,26 @@
+[package]
+name = "can_bridge_api"
+version = "0.1.0"
+description = "Test API root of a CAN adapter for ww_can_bridge: an array of ww_can_bus channels"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Wire version of the API (EVO-31): link setup decides on its line, `#[since]` names its revisions
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
+[features]
+default = ["std"]
+# Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
+std = ["ww_api/std", "ww_can_bus/std"]
+
+[dependencies]
+ww_api.workspace = true
+ww_can_bus.workspace = true
+
+[lints]
+workspace = true

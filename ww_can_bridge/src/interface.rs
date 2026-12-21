@@ -1,0 +1,329 @@
+//! [Bridge]: a channel of a `ww_can_bus` device as a [`CanInterface`].
+
+use std::io;
+use std::sync::{Arc, Mutex};
+
+use anyhow::{Context as _, Result};
+use tokio::sync::{mpsc, oneshot};
+use tokio::task::AbortHandle;
+use tracing::debug;
+use wire_weaver::shrink_wrap::MaxLen;
+use wire_weaver_client::can::{BusBitRates, CanFormat, CanFrame, CanInterface, RxQueue};
+use wire_weaver_client::{CallError, ClientConfig, Commander, DynClient, StreamEvent};
+use ww_can_bus::{
+    CanConfig, CanId, FilterConfigOwned, FrameKind, FrameOwned, NonMatching, RxFrameOwned,
+    TxFrameOwned,
+};
+use ww_report::path::TraitAt;
+
+use crate::{BridgeConfig, bus_config, channel};
+
+/// Frames received from the device and not taken by the bus yet.
+const RX_QUEUE_MAX: usize = 256;
+/// Frames handed to the sending task and not written to the device yet: one at a time keeps send's waiting for
+/// the device's queue.
+const TX_QUEUE_MAX: usize = 1;
+
+/// Client of `ww_can_bus::Can` at an absolute path.
+struct CanClient {
+    cmd: Commander,
+}
+
+mod can_client {
+    use super::*;
+    wire_weaver::ww_codegen!(
+        ww_can_bus::Can for CanClient,
+        client = "trait_client",
+        no_alloc = false,
+        use_async = true,
+    );
+}
+
+/// A frame for the sending task, and where its result goes.
+type ToSend = (TxFrameOwned, oneshot::Sender<io::Result<()>>);
+
+/// A channel of a `ww_can_bus` device, configured for the bus; see the [crate](crate) docs.
+pub struct Bridge {
+    cmd: Commander,
+    received: Arc<RxQueue>,
+    to_device: mpsc::Sender<ToSend>,
+    fd: bool,
+    /// The configuration in effect, which a bit-rate switch changes
+    config: Mutex<(CanConfig, BridgeConfig)>,
+    /// The channel's configuration before it was opened, restored on drop
+    saved: CanConfig,
+    /// Filters were set: on drop every frame is accepted again
+    filtered: bool,
+    tasks: [AbortHandle; 2],
+    /// Keeps the connection up
+    _device: DynClient,
+}
+
+impl Bridge {
+    /// Connects to the device `device` selects and configures its `channel` (the only one when `None`) for `rates`,
+    /// for a bus that [`CanBus::attach`](wire_weaver_client::can::CanBus::attach) makes of it.
+    ///
+    /// # Errors
+    ///
+    /// The device is not found or doesn't serve `ww_can_bus::Can` (at that channel, on this crate's wire line), or
+    /// the channel refuses the configuration.
+    pub async fn open(
+        device: ClientConfig,
+        channel: Option<u32>,
+        rates: BusBitRates,
+        config: BridgeConfig,
+    ) -> Result<Self> {
+        // the connection future is large; boxed, it doesn't grow every future that opens a bridge
+        let device = Box::pin(DynClient::from_config(device).connect())
+            .await
+            .context("connecting to the device")?;
+        let at = channel::find(&device, channel)?;
+        Self::start(device, &at, rates, config)
+            .await
+            .with_context(|| format!("configuring {}", at.name))
+    }
+
+    /// Configures the channel of `device` at `at` for `rates`, opens its frame stream and sink.
+    async fn start(
+        device: DynClient,
+        at: &TraitAt,
+        rates: BusBitRates,
+        config: BridgeConfig,
+    ) -> Result<Self> {
+        let mut cmd = device.cmd().clone();
+        cmd.set_base_path(at.path.clone());
+        let client = CanClient { cmd: cmd.clone() };
+        let saved = client
+            .config()
+            .call()
+            .await
+            .context("reading its configuration")?;
+        let wanted = bus_config(rates, &config);
+        client
+            .configure(wanted.clone())
+            .call()
+            .await
+            .map_err(|e| call_error(&e))
+            .context("configuring it for the bus")?;
+        let filtered = set_filters(&client, extended_only()).await?;
+        let stream = client
+            .rx()
+            .call()
+            .await
+            .context("opening its frame stream")?;
+        let sink = client.tx().await.context("opening its frame sink")?;
+
+        let received = Arc::new(RxQueue::new("ww_can", RX_QUEUE_MAX));
+        let (to_device, from_bus) = mpsc::channel(TX_QUEUE_MAX);
+        let reader = tokio::spawn(read_frames(stream, received.clone()));
+        let writer = tokio::spawn(write_frames(sink, from_bus));
+        Ok(Self {
+            cmd,
+            received,
+            to_device,
+            fd: rates.data.is_some(),
+            config: Mutex::new((wanted, config)),
+            saved,
+            filtered,
+            tasks: [reader.abort_handle(), writer.abort_handle()],
+            _device: device,
+        })
+    }
+
+    fn client(&self) -> CanClient {
+        CanClient {
+            cmd: self.cmd.clone(),
+        }
+    }
+}
+
+/// Lets only 29-bit frames through: the bus link's frames, nothing of 11-bit protocols sharing the bus.
+fn extended_only() -> FilterConfigOwned {
+    FilterConfigOwned {
+        filters: MaxLen::new_unchecked(Vec::new()),
+        non_matching_standard: NonMatching::Reject,
+        non_matching_extended: NonMatching::Accept {
+            fifo: ww_can_bus::FifoIndex::new(0),
+        },
+        reject_remote: true,
+    }
+}
+
+/// Every frame passes, as on a channel without filters.
+fn accept_all() -> FilterConfigOwned {
+    FilterConfigOwned {
+        non_matching_standard: NonMatching::Accept {
+            fifo: ww_can_bus::FifoIndex::new(0),
+        },
+        reject_remote: false,
+        ..extended_only()
+    }
+}
+
+/// Sets `filters`; `false` when the device has no filters, and the bus then ignores the frames it doesn't know.
+async fn set_filters(client: &CanClient, filters: FilterConfigOwned) -> Result<bool> {
+    match client.set_filters(filters).call().await {
+        Ok(()) => Ok(true),
+        Err(CallError::Common(common)) => {
+            debug!("ww_can: no filters: {common}");
+            Ok(false)
+        }
+        Err(e) => Err(call_error(&e)).context("setting its filters"),
+    }
+}
+
+/// A failed call with the device's own error.
+fn call_error(e: &CallError<ww_can_bus::CanError>) -> anyhow::Error {
+    anyhow::anyhow!("{e}")
+}
+
+/// Passes the device's frames to the bus until the stream ends.
+async fn read_frames(
+    mut stream: wire_weaver_client::PositionedStream<RxFrameOwned>,
+    received: Arc<RxQueue>,
+) {
+    loop {
+        match stream.recv_event().await {
+            Ok(StreamEvent::Item { value, .. }) => {
+                if let Some(frame) = from_device(&value.frame) {
+                    received.push(frame).await;
+                }
+            }
+            Ok(StreamEvent::Gap { .. }) => received.overflow(),
+            Ok(StreamEvent::Disconnected | StreamEvent::Closed) => {
+                received.close("the device closed the frame stream".to_owned());
+                return;
+            }
+            Ok(_) => {}
+            Err(e) => {
+                received.close(format!("the frame stream failed: {e}"));
+                return;
+            }
+        }
+    }
+}
+
+/// Writes the bus's frames to the device, one at a time, until the [Bridge] is dropped.
+async fn write_frames(
+    mut sink: wire_weaver_client::Sink<TxFrameOwned>,
+    mut from_bus: mpsc::Receiver<ToSend>,
+) {
+    while let Some((frame, done)) = from_bus.recv().await {
+        let result = sink.send_owned(frame).await.map_err(io::Error::other);
+        let failed = result.is_err();
+        // the bus stopped waiting: the frame is sent anyway
+        _ = done.send(result);
+        if failed {
+            return;
+        }
+    }
+}
+
+/// The bus's frame, `None` for a remote frame: the bus link sends none.
+fn from_device(frame: &FrameOwned) -> Option<CanFrame> {
+    let (id, extended) = match frame.id {
+        CanId::Standard(id) => (u32::from(id.value()), false),
+        CanId::Extended(id) => (id.value(), true),
+    };
+    match frame.kind {
+        FrameKind::Data | FrameKind::DataLongDlc { .. } => CanFrame::new(id, extended, &frame.data),
+        FrameKind::Fd { brs, .. } => CanFrame::fd(id, extended, &frame.data, brs),
+        FrameKind::Remote { .. } => None,
+    }
+}
+
+/// The device's frame of the bus's `frame`.
+fn to_device(frame: &CanFrame) -> io::Result<TxFrameOwned> {
+    let id = if frame.extended {
+        CanId::extended(frame.id)
+    } else {
+        u16::try_from(frame.id).ok().and_then(CanId::standard)
+    };
+    let id = id.ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "an identifier of more bits than its kind",
+        )
+    })?;
+    let kind = match frame.format() {
+        CanFormat::Classic => FrameKind::Data,
+        CanFormat::Fd { rate_switch } => FrameKind::Fd {
+            brs: rate_switch,
+            esi: false,
+        },
+    };
+    Ok(TxFrameOwned {
+        frame: FrameOwned {
+            id,
+            kind,
+            data: MaxLen::new_unchecked(frame.data().to_vec()),
+        },
+        marker: None,
+    })
+}
+
+impl CanInterface for Bridge {
+    async fn send(&self, frame: &CanFrame) -> io::Result<()> {
+        let frame = to_device(frame)?;
+        let (done, result) = oneshot::channel();
+        self.to_device
+            .send((frame, done))
+            .await
+            .map_err(|_closed| self.received.closed_error())?;
+        result
+            .await
+            .map_err(|_dropped| self.received.closed_error())?
+    }
+
+    async fn receive(&self) -> io::Result<CanFrame> {
+        self.received.receive().await
+    }
+
+    fn take_rx_overflows(&self) -> u32 {
+        self.received.take_overflows()
+    }
+
+    fn is_fd(&self) -> bool {
+        self.fd
+    }
+
+    fn sets_bit_rates(&self) -> bool {
+        true
+    }
+
+    async fn set_bit_rates(&self, rates: BusBitRates) -> io::Result<()> {
+        let wanted = {
+            let config = self.config.lock().expect("not poisoned");
+            bus_config(rates, &config.1)
+        };
+        self.client()
+            .configure(wanted.clone())
+            .call()
+            .await
+            .map_err(|e| io::Error::other(format!("switching the bit rates: {e}")))?;
+        self.config.lock().expect("not poisoned").0 = wanted;
+        Ok(())
+    }
+}
+
+impl Drop for Bridge {
+    /// Restores the channel as it was before it was opened, if the runtime still runs.
+    fn drop(&mut self) {
+        for task in &self.tasks {
+            task.abort();
+        }
+        let client = self.client();
+        let saved = self.saved.clone();
+        let filtered = self.filtered;
+        if let Ok(runtime) = tokio::runtime::Handle::try_current() {
+            runtime.spawn(async move {
+                if let Err(e) = client.configure(saved).call().await {
+                    debug!("ww_can: restoring the channel's configuration: {e}");
+                }
+                if filtered && let Err(e) = client.set_filters(accept_all()).call().await {
+                    debug!("ww_can: accepting every frame again: {e}");
+                }
+            });
+        }
+    }
+}

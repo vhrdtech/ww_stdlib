@@ -8,6 +8,7 @@ members = [
     "ww_board_info",
     "ww_boot_rom",
     "ww_bus_slave",
+    "ww_can_bridge",
     "ww_can_bus",
     "ww_counters",
     "ww_defmt_logger",
@@ -117,6 +118,7 @@ wire_weaver_core = { version = "0.13.0", git = "https://github.com/vhrdtech/wire
 wire_weaver_evolution = { version = "0.13.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 wire_weaver_py = { version = "0.13.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_api = { version = "0.13.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_can_sim = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_client_server = { version = "0.2.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_device = { version = "0.13.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_framer = { version = "0.13.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
@@ -138,6 +140,7 @@ ww_block = { version = "0.2.1", path = "./ww_block", default-features = false }
 ww_board_info = { version = "0.3.1", path = "./ww_board_info", default-features = false }
 ww_boot_rom = { version = "0.15.0", path = "./ww_boot_rom" }
 ww_bus_slave = { version = "0.15.0", path = "./ww_bus_slave" }
+ww_can_bridge = { version = "0.15.0", path = "./ww_can_bridge" }
 ww_can_bus = { version = "0.2.1", path = "./ww_can_bus", default-features = false }
 ww_counters = { version = "0.2.1", path = "./ww_counters", default-features = false }
 ww_defmt_logger = { version = "0.15.0", path = "./ww_defmt_logger" }
@@ -172,6 +175,7 @@ all_gpio_device = { version = "0.1.0", path = "./examples/all_gpio_device" }
 block_sd_api = { version = "0.1.0", path = "./tests/block_sd_api" }
 board_info_api = { version = "0.1.0", path = "./tests/board_info_api" }
 book_api = { version = "0.1.0", path = "./tests/book_api" }
+can_bridge_api = { version = "0.1.0", path = "./tests/can_bridge_api" }
 counters_api = { version = "0.1.0", path = "./tests/counters_api" }
 defmt_log_api = { version = "0.1.0", path = "./examples/defmt_log_api", default-features = false }
 device_report_api = { version = "0.1.0", path = "./tests/device_report_api" }

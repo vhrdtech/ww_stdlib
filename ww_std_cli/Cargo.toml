@@ -2,7 +2,7 @@
 name = "ww_std_cli"
 version.workspace = true
 authors.workspace = true
-description = "The ww commands of the WireWeaver standard library APIs: board, counters, dfu, pins, report, and the device parts of info and sync"
+description = "The ww commands of the WireWeaver standard library APIs: board, counters, dfu, pins, report, the device parts of info and sync, and ww_can CAN buses"
 edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
@@ -27,9 +27,10 @@ tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "
 tracing.workspace = true
 wire_weaver.workspace = true
 wire_weaver_cli.workspace = true
-wire_weaver_client = { workspace = true, features = ["clock_sync", "hub", "usb"] }
+wire_weaver_client = { workspace = true, features = ["can", "clock_sync", "hub", "usb"] }
 ww_board_info = { workspace = true, features = ["std"] }
 ww_boot_rom.workspace = true
+ww_can_bridge.workspace = true
 ww_counters = { workspace = true, features = ["std"] }
 ww_dfu = { workspace = true, features = ["std"] }
 ww_indication = { workspace = true, features = ["std"] }

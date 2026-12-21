@@ -167,6 +167,7 @@ ww_defmt_logger = { layer = "device", no_std = true, unsafe = true }
 ww_boot_rom = { layer = "host" }
 ww_gpio_hl = { layer = "host", contract = true }
 ww_i2c_hl = { layer = "host", contract = true }
+ww_can_bridge = { layer = "host" }
 ww_pin_probe = { layer = "host" }
 ww_report = { layer = "host" }
 
@@ -195,6 +196,8 @@ board_info = { layer = "tests" }
 board_info_api = { layer = "tests", no_std = true }
 book = { layer = "tests" }
 book_api = { layer = "tests", no_std = true }
+can_bridge = { layer = "tests" }
+can_bridge_api = { layer = "tests", no_std = true }
 counters = { layer = "tests" }
 counters_api = { layer = "tests", no_std = true }
 crash_fw = { layer = "tests", workspace = "ww_report/tests/crash_fw", unsafe = true }
@@ -300,6 +303,7 @@ wire_weaver = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime
 wire_weaver_cli = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
 wire_weaver_client = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
 wire_weaver_py = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
+ww_can_sim = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
 ww_client_server = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
 ww_device = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }
 ww_framer = { git = "https://github.com/vhrdtech/wire_weaver", role = "runtime" }

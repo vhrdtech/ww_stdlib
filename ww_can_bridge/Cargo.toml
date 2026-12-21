@@ -1,0 +1,27 @@
+[package]
+name = "ww_can_bridge"
+version.workspace = true
+authors.workspace = true
+description = "A WireWeaver device serving ww_can_bus as a CAN interface of the host's bus: ww_can[:SERIAL][#CHANNEL]@BITRATE"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# the code ww_codegen! generates uses these crates; cargo-machete cannot see it
+[package.metadata.cargo-machete]
+ignored = ["exact_units", "ww_si"]
+
+[dependencies]
+anyhow.workspace = true
+exact_units.workspace = true
+tokio = { workspace = true, features = ["rt", "sync"] }
+tracing.workspace = true
+wire_weaver = { workspace = true, features = ["std"] }
+wire_weaver_client = { workspace = true, features = ["can", "usb"] }
+ww_can_bus = { workspace = true, features = ["std"] }
+ww_report.workspace = true
+ww_si.workspace = true
+
+[lints]
+workspace = true

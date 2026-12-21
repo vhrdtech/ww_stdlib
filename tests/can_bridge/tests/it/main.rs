@@ -1,0 +1,278 @@
+//! `ww_can_bridge` on a simulated bridge board: a host reaches a node behind it, and the board's channel is
+//! configured, filtered, switched and restored as the bridge promises.
+
+use std::time::Duration;
+
+use can_bridge::{board::Board, node};
+use tokio::task::LocalSet;
+use wire_weaver_client::ClientConfig;
+use wire_weaver_client::can::{BitRate, BusBitRates, CanFrame, CanInterface};
+use ww_can_bridge::{Bridge, BridgeConfig};
+use ww_can_bus::{Baud, CanConfig, Mode, NonMatching, Options, RxOverflow, Share, Timing, TxOrder};
+use ww_can_sim::{Bus, BusConfig, Frame, Id, NodeConfig};
+use ww_link::can::CanNodeId;
+
+/// The bus's bit rate, and the bridge's.
+const RATE: u32 = 1_000_000;
+
+mod uid_client {
+    use wire_weaver_client::{ClientConfig, Commander, WwClient};
+
+    /// A host's client of the node's `uid_api`.
+    pub struct UidClient {
+        pub cmd: Commander,
+    }
+
+    impl WwClient for UidClient {
+        fn default_config() -> ClientConfig {
+            ClientConfig::default()
+        }
+
+        fn try_from_cmd(cmd: Commander) -> Result<Self, wire_weaver_client::Error> {
+            Ok(Self { cmd })
+        }
+    }
+
+    mod api_client {
+        wire_weaver::ww_codegen!(
+            uid_api :: UidTest for super::UidClient,
+            client = "std_client",
+        );
+    }
+}
+
+/// What the board's channel is configured with before a host opens it: off, at 500 kbit/s.
+fn before() -> CanConfig {
+    CanConfig {
+        mode: Mode::Off,
+        nominal: Timing::Rate {
+            rate: Baud::base(500_000),
+            sample_point: Share::try_new(875).expect("a share"),
+        },
+        fd: None,
+        options: Options {
+            one_shot: false,
+            presume_ack: false,
+            triple_sample: false,
+            tx_pause: false,
+            tx_order: TxOrder::Fifo,
+            rx_overflow: RxOverflow::KeepOldest,
+            edge_filtering: false,
+            protocol_exception: false,
+            wake_on_bus: false,
+        },
+        bus_off_recovery: None,
+    }
+}
+
+/// The board at the in-process `path`, as a host selects it.
+fn device(path: &str) -> ClientConfig {
+    ClientConfig::new()
+        .in_process_path(path.to_owned())
+        .resolver(tests_common::resolver())
+}
+
+fn classic(rate: u32) -> BusBitRates {
+    BusBitRates {
+        nominal: BitRate::new(rate),
+        data: None,
+    }
+}
+
+/// A bus with the board's channel 0 on it (its receive FIFO `rx_fifo_len` frames long) and a channel 1 to no bus.
+fn board(path: &str, rx_fifo_len: usize) -> (Bus, Board) {
+    let bus = Bus::new(BusConfig::classic(ww_can_sim::BitRate::M1));
+    let channel = bus.attach(NodeConfig {
+        rx_fifo_len,
+        ..NodeConfig::default()
+    });
+    let board = Board::start(path, vec![Some(channel), None], &before());
+    (bus, board)
+}
+
+fn node_id(id: u8) -> CanNodeId {
+    CanNodeId::new(id).expect("a node id")
+}
+
+/// An extended data frame from another node.
+fn extended(id: u32, data: &[u8]) -> Frame {
+    Frame::classic(Id::extended(id).expect("29 bits"), data).expect("a classic frame")
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_host_reaches_a_node_behind_the_bridge() {
+    LocalSet::new()
+        .run_until(async {
+            let (bus, board) = board("can_bridge/reach", 32);
+            let id = node_id(2);
+            let _node = node::start(node::attach(&bus, id), id);
+            let name = "ww_can#0@1M";
+            let can = ww_can_bridge::open_with(
+                name.to_owned(),
+                device("can_bridge/reach"),
+                BridgeConfig::new(),
+            )
+            .await
+            .expect("the board opens");
+            {
+                let channels = board.channels.borrow();
+                let config = &channels[0].config;
+                assert_eq!(config.mode, Mode::Normal);
+                let expected = Timing::Rate {
+                    rate: Baud::base(RATE),
+                    sample_point: Share::try_new(750).expect("a share"),
+                };
+                assert_eq!(config.nominal, expected);
+                let filters = channels[0].filters.as_ref().expect("filters set");
+                assert_eq!(filters.non_matching_standard, NonMatching::Reject);
+                assert!(matches!(
+                    filters.non_matching_extended,
+                    NonMatching::Accept { .. }
+                ));
+                assert_eq!(channels[1].config, before(), "only channel 0 is opened");
+            }
+
+            let client = Box::pin(
+                uid_client::UidClient::config(|c| {
+                    c.can(name, id).resolver(tests_common::resolver())
+                })
+                .connect(),
+            )
+            .await
+            .expect("the node answers through the bridge");
+            let ids = client.uid().read_IDS().read().await.expect("its ids");
+            assert_eq!(ids[0].value.as_slice(), node::CHIP);
+            assert!(board.channels.borrow()[0].sent > 0);
+
+            drop(client);
+            drop(can);
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            let channels = board.channels.borrow();
+            assert_eq!(channels[0].config, before(), "restored on close");
+            let filters = channels[0].filters.as_ref().expect("filters set");
+            assert!(matches!(
+                filters.non_matching_standard,
+                NonMatching::Accept { .. }
+            ));
+            assert!(!filters.reject_remote);
+        })
+        .await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn frames_pass_both_ways_and_losses_are_counted() {
+    LocalSet::new()
+        .run_until(async {
+            let (bus, board) = board("can_bridge/frames", 2);
+            let other = bus.attach(NodeConfig::default());
+            let bridge = Bridge::open(
+                device("can_bridge/frames"),
+                Some(0),
+                classic(RATE),
+                BridgeConfig::new(),
+            )
+            .await
+            .expect("the board opens");
+
+            let frame = CanFrame::new(0x1234, true, &[1, 2, 3]).expect("a frame");
+            bridge.send(&frame).await.expect("sent");
+            let received = other.recv().await.frame;
+            assert_eq!(received.id().raw(), 0x1234);
+            assert_eq!(received.data(), [1, 2, 3]);
+
+            // an 11-bit frame is filtered out on the board
+            let standard =
+                Frame::classic(Id::standard(0x123).expect("11 bits"), &[9]).expect("a frame");
+            other.send(standard).await.expect("sent");
+            other.send(extended(0x100, &[1])).await.expect("sent");
+            let frame = bridge.receive().await.expect("a frame");
+            assert_eq!(
+                (frame.id, frame.extended, frame.data()),
+                (0x100, true, &[1][..])
+            );
+            assert_eq!(bridge.take_rx_overflows(), 0);
+
+            // the board's FIFO holds 2 frames while it doesn't read: the third and fourth are lost
+            board.hold(true);
+            for n in 0..4 {
+                other.send(extended(0x200 + n, &[])).await.expect("sent");
+            }
+            other.flush().await;
+            board.hold(false);
+            for n in 0..2 {
+                assert_eq!(bridge.receive().await.expect("a frame").id, 0x200 + n);
+            }
+            other.send(extended(0x300, &[])).await.expect("sent");
+            assert_eq!(bridge.receive().await.expect("a frame").id, 0x300);
+            assert_eq!(bridge.take_rx_overflows(), 1, "one loss");
+        })
+        .await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_bit_rate_switch_reconfigures_the_channel() {
+    LocalSet::new()
+        .run_until(async {
+            let (_bus, board) = board("can_bridge/switch", 32);
+            let bridge = Bridge::open(
+                device("can_bridge/switch"),
+                Some(0),
+                classic(RATE),
+                BridgeConfig::new(),
+            )
+            .await
+            .expect("the board opens");
+            assert!(bridge.sets_bit_rates());
+            bridge
+                .set_bit_rates(classic(500_000))
+                .await
+                .expect("switched");
+            let expected = Timing::Rate {
+                rate: Baud::base(500_000),
+                sample_point: Share::try_new(875).expect("a share"),
+            };
+            let channels = board.channels.borrow();
+            assert_eq!(channels[0].config.nominal, expected);
+            assert_eq!(channels[0].config.mode, Mode::Normal);
+        })
+        .await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn receiving_fails_once_the_board_is_unplugged() {
+    LocalSet::new()
+        .run_until(async {
+            let (_bus, board) = board("can_bridge/unplug", 32);
+            let bridge = Bridge::open(
+                device("can_bridge/unplug"),
+                Some(0),
+                classic(RATE),
+                BridgeConfig::new(),
+            )
+            .await
+            .expect("the board opens");
+            board.unplug();
+            let error = bridge.receive().await.expect_err("the board is gone");
+            assert!(error.to_string().starts_with("ww_can: "), "{error}");
+        })
+        .await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_channel_the_board_lacks_is_refused() {
+    LocalSet::new()
+        .run_until(async {
+            let (_bus, _board) = board("can_bridge/lacks", 32);
+            let error = Bridge::open(
+                device("can_bridge/lacks"),
+                Some(5),
+                classic(RATE),
+                BridgeConfig::new(),
+            )
+            .await
+            .err()
+            .expect("no channel 5");
+            assert!(format!("{error:#}").contains("can[5]"), "{error:#}");
+        })
+        .await;
+}

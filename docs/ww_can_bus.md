@@ -135,6 +135,28 @@ Each method lists what it
 returns with `#[errors(..)]`. Errors on the bus are not errors of a call: they are counted in `Status` and reported
 one by one on `bus_errors`.
 
+## A CAN interface for the host
+
+`ww_can_bridge` makes a device that serves `ww_can_bus::Can` a CAN interface of the host. A host program then reaches
+the nodes behind it by WireWeaver's CAN link (`ClientConfig::can`), and `ww` does too, because `ww_std_cli` registers
+the bus name. The name has the form `ww_can[:SERIAL][#CHANNEL]@BITRATE[/DATA_BITRATE]`: `ww_can@500k` opens the only
+WireWeaver USB device, and `ww_can:0035003A#1@1M/5M` opens channel 1 of the device with that serial for CAN FD.
+A channel is an index into the device's array of `Can`. A device with a single `Can` has channel 0 only.
+
+When the bus opens, the bridge does the following:
+
+1. It reads the channel's configuration, to restore it later.
+2. It configures the channel in normal mode at the bit rates of the name. The sample point is 87.5 % up to 500 kbit/s,
+   80 % up to 800 kbit/s and 75 % above. `BridgeConfig` sets other sample points.
+3. It sets filters that accept extended frames only, since WireWeaver's CAN link uses 29-bit identifiers. A device
+   without `filters` passes every frame, and the link ignores the others.
+4. It opens `rx` and `tx`.
+
+Frames the device lost (the gaps of `rx`) count as receive overflows of the interface. A switch of the whole bus to
+new bit rates (`BusDiscovery::switch_bit_rate`) configures the channel again. When the bus closes, the bridge restores
+the configuration it read and, if it set filters, filters that accept every frame. When the device goes away, the
+bus closes with an error.
+
 ## Tests
 
 `tests/io_can` runs two mock nodes end to end through the real host event loop. A minimal node leaves every optional
@@ -149,6 +171,10 @@ item out. A full node has every optional item, and the test covers:
 
 `tests/io_can_group` runs a group of two controllers: clock selection, enable / disable and independent interfaces.
 It also covers time-triggered operation and CAN XL frames.
+
+`tests/can_bridge` runs `ww_can_bridge` against a simulated board with two channels, one on a simulated bus of
+`ww_can_sim`. A host reads a node's ids through it. The test also checks the configuration, the filters, lost frames,
+a bit-rate switch, the restore on close and an unplugged board.
 
 ## More
 

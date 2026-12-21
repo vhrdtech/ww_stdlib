@@ -1,6 +1,7 @@
 //! The `ww` commands of the WireWeaver standard library APIs: `board`, `counters`, `dfu` (with the RP and STM32
 //! boot ROMs), `pins`, `report`, and what the device contract adds to `info` and `sync`. Each command registers
 //! itself with [`wire_weaver_cli::registry`]; a binary that links this crate and `wire_weaver_cli` has them all.
+//! It also opens `ww_can` CAN buses: a device serving `ww_can_bus::Can` as a CAN interface (`ww_can_bridge`).
 #![expect(
     clippy::print_stdout,
     clippy::print_stderr,
@@ -9,6 +10,7 @@
 
 mod board;
 mod bootsel;
+mod can;
 mod complete;
 mod counters;
 mod dfu;
