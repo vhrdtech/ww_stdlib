@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-21
+
 ### Changed
 
 - **Breaking:** needs wire_weaver's TR-28: backends pass `process_bytes`' origin on, `serve` helpers take any session count.

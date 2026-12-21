@@ -1,7 +1,7 @@
 // ww_user_info 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: f88ec9312218f1870524208e69f70304de4a9381a024f814025604b5b32a6582
-(magic: 2837124336, ww_self_version: (major: 0, minor: 14, patch: 0), root: (docs: [
+// shrink_wrap sha256: 3d5f865f1a9d7b98eb84793e4149b3d305b7becc68af1a3837eb23daa6997a55
+(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
     "A name and notes the user gives a unit (STD-24), shown by `ww list`.",
     "",
     "# Persistence",
@@ -168,7 +168,7 @@
             ])),
         ]), batched: None), multiplicity: Flat, since: None, ident: "name", docs: [
             "Short name of the unit, shown by `ww list`.",
-        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None)), identity: None),
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false)), identity: None),
         (id: 2, kind: Property(ty: MaxLen(max_len: Fixed(256), ty: String), access: ReadWrite(observe: false), write_err_ty: Some(OutOfLine(type_idx: 1)), errors: Some([
             (ident: "TooLong", nested: None),
             (ident: "CommonError", nested: Some([
@@ -177,11 +177,11 @@
             ])),
         ]), batched: None), multiplicity: Flat, since: None, ident: "notes", docs: [
             "Free-form notes about the unit. A device with no room for them leaves this out.",
-        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None)), identity: None),
+        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false)), identity: None),
     ], compact_id: Some(145), meta: None), crate_idx: 0),
 ], ext_crates: [
     (crate_id: "ww_user_info", version: (major: 0, minor: 2, patch: 1, pre: None, build: None)),
     (crate_id: "exact_units", version: (major: 0, minor: 1, patch: 2, pre: None, build: None)),
 ], root_omitted: None, wire: Some((line: 4, revision: 0)), ext_wire: Some([
     Some((line: 4, revision: 0)),
-]), settings: None, moved_types: None, detail: None, short_name: None)
+]), settings: None, moved_types: None, detail: None, short_name: None, bus: None)
