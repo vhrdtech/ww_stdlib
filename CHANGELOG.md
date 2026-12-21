@@ -10,6 +10,7 @@ the repository.
 ### Changed
 
 - **Breaking:** needs wire_weaver's TR-28: backends pass `process_bytes`' origin on, `serve` helpers take any session count.
+- **Breaking:** takes wire_weaver 0.13.0 (and ww_base with the Chorus discovery ids): its API crates and firmware need the same, see wire_weaver's 0.13.0 notes (TR-27 priority on `write_message`, API-66 `EventKind::Queued`, STD-139 `usb_id`).
 
 ## [0.14.0] - 2026-12-21
 
