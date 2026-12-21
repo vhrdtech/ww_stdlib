@@ -46,7 +46,7 @@ fn before() -> CanConfig {
     CanConfig {
         mode: Mode::Off,
         nominal: Timing::Rate {
-            rate: Baud::base(500_000),
+            rate: Baud::base(500_000u32),
             sample_point: Share::try_new(875).expect("a share"),
         },
         fd: None,
@@ -228,7 +228,7 @@ async fn the_bit_rate_switch_reconfigures_the_channel() {
                 .await
                 .expect("switched");
             let expected = Timing::Rate {
-                rate: Baud::base(500_000),
+                rate: Baud::base(500_000u32),
                 sample_point: Share::try_new(875).expect("a share"),
             };
             let channels = board.channels.borrow();

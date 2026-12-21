@@ -150,7 +150,8 @@ fn bus_config(rates: BusBitRates, config: &BridgeConfig) -> ww_can_bus::CanConfi
             protocol_exception: true,
             wake_on_bus: false,
         },
-        bus_off_recovery: Some(ww_can_bus::Second::base(0)),
+        // unsigned: a device may be built without signed number types
+        bus_off_recovery: Some(ww_can_bus::Second::base(0u8)),
     }
 }
 

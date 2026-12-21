@@ -10,11 +10,12 @@ use wire_weaver::{EventOut, RpcResult, ValidIndices};
 use wire_weaver_client::in_process::{self, TokioClock};
 use ww_can_bus::{
     CanConfig, CanError, CanId, Capabilities, ErrorState, FilterConfig, FilterConfigOwned,
-    FrameKind, NonMatching, Status, TimingLimits, TxFrame,
+    FrameKind, NonMatching, Status, Timing, TimingLimits, TxFrame,
 };
 use ww_can_sim::{Frame, Id, Node};
 use ww_client_server::ResourceIndex;
 use ww_device::LinkConfig;
+use ww_si::ww_numeric::NumericValue;
 use ww_si::{Fixed, Hertz};
 use ww_stream::sink::SinkCredit;
 use ww_stream::tx::Counted;
@@ -25,6 +26,30 @@ const MESSAGE_MAX: usize = 1024;
 const TX_CREDIT: u32 = 512;
 /// Frames the board's nodes passed on and the server didn't take yet.
 const RECEIVED_MAX: usize = 64;
+
+/// Whether a board built with the B135B's number types only (`u8`, `u16`, `u32`, `uvlq32`, `f32`) reads the
+/// quantities of `config`. Every number type is built in here, so the board refuses what the B135B could not decode.
+fn board_reads(config: &CanConfig) -> bool {
+    let reads = |value: &NumericValue| {
+        matches!(
+            value,
+            NumericValue::U8(_)
+                | NumericValue::U16(_)
+                | NumericValue::U32(_)
+                | NumericValue::UVlq32(_)
+                | NumericValue::F32(_)
+        )
+    };
+    let rate = |timing: &Timing| match timing {
+        Timing::Rate { rate, .. } => reads(&rate.value),
+        Timing::Segments(_) | Timing::Unknown(_) => true,
+    };
+    rate(&config.nominal)
+        && config.fd.as_ref().is_none_or(|fd| rate(&fd.data))
+        && config
+            .bus_off_recovery
+            .is_none_or(|after| reads(&after.value))
+}
 
 /// What the tests see of a channel.
 #[derive(Clone, Debug)]
@@ -322,6 +347,9 @@ impl Server {
         index_chain: [ResourceIndex; 1],
         config: CanConfig,
     ) -> RpcResult<Result<CanConfig, wire_weaver::Error<'_, CanError>>> {
+        if !board_reads(&config) {
+            return RpcResult::Ready(Err(wire_weaver::CommonError::Unsupported.into()));
+        }
         self.channels.borrow_mut()[channel(index_chain)].config = config.clone();
         RpcResult::Ready(Ok(config))
     }
