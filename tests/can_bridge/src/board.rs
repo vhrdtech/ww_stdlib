@@ -1,8 +1,5 @@
 //! A simulated bridge board: `ww_can_bus::Can` channels in an array, served over the in-process medium.
 
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 use wire_weaver::prelude::*;
@@ -64,8 +61,8 @@ pub struct ChannelState {
 
 /// A board running on the test's `LocalSet`.
 pub struct Board {
-    /// Its channels, as the tests see them
-    pub channels: Rc<RefCell<Vec<ChannelState>>>,
+    /// Its channels, as the tests see them: `subscribe()` waits for a change
+    pub channels: watch::Sender<Vec<ChannelState>>,
     held: watch::Sender<bool>,
     task: JoinHandle<()>,
 }
@@ -81,7 +78,7 @@ impl Board {
         };
         // what a host would download from the board, put where the test resolver finds it
         tests_common::api!(api_impl).seed();
-        let channels = Rc::new(RefCell::new(vec![state; nodes.len()]));
+        let channels = watch::Sender::new(vec![state; nodes.len()]);
         let (held, hold) = watch::channel(false);
         let (received_tx, received) = mpsc::channel(RECEIVED_MAX);
         for (i, node) in nodes.iter().enumerate() {
@@ -198,7 +195,7 @@ async fn serve(
 
 /// The board's server.
 struct Server {
-    channels: Rc<RefCell<Vec<ChannelState>>>,
+    channels: watch::Sender<Vec<ChannelState>>,
     nodes: Vec<Option<Node>>,
     rx: Vec<Counted>,
     tx: Vec<SinkCredit>,
@@ -350,7 +347,9 @@ impl Server {
         if !board_reads(&config) {
             return RpcResult::Ready(Err(wire_weaver::CommonError::Unsupported.into()));
         }
-        self.channels.borrow_mut()[channel(index_chain)].config = config.clone();
+        let i = channel(index_chain);
+        self.channels
+            .send_modify(|channels| channels[i].config = config.clone());
         RpcResult::Ready(Ok(config))
     }
 
@@ -394,7 +393,9 @@ impl Server {
             non_matching_extended: filters.non_matching_extended,
             reject_remote: filters.reject_remote,
         };
-        self.channels.borrow_mut()[channel(index_chain)].filters = Some(owned);
+        let i = channel(index_chain);
+        self.channels
+            .send_modify(|channels| channels[i].filters = Some(owned));
         RpcResult::Ready(Ok(()))
     }
 
@@ -437,7 +438,7 @@ impl Server {
         value: TxFrame<'_>,
     ) {
         let i = channel(index_chain);
-        self.channels.borrow_mut()[i].sent += 1;
+        self.channels.send_modify(|channels| channels[i].sent += 1);
         let frame = &value.frame;
         let id = match frame.id {
             CanId::Standard(id) => Id::standard(id.value()),

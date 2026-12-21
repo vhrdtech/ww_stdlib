@@ -153,9 +153,10 @@ When the bus opens, the bridge does the following:
 4. It opens `rx` and `tx`.
 
 Frames the device lost (the gaps of `rx`) count as receive overflows of the interface. A switch of the whole bus to
-new bit rates (`BusDiscovery::switch_bit_rate`) configures the channel again. When the bus closes, the bridge restores
-the configuration it read and, if it set filters, filters that accept every frame. When the device goes away, the
-bus closes with an error.
+new bit rates (`BusDiscovery::switch_bit_rate`) configures the channel again. `CanBus::close` returns once the bridge
+has restored the configuration it read and, if it set filters, filters that accept every frame. `ww` and the hub
+close their buses before they end. A bus dropped without a close starts the same restore in a task of the runtime,
+which a program that ends right after never finishes. When the device goes away, the bus closes with an error.
 
 ## Tests
 

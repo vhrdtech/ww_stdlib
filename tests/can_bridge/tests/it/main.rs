@@ -1,8 +1,6 @@
 //! `ww_can_bridge` on a simulated bridge board: a host reaches a node behind it, and the board's channel is
 //! configured, filtered, switched and restored as the bridge promises.
 
-use std::time::Duration;
-
 use can_bridge::{board::Board, node};
 use tokio::task::LocalSet;
 use wire_weaver_client::ClientConfig;
@@ -144,17 +142,45 @@ async fn a_host_reaches_a_node_behind_the_bridge() {
             assert_eq!(ids[0].value.as_slice(), node::CHIP);
             assert!(board.channels.borrow()[0].sent > 0);
 
-            drop(client);
-            drop(can);
-            tokio::time::sleep(Duration::from_secs(1)).await;
+            can.close().await.expect("closed");
             let channels = board.channels.borrow();
-            assert_eq!(channels[0].config, before(), "restored on close");
+            assert_eq!(channels[0].config, before(), "restored when close returns");
             let filters = channels[0].filters.as_ref().expect("filters set");
             assert!(matches!(
                 filters.non_matching_standard,
                 NonMatching::Accept { .. }
             ));
             assert!(!filters.reject_remote);
+        })
+        .await;
+}
+
+/// Without a close, dropping the bridge restores the channel in a task of the runtime.
+#[tokio::test(start_paused = true)]
+async fn dropping_the_bridge_restores_the_channel_later() {
+    LocalSet::new()
+        .run_until(async {
+            let (_bus, board) = board("can_bridge/drop", 32);
+            let mut channels = board.channels.subscribe();
+            let bridge = Bridge::open(
+                device("can_bridge/drop"),
+                Some(0),
+                classic(RATE),
+                BridgeConfig::new(),
+            )
+            .await
+            .expect("the board opens");
+            assert_ne!(channels.borrow_and_update()[0].config, before());
+            drop(bridge);
+            channels
+                .wait_for(|channels| {
+                    channels[0].config == before()
+                        && channels[0].filters.as_ref().is_some_and(|filters| {
+                            matches!(filters.non_matching_standard, NonMatching::Accept { .. })
+                        })
+                })
+                .await
+                .expect("the board runs");
         })
         .await;
 }

@@ -1,6 +1,7 @@
 //! [Bridge]: a channel of a `ww_can_bus` device as a [`CanInterface`].
 
 use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Context as _, Result};
@@ -50,11 +51,13 @@ pub struct Bridge {
     fd: bool,
     /// The configuration in effect, which a bit-rate switch changes
     config: Mutex<(CanConfig, BridgeConfig)>,
-    /// The channel's configuration before it was opened, restored on drop
+    /// The channel's configuration before it was opened, restored on close
     saved: CanConfig,
-    /// Filters were set: on drop every frame is accepted again
+    /// Filters were set: on close every frame is accepted again
     filtered: bool,
     tasks: [AbortHandle; 2],
+    /// [`CanInterface::close`] restored the channel: drop leaves it
+    closed: AtomicBool,
     /// Keeps the connection up
     _device: DynClient,
 }
@@ -126,6 +129,7 @@ impl Bridge {
             saved,
             filtered,
             tasks: [reader.abort_handle(), writer.abort_handle()],
+            closed: AtomicBool::new(false),
             _device: device,
         })
     }
@@ -304,24 +308,56 @@ impl CanInterface for Bridge {
         self.config.lock().expect("not poisoned").0 = wanted;
         Ok(())
     }
+
+    /// Stops sending and receiving and restores the channel as it was before it was opened.
+    async fn close(&self) -> io::Result<()> {
+        for task in &self.tasks {
+            task.abort();
+        }
+        self.closed.store(true, Ordering::Release);
+        restore(self.client(), self.saved.clone(), self.filtered).await
+    }
+}
+
+/// Restores the channel's configuration `saved`, and accepts every frame again if it was `filtered`.
+///
+/// # Errors
+///
+/// The first of the two calls that failed; the other runs all the same.
+async fn restore(client: CanClient, saved: CanConfig, filtered: bool) -> io::Result<()> {
+    let configured = client
+        .configure(saved)
+        .call()
+        .await
+        .map_err(|e| io::Error::other(format!("restoring the channel's configuration: {e}")));
+    let opened = if filtered {
+        client
+            .set_filters(accept_all())
+            .call()
+            .await
+            .map_err(|e| io::Error::other(format!("accepting every frame again: {e}")))
+            .map(drop)
+    } else {
+        Ok(())
+    };
+    configured.map(drop).and(opened)
 }
 
 impl Drop for Bridge {
-    /// Restores the channel as it was before it was opened, if the runtime still runs.
+    /// Restores the channel in a task of the runtime, if it still runs and [`CanInterface::close`] did not: a program
+    /// that ends right after never finishes it, so it awaits the close instead.
     fn drop(&mut self) {
         for task in &self.tasks {
             task.abort();
         }
-        let client = self.client();
-        let saved = self.saved.clone();
-        let filtered = self.filtered;
+        if self.closed.load(Ordering::Acquire) {
+            return;
+        }
+        let restoring = restore(self.client(), self.saved.clone(), self.filtered);
         if let Ok(runtime) = tokio::runtime::Handle::try_current() {
             runtime.spawn(async move {
-                if let Err(e) = client.configure(saved).call().await {
-                    debug!("ww_can: restoring the channel's configuration: {e}");
-                }
-                if filtered && let Err(e) = client.set_filters(accept_all()).call().await {
-                    debug!("ww_can: accepting every frame again: {e}");
+                if let Err(e) = restoring.await {
+                    debug!("ww_can: {e}");
                 }
             });
         }

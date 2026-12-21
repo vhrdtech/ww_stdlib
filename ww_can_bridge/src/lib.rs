@@ -14,8 +14,9 @@
 //! wherever it takes a CAN bus.
 //!
 //! Opening saves the channel's configuration, configures it for the bus (bit rates, sample points from
-//! [`BridgeConfig`]) and lets only 29-bit frames through, where the device has filters. Closing the bus restores the
-//! saved configuration and accepts every frame again.
+//! [`BridgeConfig`]) and lets only 29-bit frames through, where the device has filters. `CanBus::close` restores the
+//! saved configuration and accepts every frame again before it returns; dropping the bus without it starts the same
+//! restore in a task of the runtime.
 
 mod channel;
 mod interface;
