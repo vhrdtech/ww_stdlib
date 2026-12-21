@@ -472,6 +472,10 @@ impl Decoder {
                     path.iter().map(|p| p.unwrap()).collect();
                 format!("property update of {path:?} ⇒ (not decoded)")
             }
+            EventKind::Queued { wait } => {
+                let res = self.pending.get(&ev.seq.0).ok_or("reply to nothing")?;
+                format!("{}: queued, waits {wait}", res.name)
+            }
         })
     }
 }
@@ -610,13 +614,18 @@ impl<T: ww_device::MessageTx> ww_device::MessageTx for TapTx<T> {
     type Key = T::Key;
     type PeerState = T::PeerState;
 
-    async fn write_message(&mut self, kind: u8, message: &[u8]) -> Result<(), T::Error> {
+    async fn write_message(
+        &mut self,
+        kind: u8,
+        priority: wire_weaver::Priority,
+        message: &[u8],
+    ) -> Result<(), T::Error> {
         self.rec.push(Rec::Message {
             dir: Dir::ToHost,
             kind,
             bytes: message.to_vec(),
         });
-        self.inner.write_message(kind, message).await
+        self.inner.write_message(kind, priority, message).await
     }
 
     async fn flush(&mut self) -> Result<(), T::Error> {
