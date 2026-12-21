@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-21
+
 ### Added
 
 - `ww_can_bridge`: a `ww_can_bus` device as the host's CAN interface, `ww_can` in `ww` (STD-146).
