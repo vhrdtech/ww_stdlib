@@ -607,6 +607,8 @@ pub struct TapTx<T> {
 
 impl<T: ww_device::MessageTx> ww_device::MessageTx for TapTx<T> {
     type Error = T::Error;
+    type Key = T::Key;
+    type PeerState = T::PeerState;
 
     async fn write_message(&mut self, kind: u8, message: &[u8]) -> Result<(), T::Error> {
         self.rec.push(Rec::Message {
@@ -624,6 +626,24 @@ impl<T: ww_device::MessageTx> ww_device::MessageTx for TapTx<T> {
     fn reset(&mut self) {
         self.inner.reset();
     }
+
+    fn new_session(&mut self) {
+        self.inner.new_session();
+    }
+
+    fn switch_to(&mut self, to: T::Key, state: T::PeerState) -> T::PeerState {
+        self.inner.switch_to(to, state)
+    }
+
+    /// Recorded as a hello message, sent the inner medium's way (its frozen hello frame where it has one).
+    async fn write_hello(&mut self, hello: &ww_link::Hello) -> Result<(), T::Error> {
+        self.rec.push(Rec::Message {
+            dir: Dir::ToHost,
+            kind: ww_link::Kind::Hello as u8,
+            bytes: hello.to_bytes().to_vec(),
+        });
+        self.inner.write_hello(hello).await
+    }
 }
 
 /// [`ww_device::MessageRx`] that records every message once.
@@ -635,11 +655,12 @@ pub struct TapRx<R> {
 
 impl<R: ww_device::MessageRx> ww_device::MessageRx for TapRx<R> {
     type Error = R::Error;
+    type Key = R::Key;
 
     async fn wait_message(&mut self) -> Result<(), R::Error> {
         self.inner.wait_message().await?;
         if !self.recorded
-            && let Some((kind, bytes)) = self.inner.message()
+            && let Some((_, kind, bytes)) = self.inner.message()
         {
             self.recorded = true;
             self.rec.push(Rec::Message {
@@ -651,7 +672,7 @@ impl<R: ww_device::MessageRx> ww_device::MessageRx for TapRx<R> {
         Ok(())
     }
 
-    fn message(&self) -> Option<(u8, &[u8])> {
+    fn message(&self) -> Option<(R::Key, u8, &[u8])> {
         self.inner.message()
     }
 
@@ -683,6 +704,11 @@ pub struct TapPackets<P> {
 impl<P: ww_device::PacketSink> ww_device::PacketSink for TapPackets<P> {
     type Error = P::Error;
     type Framing = P::Framing;
+    type Key = P::Key;
+
+    fn switch_to(&mut self, to: P::Key) {
+        self.inner.switch_to(to);
+    }
 
     async fn write_packet(&mut self, packet: &[u8]) -> Result<(), P::Error> {
         self.rec.packet(Dir::ToHost, packet);
@@ -700,9 +726,9 @@ impl<P: ww_device::PacketSource> ww_device::PacketSource for TapPackets<P> {
     }
 
     async fn read_packet(&mut self, buf: &mut [u8]) -> Result<(usize, P::Key), P::Error> {
-        let (len, key) = self.inner.read_packet(buf).await?;
+        let (len, from) = self.inner.read_packet(buf).await?;
         self.rec.packet(Dir::ToDevice, &buf[..len]);
-        Ok((len, key))
+        Ok((len, from))
     }
 
     async fn wait_connected(&mut self) {

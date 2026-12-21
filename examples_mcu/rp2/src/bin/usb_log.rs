@@ -55,12 +55,14 @@ impl WireWeaverAsyncApiBackend for ServerState {
 
     async fn process_bytes<'a>(
         &mut self,
+        origin: &wire_weaver::CallContext,
         out: &mut wire_weaver::EventQueue<'_, Self::Lock>,
         medium: (),
         data: &[u8],
         scratch: &'a mut [u8],
     ) -> Result<&'a [u8], shrink_wrap::Error> {
-        self.process_request_bytes(data, scratch, out, medium).await
+        self.process_request_from(origin, data, scratch, out, medium)
+            .await
     }
 
     fn version(&self) -> FullVersion<'_> {
@@ -194,7 +196,7 @@ async fn main(spawner: embassy_executor::Spawner) {
             && let Some(event) = server.handle(ready, state).await
         {
             info!("link {}", event);
-            if matches!(event, LinkEvent::Down(_)) {
+            if matches!(event.event, LinkEvent::Down(_)) {
                 state.log_frames_stream.detach();
             }
         }
