@@ -1,6 +1,6 @@
 // ww_gpio 0.1.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: cb539284912b81e58984f21953c695186884e7237534d24671be377c51b6e5e2
+// shrink_wrap sha256: 7c3e81e99ded9dd42567e1c1b463b5921877e65d4646589a80dc3a6f48dfe2fc
 (magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
     "GPIO control and remote bridging API: banks of pins (`Bank`), each with individually addressable pins (`Pin`)",
     "that can be read, driven, reconfigured (mode / pull / drive strength) and watched for edge events through a",
@@ -447,10 +447,15 @@
         (id: 10, kind: Property(ty: OutOfLine(type_idx: 7), access: ReadWrite(observe: false), write_err_ty: Some(OutOfLine(type_idx: 2)), errors: Some([
             (ident: "CommonError", nested: Some([
                 "Unsupported",
+                "InUse",
+                "NoPower",
+                "Refused",
             ])),
         ]), batched: None), multiplicity: Flat, since: None, ident: "pull", docs: [
             "Pull resistors selection.",
-            "`Unsupported` if the pin doesn\'t support the requested pull (`set` only).",
+            "`Unsupported` if the pin doesn\'t support the requested pull, `InUse` while another function of the device has the",
+            "pin, `NoPower` when the supply of the pull resistors is off, `Refused` when a safety rule of the device declines",
+            "the pull (`set` only).",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None, staged: false)), identity: None),
         (id: 11, kind: Property(ty: OutOfLine(type_idx: 8), access: ReadWrite(observe: false), write_err_ty: Some(OutOfLine(type_idx: 2)), errors: Some([
             (ident: "CommonError", nested: Some([

@@ -9,13 +9,13 @@ trait AllGpioApi all_gpio_api@0.1.0
    │  ├─ 7 #[errors(CommonError(Unsupported))] #[counted] stream event(enabled: IoPinEnabledEvents): IoPinEvent -> Result<(), GpioError>
    │  ├─ 8 #[effect(actuate)] #[errors(CommonError(Unsupported, InUse, NoPower, Refused), DifferentModes)] fn set_mode(mode: Mode, initial: Option<Level>) -> Result<(), GpioError>
    │  ├─ 9 #[effect(read)] fn mode() -> Mode
-   │  ├─ 10 #[effect(actuate)] #[errors(CommonError(Unsupported))] rw property pull: Pull, write error: GpioError
+   │  ├─ 10 #[effect(actuate)] #[errors(CommonError(Unsupported, InUse, NoPower, Refused))] rw property pull: Pull, write error: GpioError
    │  ├─ 11 #[effect(edit)] #[errors(CommonError(Unsupported))] rw property speed: Speed, write error: GpioError
    │  └─ 12 #[effect(read)] fn capabilities() -> PinCapabilities
    ├─ 8 #[effect(read)] fn capabilities() -> BankCapabilities
    ├─ 9 #[effect(actuate)] #[errors(CommonError(Unsupported, Refused))] fn configure(config: BankConfig) -> Result<BankConfig, GpioError>
    └─ 10 #[effect(read)] fn name() -> String
 
-15 resources, 2 traits, 24 types, 20368 bytes full, 156 bytes sent
+15 resources, 2 traits, 24 types, 20564 bytes full, 156 bytes sent
 crates: all_gpio_api@0.1.0, ww_gpio@0.1.1, exact_units@0.1.2
-api hash: 5365c22272d3e518
+api hash: c04fe15677d418cc

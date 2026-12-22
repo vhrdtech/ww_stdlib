@@ -1,6 +1,6 @@
 // ww_i2c 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 09fdea4c89f78b55e56c1e526771808b004d79f2e5658e341e11fe353df965e1
+// shrink_wrap sha256: 9ae27bae4dfbfe4fefb8ef33fb0dd8b21ec5d3efa9ad048f0308f60c5812a69d
 (magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
     "I2C over WireWeaver: a device (a USB adapter, a dev board, an instrument) lets a host talk to the I2C devices on",
     "its bus, get a stuck bus free, or watch the bus.",
@@ -982,6 +982,7 @@
                 "Unsupported",
                 "InvalidArgument",
                 "InUse",
+                "NoPower",
                 "Refused",
             ])),
         ])), multiplicity: Flat, since: None, ident: "i2c_configure", docs: [
@@ -989,7 +990,8 @@
             "is not above the request, computed from its real timing), the IO level and the clock stretch timeout in",
             "effect. [`I2cMode::Disabled`] releases the pins.",
             "A mode or IO level this adapter doesn\'t have is `Unsupported`, a frequency outside its range an",
-            "`InvalidArgument`; `Refused` when e.g. the bus already sits at a higher voltage than `io_level`.",
+            "`InvalidArgument`; `NoPower` when the supply of the bus lines is off, `Refused` when e.g. the bus already sits at",
+            "a higher voltage than `io_level`.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false)), identity: None),
         (id: 2, kind: Method(args: [
             (ident: "addr", ty: OutOfLine(type_idx: 3), default: None, flatten: false),
@@ -1004,6 +1006,7 @@
                 "WrongState",
                 "NoPower",
                 "Timeout",
+                "Refused",
             ])),
             (ident: "Nack", nested: None),
             (ident: "Arbitration", nested: None),
@@ -1021,7 +1024,7 @@
             "A 10-bit address or an empty write on an adapter without them is `Unsupported`, a call while not a master",
             "`WrongState`. `Nack` says what was not acknowledged; a slave holding SCL low too long is `ClockStretch`, a",
             "line held low before the start `BusStuck`, a call that doesn\'t finish within the device\'s own deadline",
-            "(waiting for another master to free the bus) `Timeout`.",
+            "(waiting for another master to free the bus) `Timeout`, one that a safety rule of the device declines `Refused`.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (32), track: None, staged: false)), identity: None),
         (id: 3, kind: Method(args: [
             (ident: "addr", ty: OutOfLine(type_idx: 3), default: None, flatten: false),
@@ -1043,6 +1046,7 @@
                 "WrongState",
                 "NoPower",
                 "Timeout",
+                "Refused",
             ])),
             (ident: "Nack", nested: None),
             (ident: "Arbitration", nested: None),
@@ -1063,6 +1067,7 @@
                 "WrongState",
                 "NoPower",
                 "Timeout",
+                "Refused",
             ])),
             (ident: "Bus", nested: None),
             (ident: "Arbitration", nested: None),
@@ -1071,6 +1076,7 @@
         ])), multiplicity: Flat, since: None, ident: "i2c_scan", docs: [
             "7-bit addresses that acknowledged a one-byte read, in ascending order. The reserved addresses (`0x00..=0x07`,",
             "`0x78..=0x7F`) are skipped. An address that doesn\'t answer is no error; a stuck bus stops the scan.",
+            "`Refused` as in `I2c::i2c_write`.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (32), track: None, staged: false)), identity: None),
         (id: 5, kind: Method(args: [
             (ident: "addr", ty: OutOfLine(type_idx: 3), default: None, flatten: false),
@@ -1082,6 +1088,7 @@
                 "WrongState",
                 "NoPower",
                 "Timeout",
+                "Refused",
             ])),
             (ident: "Nack", nested: None),
             (ident: "Arbitration", nested: None),
@@ -1119,6 +1126,7 @@
                 "Unsupported",
                 "WrongState",
                 "NoPower",
+                "Refused",
             ])),
         ])), multiplicity: Flat, since: None, ident: "i2c_wiggle_clock", docs: [
             "Bus recovery: clocks SCL up to `count` times (9 is enough for any stuck byte), at the configured SCL frequency",
@@ -1126,19 +1134,22 @@
             "afterwards: both high when the bus is free again. Works while the bus is disabled or a master between",
             "transfers; `WrongState` while a transfer or the monitor uses the bus, `Unsupported` when the controller can\'t",
             "drive SCL directly, `NoPower` when the bus has no level to drive (level translators without an IO level, a",
-            "bus that is off while disabled). The only way a device frees the bus: it never does so silently before a",
-            "transfer.",
+            "bus that is off while disabled), `Refused` as in `I2c::i2c_write`. The only way a device frees the bus: it never",
+            "does so silently before a transfer.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (32), track: None, staged: false)), identity: None),
         (id: 8, kind: Method(args: [
             (ident: "enabled", ty: Bool, default: None, flatten: false),
         ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 2))), errors: Some([
             (ident: "CommonError", nested: Some([
                 "Unsupported",
+                "InUse",
+                "NoPower",
                 "Refused",
             ])),
         ])), multiplicity: Flat, since: None, ident: "i2c_set_pullups", docs: [
             "Switches the adapter\'s own pull-up resistors on SCL and SDA. `Unsupported` without switchable pull-ups (see",
-            "[`I2cCapabilities::pullups`]), `Refused` when e.g. the pull-ups would feed a bus that sits at another voltage.",
+            "[`I2cCapabilities::pullups`]), `InUse` while another function of the device has the lines, `NoPower` when the",
+            "supply of the pull-ups is off, `Refused` when e.g. they would feed a bus that sits at another voltage.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None, staged: false)), identity: None),
         (id: 9, kind: Method(args: [], return_ty: Some(Bool), errors: None), multiplicity: Flat, since: None, ident: "i2c_pullups", docs: [
             "Whether the adapter\'s pull-ups are on (false if it has none).",

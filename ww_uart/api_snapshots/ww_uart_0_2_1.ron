@@ -1,6 +1,6 @@
 // ww_uart 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: e3a550bb44b1dfdf5167fda41408b0a7ac636625dd5763aa4f4d4b878d44e770
+// shrink_wrap sha256: dd4981641c94af876d5f2bec80360f335be459e32b276ef8fdc58f7e5b09cd55
 (magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
     "UART over WireWeaver: a device bridges a serial port to the host, or watches the two lines of a serial link.",
     "",
@@ -493,11 +493,12 @@
                 "WrongState",
                 "InUse",
                 "NoPower",
+                "Refused",
             ])),
         ])), multiplicity: Flat, since: None, ident: "set_pin_level", docs: [
             "Manually control pins, only in [`Mode::Test`].",
             "",
-            "`WrongState` in any other mode.",
+            "`WrongState` in any other mode, `Refused` when a safety rule of the device declines the level.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (96), track: None, staged: false)), identity: None),
         (id: 5, kind: Method(args: [
             (ident: "duration", ty: Instance(type_idx: 4, args: [
@@ -530,6 +531,7 @@
                 "Unsupported",
                 "InUse",
                 "NoPower",
+                "Refused",
             ])),
         ]), batched: None, batch_item_ty: None), multiplicity: Flat, since: None, ident: "monitor", docs: [
             "Both lines of a serial link between two other devices, received without driving them: what both",
@@ -539,7 +541,8 @@
             "when the chunk\'s first byte arrived (always set), [`RxChunk::end`] when its last one did.",
             "",
             "Optional: a port without monitoring hardware leaves it out (`omit = [\"uart.monitor\"]`), and a host sees that",
-            "in the device\'s introspection. `Unsupported` for a baud rate, mode or parity this monitor can\'t decode.",
+            "in the device\'s introspection. `Unsupported` for a baud rate, mode or parity this monitor can\'t decode,",
+            "`Refused` when e.g. a line sits at a higher voltage than `io_level`.",
         ], optional: Some((group: None)), meta: None, identity: None),
     ], compact_id: Some(36), meta: Some((claim: Some(Exclusive), shares: [], labels: [], effects: (0), track: None, staged: false))), crate_idx: 0),
 ], ext_crates: [
