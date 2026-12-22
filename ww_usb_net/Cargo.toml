@@ -1,0 +1,45 @@
+[package]
+name = "ww_usb_net"
+version.workspace = true
+authors.workspace = true
+description = "Device side of a USB network interface: unit addresses, DHCP server, start page, access rules, API client"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
+defmt = ["dep:defmt"]
+# The servers (module `serve`): DHCP, the start page and the WireWeaver API over WebSocket and UDP, on embassy-net.
+ww_device = [
+    "dep:cnt",
+    "dep:embassy-futures",
+    "dep:embassy-net",
+    "dep:embassy-sync",
+    "dep:embassy-time",
+    "dep:wire_weaver",
+    "dep:ww_device",
+]
+
+[dependencies]
+cnt = { workspace = true, optional = true }
+defmt = { workspace = true, optional = true }
+embassy-futures = { workspace = true, optional = true }
+embassy-net = { workspace = true, features = ["auto-icmp-echo-reply", "medium-ethernet", "proto-ipv4", "tcp", "udp"], optional = true }
+embassy-sync = { workspace = true, optional = true }
+embassy-time = { workspace = true, optional = true }
+wire_weaver = { workspace = true, optional = true }
+ww_device = { workspace = true, features = ["embassy-time", "udp", "ws"], optional = true }
+
+[dev-dependencies]
+critical-section = { workspace = true, features = ["std"] }
+# the computer's end in the tests takes its address by DHCP
+embassy-net = { workspace = true, features = ["dhcpv4"] }
+embassy-net-driver.workspace = true
+embassy-time = { workspace = true, features = ["generic-queue-8", "std"] }
+ww_client_server.workspace = true
+
+[lints]
+workspace = true

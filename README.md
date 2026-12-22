@@ -42,6 +42,7 @@
 | `ww_std_cli` | [![crates.io](https://img.shields.io/crates/v/ww_std_cli)](https://crates.io/crates/ww_std_cli) | [![docs.rs](https://img.shields.io/docsrs/ww_std_cli)](https://docs.rs/ww_std_cli) |
 | `ww_uart` | [![crates.io](https://img.shields.io/crates/v/ww_uart)](https://crates.io/crates/ww_uart) | [![docs.rs](https://img.shields.io/docsrs/ww_uart)](https://docs.rs/ww_uart) |
 | `ww_uid` | [![crates.io](https://img.shields.io/crates/v/ww_uid)](https://crates.io/crates/ww_uid) | [![docs.rs](https://img.shields.io/docsrs/ww_uid)](https://docs.rs/ww_uid) |
+| `ww_usb_net` | [![crates.io](https://img.shields.io/crates/v/ww_usb_net)](https://crates.io/crates/ww_usb_net) | [![docs.rs](https://img.shields.io/docsrs/ww_usb_net)](https://docs.rs/ww_usb_net) |
 | `ww_user_info` | [![crates.io](https://img.shields.io/crates/v/ww_user_info)](https://crates.io/crates/ww_user_info) | [![docs.rs](https://img.shields.io/docsrs/ww_user_info)](https://docs.rs/ww_user_info) |
 
 </details>
@@ -107,6 +108,7 @@ Every device implements these, so one host tool asks the same questions of any o
 | --- | --- |
 | `ww_bus_slave` | device side of the I2C and SPI slave data paths |
 | `ww_defmt_logger` | a defmt global logger feeding `ww_log` |
+| `ww_usb_net` | a USB network interface: addresses, DHCP, start page, the API over WebSocket and UDP |
 | `ww_rework_guard` | the boot check of the rework guard: the bench record and the allowance read from flash |
 | `ww_gpio_hl`, `ww_i2c_hl` | typed host drivers over the GPIO and I2C traits (embedded-hal for I2C) |
 | `ww_report`, `ww_pin_probe` | the device report and pin probing libraries |
@@ -150,12 +152,14 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`ww_rework_guard`](ww_rework_guard) | shared | The rework guard's record reading, run by firmware and host: the boot check and the bench record from flash |
 | [`ww_bus_slave`](ww_bus_slave) | device | Device side of the ww_i2c and ww_spi slave modes: register map, answer queue, underrun policies, events |
 | [`ww_defmt_logger`](ww_defmt_logger) | device | defmt global logger for WireWeaver devices: whole frames into a reliable LogDefmt stream, teed to RTT |
+| [`ww_usb_net`](ww_usb_net) | device | Device side of a USB network interface: unit addresses, DHCP server, start page, access rules, API client |
 | [`ww_boot_rom`](ww_boot_rom) | host | Firmware updates through a chip's boot ROM, following the device there and back: RP2040/RP2350 BOOTSEL (PICOBOOT), STM32 system bootloader (DfuSe) |
+| [`ww_can_bridge`](ww_can_bridge) | host | A WireWeaver device serving ww_can_bus as a CAN interface of the host's bus: ww_can[:SERIAL][#CHANNEL]@BITRATE |
 | [`ww_gpio_hl`](ww_gpio_hl) | host | High-level wrapper over ww_gpio to control IO on microcontrollers |
 | [`ww_i2c_hl`](ww_i2c_hl) | host | embedded-hal I2C (blocking and async) over a remote ww_i2c::I2c master |
 | [`ww_pin_probe`](ww_pin_probe) | host | Host side of ww_pin_diag: shorts, pulls and floating pins on any WireWeaver device serving PinDiag, plan files |
 | [`ww_report`](ww_report) | host | Device info and bug report of any WireWeaver device: firmware, board, ids, counters, log and last reset decoded with its ELF |
-| [`ww_std_cli`](ww_std_cli) | cli | The ww commands of the WireWeaver standard library APIs: board, counters, dfu, pins, report, and the device parts of info and sync |
+| [`ww_std_cli`](ww_std_cli) | cli | The ww commands of the WireWeaver standard library APIs: board, counters, dfu, pins, report, the device parts of info and sync, and ww_can CAN buses |
 | [`all_gpio`](examples/all_gpio) | examples | Client of the GPIO expander example device, and the device simulated on a PC over WebSocket |
 | [`all_gpio_api`](examples/all_gpio_api) | examples | API of the GPIO expander example: every GPIO bank of a board as a ww_gpio::Bank |
 | [`all_gpio_device`](examples/all_gpio_device) | examples | The GPIO expander example device: one server for the device simulated on a PC and the firmware of a board |
@@ -174,6 +178,8 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`board_info_api`](tests/board_info_api) | tests | Test API root for ww_board_info |
 | [`book`](tests/book) | tests | Servers of the APIs in book_api: the ww_codegen! calls the crate pages in docs/ show |
 | [`book_api`](tests/book_api) | tests | The device APIs the crate pages in docs/ show: each page includes its marked section |
+| [`can_bridge`](tests/can_bridge) | tests | ww_can_bridge end to end: a simulated bridge board between the host and a node on a simulated CAN bus |
+| [`can_bridge_api`](tests/can_bridge_api) | tests | Test API root of a CAN adapter for ww_can_bridge: an array of ww_can_bus channels |
 | [`counters`](tests/counters) | tests | End-to-end tests of ww_counters on a simulated device |
 | [`counters_api`](tests/counters_api) | tests | Test API root for ww_counters |
 | [`device_report`](tests/device_report) | tests | End-to-end tests of `ww info` and `ww report` on a simulated device |
