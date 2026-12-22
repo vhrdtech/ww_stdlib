@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Fixes
+
+- `I2c` error lists name `NoPower` (`i2c_configure`), `NoPower` and `InUse` (`i2c_set_pullups`) and `Refused` (transfers, `i2c_wiggle_clock`); same wire.
+
 ## [0.2.1] - 2026-12-20
 
 ### Fixes

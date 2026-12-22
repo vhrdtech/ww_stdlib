@@ -108,8 +108,10 @@ pub trait Pin {
     fn mode() -> Mode;
 
     /// Pull resistors selection.
-    /// `Unsupported` if the pin doesn't support the requested pull (`set` only).
-    #[errors(CommonError(Unsupported))]
+    /// `Unsupported` if the pin doesn't support the requested pull, `InUse` while another function of the device has the
+    /// pin, `NoPower` when the supply of the pull resistors is off, `Refused` when a safety rule of the device declines
+    /// the pull (`set` only).
+    #[errors(CommonError(Unsupported, InUse, NoPower, Refused))]
     #[effect(actuate)]
     property!(rw pull: Pull, GpioError);
 

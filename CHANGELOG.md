@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Fixed
+
+- Error lists of `ww_i2c`, `ww_gpio` and `ww_uart` name `NoPower`, `InUse` and `Refused` where devices answer them; same wire.
+
 ## [0.18.0] - 2026-12-22
 
 ### Changed

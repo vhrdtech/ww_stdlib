@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Fixes
+
+- The error list of `Pin::pull` names `InUse`, `NoPower` and `Refused`; same wire.
+
 ## [0.1.1] - 2026-12-20
 
 ### Fixes

@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Fixes
+
+- The error lists of `set_pin_level` and `monitor` name `Refused`; same wire.
+
 ## [0.2.1] - 2026-12-20
 
 ### Fixes
