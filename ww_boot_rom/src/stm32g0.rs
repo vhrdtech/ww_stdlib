@@ -69,9 +69,12 @@ pub struct OptionBytes {
 impl OptionBytes {
     /// Checks a block read at [`OPTION_BYTES_START`].
     pub fn from_block(block: &[u8]) -> Result<Self, Error> {
-        let block: [u8; OPTION_BYTES_LEN] = block.try_into().map_err(|_| {
-            Error::BadOptionBytes(format!("{} of {OPTION_BYTES_LEN} bytes", block.len()))
-        })?;
+        let Ok(block) = <[u8; OPTION_BYTES_LEN]>::try_from(block) else {
+            return Err(Error::BadOptionBytes(format!(
+                "{} of {OPTION_BYTES_LEN} bytes",
+                block.len()
+            )));
+        };
         let options = Self { block };
         let (optr, complement) = (options.word(0), options.word(4));
         if optr != !complement {

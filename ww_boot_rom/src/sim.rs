@@ -1,6 +1,7 @@
-//! A simulated STM32G0B1 board as seen from its USB plug: the system bootloader of [`SimStm32Dfu`] with the option
-//! bytes, the chip's choice of what to boot, power cuts and lost links. For tests of [`crate::stm32g0`] and of the
-//! tools on top of it.
+//! A simulated STM32G0B1 board as seen from its USB plug.
+//!
+//! The system bootloader of [`SimStm32Dfu`] with the option bytes, the chip's choice of what to boot, power cuts and
+//! lost links. For tests of [`crate::stm32g0`] and of the tools on top of it.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -222,7 +223,7 @@ impl SimG0Board {
     }
 
     /// Counts the request, or lets the planned fault happen.
-    fn arrive(&self, chip: &mut Chip) -> Result<(), IoError> {
+    fn arrive(chip: &mut Chip) -> Result<(), IoError> {
         if chip.running != Running::Bootloader || !chip.is_linked {
             return Err(IoError::Disconnected);
         }
@@ -257,7 +258,7 @@ impl SimG0Board {
 
     fn on_out(&self, request: u8, value: u16, data: &[u8]) -> Answer<()> {
         let mut chip = self.chip();
-        if let Err(e) = self.arrive(&mut chip) {
+        if let Err(e) = Self::arrive(&mut chip) {
             return Answer::Done(Err(e));
         }
         match request {
@@ -294,7 +295,7 @@ impl SimG0Board {
 
     fn on_in(&self, request: u8, value: u16, len: usize) -> Answer<Vec<u8>> {
         let mut chip = self.chip();
-        if let Err(e) = self.arrive(&mut chip) {
+        if let Err(e) = Self::arrive(&mut chip) {
             return Answer::Done(Err(e));
         }
         match request {

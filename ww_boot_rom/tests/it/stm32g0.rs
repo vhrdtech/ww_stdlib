@@ -17,7 +17,7 @@ fn firmware(seed: u8) -> Vec<u8> {
 }
 
 fn image(bytes: &[u8]) -> Image {
-    Image::from_bin(FLASH_START, bytes.to_vec()).unwrap()
+    Image::from_bin(FLASH_START, bytes.to_vec()).expect("the image fits the flash")
 }
 
 /// The whole first flash as a tool does it.
@@ -186,7 +186,9 @@ async fn bootloader_that_stays_after_the_option_write() {
 async fn requests_of_a_run(start: impl Fn() -> SimG0Board, bytes: &[u8]) -> usize {
     let board = start();
     let before = board.requests();
-    first_flash(&board, bytes).await.unwrap();
+    first_flash(&board, bytes)
+        .await
+        .expect("an undisturbed first flash");
     board.requests() - before
 }
 
@@ -215,8 +217,10 @@ async fn interrupt_every_step(start: fn() -> SimG0Board, fault: Fault, recover: 
             Running::Flash if board.option_writes() == 0 => {
                 assert_flashed(&board, &bytes);
                 board.enter_bootloader();
-                let mut dfu = Dfuse::new(board.clone()).unwrap();
-                let boot0 = use_boot0_pin(&mut dfu).await.unwrap();
+                let mut dfu = Dfuse::new(board.clone()).expect("the bootloader opens");
+                let boot0 = use_boot0_pin(&mut dfu)
+                    .await
+                    .expect("the option bytes are written");
                 assert_eq!(boot0, Boot0Pin::Written, "after request {at}");
             }
             Running::Flash => {}
