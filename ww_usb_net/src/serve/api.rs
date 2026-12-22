@@ -24,50 +24,53 @@ pub struct ClientGone;
 /// Server of the network's client, `M` is the firmware's name for the medium.
 pub type ApiServer<M> = Server<'static, ApiTx, ApiRx, EmbassyClock, M>;
 
-/// Length of a WebSocket buffer for messages of up to `max_message_len`, the `WS` of [`ApiState`].
+/// Length of a WebSocket buffer for messages of up to `max_message_len`, the `WS` of [`ApiBuffers`].
 pub const fn ws_buffer_len(max_message_len: usize) -> usize {
     max_message_len + WS_OVERHEAD
 }
 
-/// What [`server`] keeps, for a `static`: messages of up to `MESSAGE` bytes, `WS` is [`ws_buffer_len`] of it.
+/// The buffers of [`server`], for a `static`: messages of up to `MESSAGE` bytes, `WS` is [`ws_buffer_len`] of it. All
+/// of it is zeros at first, as in [`Buffers`](super::Buffers).
 ///
-/// Takes `3 * MESSAGE + 2 * WS + 2 * UDP_MAX_DATAGRAM_LEN` bytes and a few more.
-pub struct ApiState<const MESSAGE: usize, const WS: usize> {
-    transport: Transport<MESSAGE, WS>,
+/// Takes `3 * MESSAGE + 2 * WS + 2 * UDP_MAX_DATAGRAM_LEN` bytes.
+pub struct ApiBuffers<const MESSAGE: usize, const WS: usize> {
+    transport: TransportBuffers<MESSAGE, WS>,
     /// Replies and link messages
     scratch: [u8; MESSAGE],
     /// Events sent from handlers and through the server's sink
     event_scratch: [u8; MESSAGE],
 }
 
-impl<const MESSAGE: usize, const WS: usize> ApiState<MESSAGE, WS> {
+impl<const MESSAGE: usize, const WS: usize> ApiBuffers<MESSAGE, WS> {
     pub const fn new() -> Self {
         Self {
-            transport: Transport::new(),
+            transport: TransportBuffers::new(),
             scratch: [0; MESSAGE],
             event_scratch: [0; MESSAGE],
         }
     }
 }
 
-/// The sockets and buffers of both media.
-pub(super) struct Transport<const MESSAGE: usize, const WS: usize> {
-    ws: MaybeUninit<WsConnection<UpgradeSocket>>,
-    udp: MaybeUninit<UdpClient>,
+impl<const MESSAGE: usize, const WS: usize> Default for ApiBuffers<MESSAGE, WS> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// The buffers of both media.
+pub(super) struct TransportBuffers<const MESSAGE: usize, const WS: usize> {
     ws_rx: [u8; WS],
     ws_tx: [u8; WS],
     udp_rx: RxBuffer<UDP_MAX_DATAGRAM_LEN, MESSAGE>,
     udp_tx: [u8; UDP_MAX_DATAGRAM_LEN],
 }
 
-impl<const MESSAGE: usize, const WS: usize> Transport<MESSAGE, WS> {
+impl<const MESSAGE: usize, const WS: usize> TransportBuffers<MESSAGE, WS> {
     pub const fn new() -> Self {
         const {
             assert!(WS == ws_buffer_len(MESSAGE), "WS is ws_buffer_len(MESSAGE)");
         }
         Self {
-            ws: MaybeUninit::uninit(),
-            udp: MaybeUninit::uninit(),
             ws_rx: [0; WS],
             ws_tx: [0; WS],
             udp_rx: RxBuffer::new(),
@@ -76,7 +79,22 @@ impl<const MESSAGE: usize, const WS: usize> Transport<MESSAGE, WS> {
     }
 }
 
-impl<const MESSAGE: usize, const WS: usize> Default for ApiState<MESSAGE, WS> {
+/// What both halves of [`server`]'s transport share, for a `static`.
+pub struct ApiState {
+    ws: MaybeUninit<WsConnection<UpgradeSocket>>,
+    udp: MaybeUninit<UdpClient>,
+}
+
+impl ApiState {
+    pub const fn new() -> Self {
+        Self {
+            ws: MaybeUninit::uninit(),
+            udp: MaybeUninit::uninit(),
+        }
+    }
+}
+
+impl Default for ApiState {
     fn default() -> Self {
         Self::new()
     }
@@ -89,16 +107,17 @@ pub fn server<M: Copy, const MESSAGE: usize, const WS: usize>(
     hub: &'static Hub,
     socket: UdpSocket<'static>,
     addresses: &Addresses,
-    state: &'static mut ApiState<MESSAGE, WS>,
+    state: &'static mut ApiState,
+    buffers: &'static mut ApiBuffers<MESSAGE, WS>,
 ) -> ApiServer<M> {
-    let (tx, rx) = halves(hub, socket, addresses, &mut state.transport);
+    let (tx, rx) = halves(hub, socket, addresses, state, &mut buffers.transport);
     Server::new(
         link_config,
         tx,
         rx,
         EmbassyClock,
-        &mut state.scratch,
-        &mut state.event_scratch,
+        &mut buffers.scratch,
+        &mut buffers.event_scratch,
     )
     .with_medium(medium)
 }
@@ -107,23 +126,22 @@ pub(super) fn halves<const MESSAGE: usize, const WS: usize>(
     hub: &'static Hub,
     socket: UdpSocket<'static>,
     addresses: &Addresses,
-    transport: &'static mut Transport<MESSAGE, WS>,
+    state: &'static mut ApiState,
+    buffers: &'static mut TransportBuffers<MESSAGE, WS>,
 ) -> (ApiTx, ApiRx) {
-    let ws: &'static _ = transport
-        .ws
-        .write(WsConnection::new(UpgradeSocket::new(hub)));
-    let udp: &'static _ = transport.udp.write(UdpClient::new(socket, addresses.host));
+    let ws: &'static _ = state.ws.write(WsConnection::new(UpgradeSocket::new(hub)));
+    let udp: &'static _ = state.udp.write(UdpClient::new(socket, addresses.host));
     let tx = ApiTx {
         hub,
-        ws: WsTx::new(ws, &mut transport.ws_tx),
-        udp: FramedTx::new(UdpSink(udp), &mut transport.udp_tx),
+        ws: WsTx::new(ws, &mut buffers.ws_tx),
+        udp: FramedTx::new(UdpSink(udp), &mut buffers.udp_tx),
     };
     let rx = ApiRx {
         hub,
-        ws: WsRx::new(ws, &mut transport.ws_rx),
+        ws: WsRx::new(ws, &mut buffers.ws_rx),
         udp: FramedRx::new(
             UdpSource(udp),
-            transport.udp_rx.assembly_buf(UDP_MAX_DATAGRAM_LEN),
+            buffers.udp_rx.assembly_buf(UDP_MAX_DATAGRAM_LEN),
         ),
         client: udp,
     };

@@ -1,9 +1,9 @@
 //! The servers against a computer's IP stack, over a cable of memory: DHCP, the page, who gets in, and which client
 //! has the API.
 
-use super::api::{ApiRx, ApiTx, Transport, halves, ws_buffer_len};
+use super::api::{ApiRx, ApiState, ApiTx, TransportBuffers, halves, ws_buffer_len};
 use super::hub::Medium;
-use super::{Buffers, HTTP_SOCKETS, Hub, SOCKETS, dhcp, http, stack_config};
+use super::{Buffers, HTTP_SOCKETS, Hub, Metadata, SOCKETS, dhcp, http, stack_config};
 use crate::page::Page;
 use crate::{Addresses, HTTP_PORT, UDP_PORT};
 use core::task::Context;
@@ -163,9 +163,11 @@ fn plugged_in(config: impl FnOnce(&Addresses) -> Config, test: impl AsyncFnOnce(
 
     let hub: &'static Hub = leak(Hub::new());
     let buffers = leak(Buffers::<2920, 1024, 1452>::new());
-    let sockets = buffers.sockets(device, &addresses).unwrap();
-    let transport = leak(Transport::<MESSAGE, { ws_buffer_len(MESSAGE) }>::new());
-    let api = echo(halves(hub, sockets.api, &addresses, transport));
+    let metadata = leak(Metadata::new());
+    let sockets = buffers.sockets(metadata, device, &addresses).unwrap();
+    let transport = leak(TransportBuffers::<MESSAGE, { ws_buffer_len(MESSAGE) }>::new());
+    let state = leak(ApiState::new());
+    let api = echo(halves(hub, sockets.api, &addresses, state, transport));
     let [first, second] = sockets.http;
     let web = join(
         http(0, first, hub, addresses.device, &PAGE),

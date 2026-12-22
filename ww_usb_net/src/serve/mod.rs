@@ -55,21 +55,44 @@ pub fn stack_config(addresses: &Addresses) -> Config {
     })
 }
 
-/// Buffers of the sockets, for a `static`.
+/// Buffers of the sockets, for a `static`. All of it is zeros at first, so it takes no flash and can be in zeroed RAM
+/// outside of `.bss`.
 ///
 /// `TCP_TX` of two full segments (2920) lets one be under way while the next is filled. `UDP` is the room for
 /// datagrams each way, at least one of `UDP_MAX_DATAGRAM_LEN`.
 pub struct Buffers<const TCP_TX: usize, const TCP_RX: usize, const UDP: usize> {
     tcp_rx: [[u8; TCP_RX]; HTTP_SOCKETS],
     tcp_tx: [[u8; TCP_TX]; HTTP_SOCKETS],
-    udp_rx_meta: [PacketMetadata; UDP_RX_COUNT],
     udp_rx: [u8; UDP],
-    udp_tx_meta: [PacketMetadata; UDP_TX_COUNT],
     udp_tx: [u8; UDP],
-    dhcp_rx_meta: [PacketMetadata; DHCP_RX_COUNT],
     dhcp_rx: [u8; dhcp::REQUEST_MAX],
-    dhcp_tx_meta: [PacketMetadata; 1],
     dhcp_tx: [u8; dhcp::ANSWER_LEN],
+}
+
+/// Where the datagrams in [`Buffers`] start and whom they are from, for a `static`. Apart from them because this is
+/// not zeros at first.
+pub struct Metadata {
+    udp_rx: [PacketMetadata; UDP_RX_COUNT],
+    udp_tx: [PacketMetadata; UDP_TX_COUNT],
+    dhcp_rx: [PacketMetadata; DHCP_RX_COUNT],
+    dhcp_tx: [PacketMetadata; 1],
+}
+
+impl Metadata {
+    pub const fn new() -> Self {
+        Self {
+            udp_rx: [PacketMetadata::EMPTY; UDP_RX_COUNT],
+            udp_tx: [PacketMetadata::EMPTY; UDP_TX_COUNT],
+            dhcp_rx: [PacketMetadata::EMPTY; DHCP_RX_COUNT],
+            dhcp_tx: [PacketMetadata::EMPTY; 1],
+        }
+    }
+}
+
+impl Default for Metadata {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 /// The sockets of the interface, each for its server.
@@ -93,13 +116,9 @@ impl<const TCP_TX: usize, const TCP_RX: usize, const UDP: usize> Buffers<TCP_TX,
         Self {
             tcp_rx: [[0; TCP_RX]; HTTP_SOCKETS],
             tcp_tx: [[0; TCP_TX]; HTTP_SOCKETS],
-            udp_rx_meta: [PacketMetadata::EMPTY; UDP_RX_COUNT],
             udp_rx: [0; UDP],
-            udp_tx_meta: [PacketMetadata::EMPTY; UDP_TX_COUNT],
             udp_tx: [0; UDP],
-            dhcp_rx_meta: [PacketMetadata::EMPTY; DHCP_RX_COUNT],
             dhcp_rx: [0; dhcp::REQUEST_MAX],
-            dhcp_tx_meta: [PacketMetadata::EMPTY; 1],
             dhcp_tx: [0; dhcp::ANSWER_LEN],
         }
     }
@@ -107,22 +126,23 @@ impl<const TCP_TX: usize, const TCP_RX: usize, const UDP: usize> Buffers<TCP_TX,
     /// Opens the sockets of a unit on its `stack`.
     pub fn sockets(
         &'static mut self,
+        metadata: &'static mut Metadata,
         stack: Stack<'static>,
         addresses: &Addresses,
     ) -> Result<Sockets, BindError> {
         let mut dhcp = UdpSocket::new(
             stack,
-            &mut self.dhcp_rx_meta,
+            &mut metadata.dhcp_rx,
             &mut self.dhcp_rx,
-            &mut self.dhcp_tx_meta,
+            &mut metadata.dhcp_tx,
             &mut self.dhcp_tx,
         );
         dhcp.bind(dhcp::SERVER_PORT)?;
         let mut api = UdpSocket::new(
             stack,
-            &mut self.udp_rx_meta,
+            &mut metadata.udp_rx,
             &mut self.udp_rx,
-            &mut self.udp_tx_meta,
+            &mut metadata.udp_tx,
             &mut self.udp_tx,
         );
         api.bind(IpListenEndpoint {
