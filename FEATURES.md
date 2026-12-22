@@ -61,8 +61,9 @@ and what is planned. It serves humans and AI agents alike.
 - 🧪 **STD-146 `ww_can_bus` device as a host CAN interface** — `ww_can_bridge` opens a device serving
   `ww_can_bus::Can` as a CAN interface of the host's bus, named `ww_can[:SERIAL][#CHANNEL]@BITRATE[/DATA_BITRATE]`
   (wire_weaver's TR-38), and `ww_std_cli` registers it. It configures the channel, lets only 29-bit frames through,
-  counts lost frames, follows a bit-rate switch of the bus (CBUS-15) and restores the channel on close. Tests
-  `tests/can_bridge` on `ww_can_sim`. Hardware check open: `ww` reaching a B129A node through a B135B (CBUS-6).
+  counts lost frames, follows a bit-rate switch of the bus (CBUS-15) and back when a node refuses it (CBUS-16),
+  and restores the channel on close. Tests `tests/can_bridge` on `ww_can_sim`. Hardware check open:
+  `ww` reaching a B129A node through a B135B (CBUS-6).
   [Docs](docs/ww_can_bus.md#a-can-interface-for-the-host).
 - ✅ **STD-114 `ww_can_bus` typed numbers** · `v0.5` — the CAN traits' bare integers as exact_units types through
   `ww_si` (AGENTS.md "Numbers are typed", the stdlib units survey):

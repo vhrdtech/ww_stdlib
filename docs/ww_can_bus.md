@@ -152,11 +152,12 @@ When the bus opens, the bridge does the following:
    without `filters` passes every frame, and the link ignores the others.
 4. It opens `rx` and `tx`.
 
-Frames the device lost (the gaps of `rx`) count as receive overflows of the interface. A switch of the whole bus to
-new bit rates (`BusDiscovery::switch_bit_rate`) configures the channel again. `CanBus::close` returns once the bridge
-has restored the configuration it read and, if it set filters, filters that accept every frame. `ww` and the hub
-close their buses before they end. A bus dropped without a close starts the same restore in a task of the runtime,
-which a program that ends right after never finishes. When the device goes away, the bus closes with an error.
+Frames the device lost (the gaps of `rx`) count as receive overflows of the interface. A switch of the whole bus to new
+bit rates (`BusDiscovery::switch_bit_rate`) configures the channel again, and once more to go back when a node refuses.
+`CanBus::close` returns once the bridge has restored the configuration it read and, if it set filters, filters that
+accept every frame. `ww` and the hub close their buses before they end. A bus dropped without a close starts the same
+restore in a task of the runtime, which a program that ends right after never finishes. When the device goes away, the
+bus closes with an error.
 
 ## Tests
 
@@ -175,7 +176,7 @@ It also covers time-triggered operation and CAN XL frames.
 
 `tests/can_bridge` runs `ww_can_bridge` against a simulated board with two channels, one on a simulated bus of
 `ww_can_sim`. A host reads a node's ids through it. The test also checks the configuration, the filters, lost frames,
-a bit-rate switch, the restore on close and an unplugged board.
+a bit-rate switch and a refused one, the restore on close and an unplugged board.
 
 ## More
 

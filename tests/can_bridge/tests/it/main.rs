@@ -1,10 +1,11 @@
 //! `ww_can_bridge` on a simulated bridge board: a host reaches a node behind it, and the board's channel is
 //! configured, filtered, switched and restored as the bridge promises.
 
-use can_bridge::{board::Board, node};
+use can_bridge::board::{BOARD_RATE_MAX, Board};
+use can_bridge::node;
 use tokio::task::LocalSet;
 use wire_weaver_client::ClientConfig;
-use wire_weaver_client::can::{BitRate, BusBitRates, CanFrame, CanInterface};
+use wire_weaver_client::can::{BitRate, BusBitRates, CanBus, CanBusConfig, CanFrame, CanInterface};
 use ww_can_bridge::{Bridge, BridgeConfig};
 use ww_can_bus::{Baud, CanConfig, Mode, NonMatching, Options, RxOverflow, Share, Timing, TxOrder};
 use ww_can_sim::{Bus, BusConfig, Frame, Id, NodeConfig};
@@ -240,26 +241,82 @@ async fn the_bit_rate_switch_reconfigures_the_channel() {
     LocalSet::new()
         .run_until(async {
             let (_bus, board) = board("can_bridge/switch", 32);
-            let bridge = Bridge::open(
+            let can = ww_can_bridge::open_with(
+                "ww_can#0@1M".to_owned(),
                 device("can_bridge/switch"),
+                BridgeConfig::new(),
+            )
+            .await
+            .expect("the board opens");
+            assert_eq!(can.bit_rates(), Some(classic(RATE)), "as opened");
+            can.set_bit_rates(classic(500_000)).await.expect("switched");
+            assert_eq!(can.bit_rates(), Some(classic(500_000)));
+            let switched = board.channels.borrow()[0].config.clone();
+            let expected = Timing::Rate {
+                rate: Baud::base(500_000u32),
+                sample_point: Share::try_new(875).expect("a share"),
+            };
+            assert_eq!(switched.nominal, expected);
+            assert_eq!(switched.mode, Mode::Normal);
+
+            can.set_bit_rates(classic(BOARD_RATE_MAX + 1))
+                .await
+                .expect_err("the board can't run at it");
+            assert_eq!(can.bit_rates(), Some(classic(500_000)), "still there");
+            assert_eq!(board.channels.borrow()[0].config, switched);
+
+            can.set_bit_rates(classic(RATE)).await.expect("back");
+            assert_eq!(can.bit_rates(), Some(classic(RATE)));
+            can.close().await.expect("closed");
+            assert_eq!(board.channels.borrow()[0].config, before());
+        })
+        .await;
+}
+
+/// A bridge on a channel whose bit rates belong to someone else: it leaves the switch out.
+struct FixedRates(Bridge);
+
+impl CanInterface for FixedRates {
+    async fn send(&self, frame: &CanFrame) -> std::io::Result<()> {
+        self.0.send(frame).await
+    }
+
+    async fn receive(&self) -> std::io::Result<CanFrame> {
+        self.0.receive().await
+    }
+
+    fn take_rx_overflows(&self) -> u32 {
+        self.0.take_rx_overflows()
+    }
+
+    fn is_fd(&self) -> bool {
+        self.0.is_fd()
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_interface_that_cannot_switch_leaves_the_channel_alone() {
+    LocalSet::new()
+        .run_until(async {
+            let (_bus, board) = board("can_bridge/fixed", 32);
+            let bridge = Bridge::open(
+                device("can_bridge/fixed"),
                 Some(0),
                 classic(RATE),
                 BridgeConfig::new(),
             )
             .await
             .expect("the board opens");
-            assert!(bridge.sets_bit_rates());
-            bridge
+            let opened = board.channels.borrow()[0].config.clone();
+            let can =
+                CanBus::attach("fixed", FixedRates(bridge), CanBusConfig::new()).expect("attached");
+            assert_eq!(can.bit_rates(), None);
+            let error = can
                 .set_bit_rates(classic(500_000))
                 .await
-                .expect("switched");
-            let expected = Timing::Rate {
-                rate: Baud::base(500_000u32),
-                sample_point: Share::try_new(875).expect("a share"),
-            };
-            let channels = board.channels.borrow();
-            assert_eq!(channels[0].config.nominal, expected);
-            assert_eq!(channels[0].config.mode, Mode::Normal);
+                .expect_err("nothing switches it");
+            assert_eq!(error.kind(), std::io::ErrorKind::Unsupported, "{error}");
+            assert_eq!(board.channels.borrow()[0].config, opened);
         })
         .await;
 }

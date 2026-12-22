@@ -48,6 +48,19 @@ fn board_reads(config: &CanConfig) -> bool {
             .is_none_or(|after| reads(&after.value))
 }
 
+/// The highest nominal bit rate of the board's channels: that of CAN.
+pub const BOARD_RATE_MAX: u32 = 1_000_000;
+
+/// Whether the board's channels can run at the nominal bit rate of `config`.
+fn board_reaches(config: &CanConfig) -> bool {
+    match &config.nominal {
+        Timing::Rate { rate, .. } => {
+            !matches!(rate.value, NumericValue::U32(rate) if rate > BOARD_RATE_MAX)
+        }
+        Timing::Segments(_) | Timing::Unknown(_) => true,
+    }
+}
+
 /// What the tests see of a channel.
 #[derive(Clone, Debug)]
 pub struct ChannelState {
@@ -344,7 +357,7 @@ impl Server {
         index_chain: [ResourceIndex; 1],
         config: CanConfig,
     ) -> RpcResult<Result<CanConfig, wire_weaver::Error<'_, CanError>>> {
-        if !board_reads(&config) {
+        if !board_reads(&config) || !board_reaches(&config) {
             return RpcResult::Ready(Err(wire_weaver::CommonError::Unsupported.into()));
         }
         let i = channel(index_chain);

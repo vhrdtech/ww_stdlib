@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `ww_can_bridge` tells the bus its bit rates, on the `CanInterface` after wire_weaver 0.16.0 (CBUS-16).
+
 ## [0.17.0] - 2026-12-22
 
 ### Changed

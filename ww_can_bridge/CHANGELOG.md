@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking
+
+- `Bridge::sets_bit_rates` is now `bit_rates`: a refused switch of the bus goes back to them (CBUS-16).
+
 ### Fixes
 
 - `ww_can@RATE` opens the only USB device serving `ww_can_bus`; with several, the error names each with its bus name.

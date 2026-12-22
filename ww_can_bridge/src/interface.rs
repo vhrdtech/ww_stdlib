@@ -48,7 +48,8 @@ pub struct Bridge {
     cmd: Commander,
     received: Arc<RxQueue>,
     to_device: mpsc::Sender<ToSend>,
-    fd: bool,
+    /// The bit rates it was opened with
+    rates: BusBitRates,
     /// The configuration in effect, which a bit-rate switch changes
     config: Mutex<(CanConfig, BridgeConfig)>,
     /// The channel's configuration before it was opened, restored on close
@@ -124,7 +125,7 @@ impl Bridge {
             cmd,
             received,
             to_device,
-            fd: rates.data.is_some(),
+            rates,
             config: Mutex::new((wanted, config)),
             saved,
             filtered,
@@ -288,11 +289,11 @@ impl CanInterface for Bridge {
     }
 
     fn is_fd(&self) -> bool {
-        self.fd
+        self.rates.data.is_some()
     }
 
-    fn sets_bit_rates(&self) -> bool {
-        true
+    fn bit_rates(&self) -> Option<BusBitRates> {
+        Some(self.rates)
     }
 
     async fn set_bit_rates(&self, rates: BusBitRates) -> io::Result<()> {
