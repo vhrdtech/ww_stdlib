@@ -67,6 +67,7 @@ published = [
     "ww_std_cli",
     "ww_uart",
     "ww_uid",
+    "ww_usb_net",
     "ww_user_info",
 ]
 

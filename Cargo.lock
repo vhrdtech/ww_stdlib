@@ -6318,6 +6318,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ww_usb_net"
+version = "0.17.0"
+dependencies = [
+ "defmt",
+]
+
+[[package]]
 name = "ww_user_info"
 version = "0.2.1"
 dependencies = [

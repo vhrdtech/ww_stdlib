@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Added
+
+- `ww_usb_net`: the device side of a USB network interface, shared by firmwares (STD-148).
+
 ## [0.18.0] - 2026-12-22
 
 ### Changed
