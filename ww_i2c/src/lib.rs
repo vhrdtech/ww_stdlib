@@ -167,8 +167,9 @@ pub trait I2c {
     /// is not above the request, computed from its real timing), the IO level and the clock stretch timeout in
     /// effect. [`I2cMode::Disabled`] releases the pins.
     /// A mode or IO level this adapter doesn't have is `Unsupported`, a frequency outside its range an
-    /// `InvalidArgument`; `Refused` when e.g. the bus already sits at a higher voltage than `io_level`.
-    #[errors(CommonError(Unsupported, InvalidArgument, InUse, Refused))]
+    /// `InvalidArgument`; `NoPower` when the supply of the bus lines is off, `Refused` when e.g. the bus already sits at
+    /// a higher voltage than `io_level`.
+    #[errors(CommonError(Unsupported, InvalidArgument, InUse, NoPower, Refused))]
     #[effect(edit)]
     fn i2c_configure(config: I2cConfig) -> Result<I2cConfig, I2cError>;
 
@@ -181,9 +182,9 @@ pub trait I2c {
     /// A 10-bit address or an empty write on an adapter without them is `Unsupported`, a call while not a master
     /// `WrongState`. `Nack` says what was not acknowledged; a slave holding SCL low too long is `ClockStretch`, a
     /// line held low before the start `BusStuck`, a call that doesn't finish within the device's own deadline
-    /// (waiting for another master to free the bus) `Timeout`.
+    /// (waiting for another master to free the bus) `Timeout`, one that a safety rule of the device declines `Refused`.
     #[errors(
-        CommonError(Unsupported, WrongState, NoPower, Timeout),
+        CommonError(Unsupported, WrongState, NoPower, Timeout, Refused),
         Nack,
         Arbitration,
         Bus,
@@ -205,7 +206,7 @@ pub trait I2c {
     /// [`I2cReadKind::RepeatedStart`] read is the transaction `[Write(write), Read(len)]`, so a `Nack` in its read part
     /// has `op: 1`.
     #[errors(
-        CommonError(Unsupported, InvalidArgument, WrongState, NoPower, Timeout),
+        CommonError(Unsupported, InvalidArgument, WrongState, NoPower, Timeout, Refused),
         Nack,
         Arbitration,
         Bus,
@@ -223,8 +224,9 @@ pub trait I2c {
 
     /// 7-bit addresses that acknowledged a one-byte read, in ascending order. The reserved addresses (`0x00..=0x07`,
     /// `0x78..=0x7F`) are skipped. An address that doesn't answer is no error; a stuck bus stops the scan.
+    /// `Refused` as in `I2c::i2c_write`.
     #[errors(
-        CommonError(WrongState, NoPower, Timeout),
+        CommonError(WrongState, NoPower, Timeout, Refused),
         Bus,
         Arbitration,
         ClockStretch,
@@ -246,7 +248,7 @@ pub trait I2c {
     /// exceed [`MAX_READ_LEN`] or the device's limit, or for more than [`I2cCapabilities::max_ops`] operations;
     /// `InvalidArgument` for no operations or an `I2cOp::Read(0)`.
     #[errors(
-        CommonError(Unsupported, InvalidArgument, WrongState, NoPower, Timeout),
+        CommonError(Unsupported, InvalidArgument, WrongState, NoPower, Timeout, Refused),
         Nack,
         Arbitration,
         Bus,
@@ -270,15 +272,16 @@ pub trait I2c {
     /// afterwards: both high when the bus is free again. Works while the bus is disabled or a master between
     /// transfers; `WrongState` while a transfer or the monitor uses the bus, `Unsupported` when the controller can't
     /// drive SCL directly, `NoPower` when the bus has no level to drive (level translators without an IO level, a
-    /// bus that is off while disabled). The only way a device frees the bus: it never does so silently before a
-    /// transfer.
-    #[errors(CommonError(Unsupported, WrongState, NoPower))]
+    /// bus that is off while disabled), `Refused` as in `I2c::i2c_write`. The only way a device frees the bus: it never
+    /// does so silently before a transfer.
+    #[errors(CommonError(Unsupported, WrongState, NoPower, Refused))]
     #[effect(outbound)]
     fn i2c_wiggle_clock(count: Count<Cycle, u8>) -> Result<I2cLinesState, I2cError>;
 
     /// Switches the adapter's own pull-up resistors on SCL and SDA. `Unsupported` without switchable pull-ups (see
-    /// [`I2cCapabilities::pullups`]), `Refused` when e.g. the pull-ups would feed a bus that sits at another voltage.
-    #[errors(CommonError(Unsupported, Refused))]
+    /// [`I2cCapabilities::pullups`]), `InUse` while another function of the device has the lines, `NoPower` when the
+    /// supply of the pull-ups is off, `Refused` when e.g. they would feed a bus that sits at another voltage.
+    #[errors(CommonError(Unsupported, InUse, NoPower, Refused))]
     #[effect(actuate)]
     fn i2c_set_pullups(enabled: bool) -> Result<(), I2cError>;
 

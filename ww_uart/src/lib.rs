@@ -99,8 +99,8 @@ pub trait Uart {
 
     /// Manually control pins, only in [`Mode::Test`].
     ///
-    /// `WrongState` in any other mode.
-    #[errors(CommonError(WrongState, InUse, NoPower))]
+    /// `WrongState` in any other mode, `Refused` when a safety rule of the device declines the level.
+    #[errors(CommonError(WrongState, InUse, NoPower, Refused))]
     #[effect(outbound, actuate)]
     fn set_pin_level(pin: Pin, is_high: bool);
 
@@ -121,9 +121,10 @@ pub trait Uart {
     /// when the chunk's first byte arrived (always set), [`RxChunk::end`] when its last one did.
     ///
     /// Optional: a port without monitoring hardware leaves it out (`omit = ["uart.monitor"]`), and a host sees that
-    /// in the device's introspection. `Unsupported` for a baud rate, mode or parity this monitor can't decode.
+    /// in the device's introspection. `Unsupported` for a baud rate, mode or parity this monitor can't decode,
+    /// `Refused` when e.g. a line sits at a higher voltage than `io_level`.
     #[optional]
-    #[errors(CommonError(Unsupported, InUse, NoPower))]
+    #[errors(CommonError(Unsupported, InUse, NoPower, Refused))]
     #[stream(MonitorChunk<'i>, counted)]
     fn monitor(config: MonitorConfig) -> MonitorConfig;
 }

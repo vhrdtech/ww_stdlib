@@ -11,6 +11,10 @@ the repository.
 
 - `ww_usb_net`: the device side of a USB network interface, shared by firmwares (STD-148).
 
+### Fixed
+
+- Error lists of `ww_i2c`, `ww_gpio` and `ww_uart` name `NoPower`, `InUse` and `Refused` where devices answer them; same wire.
+
 ## [0.18.0] - 2026-12-22
 
 ### Changed
@@ -24,6 +28,7 @@ the repository.
 ### Changed
 
 - **Breaking:** takes wire_weaver 0.16.0: its API crates and firmware need the same.
+
 
 ### Fixed
 
@@ -87,6 +92,7 @@ the repository.
 
 - **Breaking:** requires wire_weaver 0.9; protocol stays `w3.0`; `Unpack::unpack` returns `StreamError` (CLT-89).
 
+
 ### Fixed
 
 - `ww_rework_guard` has its 0.9.0 snapshot.
@@ -105,6 +111,7 @@ the repository.
 - **Breaking:** `ww_sd`'s `CardStatus` has typed flags and the card's state instead of a `u32`; wire `w3.0`.
 - **Breaking:** `ww_recorder`'s card speed classes are enums in an `Option` instead of `u8`; wire `w4.0`.
 - **Breaking:** `ww_pin_probe` gives a connector's `span` named edges in `Millimeters`.
+
 
 ### Fixed
 
