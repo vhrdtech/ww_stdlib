@@ -40,6 +40,7 @@ and what is planned. It serves humans and AI agents alike.
   `PwmCaptureChannel` measurements (frequency, duty, pulse width, edge count) over a plain stream with sideband
   `Open` / `Close`. Full rustdoc, mock server and in-process tests (`tests/io_pwm`), docs page
   (`docs/std_library/ww_pwm.md`) (STD-13).
+- 🧪 **STD-147 first flash of an STM32G0B1** — `ww_boot_rom::stm32g0` writes a blank chip through its system bootloader, first doubleword last, and sets `nBOOT_SEL` = 0 with one guarded write. `ww_boot_rom::sim` (feature `sim`) simulates the chip; the tests cut power and link at every request. Open: a real chip. A power cut inside the option write can lock it (RM0444 3.4.2, ES0548 2.2.9).
 - ✅ **STD-18 `ww_adc`** — `Adc`, `AdcStream` (sideband `Open` / `Close`), `AdcCapture`. Fill-in done:
   full rustdoc, `tests/io_adc` mock server (one test per trait), `docs/std_library/ww_adc.md`, API snapshot
   (STD-13).

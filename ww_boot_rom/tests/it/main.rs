@@ -13,6 +13,7 @@ use follow_reboot::{BootTarget, Mode, app_image, app_version, connect};
 
 mod rp;
 mod stm32;
+mod stm32g0;
 
 /// `image` as a UF2 file for the RP2350 (ARM, secure), as picotool writes it, with the RP2350-E10 dummy block first.
 fn uf2(image: &[u8]) -> Vec<u8> {
