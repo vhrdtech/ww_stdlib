@@ -13,13 +13,6 @@ repository.workspace = true
 [package.metadata.cargo-machete]
 ignored = ["ww_client_server"]
 
-[dependencies]
-tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "time"] }
-wire_weaver = { workspace = true, features = ["std"] }
-wire_weaver_client.workspace = true
-ww_client_server.workspace = true
-ww_firmware_info = { workspace = true, features = ["std"] }
-ww_si = { workspace = true, features = ["std"] }
 
 [build-dependencies]
 ww_firmware_info = { workspace = true, features = ["build"] }
@@ -27,7 +20,13 @@ ww_firmware_info = { workspace = true, features = ["build"] }
 [dev-dependencies]
 firmware_info_api.workspace = true
 tests_common.workspace = true
+tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "time"] }
 tracing-subscriber.workspace = true
+wire_weaver = { workspace = true, features = ["std"] }
+wire_weaver_client.workspace = true
+ww_client_server.workspace = true
+ww_firmware_info = { workspace = true, features = ["std"] }
+ww_si = { workspace = true, features = ["std"] }
 
 [lints]
 workspace = true
