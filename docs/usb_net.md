@@ -54,6 +54,18 @@ Over UDP, the device listens only to the address it gave to the computer. A web 
 These rules keep web pages out, not programs. A program on the computer can open the network API in the same way as it
 can open the USB device.
 
+## Lost datagrams
+
+Nothing is sent again over UDP. A client sees a lost datagram as follows:
+
+- A call times out when its request or its answer is lost. The client cannot tell which: the device may have done the
+  work. Repeat a read, or a write that may be done twice. Before you repeat any other call, read the state back.
+- A lost event of a stream is missing. A stream with a session tells the client how many events are missing.
+- An answer longer than one datagram is lost when one of its datagrams is.
+
+The device counts the datagrams of the client that did not arrive (`udp_lost`). Use the WebSocket where every call has
+to arrive.
+
 ## Two clients at once
 
 One client on USB and one client on the network can use the device at the same time. The network has room for one

@@ -8,8 +8,10 @@ use super::hub::Medium;
 use super::{Buffers, HTTP_SOCKETS, Hub, Metadata, SOCKETS, dhcp, http, stack_config};
 use crate::page::Page;
 use crate::{Addresses, HTTP_PORT, UDP_PORT};
-use core::future::ready;
-use core::task::Context;
+use core::future::{Future, ready};
+use core::pin::pin;
+use core::sync::atomic::{AtomicBool, Ordering};
+use core::task::{Context, Waker};
 use embassy_futures::block_on;
 use embassy_futures::join::join;
 use embassy_futures::select::{select, select4};
@@ -24,6 +26,8 @@ use std::collections::VecDeque;
 use std::format;
 use std::rc::Rc;
 use std::string::String;
+use std::sync::Arc;
+use std::task::Wake;
 use std::vec;
 use std::vec::Vec;
 use wire_weaver::shrink_wrap::Error as ShrinkWrapError;
@@ -780,4 +784,54 @@ fn the_page_loads_beside_the_api() {
         assert!(page.ends_with("</html>\n"));
         echoes(&mut api, b"abc").await;
     });
+}
+
+/// Notes that it was woken.
+#[derive(Default)]
+struct Woken(AtomicBool);
+
+impl Wake for Woken {
+    fn wake(self: Arc<Self>) {
+        self.0.store(true, Ordering::Relaxed);
+    }
+}
+
+#[test]
+fn waiting_for_a_client_leaves_the_stack_alone() {
+    let addresses = Addresses::from_uid(&UID);
+    let cable = Cable {
+        rx: Frames::default(),
+        tx: Frames::default(),
+        mac: addresses.device_mac,
+    };
+    let resources = leak(StackResources::<SOCKETS>::new());
+    let (device, mut runner) = embassy_net::new(cable, stack_config(&addresses), resources, 1);
+    let buffers = leak(Buffers::<2920, 1024, 1452>::new());
+    let sockets = buffers
+        .sockets(leak(Metadata::new()), device, &addresses)
+        .unwrap();
+    let mut server = api::server(
+        link_config(),
+        (),
+        leak(Hub::new()),
+        sockets.api,
+        &addresses,
+        leak(ApiState::new()),
+        leak(ApiBuffers::<MESSAGE, WS>::new()),
+    );
+
+    let stack_woken = Arc::new(Woken::default());
+    let stack_waker = Waker::from(stack_woken.clone());
+    let mut stack_task = pin!(runner.run());
+    let server_waker = Waker::from(Arc::new(Woken::default()));
+    // a new wait each time, as in a firmware's loop that something else woke
+    let woken = [(); 3].map(|()| {
+        stack_woken.0.store(false, Ordering::Relaxed);
+        let mut cx = Context::from_waker(&stack_waker);
+        assert!(stack_task.as_mut().poll(&mut cx).is_pending());
+        let mut cx = Context::from_waker(&server_waker);
+        assert!(pin!(server.wait()).poll(&mut cx).is_pending());
+        stack_woken.0.load(Ordering::Relaxed)
+    });
+    assert_eq!(woken, [true, false, false], "the first registers its waker");
 }

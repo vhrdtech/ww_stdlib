@@ -6,11 +6,12 @@
 
 use super::SEND_TIMEOUT;
 use super::api::ClientGone;
+use super::quiet::Waiting;
 use cnt::cnt;
 use core::cell::Cell;
 use core::future::poll_fn;
-use core::task::Poll;
-use embassy_net::udp::{RecvError, UdpSocket};
+use core::task::{Context, Poll};
+use embassy_net::udp::{RecvError, UdpMetadata, UdpSocket};
 use embassy_net::{IpAddress, IpEndpoint, Ipv4Address};
 use embassy_time::with_timeout;
 use ww_device::ww_link::hello::HELLO_FRAME_MAX;
@@ -49,6 +50,7 @@ pub(super) struct UdpClient {
     host: IpAddress,
     peer: Cell<Option<IpEndpoint>>,
     start: Cell<Option<Start>>,
+    waiting: Waiting<()>,
 }
 
 impl UdpClient {
@@ -59,13 +61,31 @@ impl UdpClient {
             host: Ipv4Address::from(host).into(),
             peer: Cell::new(None),
             start: Cell::new(None),
+            waiting: Waiting::new(),
         }
+    }
+
+    fn poll_receive(
+        &self,
+        buf: &mut [u8],
+        cx: &mut Context<'_>,
+    ) -> Poll<Result<(usize, UdpMetadata), RecvError>> {
+        if !self.socket.may_recv() && self.waiting.is_quiet(cx.waker(), &()) {
+            return Poll::Pending;
+        }
+        let received = self.socket.poll_recv_from(buf, cx);
+        if received.is_pending() {
+            self.waiting.found_nothing(cx.waker(), ());
+        } else {
+            self.waiting.clear();
+        }
+        received
     }
 
     /// The next datagram of the host. Cancel-safe.
     async fn receive(&self, buf: &mut [u8]) -> (usize, IpEndpoint) {
         loop {
-            match self.socket.recv_from(buf).await {
+            match poll_fn(|cx| self.poll_receive(buf, cx)).await {
                 Ok((len, meta)) if meta.endpoint.addr == self.host => return (len, meta.endpoint),
                 Ok(_) => {
                     cnt!(udp_foreign: u32);
@@ -85,8 +105,7 @@ impl UdpClient {
         // no more than the socket holds, so a sender that goes on can't keep this going
         for _ in 0..self.socket.packet_recv_capacity() {
             let dropped =
-                poll_fn(|cx| Poll::Ready(self.socket.poll_recv_from(&mut buf, cx).is_ready()))
-                    .await;
+                poll_fn(|cx| Poll::Ready(self.poll_receive(&mut buf, cx).is_ready())).await;
             if !dropped {
                 break;
             }

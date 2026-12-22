@@ -189,6 +189,7 @@ pub(super) fn halves<const MESSAGE: usize, const WS: usize>(
             buffers.udp_rx.assembly_buf(UDP_MAX_DATAGRAM_LEN),
         ),
         client: udp,
+        udp_lost: 0,
         patience,
         session: Session::due_in(patience),
     };
@@ -255,6 +256,8 @@ pub struct ApiRx {
     ws: WsRx<'static, UpgradeSocket>,
     udp: FramedRx<'static, UdpSource>,
     client: &'static UdpClient,
+    /// Datagrams missing so far, by their frame counter.
+    udp_lost: u32,
     /// How long a client may be without a session.
     patience: Duration,
     session: Session,
@@ -290,9 +293,23 @@ impl ApiRx {
     async fn receive(&mut self) -> Result<(), ClientGone> {
         match self.hub.active.get().ok_or(ClientGone)? {
             Medium::WebSocket => self.ws.wait_message().await.ok(),
-            Medium::Udp => self.udp.wait_message().await.ok(),
+            Medium::Udp => {
+                let received = self.udp.wait_message().await.ok();
+                self.count_lost();
+                received
+            }
         }
         .ok_or(ClientGone)
+    }
+
+    /// Counts the client's datagrams that never came: what tells a lost request from a lost answer.
+    fn count_lost(&mut self) {
+        let lost = self.udp.prefix_stats().lost;
+        let more = lost.wrapping_sub(self.udp_lost);
+        self.udp_lost = lost;
+        if more > 0 {
+            cnt!(udp_lost: u32 += more);
+        }
     }
 }
 

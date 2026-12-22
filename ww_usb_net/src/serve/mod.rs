@@ -14,6 +14,7 @@
 
 pub mod api;
 mod hub;
+mod quiet;
 #[cfg(test)]
 mod tests;
 mod udp;
