@@ -1,5 +1,9 @@
-//! The USB network interface, the parts that need no hardware: the addresses of a unit, the DHCP server's
-//! answers ([`dhcp`]), who may load the page and open the WebSocket ([`http`]), whose a stream is ([`owner`]).
+//! The device side of a USB network interface, all but the USB class and the tasks.
+//!
+//! What needs no network stack: the addresses of a unit, the DHCP server's answers ([`dhcp`]), who may load the page
+//! and open the WebSocket ([`http`]), the page itself ([`page`]) and whose a stream is ([`owner`]). With the feature
+//! `ww_device`, `serve` puts them to work on an `embassy-net` stack and serves the WireWeaver API over WebSocket and
+//! UDP.
 //!
 //! Everything these modules read came from the network: lengths are checked, buffers have fixed sizes, nothing panics.
 
@@ -8,12 +12,18 @@
 pub mod dhcp;
 pub mod http;
 pub mod owner;
+pub mod page;
+#[cfg(feature = "ww_device")]
+pub mod serve;
+
+#[cfg(test)]
+extern crate std;
 
 /// Port of the start page and of the WebSocket upgrade at [`http::WS_PATH`].
 pub const HTTP_PORT: u16 = 80;
 /// Port of WireWeaver over UDP.
 pub const UDP_PORT: u16 = 9000;
-/// The interface's subnet has two hosts: the dongle and the computer it is plugged into.
+/// The interface's subnet has two hosts: the device and the computer it is plugged into.
 pub const PREFIX_LEN: u8 = 30;
 
 /// Second address byte: 128 to 227. Home and office networks, VPNs, containers and virtual machines mostly take low
@@ -29,11 +39,11 @@ const THIRD_COUNT: u8 = 253;
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct Addresses {
-    /// The dongle: 10.x.y.1
+    /// The device: 10.x.y.1
     pub device: [u8; 4],
     /// The computer: 10.x.y.2, the one address DHCP hands out
     pub host: [u8; 4],
-    /// MAC of the dongle's end, locally administered
+    /// MAC of the device's end, locally administered
     pub device_mac: [u8; 6],
     /// MAC the computer's interface gets, locally administered
     pub host_mac: [u8; 6],
@@ -46,7 +56,7 @@ impl Addresses {
         // the remainders are below SECOND_COUNT and THIRD_COUNT, the sums below 255
         let second = SECOND_MIN + (hash % u32::from(SECOND_COUNT)) as u8;
         let third = THIRD_MIN + (hash / u32::from(SECOND_COUNT) % u32::from(THIRD_COUNT)) as u8;
-        Addresses {
+        Self {
             device: [10, second, third, 1],
             host: [10, second, third, 2],
             device_mac: [0x02, 0x00, a, b, c, d],
@@ -71,7 +81,7 @@ pub(crate) struct Text<const N: usize> {
 
 impl<const N: usize> Text<N> {
     pub(crate) const fn new() -> Self {
-        Text {
+        Self {
             buf: [0; N],
             len: 0,
         }
@@ -109,7 +119,7 @@ pub(crate) fn dotted(addr: [u8; 4]) -> Text<15> {
             }
         }
         // four bytes of three digits and three dots are the 15 there is room for
-        debug_assert!(fits);
+        debug_assert!(fits, "an address has 15 characters at most");
     }
     text
 }

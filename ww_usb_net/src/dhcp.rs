@@ -1,10 +1,12 @@
 //! A DHCP server (RFC 2131) for the one computer at the other end of the cable. It hands out one address and its
 //! subnet mask.
 //!
-//! It never sends a router (option 3), a DNS server (6) or routes (121): the dongle must not take the default route or
+//! It never sends a router (option 3), a DNS server (6) or routes (121): the device must not take the default route or
 //! the name resolution of the computer it is plugged into, which may be reachable over the network only.
 //!
 //! [`answer`] is stateless: whoever asks gets the same address, so there is no table to fill up.
+
+use core::time::Duration;
 
 /// Port of the server, and of the client its answers go to.
 pub const SERVER_PORT: u16 = 67;
@@ -15,7 +17,13 @@ pub const ANSWER_LEN: usize = 300;
 pub const REQUEST_MAX: usize = 576;
 
 /// A day. The client asks again after half of it, and whenever the link comes up.
-const LEASE_S: u32 = 24 * 60 * 60;
+const LEASE: Duration = Duration::from_hours(24);
+
+/// [`LEASE`] as option 51 has it.
+const fn lease_seconds() -> [u8; 4] {
+    (LEASE.as_secs() as u32).to_be_bytes()
+}
+
 /// Most options looked at in a request.
 const OPTIONS_MAX: usize = 64;
 
@@ -115,7 +123,7 @@ pub fn answer(request: &[u8], config: &Config) -> Option<[u8; ANSWER_LEN]> {
             out.set(CIADDR, &ciaddr);
         } else {
             out.set(YIADDR, &config.client);
-            out.option(OPT_LEASE_TIME, &LEASE_S.to_be_bytes());
+            out.option(OPT_LEASE_TIME, &lease_seconds());
         }
     }
     let end = out.at;
@@ -170,7 +178,7 @@ impl Message {
             .get_mut(at..)
             .and_then(|b| b.get_mut(..bytes.len()));
         // the offsets are constants and the options 25 bytes at most
-        debug_assert!(to.is_some());
+        debug_assert!(to.is_some(), "an answer has room for its options");
         if let Some(to) = to {
             to.copy_from_slice(bytes);
         }
@@ -185,7 +193,6 @@ impl Message {
 
 #[cfg(test)]
 mod tests {
-    extern crate std;
     use super::*;
     use std::vec::Vec;
 
@@ -232,7 +239,7 @@ mod tests {
                 (53, std::vec![OFFER]),
                 (54, CONFIG.server.to_vec()),
                 (1, std::vec![255, 255, 255, 252]),
-                (51, LEASE_S.to_be_bytes().to_vec()),
+                (51, lease_seconds().to_vec()),
             ]
         );
     }

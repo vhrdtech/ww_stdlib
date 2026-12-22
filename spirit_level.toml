@@ -17,6 +17,8 @@ level = "deny"
 allow = [
     "cc", # iana-time-zone-haiku's build, only on Haiku (chrono through defmt-decoder)
     "defmt", # `links` only guards against two defmt versions; no native library
+    "embassy-time-driver", # `links` only guards against two time drivers in a firmware; no native library
+    "embassy-time-queue-utils", # `links` only guards against two timer queues in a firmware; no native library
     "io-kit-sys", # macOS IOKit, the system framework nusb's USB backend calls
     "pyo3", # stdlib_py, the Python wrapper, links the Python interpreter
     "pyo3-ffi", # stdlib_py, the Python wrapper, links the Python interpreter

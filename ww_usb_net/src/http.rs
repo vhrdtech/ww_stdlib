@@ -1,13 +1,13 @@
 //! Requests on port 80: the start page and the WebSocket upgrade, and who may have them.
 //!
-//! The API drives power and data lines, so a web page the user happens to visit must not reach it. Browsers let any
+//! The API drives hardware, so a web page the user happens to visit must not reach it. Browsers let any
 //! page open a WebSocket to any address; what they don't let a page do is choose the `Origin` and `Host` headers.
 //! [`Request::decide`] goes by these two:
 //!
-//! - **Host** is the dongle's own address, or `localhost`, `127.0.0.1` or `[::1]` with any port (an SSH port forward).
-//!   A page of a name whose DNS answer was switched to the dongle's address (DNS rebinding) sends that name and is
+//! - **Host** is the device's own address, or `localhost`, `127.0.0.1` or `[::1]` with any port (an SSH port forward).
+//!   A page of a name whose DNS answer was switched to the device's address (DNS rebinding) sends that name and is
 //!   refused, for the page too.
-//! - **Origin** of an upgrade is the page this dongle served (`http://` and exactly the `Host` sent), or the app at
+//! - **Origin** of an upgrade is the page this device served (`http://` and exactly the `Host` sent), or the app at
 //!   [`APP_ORIGIN`]. So through a port forward only the forwarded page itself gets in, and a page on another port of
 //!   localhost doesn't. `null` (sandboxed frames, files) is refused.
 //! - No Origin: not a browser, which always sends one with an upgrade. Allowed, such a program could as well open a
@@ -62,19 +62,19 @@ impl Refusal {
             };
         }
         match self {
-            Refusal::BadRequest => response!("400 Bad Request"),
-            Refusal::Forbidden => response!("403 Forbidden"),
-            Refusal::NotFound => response!("404 Not Found"),
-            Refusal::MethodNotAllowed => response!("405 Method Not Allowed\r\nAllow: GET, HEAD"),
-            Refusal::UpgradeRequired => response!("426 Upgrade Required\r\nUpgrade: websocket"),
-            Refusal::TooLarge => response!("431 Request Header Fields Too Large"),
-            Refusal::Busy => response!("503 Service Unavailable\r\nRetry-After: 2"),
+            Self::BadRequest => response!("400 Bad Request"),
+            Self::Forbidden => response!("403 Forbidden"),
+            Self::NotFound => response!("404 Not Found"),
+            Self::MethodNotAllowed => response!("405 Method Not Allowed\r\nAllow: GET, HEAD"),
+            Self::UpgradeRequired => response!("426 Upgrade Required\r\nUpgrade: websocket"),
+            Self::TooLarge => response!("431 Request Header Fields Too Large"),
+            Self::Busy => response!("503 Service Unavailable\r\nRetry-After: 2"),
         }
     }
 }
 
 const UPGRADE_START: &[u8] =
-    b"GET /ww HTTP/1.1\r\nHost: dongle\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\
+    b"GET /ww HTTP/1.1\r\nHost: device\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\
 Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: ";
 const UPGRADE_END: &[u8] = b"\r\n\r\n";
 /// Length of [`upgrade_head`].
@@ -137,7 +137,7 @@ pub struct Request {
 }
 
 impl Request {
-    /// What `request` gets from the dongle at address `device`.
+    /// What `request` gets from the device at address `device`.
     pub fn decide(&self, device: [u8; 4]) -> Result<Action, Refusal> {
         let host = self.host.ok_or(Refusal::BadRequest)?;
         if !is_own_host(host.as_bytes(), device) {
@@ -169,7 +169,7 @@ impl Request {
     }
 }
 
-/// `host` names the dongle itself, or this computer's end of a port forward.
+/// `host` names the device itself, or this computer's end of a port forward.
 fn is_own_host(host: &[u8], device: [u8; 4]) -> bool {
     let own = dotted(device);
     if let Some(port) = host.strip_prefix(own.as_bytes()) {
@@ -208,7 +208,7 @@ impl Default for Head {
 
 impl Head {
     pub const fn new() -> Self {
-        Head {
+        Self {
             request: None,
             line: Text::new(),
             cut: false,
@@ -350,7 +350,6 @@ impl Request {
 
 #[cfg(test)]
 mod tests {
-    extern crate std;
     use super::*;
     use std::format;
     use std::string::String;
@@ -440,7 +439,7 @@ mod tests {
 
     #[test]
     fn rebound_names_are_refused() {
-        // the attacker's name now resolves to the dongle: page and socket are same-origin for the browser
+        // the attacker's name now resolves to the device: page and socket are same-origin for the browser
         assert_eq!(
             upgrade("evil.example", Some("http://evil.example")),
             FORBIDDEN

@@ -116,6 +116,7 @@ only for its reason, listed in `spirit_level.toml` (`no-sys-crates`):
 
 - `io-kit-sys`: macOS IOKit, the system framework nusb's USB backend calls. `pyo3`, `pyo3-ffi`: `stdlib_py` links the
   Python interpreter.
+- `embassy-time-driver`, `embassy-time-queue-utils`: `links` only guards against two of them in a firmware.
 - `ring`: rustls' crypto provider for `ww_snapshots`' snapshot fetch; no pure-Rust provider is ready.
 - `defmt`, `wasm-bindgen-shared`: `links` only guards against two versions. `cc`: `iana-time-zone-haiku`, Haiku only.
 

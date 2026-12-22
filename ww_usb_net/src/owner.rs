@@ -1,7 +1,8 @@
-//! Who has a stream of the device when several clients are served side by side (USB and the network, API-21): each
-//! byte of a UART, PD log or defmt log goes to one client, so a stream belongs to the client that opened it until
-//! that client closes it or its link goes down. Everything else (properties, methods) is shared: the last write wins
-//! and every client is told of a change.
+//! Who has a stream of the device when several clients are served side by side (USB and the network).
+//!
+//! Each byte of a UART or a log goes to one client, so a stream belongs to the client that opened it until that client
+//! closes it or its link goes down. Everything else (properties, methods) is shared: the last write wins and every
+//! client is told of a change.
 
 /// The client `C` that has a stream open, if any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -9,7 +10,7 @@ pub struct Owner<C>(Option<C>);
 
 impl<C: Copy + PartialEq> Owner<C> {
     pub const fn new() -> Self {
-        Owner(None)
+        Self(None)
     }
 
     pub fn get(&self) -> Option<C> {
