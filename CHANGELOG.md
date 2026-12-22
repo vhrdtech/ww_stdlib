@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-22
+
 ### Changed
 
 - **Breaking:** takes wire_weaver 0.16.0: its API crates and firmware need the same.
