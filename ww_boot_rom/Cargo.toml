@@ -22,11 +22,11 @@ ww_stm32_dfu = { workspace = true, features = ["elf", "usb"] }
 ww_usb_id.workspace = true
 
 [dev-dependencies]
-ww_boot_rom = { path = ".", features = ["sim"] }
 anyhow.workspace = true
 follow_reboot.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 tracing-subscriber.workspace = true
+ww_boot_rom = { path = ".", features = ["sim"] }
 ww_picoboot = { workspace = true, features = ["elf", "sim", "usb"] }
 ww_stm32_dfu = { workspace = true, features = ["elf", "sim", "usb"] }
 
