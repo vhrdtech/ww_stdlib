@@ -28,7 +28,10 @@ use ww_picoboot::proto::{RP2040_BOOTSEL_PID, RP2350_BOOTSEL_PID, RPI_VID};
 use ww_stm32_dfu::proto::{ROM_DFU_PID, ST_VID};
 
 mod rp;
+#[cfg(feature = "sim")]
+pub mod sim;
 mod stm32;
+pub mod stm32g0;
 
 pub use rp::{rp2_update, rp2_update_with};
 pub use stm32::{stm32_dfu_update, stm32_dfu_update_with};

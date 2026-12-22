@@ -5512,6 +5512,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "wire_weaver_client",
+ "ww_boot_rom",
 ]
 
 [[package]]

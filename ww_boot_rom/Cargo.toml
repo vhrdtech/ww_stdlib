@@ -7,6 +7,10 @@ edition.workspace = true
 license.workspace = true
 repository = "https://github.com/vhrdtech/ww_stdlib"
 
+[features]
+# the simulated STM32G0B1 board, for tests of tools that flash one
+sim = ["ww_stm32_dfu/sim"]
+
 [dependencies]
 thiserror.workspace = true
 tokio = { workspace = true, features = ["time"] }
@@ -16,6 +20,7 @@ ww_picoboot = { workspace = true, features = ["elf", "usb"] }
 ww_stm32_dfu = { workspace = true, features = ["elf", "usb"] }
 
 [dev-dependencies]
+ww_boot_rom = { path = ".", features = ["sim"] }
 anyhow.workspace = true
 follow_reboot.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
