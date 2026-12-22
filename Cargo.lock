@@ -6367,6 +6367,8 @@ dependencies = [
  "embassy-net-driver",
  "embassy-sync",
  "embassy-time",
+ "wire_weaver",
+ "ww_client_server",
  "ww_device",
 ]
 

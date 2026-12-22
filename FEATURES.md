@@ -381,7 +381,8 @@ and what is planned. It serves humans and AI agents alike.
 - 🧪 **STD-148 Device side of a USB network interface** — `ww_usb_net`, no_std: a /30 from the chip UID, the DHCP
   server for one computer, the start page, who may load it and open the WebSocket (`Host` and `Origin`), stream owners.
   - Feature `ww_device`: the servers on an `embassy-net` stack. One network client of the API at a time, over WebSocket
-    or UDP, beside USB. The USB class and the tasks stay in the firmware.
+    or UDP, beside USB, until its session ends or it is silent for the link's peer timeout (10 s). The USB class and the
+    tasks stay in the firmware.
   - Tested against a second IP stack over a cable in memory (`src/serve/tests.rs`). Open: a board. Docs `docs/usb_net.md`.
 - ✅ **SRV-26 Device-side engine for I2C and SPI slaves** — `ww_bus_slave`, no_std, sans-IO, no alloc. `I2cSlave` and
   `SpiSlave` do what STD-35's API promises, so a firmware only wires its peripheral's interrupts to them.

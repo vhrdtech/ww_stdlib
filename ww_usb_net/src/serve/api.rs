@@ -2,18 +2,27 @@
 //!
 //! While it is there, another WebSocket gets `503` and datagrams of others are dropped, see the crate's documentation
 //! page for who takes over from whom.
+//!
+//! A client has its place for as long as it has a session: it is let go of when it disconnects, when nothing is heard
+//! of it for [`LinkConfig::peer_timeout`], and when it starts no session within that time. UDP has no connection that
+//! closes, and the one of a WebSocket stays open when the computer at its end is gone.
 
 use super::hub::{Hub, Medium};
 use super::udp::{UdpClient, UdpSink, UdpSource};
 use super::ws::UpgradeSocket;
 use crate::Addresses;
+use cnt::cnt;
 use core::mem::MaybeUninit;
+use core::pin::pin;
 use embassy_futures::select::{Either, select};
 use embassy_net::udp::UdpSocket;
+use embassy_time::{Duration, Instant, with_deadline};
+use wire_weaver::{EventWriter, WireWeaverAsyncApiBackend};
 use ww_device::ws::{WS_OVERHEAD, WsConnection, WsRx, WsTx};
 use ww_device::ww_link::{Hello, UDP_MAX_DATAGRAM_LEN};
 use ww_device::{
-    EmbassyClock, FramedRx, FramedTx, LinkConfig, MessageRx, MessageTx, Priority, RxBuffer, Server,
+    DownReason, EmbassyClock, FramedRx, FramedTx, LinkConfig, LinkEvent, MessageRx, MessageTx,
+    Priority, Ready, RxBuffer, Server, SessionEvent, Sink,
 };
 
 /// The client is gone, or took nothing for 250 ms.
@@ -21,8 +30,40 @@ use ww_device::{
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct ClientGone;
 
-/// Server of the network's client, `M` is the firmware's name for the medium.
-pub type ApiServer<M> = Server<'static, ApiTx, ApiRx, EmbassyClock, M>;
+/// Server of the network's client, `M` is the firmware's name for the medium. It makes room for the next client when
+/// the session of this one is over.
+pub struct ApiServer<M>(Server<'static, ApiTx, ApiRx, EmbassyClock, M>);
+
+impl<M: Copy> ApiServer<M> {
+    /// Whether the client's session is up.
+    pub fn is_up(&self) -> bool {
+        self.0.is_up()
+    }
+
+    /// Waits for something to [`handle`](Self::handle), see [`Server::wait`]. Cancel-safe.
+    pub async fn wait(&mut self) -> Ready {
+        self.0.wait().await
+    }
+
+    /// Does the work [`wait`](Self::wait) found, see [`Server::handle`].
+    pub async fn handle<B: WireWeaverAsyncApiBackend<Medium = M>>(
+        &mut self,
+        ready: Ready,
+        backend: &mut B,
+    ) -> Option<SessionEvent> {
+        // pinned here, so the future is in the caller's once
+        let event = pin!(self.0.handle(ready, backend)).await;
+        if let Some(event) = &event {
+            self.0.rx_mut().session_changed(event.event);
+        }
+        event
+    }
+
+    /// Where events to the client go, see [`Server::sink`].
+    pub fn sink(&mut self) -> EventWriter<'_, Sink<'_, 'static, ApiTx, EmbassyClock, (), 1>> {
+        self.0.sink()
+    }
+}
 
 /// Length of a WebSocket buffer for messages of up to `max_message_len`, the `WS` of [`ApiBuffers`].
 pub const fn ws_buffer_len(max_message_len: usize) -> usize {
@@ -110,22 +151,26 @@ pub fn server<M: Copy, const MESSAGE: usize, const WS: usize>(
     state: &'static mut ApiState,
     buffers: &'static mut ApiBuffers<MESSAGE, WS>,
 ) -> ApiServer<M> {
-    let (tx, rx) = halves(hub, socket, addresses, state, &mut buffers.transport);
-    Server::new(
+    let patience = link_config.peer_timeout;
+    let patience = Duration::from_micros(u64::try_from(patience.as_micros()).unwrap_or(u64::MAX));
+    let transport = &mut buffers.transport;
+    let (tx, rx) = halves(hub, socket, addresses, patience, state, transport);
+    let server = Server::new(
         link_config,
         tx,
         rx,
         EmbassyClock,
         &mut buffers.scratch,
         &mut buffers.event_scratch,
-    )
-    .with_medium(medium)
+    );
+    ApiServer(server.with_medium(medium))
 }
 
 pub(super) fn halves<const MESSAGE: usize, const WS: usize>(
     hub: &'static Hub,
     socket: UdpSocket<'static>,
     addresses: &Addresses,
+    patience: Duration,
     state: &'static mut ApiState,
     buffers: &'static mut TransportBuffers<MESSAGE, WS>,
 ) -> (ApiTx, ApiRx) {
@@ -144,6 +189,8 @@ pub(super) fn halves<const MESSAGE: usize, const WS: usize>(
             buffers.udp_rx.assembly_buf(UDP_MAX_DATAGRAM_LEN),
         ),
         client: udp,
+        patience,
+        session: Session::due_in(patience),
     };
     (tx, rx)
 }
@@ -208,6 +255,45 @@ pub struct ApiRx {
     ws: WsRx<'static, UpgradeSocket>,
     udp: FramedRx<'static, UdpSource>,
     client: &'static UdpClient,
+    /// How long a client may be without a session.
+    patience: Duration,
+    session: Session,
+}
+
+/// What the client has of a session.
+#[derive(Copy, Clone)]
+enum Session {
+    /// None yet, it is let go of at this time.
+    Due(Instant),
+    Up,
+    /// It is over, and so is the client's turn.
+    Over,
+}
+
+impl Session {
+    fn due_in(patience: Duration) -> Self {
+        let now = Instant::now();
+        Self::Due(now.checked_add(patience).unwrap_or(Instant::MAX))
+    }
+}
+
+impl ApiRx {
+    fn session_changed(&mut self, event: LinkEvent) {
+        self.session = match event {
+            LinkEvent::Up => Session::Up,
+            // the same client starts again
+            LinkEvent::Down(DownReason::NewSession) => Session::due_in(self.patience),
+            LinkEvent::Down(_) => Session::Over,
+        };
+    }
+
+    async fn receive(&mut self) -> Result<(), ClientGone> {
+        match self.hub.active.get().ok_or(ClientGone)? {
+            Medium::WebSocket => self.ws.wait_message().await.ok(),
+            Medium::Udp => self.udp.wait_message().await.ok(),
+        }
+        .ok_or(ClientGone)
+    }
 }
 
 impl MessageRx for ApiRx {
@@ -215,11 +301,24 @@ impl MessageRx for ApiRx {
     type Key = ();
 
     async fn wait_message(&mut self) -> Result<(), ClientGone> {
-        match self.hub.active.get().ok_or(ClientGone)? {
-            Medium::WebSocket => self.ws.wait_message().await.ok(),
-            Medium::Udp => self.udp.wait_message().await.ok(),
+        match self.session {
+            Session::Up => self.receive().await,
+            // looked at first: messages that start no session don't keep the place
+            Session::Due(at) if Instant::now() < at => {
+                match with_deadline(at, self.receive()).await {
+                    Ok(received) => received,
+                    Err(_late) => {
+                        cnt!(net_no_session: u32);
+                        Err(ClientGone)
+                    }
+                }
+            }
+            Session::Due(_) => {
+                cnt!(net_no_session: u32);
+                Err(ClientGone)
+            }
+            Session::Over => Err(ClientGone),
         }
-        .ok_or(ClientGone)
     }
 
     fn message(&self) -> Option<((), u8, &[u8])> {
@@ -248,6 +347,7 @@ impl MessageRx for ApiRx {
             Either::First(()) => Medium::WebSocket,
             Either::Second(()) => Medium::Udp,
         };
+        self.session = Session::due_in(self.patience);
         self.hub.start(medium);
     }
 

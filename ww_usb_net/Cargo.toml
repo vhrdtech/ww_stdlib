@@ -19,6 +19,7 @@ ww_device = [
     "dep:embassy-net",
     "dep:embassy-sync",
     "dep:embassy-time",
+    "dep:wire_weaver",
     "dep:ww_device",
 ]
 
@@ -29,6 +30,7 @@ embassy-futures = { workspace = true, optional = true }
 embassy-net = { workspace = true, features = ["auto-icmp-echo-reply", "medium-ethernet", "proto-ipv4", "tcp", "udp"], optional = true }
 embassy-sync = { workspace = true, optional = true }
 embassy-time = { workspace = true, optional = true }
+wire_weaver = { workspace = true, optional = true }
 ww_device = { workspace = true, features = ["embassy-time", "udp", "ws"], optional = true }
 
 [dev-dependencies]
@@ -37,6 +39,7 @@ critical-section = { workspace = true, features = ["std"] }
 embassy-net = { workspace = true, features = ["dhcpv4"] }
 embassy-net-driver.workspace = true
 embassy-time = { workspace = true, features = ["generic-queue-8", "std"] }
+ww_client_server.workspace = true
 
 [lints]
 workspace = true

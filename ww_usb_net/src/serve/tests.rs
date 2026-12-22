@@ -1,11 +1,14 @@
 //! The servers against a computer's IP stack, over a cable of memory: DHCP, the page, who gets in, and which client
 //! has the API.
 
-use super::api::{ApiRx, ApiState, ApiTx, TransportBuffers, halves, ws_buffer_len};
+use super::api::{
+    self, ApiBuffers, ApiRx, ApiState, ApiTx, TransportBuffers, halves, ws_buffer_len,
+};
 use super::hub::Medium;
 use super::{Buffers, HTTP_SOCKETS, Hub, Metadata, SOCKETS, dhcp, http, stack_config};
 use crate::page::Page;
 use crate::{Addresses, HTTP_PORT, UDP_PORT};
+use core::future::ready;
 use core::task::Context;
 use embassy_futures::block_on;
 use embassy_futures::join::join;
@@ -14,7 +17,7 @@ use embassy_net::tcp::TcpSocket;
 use embassy_net::udp::{PacketMetadata, UdpSocket};
 use embassy_net::{Config, Ipv4Address, Ipv4Cidr, Stack, StackResources, StaticConfigV4};
 use embassy_net_driver::{Capabilities, Driver, HardwareAddress, LinkState, RxToken, TxToken};
-use embassy_time::{Duration, Timer, with_timeout};
+use embassy_time::{Duration, Instant, Timer, with_timeout};
 use std::boxed::Box;
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -23,12 +26,25 @@ use std::rc::Rc;
 use std::string::String;
 use std::vec;
 use std::vec::Vec;
-use ww_device::ww_link::Hello;
+use wire_weaver::shrink_wrap::Error as ShrinkWrapError;
+use wire_weaver::ww_version::{GlobalTypeId, Version};
+use wire_weaver::{CallContext, CriticalSectionRawMutex, EventQueue, WireWeaverAsyncApiBackend};
+use ww_device::transport::{RxFramer, TxFramer};
 use ww_device::ww_link::hello::{Role, udp};
-use ww_device::{MessageRx, MessageTx, Priority};
+use ww_device::ww_link::{
+    ApiHashPair, CompactVersion, DisconnectReason, Framing, FullVersion, Hello, Kind, LinkSetup,
+    Message, UdpFraming, WireVersion,
+};
+use ww_device::{LinkConfig, MessageRx, MessageTx, Priority};
 
 const UID: [u8; 12] = *b"unit under t";
 const MESSAGE: usize = 512;
+const WS: usize = ws_buffer_len(MESSAGE);
+const VERSION: FullVersion<'static> = FullVersion::new("test_api", Version::new(0, 1, 0));
+/// A client the API server hears nothing of is let go of after this.
+const PEER_TIMEOUT: Duration = Duration::from_millis(800);
+/// The setup token of the clients.
+const TOKEN: u64 = 0x1234;
 /// A whole test; every wait in it is shorter.
 const TEST_TIMEOUT: Duration = Duration::from_secs(30);
 /// Long enough for an answer that must not come.
@@ -134,8 +150,59 @@ async fn echo((mut tx, mut rx): (ApiTx, ApiRx)) -> ! {
     }
 }
 
+/// What the device does with its clients.
+#[derive(Copy, Clone)]
+enum Api {
+    /// [`echo`]
+    Echo,
+    /// The API server, with an API that answers nothing.
+    Server,
+}
+
+struct Silent;
+
+impl WireWeaverAsyncApiBackend for Silent {
+    type Medium = ();
+    type Lock = CriticalSectionRawMutex;
+
+    fn process_bytes<'a>(
+        &mut self,
+        _origin: &CallContext,
+        _out: &mut EventQueue<'_, Self::Lock>,
+        _medium: (),
+        _data: &[u8],
+        _scratch: &'a mut [u8],
+    ) -> impl Future<Output = Result<&'a [u8], ShrinkWrapError>> {
+        ready(Ok(&[][..]))
+    }
+
+    fn version(&self) -> FullVersion<'_> {
+        VERSION
+    }
+}
+
+fn link_config() -> LinkConfig<'static> {
+    let mut config = LinkConfig::new(
+        VERSION,
+        WireVersion::new(1, 0),
+        ApiHashPair::empty(),
+        Default::default(),
+        CompactVersion::new(GlobalTypeId::new(513), 0, 2, 0),
+    );
+    config.peer_timeout = PEER_TIMEOUT.into();
+    config
+}
+
 /// Runs `test` on a computer that is set up by `config`, plugged into a device.
 fn plugged_in(config: impl FnOnce(&Addresses) -> Config, test: impl AsyncFnOnce(Computer)) {
+    plugged_into(Api::Echo, config, test);
+}
+
+fn plugged_into(
+    api: Api,
+    config: impl FnOnce(&Addresses) -> Config,
+    test: impl AsyncFnOnce(Computer),
+) {
     let addresses = Addresses::from_uid(&UID);
     let (to_device, to_host) = (Frames::default(), Frames::default());
     let device_end = Cable {
@@ -165,9 +232,40 @@ fn plugged_in(config: impl FnOnce(&Addresses) -> Config, test: impl AsyncFnOnce(
     let buffers = leak(Buffers::<2920, 1024, 1452>::new());
     let metadata = leak(Metadata::new());
     let sockets = buffers.sockets(metadata, device, &addresses).unwrap();
-    let transport = leak(TransportBuffers::<MESSAGE, { ws_buffer_len(MESSAGE) }>::new());
     let state = leak(ApiState::new());
-    let api = echo(halves(hub, sockets.api, &addresses, state, transport));
+    let api = async {
+        match api {
+            Api::Echo => {
+                let transport = leak(TransportBuffers::<MESSAGE, WS>::new());
+                let patience = TEST_TIMEOUT;
+                echo(halves(
+                    hub,
+                    sockets.api,
+                    &addresses,
+                    patience,
+                    state,
+                    transport,
+                ))
+                .await
+            }
+            Api::Server => {
+                let buffers = leak(ApiBuffers::<MESSAGE, WS>::new());
+                let mut server = api::server(
+                    link_config(),
+                    (),
+                    hub,
+                    sockets.api,
+                    &addresses,
+                    state,
+                    buffers,
+                );
+                loop {
+                    let woke = server.wait().await;
+                    server.handle(woke, &mut Silent).await;
+                }
+            }
+        }
+    };
     let [first, second] = sockets.http;
     let web = join(
         http(0, first, hub, addresses.device, &PAGE),
@@ -189,6 +287,15 @@ fn plugged_in(config: impl FnOnce(&Addresses) -> Config, test: impl AsyncFnOnce(
 
 fn with_address(test: impl AsyncFnOnce(Computer)) {
     plugged_in(|a| static_config(a.host, crate::PREFIX_LEN), test);
+}
+
+/// [`with_address`], and the device has the API server.
+fn with_server(test: impl AsyncFnOnce(Computer)) {
+    plugged_into(
+        Api::Server,
+        |a| static_config(a.host, crate::PREFIX_LEN),
+        test,
+    );
 }
 
 impl Computer {
@@ -257,6 +364,15 @@ impl Computer {
     fn medium(&self) -> Option<Medium> {
         self.hub.active.get()
     }
+
+    /// Waits until the client is let go of, and returns how long that took.
+    async fn freed(&self) -> Duration {
+        let start = Instant::now();
+        while self.medium().is_some() {
+            Timer::after_millis(1).await;
+        }
+        start.elapsed()
+    }
 }
 
 async fn send(socket: &mut TcpSocket<'static>, mut bytes: &[u8]) {
@@ -300,6 +416,199 @@ async fn echoes(socket: &mut TcpSocket<'static>, message: &[u8]) {
     let mut back = vec![0; message.len() + 3];
     read_exact(socket, &mut back).await;
     assert_eq!(&back[2..], &frame(9, message)[6..]);
+}
+
+/// A client with a session, over either medium.
+enum Session {
+    Udp(UdpSocket<'static>, TxFramer<'static, UdpFraming>),
+    WebSocket(TcpSocket<'static>),
+}
+
+impl Session {
+    /// A client without a session yet: it sent its hello.
+    async fn hello(pc: &Computer, medium: Medium, port: u16) -> Self {
+        let mut client = match medium {
+            Medium::Udp => Self::Udp(pc.udp(port), TxFramer::<UdpFraming>::new(leak([0; 1452]))),
+            Medium::WebSocket => Self::WebSocket(pc.websocket().await),
+        };
+        client.say_hello(pc).await;
+        client
+    }
+
+    async fn start(pc: &Computer, medium: Medium, port: u16) -> Self {
+        let mut client = Self::hello(pc, medium, port).await;
+        client.set_up(pc).await;
+        assert_eq!(pc.medium(), Some(medium));
+        client
+    }
+
+    async fn say_hello(&mut self, pc: &Computer) {
+        let hello = Hello::new(Role::Host, ww_client_server::GENERATION, TOKEN);
+        match self {
+            Self::Udp(socket, framer) => {
+                framer.new_session();
+                pc.send_udp(socket, &udp::frame(&hello)).await;
+            }
+            Self::WebSocket(_) => self.send(pc, &Message::Hello(hello)).await,
+        }
+    }
+
+    /// Link setup after the hello, up to the device's answer to it.
+    async fn set_up(&mut self, pc: &Computer) {
+        self.wait_for(Kind::DeviceInfo).await;
+        let setup = LinkSetup {
+            // a host without generated code, which every device takes
+            host_user_version: FullVersion::new("", Version::new(0, 0, 0)),
+            host_max_message_len: 500,
+            token: TOKEN,
+            client_meta: None,
+            host_user_wire: None,
+            host_model_wire: None,
+        };
+        self.send(pc, &Message::LinkSetup(setup)).await;
+        self.wait_for(Kind::LinkReady).await;
+    }
+
+    async fn send(&mut self, pc: &Computer, message: &Message<'_>) {
+        let mut scratch = [0; 120];
+        let (kind, payload) = message.encode(&mut scratch).unwrap();
+        match self {
+            Self::Udp(socket, framer) => {
+                assert!(framer.write(kind, payload).unwrap(), "the frame is empty");
+                let len = framer.flush();
+                pc.send_udp(socket, &framer.buf()[..len]).await;
+            }
+            Self::WebSocket(socket) => send(socket, &frame(kind, payload)).await,
+        }
+    }
+
+    async fn wait_for(&mut self, wanted: Kind) {
+        let mut buf = [0; 1500];
+        let mut framer = RxFramer::<UdpFraming>::new(leak([0; 3000]));
+        loop {
+            match self {
+                Self::Udp(socket, _) => {
+                    let (len, _) = socket.recv_from(&mut buf).await.unwrap();
+                    // the frozen hello is not the framer's
+                    if UdpFraming::find_hello(&buf[..len]).is_some()
+                        || framer.stage(&buf[..len]).is_err()
+                    {
+                        continue;
+                    }
+                    loop {
+                        framer.reassemble();
+                        match framer.message() {
+                            Some((kind, _)) if kind == wanted as u8 => return,
+                            Some(_) => {}
+                            None => break,
+                        }
+                    }
+                }
+                Self::WebSocket(socket) => {
+                    let mut head = [0; 2];
+                    read_exact(socket, &mut head).await;
+                    let len = match head[1] {
+                        126 => {
+                            read_exact(socket, &mut head).await;
+                            usize::from(u16::from_be_bytes(head))
+                        }
+                        len => usize::from(len),
+                    };
+                    read_exact(socket, &mut buf[..len]).await;
+                    if buf[0] == wanted as u8 {
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    async fn disconnect(&mut self, pc: &Computer) {
+        let bye = Message::Disconnect(DisconnectReason::RequestByUser);
+        self.send(pc, &bye).await;
+    }
+}
+
+#[test]
+fn a_client_that_disconnects_makes_room_at_once() {
+    with_server(async |pc| {
+        let media = [Medium::Udp, Medium::WebSocket, Medium::Udp, Medium::Udp];
+        for (port, medium) in (5000..).zip(media) {
+            let mut client = Session::start(&pc, medium, port).await;
+            client.disconnect(&pc).await;
+            let took = pc.freed().await;
+            assert!(took < PEER_TIMEOUT / 2, "{medium:?}: {took:?}");
+        }
+        Session::start(&pc, Medium::WebSocket, 0).await;
+    });
+}
+
+/// A program that was killed, or a computer that sleeps: no message, no close frame, no end of the connection.
+#[test]
+fn a_silent_client_makes_room_in_time() {
+    with_server(async |pc| {
+        let media = [Medium::Udp, Medium::WebSocket, Medium::Udp];
+        for (port, medium) in (5000..).zip(media) {
+            let silent = Session::start(&pc, medium, port).await;
+            let took = pc.freed().await;
+            assert!(took > PEER_TIMEOUT / 2, "{medium:?}: {took:?}");
+            assert!(took < PEER_TIMEOUT * 2, "{medium:?}: {took:?}");
+            drop(silent);
+        }
+        Session::start(&pc, Medium::WebSocket, 0).await;
+    });
+}
+
+#[test]
+fn a_client_without_a_session_does_not_keep_its_place() {
+    with_server(async |pc| {
+        for (port, medium) in (5000..).zip([Medium::Udp, Medium::WebSocket]) {
+            let mut client = Session::hello(&pc, medium, port).await;
+            while pc.medium().is_none() {
+                Timer::after_millis(1).await;
+            }
+            // it goes on sending, but no link setup
+            let start = Instant::now();
+            while pc.medium().is_some() {
+                client.send(&pc, &Message::Nop).await;
+                Timer::after_millis(20).await;
+            }
+            assert!(start.elapsed() < PEER_TIMEOUT * 2, "{medium:?}");
+        }
+    });
+}
+
+#[test]
+fn a_client_may_start_its_session_again() {
+    with_server(async |pc| {
+        for (port, medium) in (5000..).zip([Medium::Udp, Medium::WebSocket]) {
+            let mut client = Session::start(&pc, medium, port).await;
+            client.say_hello(&pc).await;
+            client.set_up(&pc).await;
+            assert_eq!(pc.medium(), Some(medium));
+            client.disconnect(&pc).await;
+            pc.freed().await;
+        }
+    });
+}
+
+#[test]
+fn a_busy_place_is_kept() {
+    with_server(async |pc| {
+        for (port, medium) in (5000..).zip([Medium::Udp, Medium::WebSocket]) {
+            let mut client = Session::start(&pc, medium, port).await;
+            // the client's pings are all it takes
+            for _ in 0..8 {
+                Timer::after(PEER_TIMEOUT / 4).await;
+                client.send(&pc, &Message::Ping).await;
+                assert_eq!(pc.medium(), Some(medium));
+            }
+            let answer = pc.ask(&pc.upgrade("")).await;
+            assert!(answer.starts_with("HTTP/1.1 503 "), "{medium:?}: {answer}");
+            client.disconnect(&pc).await;
+            pc.freed().await;
+        }
+    });
 }
 
 #[test]

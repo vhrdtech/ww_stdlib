@@ -63,6 +63,9 @@ client, over either WebSocket or UDP:
 - A UDP client that starts a session from a new port takes over from the UDP client before it. This lets a restarted
   program connect again at once.
 - A network client that takes no data for 250 ms is dropped, so that it does not hold up the USB client.
+- A client that disconnects makes room for the next one at once. This also holds between WebSocket and UDP.
+- A client that is silent for `LinkConfig::peer_timeout` is dropped. The default is 10 seconds, and a connected client
+  sends a ping every 3 seconds. A client that starts no session within the same time is dropped too.
 
 Both clients see the same device. For a property, the last write wins. A stream belongs to the client that opened it,
 until that client closes it or its link goes down. The firmware keeps this rule with an `Owner` for each stream:
