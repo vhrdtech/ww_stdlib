@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-22
+
 ### Changed
 
 - **Breaking:** wire_weaver 0.17.0: a crate that also names it takes the same version.
