@@ -9,6 +9,7 @@ the repository.
 
 ### Changed
 
+- **Breaking:** wire_weaver 0.17.0: a crate that also names it takes the same version.
 - **Breaking:** `ww_can_bridge` tells the bus its bit rates, on the `CanInterface` after wire_weaver 0.16.0 (CBUS-16).
 - `ww list --can` lists the `ww_can_bus` devices, and `ww_can:LABEL@RATE` opens one by its label. See `ww_can_bridge`.
 
