@@ -13,7 +13,6 @@ repository.workspace = true
 [package.metadata.cargo-machete]
 ignored = ["ww_client_server"]
 
-
 [build-dependencies]
 ww_firmware_info = { workspace = true, features = ["build"] }
 
