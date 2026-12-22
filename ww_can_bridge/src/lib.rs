@@ -2,30 +2,31 @@
 //! bus (`wire_weaver_client::can`): the host then reaches the nodes behind it by Data0 and Chorus, as through a
 //! `gs_usb` adapter or `SocketCAN`.
 //!
-//! The bus name is `ww_can[:SERIAL][#CHANNEL]@BITRATE[/DATA_BITRATE]`:
+//! The bus name is `ww_can[:SERIAL][#CHANNEL]@BITRATE[/DATA_BITRATE]`, the device's user label works as its serial:
 //!
 //! | Name                          | Opens                                                              |
 //! |-------------------------------|--------------------------------------------------------------------|
 //! | `ww_can@500k`                 | the only USB device serving `ww_can_bus`, its only channel, classic CAN at 500 kbit/s |
 //! | `ww_can:0035003A5642#1@1M/5M` | channel 1 of the device with that serial, CAN FD with a 5 Mbit/s data phase |
+//! | `ww_can:left@500k`            | the device with the user label `left`                               |
 //!
 //! The device serves `Can` once, or as an array (`ww_impl!(can[]: ww_can_bus::Can)`); `#CHANNEL` is the index into
-//! the array. [open] is registered as the opener of the `ww_can` prefix by `ww_std_cli`, so `ww` takes these names
-//! wherever it takes a CAN bus.
+//! the array. `ww_std_cli` registers [open] and [list] for the `ww_can` prefix, so `ww` takes these names wherever it
+//! takes a CAN bus and `ww list --can` shows them.
 //!
 //! Opening saves the channel's configuration, configures it for the bus (bit rates, sample points from
 //! [`BridgeConfig`]) and lets only 29-bit frames through, where the device has filters. `CanBus::close` restores the
 //! saved configuration and accepts every frame again before it returns; dropping the bus without it starts the same
 //! restore in a task of the runtime.
 
+mod adapters;
 mod channel;
 mod interface;
-mod pick;
 
 use anyhow::Context as _;
 use wire_weaver_client::ClientConfig;
 use wire_weaver_client::can::{
-    AdapterName, BitRate, BusBitRates, CanBus, CanBusConfig, CanFormat, OpenFuture,
+    AdapterName, BitRate, BusBitRates, CanBus, CanBusConfig, CanFormat, ListFuture, OpenFuture,
 };
 use ww_can_bus::Share;
 
@@ -90,18 +91,20 @@ pub fn default_sample_point(rate: BitRate) -> Share {
 pub fn open(name: String) -> OpenFuture {
     Box::pin(async move {
         let adapter = AdapterName::parse(PREFIX, &name)?;
-        let serial = if let Some(serial) = adapter.serial {
-            serial
-        } else {
-            let devices = wire_weaver_client::list_usb_devices()
-                .await
-                .context("listing USB devices")?;
-            let resolver = ww_snapshots::Resolver::global();
-            pick::pick(&devices, |api| pick::serves_can(resolver, api), &name)?
-        };
+        let devices = wire_weaver_client::list_usb_devices()
+            .await
+            .context("listing USB devices")?;
+        let resolver = ww_snapshots::Resolver::global();
+        let serves = |api: &_| adapters::serves_can(resolver, api);
+        let serial = adapters::pick(&devices, serves, &adapter)?;
         let device = ClientConfig::new().usb().serial_eq(serial);
         open_with(name, device, BridgeConfig::new()).await
     })
+}
+
+/// The devices [open] opens now, with the name of each; opens none: what `ww_std_cli` registers with it.
+pub fn list() -> ListFuture {
+    Box::pin(adapters::list())
 }
 
 /// Opens the device `device` selects, the channel and bit rates the `ww_can` bus name `name` gives, and attaches it

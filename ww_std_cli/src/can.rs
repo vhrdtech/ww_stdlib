@@ -1,7 +1,7 @@
 //! The `ww_can` CAN buses: a device serving `ww_can_bus::Can` as a CAN interface of the host bus (`ww_can_bridge`).
 
 inventory::submit! {
-    wire_weaver_client::can::CanOpener::new(ww_can_bridge::PREFIX, ww_can_bridge::open)
+    wire_weaver_client::can::CanOpener::new(ww_can_bridge::PREFIX, ww_can_bridge::open, ww_can_bridge::list)
 }
 
 #[cfg(test)]
