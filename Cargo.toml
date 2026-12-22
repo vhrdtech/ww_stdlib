@@ -44,7 +44,7 @@ members = [
 exclude = ["examples_mcu", "ww_report/tests/crash_fw"]
 
 [workspace.package]
-version = "0.18.0"
+version = "0.18.1"
 authors = ["Roman Isaikin <romix.lab@gmail.com>"]
 edition = "2024"
 rust-version = "1.100"
@@ -144,12 +144,12 @@ ww_stm32_dfu = { package = "stm32_dfu_host", version = "0.1.0", git = "https://g
 ww_adc = { version = "0.4.1", path = "./ww_adc", default-features = false }
 ww_block = { version = "0.2.1", path = "./ww_block", default-features = false }
 ww_board_info = { version = "0.3.1", path = "./ww_board_info", default-features = false }
-ww_boot_rom = { version = "0.18.0", path = "./ww_boot_rom" }
-ww_bus_slave = { version = "0.18.0", path = "./ww_bus_slave" }
-ww_can_bridge = { version = "0.18.0", path = "./ww_can_bridge" }
+ww_boot_rom = { version = "0.18.1", path = "./ww_boot_rom" }
+ww_bus_slave = { version = "0.18.1", path = "./ww_bus_slave" }
+ww_can_bridge = { version = "0.18.1", path = "./ww_can_bridge" }
 ww_can_bus = { version = "0.2.1", path = "./ww_can_bus", default-features = false }
 ww_counters = { version = "0.2.1", path = "./ww_counters", default-features = false }
-ww_defmt_logger = { version = "0.18.0", path = "./ww_defmt_logger" }
+ww_defmt_logger = { version = "0.18.1", path = "./ww_defmt_logger" }
 ww_dfu = { version = "0.2.1", path = "./ww_dfu", default-features = false }
 ww_firmware_info = { version = "0.2.1", path = "./ww_firmware_info", default-features = false }
 ww_gpio = { version = "0.1.1", path = "./ww_gpio", default-features = false }
@@ -162,12 +162,12 @@ ww_log = { version = "0.2.0", path = "./ww_log", default-features = false }
 ww_logic_analyzer = { version = "0.2.1", path = "./ww_logic_analyzer", default-features = false }
 ww_onewire = { version = "0.2.1", path = "./ww_onewire", default-features = false }
 ww_pin_diag = { version = "0.1.1", path = "./ww_pin_diag", default-features = false }
-ww_pin_probe = { version = "0.18.0", path = "./ww_pin_probe" }
+ww_pin_probe = { version = "0.18.1", path = "./ww_pin_probe" }
 ww_pixels = { version = "0.1.1", path = "./ww_pixels", default-features = false }
 ww_pwm = { version = "0.2.1", path = "./ww_pwm", default-features = false }
 ww_recorder = { version = "0.2.1", path = "./ww_recorder", default-features = false }
-ww_report = { version = "0.18.0", path = "./ww_report" }
-ww_rework_guard = { version = "0.18.0", path = "./ww_rework_guard" }
+ww_report = { version = "0.18.1", path = "./ww_report" }
+ww_rework_guard = { version = "0.18.1", path = "./ww_rework_guard" }
 ww_sd = { version = "0.2.1", path = "./ww_sd", default-features = false }
 ww_signal_generator = { version = "0.2.1", path = "./ww_signal_generator", default-features = false }
 ww_spi = { version = "0.2.1", path = "./ww_spi", default-features = false }
