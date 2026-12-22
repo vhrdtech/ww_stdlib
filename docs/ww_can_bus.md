@@ -140,8 +140,14 @@ one by one on `bus_errors`.
 `ww_can_bridge` makes a device that serves `ww_can_bus::Can` a CAN interface of the host. A host program then reaches
 the nodes behind it by WireWeaver's CAN link (`ClientConfig::can`), and `ww` does too, because `ww_std_cli` registers
 the bus name. The name has the form `ww_can[:SERIAL][#CHANNEL]@BITRATE[/DATA_BITRATE]`: `ww_can@500k` opens the only
-WireWeaver USB device, and `ww_can:0035003A#1@1M/5M` opens channel 1 of the device with that serial for CAN FD.
+USB device that serves `ww_can_bus`, and `ww_can:0035003A#1@1M/5M` opens channel 1 of the device with that serial for
+CAN FD. In place of the serial, the device's user label works too: `ww_can:left@500k`. A serial number goes before a
+label of the same text, and a label that several devices have opens none of them.
 A channel is an index into the device's array of `Can`. A device with a single `Can` has channel 0 only.
+
+`ww list --can` lists these devices with the names to type, and opens none of them. Which device serves `ww_can_bus`
+comes from the API it reports over USB. A device whose API this machine has not seen is listed as such: `ww introspect`
+reads it once, and the device is known from then on.
 
 When the bus opens, the bridge does the following:
 

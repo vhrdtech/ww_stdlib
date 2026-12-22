@@ -4,6 +4,7 @@
 
 ### Features
 
+- `ww list --can` and the completion of `--can` name the `ww_can_bus` devices, through `ww_can_bridge::list` (STD-146).
 - Opens `ww_can` CAN buses: a `ww_can_bus` device as the host's CAN interface, through `ww_can_bridge` (STD-146).
 - `ww dfu rp flash` writes RP2350 boards with A/B partitions into the partition that did not boot; `--write-table` writes an ELF's own partition table when the board's differs, which otherwise stops the flash; `--follow` confirms a trial image (STD-143).
 - `ww dfu rp info` says why an RP2350 is in BOOTSEL: asked, repeated crashes or a key held at plug-in (STD-143).
