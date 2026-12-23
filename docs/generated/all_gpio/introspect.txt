@@ -17,5 +17,5 @@ trait AllGpioApi all_gpio_api@0.1.0
    └─ 10 #[effect(read)] fn name() -> String
 
 15 resources, 2 traits, 24 types, 20564 bytes full, 156 bytes sent
-crates: all_gpio_api@0.1.0, ww_gpio@0.1.1, exact_units@0.1.2
-api hash: e9c3829d76c7419e
+crates: all_gpio_api@0.1.0, ww_gpio@0.2.0, exact_units@0.2.0
+api hash: c3a05a210309ed80

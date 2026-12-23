@@ -11,5 +11,5 @@ trait UartBridge uart_api@0.1.0
    └─ 7 #[optional] #[errors(CommonError(Unsupported, InUse, NoPower, Refused))] #[counted] stream monitor(config: MonitorConfig): MonitorChunk -> MonitorConfig (left out by this device)
 
 9 resources, 1 traits, 29 types, 22741 bytes full, 146 bytes sent
-crates: uart_api@0.1.0, ww_uart@0.2.1, ww_si@0.5.0, exact_units@0.1.2, ww_numeric@0.3.0
-api hash: 17c4ef200bd72a53
+crates: uart_api@0.1.0, ww_uart@0.3.0, ww_si@0.5.0, exact_units@0.2.0, ww_numeric@0.3.0
+api hash: 4230f3326d405fa7
