@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** takes wire_weaver 0.19.0: rebuild what links these crates.
+
 ## [0.20.0] - 2026-12-23
 
 ### Changed
