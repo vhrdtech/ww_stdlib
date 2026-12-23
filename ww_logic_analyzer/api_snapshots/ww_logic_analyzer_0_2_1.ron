@@ -1,7 +1,7 @@
 // ww_logic_analyzer 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: b141ddd3093d0b33d2eb546e55058fbfca1bba54fd108ab5ba7fba5d30d6a153
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: dd891007858e841b9ebbce2e0a8be60933d457be94a4d255584cdcc65de69d86
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "Logic analyzers over WireWeaver: many digital channels sampled at one rate, captured into device RAM or",
     "streamed, in a raw or a transition encoding.",
     "",

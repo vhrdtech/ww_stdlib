@@ -1,7 +1,7 @@
 // ww_indication 0.1.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: c06d1a59026a24c2219f0bc092413b17d0b9757fcc7d1eb3f453a19da8f0f379
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 17749e41d71d5b5260a732e0d23be02400b58649b00d2a73ec4fc7291ecbeeb1
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "Device indication control (STD-28): one global mode every indicator (LED, buzzer, ...) follows.",
     "",
     "[`Indication::mode`] is the only item a device must implement. Per-unit [brightness](Indication::brightness),",

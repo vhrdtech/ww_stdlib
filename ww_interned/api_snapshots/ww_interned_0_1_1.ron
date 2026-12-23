@@ -1,7 +1,7 @@
 // ww_interned 0.1.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 9a70f375fabfbde27f0af1786f37e03828c9d37aa079c933cc5d9bbdedd6167c
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 4ee5ae72b512436e70addefad388f14f0db39782cb2ddee6265704b80e4877e2
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "Strings a device sends as a small number instead of text (STD-48).",
     "",
     "Names and reasons (a pin\'s name, why a request was refused) cost flash and bytes on the wire when sent as text.",

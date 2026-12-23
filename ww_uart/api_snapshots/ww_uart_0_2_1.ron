@@ -1,7 +1,7 @@
 // ww_uart 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: dd4981641c94af876d5f2bec80360f335be459e32b276ef8fdc58f7e5b09cd55
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 226da19e530218afc34c0b8c472dfec29e6e58387a5bdc535b1de4726f0cb212
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "UART over WireWeaver: a device bridges a serial port to the host, or watches the two lines of a serial link.",
     "",
     "`Uart` is one port: configure it, receive on `rx`, send on the `tx` credit sink, and, on ports with the hardware",

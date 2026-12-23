@@ -1,7 +1,7 @@
 // ww_counters 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 166fff793d4bf66aa1d57308e4d21cc2e0488d47c073b8dc4dac429de38bf004
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 9c1f0b8e57dd398e599a9386aab79a93620987231666ed950657751df69b7806
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "The device\'s [`cnt`](https://crates.io/crates/cnt) counters over WireWeaver (STD-25).",
     "",
     "`cnt` counts into two buffers of 32-bit words, RAM (zeroed at boot) and backup (survives a reset); a `u64` counter",

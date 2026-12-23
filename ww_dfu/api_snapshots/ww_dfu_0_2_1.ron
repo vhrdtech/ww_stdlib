@@ -1,7 +1,7 @@
 // ww_dfu 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 520cc90f117c0d7df502afeb51755756ba514dd0be501e3c2cdebf31ad1c2eed
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 05fb00a904312ae77da03d6a702fb0f08cce8950bb09a5da5d0817312dd33a6b
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "Firmware update API: a set of small traits that every node taking part in an update picks from.",
     "",
     "**Start with the [guide](https://ww.vhrd.tech/std_library/ww_dfu/)** (`docs/std_library/ww_dfu.md` in the",

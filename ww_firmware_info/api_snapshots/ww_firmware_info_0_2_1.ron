@@ -1,7 +1,7 @@
 // ww_firmware_info 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 1447341703b54351fe2928506d24eb3b84ea829ddcb46df059042f88103d4adb
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 1d04c4f72b5d9f7ae6c02847a6ea016ddaf66759f66ab901473818e90af35791
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "Which firmware runs and why the device last reset (STD-24).",
     "",
     "[`FirmwareInfo`] answers what `--version` of our CLIs prints (`b200_usb_io 0.5.0 (a1b2c3d-dirty, built 3 Oct 2026",

@@ -1,7 +1,7 @@
 // ww_recorder 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 818eee5741f85ebc5fc22d5be21ef276a253955b93c702a74eb8858408d90754
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 7ed999555ed1cb5dbcc260f9671ae2a4d20f2e196cde02070abdb3f53d6e8078
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "Control a recorder over WireWeaver (STD-34): a device that logs many tracks (streams of any type) to an SD card",
     "or flash on its own, with sessions, recordings and markers.",
     "",

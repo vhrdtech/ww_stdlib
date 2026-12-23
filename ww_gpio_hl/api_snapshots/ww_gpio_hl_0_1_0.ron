@@ -1,7 +1,7 @@
 // ww_gpio_hl 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 3530fd0ce3ac2478ffaab2f1369a1e28d21805dcdd50b72dd886693a7516a57f
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 4df801b354333b9f1394424e9de51f9e61dffc253745623fcd80c1d825a5d6a9
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "Host-side pins over a remote `ww_gpio` device.",
     "",
     "The wrappers turn the generated `ww_gpio` client into typed pins: `PushPullOutput`, `Input`, `OpenDrainOutput`,",

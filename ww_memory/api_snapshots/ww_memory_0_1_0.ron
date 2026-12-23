@@ -1,7 +1,7 @@
 // ww_memory 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: d0ea5c1d9bb5daf5087cf3b22809aa2ad2f916a97af26318d0a5a15339c30c9c
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 989108e09d978ced1fcf779f3b1edfd9b55727b732c473a0da7eb2508ebcd69a
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "Low-level access to memory or registers over WireWeaver: read and write words at addresses, and optionally watch",
     "addresses for changes.",
     "",

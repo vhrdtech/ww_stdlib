@@ -1,7 +1,7 @@
 // ww_user_info 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 3d5f865f1a9d7b98eb84793e4149b3d305b7becc68af1a3837eb23daa6997a55
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 817ce548f2af468c3ba17e23aaeb256de11c8912a1df6816d4a03ebcfd4d6534
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "A name and notes the user gives a unit (STD-24), shown by `ww list`.",
     "",
     "# Persistence",

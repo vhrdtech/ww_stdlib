@@ -1,7 +1,7 @@
 // ww_i2c_hl 0.2.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 8e529b531fda81c0a69168bc44cfe102e8654d2eee3a92208f283d84fb2a0c92
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 412dcdf2b92985781b1fc1d342b7d6b1b45beec0360a6d0d25e809510deb0e37
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "embedded-hal I2C over WireWeaver: a stock `embedded-hal` 1.0 driver, blocking or async, runs unchanged on the",
     "host against the I2C bus of a remote device serving `ww_i2c::I2c` (a USB adapter, a dev board, an instrument).",
     "",

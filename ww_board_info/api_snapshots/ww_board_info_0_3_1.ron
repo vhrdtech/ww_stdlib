@@ -1,7 +1,7 @@
 // ww_board_info 0.3.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 4b98d4fbfa1bc7a28e34a45473a57478de454c3ea9234c5f0408380b721a6b90
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: ff20e9aee38a5eff58961c83b4304ad11ec98679a62af5cdfce8d3ce66420138
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "PCB and PCBA information (STD-24).",
     "",
     "One const item, [`BoardInfo::BOARD`], answers everything a host or a support case asks about the board: its name,",

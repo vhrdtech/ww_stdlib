@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-23
+
 ### Changed
 
 - **Breaking:** Take wire_weaver 0.18.0: rebuild what links these crates. `ww` gains `bus`.

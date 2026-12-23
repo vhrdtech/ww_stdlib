@@ -1,7 +1,7 @@
 // ww_log 0.2.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 22d37712ab84a49c87ac68c07a3afa8482a9c26a59e5ec77b9f4bef0e6787ebd
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: 6cb04007b501d933965a2a44db31d1d4a05a94cbf5972b707e39ae132d1c989b
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "Logs of bare metal firmware over WireWeaver: defmt frames decoded on the host with the firmware\'s ELF, or text",
     "records for firmware without defmt.",
     "",

@@ -1,7 +1,7 @@
 // ww_i2c 0.2.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 9ae27bae4dfbfe4fefb8ef33fb0dd8b21ec5d3efa9ad048f0308f60c5812a69d
-(magic: 2837124336, ww_self_version: (major: 0, minor: 16, patch: 0), root: (docs: [
+// shrink_wrap sha256: b1af42f606df2b385ffa1199e65c369fb0c67fc116e4befad2f0104385ece36d
+(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
     "I2C over WireWeaver: a device (a USB adapter, a dev board, an instrument) lets a host talk to the I2C devices on",
     "its bus, get a stuck bus free, or watch the bus.",
     "",
