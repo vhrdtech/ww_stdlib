@@ -1,5 +1,11 @@
 ## Unreleased
 
+## [0.3.0] - 2026-12-23
+
+### Changed
+
+- **Breaking:** takes exact_units 0.2.0 (was 0.1.2); the API snapshot's type signatures follow it, same wire.
+
 ### Fixes
 
 - `I2c` error lists name `NoPower` (`i2c_configure`), `NoPower` and `InUse` (`i2c_set_pullups`) and `Refused` (transfers, `i2c_wiggle_clock`); same wire.

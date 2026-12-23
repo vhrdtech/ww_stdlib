@@ -1,6 +1,6 @@
 [package]
 name = "ww_uart"
-version = "0.2.1"
+version = "0.3.0"
 authors.workspace = true
 description = "UART data types and remote bridging API"
 edition.workspace = true

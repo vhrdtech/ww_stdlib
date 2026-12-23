@@ -5573,7 +5573,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
 name = "ww_adc"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -5596,7 +5596,7 @@ dependencies = [
 
 [[package]]
 name = "ww_block"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -5606,7 +5606,7 @@ dependencies = [
 
 [[package]]
 name = "ww_board_info"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -5675,7 +5675,7 @@ dependencies = [
 
 [[package]]
 name = "ww_can_bus"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "ww_api",
  "ww_self",
@@ -5756,7 +5756,7 @@ dependencies = [
 
 [[package]]
 name = "ww_counters"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -5821,7 +5821,7 @@ dependencies = [
 
 [[package]]
 name = "ww_dfu"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -5840,7 +5840,7 @@ dependencies = [
 
 [[package]]
 name = "ww_firmware_info"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -5870,7 +5870,7 @@ dependencies = [
 
 [[package]]
 name = "ww_gpio"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -5931,7 +5931,7 @@ dependencies = [
 
 [[package]]
 name = "ww_i2c"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "wire_weaver",
@@ -5954,7 +5954,7 @@ dependencies = [
 
 [[package]]
 name = "ww_indication"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -5963,7 +5963,7 @@ dependencies = [
 
 [[package]]
 name = "ww_interned"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -6017,7 +6017,7 @@ dependencies = [
 
 [[package]]
 name = "ww_logic_analyzer"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -6055,7 +6055,7 @@ dependencies = [
 
 [[package]]
 name = "ww_onewire"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "ww_api",
  "ww_si",
@@ -6063,7 +6063,7 @@ dependencies = [
 
 [[package]]
 name = "ww_pin_diag"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -6093,7 +6093,7 @@ dependencies = [
 
 [[package]]
 name = "ww_pixels"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -6118,7 +6118,7 @@ dependencies = [
 
 [[package]]
 name = "ww_pwm"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -6139,7 +6139,7 @@ dependencies = [
 
 [[package]]
 name = "ww_recorder"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -6187,7 +6187,7 @@ dependencies = [
 
 [[package]]
 name = "ww_sd"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "enumset",
@@ -6251,7 +6251,7 @@ dependencies = [
 
 [[package]]
 name = "ww_signal_generator"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_adc",
@@ -6285,7 +6285,7 @@ dependencies = [
 
 [[package]]
 name = "ww_spi"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_api",
@@ -6368,7 +6368,7 @@ dependencies = [
 
 [[package]]
 name = "ww_uart"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "wire_weaver",
  "ww_api",
@@ -6410,7 +6410,7 @@ dependencies = [
 
 [[package]]
 name = "ww_user_info"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "defmt",
  "ww_api",

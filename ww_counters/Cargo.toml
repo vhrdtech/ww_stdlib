@@ -1,6 +1,6 @@
 [package]
 name = "ww_counters"
-version = "0.2.1"
+version = "0.3.0"
 authors.workspace = true
 description = "The device's cnt counters over WireWeaver: raw buffer words, decoded on the host with the ELF"
 edition.workspace = true

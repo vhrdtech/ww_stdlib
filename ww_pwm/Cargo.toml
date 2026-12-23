@@ -1,6 +1,6 @@
 [package]
 name = "ww_pwm"
-version = "0.2.1"
+version = "0.3.0"
 authors.workspace = true
 description = "PWM output and capture data types and remote API"
 edition.workspace = true
