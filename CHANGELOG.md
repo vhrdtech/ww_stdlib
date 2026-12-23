@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-23
+
 ### Changed
 
 - **Breaking:** takes wire_weaver 0.19.0: rebuild what links these crates.
