@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-23
+
 ### Changed
 
 - **Breaking:** takes exact_units 0.2.0, with ww_base and wire_weaver on it.
