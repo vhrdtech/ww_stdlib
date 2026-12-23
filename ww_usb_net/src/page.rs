@@ -3,6 +3,8 @@
 //! It shows that the device answers over WebSocket, then sends Chromium to the https app, where WebGPU works, and
 //! loads the app's bundle in place in other browsers.
 
+use crate::http::APP_ORIGIN;
+
 /// Sent before the page, and alone for `HEAD`.
 ///
 /// The policy: scripts, styles and data only from the device and the app's origin; no other page may frame this one,
@@ -15,10 +17,20 @@ pub const HEADERS: &str = concat!(
     "X-Content-Type-Options: nosniff\r\n",
     "Referrer-Policy: no-referrer\r\n",
     "Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; ",
-    "script-src 'unsafe-inline' 'wasm-unsafe-eval' https://scopewright.vhrd.tech; ",
-    "style-src 'unsafe-inline' https://scopewright.vhrd.tech; ",
-    "img-src data: blob: https://scopewright.vhrd.tech; font-src https://scopewright.vhrd.tech; ",
-    "worker-src blob:; connect-src ws: https://scopewright.vhrd.tech\r\n",
+    "script-src 'unsafe-inline' 'wasm-unsafe-eval' ",
+    env!("WW_APP_SITE"),
+    "; ",
+    "style-src 'unsafe-inline' ",
+    env!("WW_APP_SITE"),
+    "; ",
+    "img-src data: blob: ",
+    env!("WW_APP_SITE"),
+    "; font-src ",
+    env!("WW_APP_SITE"),
+    "; ",
+    "worker-src blob:; connect-src ws: ",
+    env!("WW_APP_SITE"),
+    "\r\n",
     "\r\n"
 );
 
@@ -60,6 +72,7 @@ impl Page {
 
     fn field(&self, name: &str) -> &'static str {
         match name {
+            "site" => APP_ORIGIN,
             "name" => self.name,
             "noun" => self.noun,
             "docs" => self.docs,
@@ -76,7 +89,7 @@ impl Page {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::http::{APP_ORIGIN, WS_PATH};
+    use crate::http::WS_PATH;
     use std::string::String;
 
     const PAGE: Page = Page {
@@ -106,7 +119,8 @@ mod tests {
 
     #[test]
     fn page_and_policy_name_the_origin_that_may_connect() {
-        assert!(TEMPLATE.contains(APP_ORIGIN));
+        let body: String = PAGE.parts().collect();
+        assert!(body.contains(&std::format!("const site = \"{APP_ORIGIN}\"")));
         assert!(HEADERS.contains(APP_ORIGIN));
         assert!(TEMPLATE.contains(&std::format!("location.host + \"{WS_PATH}\"")));
     }

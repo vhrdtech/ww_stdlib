@@ -113,6 +113,19 @@ region that the startup code only clears. `Metadata` is separate because it does
 
 Every error and every dropped packet has a counter. [`ww_counters`](ww_counters.md) shows how to read them.
 
+## Try an app that is not published
+
+The start page loads the web app from `https://scopewright.vhrd.tech`. To test a build of the app on a device before it
+is published, build dev firmware with `WW_DEV_APP_SITE` set to the server that has it, for example
+`WW_DEV_APP_SITE=http://10.1.2.2:8000 cargo build`. The value is the scheme, the host, and the port, without a path. It
+replaces the site in the page, in its content security policy, and in the check of the WebSocket's `Origin`.
+
+The server must allow the page's origin with cross-origin resource sharing (CORS) headers. In Chromium, open the page
+with `/?here`, or it redirects to the site.
+
+Whoever serves that site controls the device through its API. A release build therefore stops with an error while the
+variable is set.
+
 ## Where to go next
 
 - [Being an I2C or SPI slave](bus_slave.md) describes the other device-side helper of this library.
