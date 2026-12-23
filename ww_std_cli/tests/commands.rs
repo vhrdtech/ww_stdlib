@@ -19,6 +19,7 @@ fn generic_and_standard_library_commands_are_registered() {
         "list",
         "usb-loopback",
         "api",
+        "bus",
         "introspect",
         "call",
         "explain",

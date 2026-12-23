@@ -327,7 +327,7 @@ fn real_change_against_old_format_snapshot_is_caught() {
 
 /// The pin of `ww_timebase::Clock` that `wire_weaver`'s copy of `nucleo_g0b1re_api_0_4_0.ron` holds: its
 /// `tests/stdlib_evolution` reads that one pin for its check that a refresh in place keeps a pinned signature known.
-const CLOCK_PIN: [u8; 8] = [178, 174, 144, 118, 52, 195, 147, 196];
+const CLOCK_PIN: [u8; 8] = [56, 50, 23, 215, 220, 71, 141, 12];
 
 /// The fixture's `ww_timebase::Clock` pin is the one `wire_weaver`'s copy of the 0.4.0 snapshot holds. A refresh that
 /// changes it (`just refresh-fixture-pins` after a `ww_timebase` change) fails here, until the refreshed file is copied
