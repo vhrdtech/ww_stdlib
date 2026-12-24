@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-24
+
 ### Added
 
 - `ww_usb_net`: `WW_DEV_APP_SITE` lets a dev build load the web app from another site; a release build refuses it.
