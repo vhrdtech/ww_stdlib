@@ -33,8 +33,8 @@
 ← bulk.plan: ack: have 3 units, may send 2062 more bytes
          8 B  05 83 41 50 03 90 0e 02
    ── host restarts; the device keeps its session
-→ Disconnect(RequestByUser)
-         1 B  02
+→ Disconnect { from: Host, reason: RequestByUser }
+         2 B  02 48
    ── link up: dfu_app_api (link setup not shown, same on every link)
 → bulk.begin_bulk(target: Live, header: [35 B: 57 57 44 50 01 92 …], total_len: 359, ack_every: 0)
         50 B  01 40 40 00 00 57 57 44 50 01 …
@@ -71,8 +71,8 @@
          6 B  06 40 13 00 00 02
 ← Ok(())
          3 B  06 80 80
-← Disconnect(RequestByUser)
-         1 B  02
+← Disconnect { from: Device, reason: RequestByUser }
+         2 B  02 44
    ── device resets (into the app)
    ── bootloader switches to the staged image: swaps the slots' contents page by page
    ── device runs the app
@@ -96,22 +96,22 @@
 ```text
    ── device runs the app
 →   11 B  02 05 01 40 00 00 02 45 4f 44 12
-←   54 B  13 08 2f 01 80 00 00 73 69 6d 2d 64 66 75 92 10
+←   54 B  13 28 2f 01 80 00 00 73 69 6d 2d 64 66 75 92 10
           00 00 08 01 00 00 00 01 00 00 00 01 00 00 00 01
           00 00 00 80 1d d9 5e ff d1 e0 02 14 00 00 f0 01
-          14 97 38 1c 24 7e
+          14 97 83 a2 2a 94
 →   11 B  03 05 02 40 30 00 02 b1 db f8 d7
-←   18 B  14 08 0b 02 80 40 00 01 80 00 00 00 00 80 58 92
-          b0 b0
+←   18 B  14 28 0b 02 80 40 00 01 80 00 00 00 00 80 ad d9
+          ce 03
 →   57 B  04 08 32 03 40 40 00 00 57 57 44 50 01 92 10 00
           00 02 00 00 00 0b 00 67 01 00 00 86 ba 52 71 00
           2c c3 5d c1 92 3c 26 b1 01 e5 86 67 01 00 00 00
           00 00 00 3c 02 e8 13 c7 8d
-←   24 B  15 08 11 03 80 80 0b 00 00 00 00 00 00 00 00 00
-          00 00 00 59 bd 83 a6 10
+←   24 B  15 28 11 03 80 80 0b 00 00 00 00 00 00 00 00 00
+          00 00 00 59 a9 f5 22 36
 →   15 B  05 08 08 04 40 41 88 01 00 00 02 12 a0 be 61
-←   30 B  16 08 08 00 83 41 50 00 90 0e 02 b7 4f bc 4d 08
-          09 04 80 01 00 00 40 90 0e 00 dd 56 02 8e
+←   30 B  16 28 08 00 83 41 50 00 90 0e 02 67 4c e1 02 28
+          09 04 80 01 00 00 40 90 0e 00 0a d9 9e 08
 →  259 B  06 08 4c 00 40 41 a0 00 00 00 00 00 01 00 00 01
           01 00 01 02 00 01 03 00 03 00 00 27 80 79 0d 97
           ef cf f7 40 00 46 57 02 00 00 00 2f 86 5d 24 dc
@@ -129,21 +129,21 @@
           b8 b9 83 02 03 00 05 00 1e c7 0f b2 57 d1 be fc
           00 89 02 eb 97 1e a5 07 05 40 41 67 00 03 02 5a
           cd f7 c4
-←   15 B  17 08 08 05 83 41 50 03 90 0e 02 fd 31 67 d6
+←   15 B  17 28 08 05 83 41 50 03 90 0e 02 2d 32 3a 99
    ── host restarts; the device keeps its session
-→    8 B  07 30 c1 02 16 85 17 a4
+→    9 B  07 30 c2 02 48 a2 3a 33 5c
 →   57 B  02 08 32 01 40 40 00 00 57 57 44 50 01 92 10 00
           00 02 00 00 00 0b 00 67 01 00 00 86 ba 52 71 00
           2c c3 5d c1 92 3c 26 b1 01 e5 86 67 01 00 00 00
           00 00 00 3c 02 8c 81 76 83
-←   24 B  13 08 11 01 80 80 0b 00 00 00 80 08 00 00 00 c0
-          00 00 00 59 6d cd 71 f4
+←   24 B  13 28 11 01 80 80 0b 00 00 00 80 08 00 00 00 c0
+          00 00 00 59 79 bb f5 d2
 →   11 B  03 05 02 40 42 80 02 c4 ff 0e bb
-←   12 B  14 06 02 80 00 00 00 00 1b c4 2d 02
+←   12 B  14 26 02 80 00 00 00 00 87 fd 90 cd
    ── the plan sink continues its session where the device is
 →   15 B  04 08 08 03 40 41 88 01 03 00 02 92 c8 b3 a8
-←   30 B  15 08 08 00 83 41 50 03 90 0e 02 58 86 eb c6 08
-          09 03 80 01 03 03 40 90 0e 00 9a e1 c9 5c
+←   30 B  15 28 08 00 83 41 50 03 90 0e 02 88 85 b6 89 28
+          09 03 80 01 03 03 40 90 0e 00 4d 6e 55 da
 →  233 B  05 08 4c 00 40 41 a0 03 c0 00 00 00 02 04 00 04
           00 a8 09 c6 1b 42 94 29 60 03 05 00 3b f9 a7 bd
           49 c0 f8 87 40 00 6e 65 74 20 76 32 87 6d 7c 5d
@@ -159,22 +159,23 @@
           06 4a 0c 12 fe 27 ab 40 1e 62 24 2a 16 3f c3 58
           36 7a 3c 42 2e 57 db 7c 02 e3 74 82 49 07 04 40
           41 67 00 06 02 6e 0e 7a 26
-←   30 B  16 08 09 00 82 42 67 01 00 00 20 02 d7 f1 b7 4f
-          08 08 04 83 41 50 06 90 0e 02 91 1e 9d ec
+←   30 B  16 28 09 00 82 42 67 01 00 00 20 02 00 7e 2b c9
+          28 08 04 83 41 50 06 90 0e 02 41 1d c0 a3
 →   11 B  06 05 05 40 36 00 02 b4 54 6d 33
-←    9 B  17 03 05 80 82 cd ab a9 38
+←    9 B  17 23 05 80 82 f3 04 9b 98
 →   12 B  07 06 06 40 13 00 00 02 43 c1 3f 2e
-←   16 B  18 03 06 80 80 69 e3 b1 56 30 c1 02 df c2 6d ac
+←   17 B  18 23 06 80 80 57 4c 83 f6 30 c2 02 44 da 76 35
+          b7
    ── device resets (into the app)
    ── bootloader switches to the staged image: swaps the slots' contents page by page
    ── device runs the app
 →   11 B  02 05 01 40 11 00 02 02 86 a0 0f
-←    9 B  13 03 01 80 80 fd c4 2e 24
+←    9 B  13 23 01 80 80 c3 6b 1c 84
 →   11 B  03 05 02 40 00 00 02 21 3e 93 f3
-←   58 B  14 08 33 02 80 00 00 73 69 6d 2d 64 66 75 92 10
+←   58 B  14 28 33 02 80 00 00 73 69 6d 2d 64 66 75 92 10
           00 00 08 01 00 00 00 02 00 00 00 02 00 00 00 01
           00 00 00 80 56 73 03 0c 91 c1 ef 0d 00 18 02 00
-          00 00 f0 01 54 97 08 a4 9d 5d
+          00 00 f0 01 54 97 61 98 72 86
 ```
 
 </details>

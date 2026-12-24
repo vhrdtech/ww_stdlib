@@ -528,7 +528,10 @@ impl Session {
     }
 
     async fn disconnect(&mut self, pc: &Computer) {
-        let bye = Message::Disconnect(DisconnectReason::RequestByUser);
+        let bye = Message::Disconnect {
+            from: Role::Host,
+            reason: DisconnectReason::RequestByUser,
+        };
         self.send(pc, &bye).await;
     }
 }

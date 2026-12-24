@@ -204,6 +204,14 @@ fn hidden_packets(recs: &[Rec]) -> Vec<usize> {
     hidden
 }
 
+/// The ping of either side of a link.
+fn is_ping(user_kind: u8) -> bool {
+    matches!(
+        Kind::from_repr(user_kind),
+        Some(Kind::Ping | Kind::DevicePing)
+    )
+}
+
 /// A frame (USB packet, UDP datagram or WebSocket message) that carries nothing but a ping.
 fn is_lone_ping(bytes: &[u8]) -> bool {
     use ww_framer::pieces::{Piece, PieceError, pieces_with_prefix};
@@ -214,14 +222,14 @@ fn is_lone_ping(bytes: &[u8]) -> bool {
         matches!(
             (first, it.next()),
             (Some(Ok(p)), None) if p.kind == ww_framer::traits::MessageKind::Full
-                && p.user_kind == Kind::Ping as u8
+                && is_ping(p.user_kind)
                 && p.payload.is_empty()
                 && p.checksum_ok == Some(true)
         )
     }
     lone::<UsbFraming>(bytes)
         || lone::<UdpFraming>(bytes)
-        || ws_payload(bytes).is_some_and(|p| p == [Kind::Ping as u8])
+        || ws_payload(bytes).is_some_and(|p| matches!(p, [kind] if is_ping(*kind)))
 }
 
 /// One readable line: the decoded message, then its size and first bytes.

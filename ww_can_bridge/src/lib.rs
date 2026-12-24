@@ -1,5 +1,5 @@
 //! A WireWeaver device that serves `ww_can_bus::Can`, such as a USB-to-CAN bridge, as a CAN interface of the host's
-//! bus (`wire_weaver_client::can`): the host then reaches the nodes behind it by Data0 and Chorus, as through a
+//! bus (`wire_weaver_client::can`): the host then reaches the nodes behind it by calls and Chorus, as through a
 //! `gs_usb` adapter or `SocketCAN`.
 //!
 //! The bus name is `ww_can[:SERIAL][#CHANNEL]@BITRATE[/DATA_BITRATE]`, the device's user label works as its serial:

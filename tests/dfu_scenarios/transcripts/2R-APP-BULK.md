@@ -52,8 +52,8 @@
          6 B  08 40 13 00 00 02
 ← Ok(())
          3 B  08 80 80
-← Disconnect(RequestByUser)
-         1 B  02
+← Disconnect { from: Device, reason: RequestByUser }
+         2 B  02 44
    ── device resets (into the app)
    ── bootloader switches to the staged image: maps bank 1 to the boot address, nothing is copied
    ── device runs the app
@@ -74,8 +74,8 @@
          6 B  03 40 13 00 00 02
 ← Ok(())
          3 B  03 80 80
-← Disconnect(RequestByUser)
-         1 B  02
+← Disconnect { from: Device, reason: RequestByUser }
+         2 B  02 44
    ── device resets (into the app)
    ── bootloader the trial image did not confirm: switches back: maps bank 0 to the boot address, nothing is copied
    ── device runs the app
@@ -95,22 +95,22 @@
 ```text
    ── device runs the app
 →    6 B  05 01 40 00 00 02
-←   49 B  08 2f 01 80 00 10 73 69 6d 2d 64 66 75 92 10 00
+←   49 B  28 2f 01 80 00 10 73 69 6d 2d 64 66 75 92 10 00
           00 08 01 00 00 00 01 00 00 00 01 00 00 00 01 00
           00 00 80 1d d9 5e ff d1 e0 02 14 00 00 f0 01 14
           97
 →    6 B  05 02 40 30 00 02
-←   13 B  08 0b 02 80 40 00 01 80 00 00 00 00 80
+←   13 B  28 0b 02 80 40 00 01 80 00 00 00 00 80
 →   52 B  08 32 03 40 40 00 00 57 57 44 50 01 92 10 00 00
           02 00 00 00 0b 00 67 01 00 00 86 ba 52 71 00 2c
           c3 5d c1 92 3c 26 b1 01 e5 86 67 01 00 00 00 00
           00 00 3c 02
-←   19 B  08 11 03 80 80 0b 00 00 00 00 00 00 00 00 00 00
+←   19 B  28 11 03 80 80 0b 00 00 00 00 00 00 00 00 00 00
           00 00 59
 →    6 B  05 04 40 42 80 02
-←    7 B  06 04 80 00 00 00 00
+←    7 B  26 04 80 00 00 00 00
 →   10 B  08 08 05 40 41 88 01 00 00 02
-←   21 B  08 08 00 83 41 50 00 90 0e 02 08 09 05 80 01 00
+←   21 B  28 08 00 83 41 50 00 90 0e 02 28 09 05 80 01 00
           00 40 90 0e 00
 →  450 B  08 4c 00 40 41 a0 00 00 00 00 00 01 00 00 01 01
           00 01 02 00 01 03 00 03 00 00 27 80 79 0d 97 ef
@@ -141,30 +141,30 @@
           28 06 4a 0c 12 fe 27 ab 40 1e 62 24 2a 16 3f c3
           58 36 7a 3c 42 2e 57 db 7c 02 07 06 40 41 67 00
           06 02
-←   21 B  08 09 00 82 42 67 01 00 00 20 02 08 08 06 83 41
+←   21 B  28 09 00 82 42 67 01 00 00 20 02 28 08 06 83 41
           50 06 90 0e 02
 →    6 B  05 07 40 36 00 02
-←    4 B  03 07 80 82
+←    4 B  23 07 80 82
 →    7 B  06 08 40 13 00 00 02
-←    7 B  03 08 80 80 30 c1 02
+←    8 B  23 08 80 80 30 c2 02 44
    ── device resets (into the app)
    ── bootloader switches to the staged image: maps bank 1 to the boot address, nothing is copied
    ── device runs the app
 →    6 B  05 01 40 00 00 02
-←   49 B  08 2f 01 80 00 10 73 69 6d 2d 64 66 75 92 10 00
+←   49 B  28 2f 01 80 00 10 73 69 6d 2d 64 66 75 92 10 00
           00 08 01 00 00 00 02 00 00 00 02 00 00 00 01 00
           00 00 80 56 73 03 0c 91 c1 ef 0d 30 00 f0 01 14
           97
    ── the new image fails its own checks: gives up the trial instead of confirming
 →    6 B  05 02 40 12 00 02
-←    4 B  03 02 80 80
+←    4 B  23 02 80 80
 →    7 B  06 03 40 13 00 00 02
-←    7 B  03 03 80 80 30 c1 02
+←    8 B  23 03 80 80 30 c2 02 44
    ── device resets (into the app)
    ── bootloader the trial image did not confirm: switches back: maps bank 0 to the boot address, nothing is copied
    ── device runs the app
 →    6 B  05 01 40 00 00 02
-←   53 B  08 33 01 80 00 10 73 69 6d 2d 64 66 75 92 10 00
+←   53 B  28 33 01 80 00 10 73 69 6d 2d 64 66 75 92 10 00
           00 08 01 00 00 00 01 00 00 00 01 00 00 00 01 00
           00 00 80 1d d9 5e ff d1 e0 02 14 10 28 02 00 00
           00 f0 01 54 97

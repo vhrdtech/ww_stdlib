@@ -11,6 +11,11 @@ the repository.
 
 - `ww_usb_net`: `WW_DEV_APP_SITE` lets a dev build load the web app from another site; a release build refuses it.
 
+### Changed
+
+- **Breaking:** takes wire_weaver 0.20.0, link w2 only: update firmware and hosts together (EVO-113).
+- Boards with a link w1 firmware need `ww` 0.12.0 or older.
+
 ## [0.21.0] - 2026-12-23
 
 ### Changed

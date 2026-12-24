@@ -13,7 +13,9 @@ use wire_weaver::shrink_wrap::{DeserializeShrinkWrapOwned, UNib32};
 use wire_weaver::stream::{Cursor, Positioned};
 use wire_weaver::{CallContext, ValidIndicesOwned};
 use ww_si::{Bytes, Second};
-use ww_uart::{CapabilitiesOwned, Pin, RxChunkOwned, UartConfig, UartLocal};
+use ww_uart::{
+    CapabilitiesOwned, MonitorChunkOwned, MonitorConfig, Pin, RxChunkOwned, UartConfig, UartLocal,
+};
 
 /// A port whose transmit queue holds `pending` bytes.
 struct Port {
@@ -64,6 +66,22 @@ impl UartLocal for Port {
 
     async fn tx_pending(&self, _cx: &CallContext) -> Result<Bytes<u32>, Error> {
         Ok(Bytes::new(self.pending))
+    }
+
+    async fn monitor(
+        &self,
+        _cx: &CallContext,
+        _config: MonitorConfig,
+    ) -> Result<(MonitorConfig, ItemStream<Positioned<MonitorChunkOwned>>), Error> {
+        Err(unsupported())
+    }
+
+    async fn monitor_resume(
+        &self,
+        _cx: &CallContext,
+        _cursor: Cursor,
+    ) -> Result<ItemStream<Positioned<MonitorChunkOwned>>, Error> {
+        Err(unsupported())
     }
 }
 
