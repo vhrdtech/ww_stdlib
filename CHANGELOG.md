@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** takes wire_weaver 0.21.0: `ApiInfo` has a `board` field, the time master is the time leader.
+
 ## [0.22.0] - 2026-12-24
 
 ### Added

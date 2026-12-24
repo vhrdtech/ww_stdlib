@@ -201,6 +201,7 @@ mod tests {
                 version: "0.1.0".parse().expect("a version"),
                 signature: ApiHashOwned { hash: Vec::new() },
                 short_name: None,
+                board: None,
             }),
             usb: None,
         }
