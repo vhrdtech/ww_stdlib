@@ -2387,7 +2387,7 @@ dependencies = [
 
 [[package]]
 name = "ww_defmt_logger"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "critical-section",
  "defmt 1.1.1",
@@ -2535,7 +2535,7 @@ dependencies = [
 
 [[package]]
 name = "ww_rework_guard"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "defmt 1.1.1",
  "embedded-storage-async",
