@@ -622,7 +622,7 @@ dependencies = [
 [[package]]
 name = "shrink_wrap"
 version = "0.2.0"
-source = "git+https://github.com/romixlab/shrink_wrap#b51cc44dad90d8ab83f3ff67ef94729f14af8791"
+source = "git+https://github.com/romixlab/shrink_wrap#adc8f6fd6ec645b01426d6cc0aca1c5d6d1ac9da"
 dependencies = [
  "either",
  "pastey",
@@ -633,7 +633,7 @@ dependencies = [
 [[package]]
 name = "shrink_wrap_derive"
 version = "0.2.0"
-source = "git+https://github.com/romixlab/shrink_wrap#b51cc44dad90d8ab83f3ff67ef94729f14af8791"
+source = "git+https://github.com/romixlab/shrink_wrap#adc8f6fd6ec645b01426d6cc0aca1c5d6d1ac9da"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -833,8 +833,8 @@ dependencies = [
 
 [[package]]
 name = "wire_weaver"
-version = "0.21.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#2c7fbf92cba2a086a0c4aced0df3d4c44834cb23"
+version = "0.22.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#6d408ff4376add6a4a3c022a8cfc07458045c21d"
 dependencies = [
  "critical-section",
  "embassy-sync",
@@ -848,8 +848,8 @@ dependencies = [
 
 [[package]]
 name = "wire_weaver_core"
-version = "0.21.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#2c7fbf92cba2a086a0c4aced0df3d4c44834cb23"
+version = "0.22.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#6d408ff4376add6a4a3c022a8cfc07458045c21d"
 dependencies = [
  "anyhow",
  "cargo_toml",
@@ -871,8 +871,8 @@ dependencies = [
 
 [[package]]
 name = "wire_weaver_derive"
-version = "0.21.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#2c7fbf92cba2a086a0c4aced0df3d4c44834cb23"
+version = "0.22.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#6d408ff4376add6a4a3c022a8cfc07458045c21d"
 dependencies = [
  "anyhow",
  "cargo_toml",
@@ -890,8 +890,8 @@ dependencies = [
 
 [[package]]
 name = "ww_api"
-version = "0.21.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#2c7fbf92cba2a086a0c4aced0df3d4c44834cb23"
+version = "0.22.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#6d408ff4376add6a4a3c022a8cfc07458045c21d"
 dependencies = [
  "exact_units",
  "shrink_wrap",
@@ -941,7 +941,7 @@ dependencies = [
 [[package]]
 name = "ww_lz4"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#2c7fbf92cba2a086a0c4aced0df3d4c44834cb23"
+source = "git+https://github.com/vhrdtech/wire_weaver#6d408ff4376add6a4a3c022a8cfc07458045c21d"
 dependencies = [
  "lz4_flex",
 ]
@@ -958,7 +958,7 @@ dependencies = [
 [[package]]
 name = "ww_self"
 version = "0.3.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#2c7fbf92cba2a086a0c4aced0df3d4c44834cb23"
+source = "git+https://github.com/vhrdtech/wire_weaver#6d408ff4376add6a4a3c022a8cfc07458045c21d"
 dependencies = [
  "anyhow",
  "exact_units",
@@ -983,8 +983,8 @@ dependencies = [
 
 [[package]]
 name = "ww_snapshots"
-version = "0.21.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#2c7fbf92cba2a086a0c4aced0df3d4c44834cb23"
+version = "0.22.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#6d408ff4376add6a4a3c022a8cfc07458045c21d"
 dependencies = [
  "anyhow",
  "elsa",
@@ -1011,7 +1011,7 @@ dependencies = [
 [[package]]
 name = "ww_trace_context"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/wire_weaver#2c7fbf92cba2a086a0c4aced0df3d4c44834cb23"
+source = "git+https://github.com/vhrdtech/wire_weaver#6d408ff4376add6a4a3c022a8cfc07458045c21d"
 dependencies = [
  "shrink_wrap",
 ]

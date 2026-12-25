@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** takes wire_weaver 0.22.0: its CAN driver keeps received frames in a queue that the firmware declares.
+
 ## [0.23.0] - 2026-12-24
 
 ### Changed
