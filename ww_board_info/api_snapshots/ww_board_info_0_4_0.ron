@@ -1,7 +1,7 @@
 // ww_board_info 0.4.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 101735378c7c3f53e07e07735121096e7de9ffdef3a8f12ba9f9c2e554532b8f
-(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
+// shrink_wrap sha256: 97c2b3fa0896ab2c5c84843faef249510cefe567aebfd1e06ad66d9406d139e5
+(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
     "PCB and PCBA information (STD-24).",
     "",
     "One const item, [`BoardInfo::BOARD`], answers everything a host or a support case asks about the board: its name,",
@@ -170,7 +170,7 @@
             "refused ([`ReworkError::UnknownRework`]), never stored. `program` false is a dry run: everything is checked, nothing",
             "written. The board runs on the record from its next boot: [BoardInfo::REWORKS], read once per connection,",
             "shows the board as it booted. A device that serves this serves [BoardInfo::REWORKS] too.",
-        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false)), identity: None),
+        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
     ], compact_id: Some(10), meta: None), crate_idx: 0),
 ], ext_crates: [
     (crate_id: "ww_board_info", version: (major: 0, minor: 4, patch: 0, pre: None, build: None)),

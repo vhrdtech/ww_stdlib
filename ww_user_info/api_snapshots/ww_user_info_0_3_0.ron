@@ -1,7 +1,7 @@
 // ww_user_info 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: cf2ae3671e3d6b6af83f8e214c219ebf2d812b55313fa05c05ef41bf82dfff7e
-(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
+// shrink_wrap sha256: afedc312d243baf567b6f17b7e8c0cdb9a028c9ca402f419b3eb532dd77709de
+(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
     "A name and notes the user gives a unit (STD-24), shown by `ww list`.",
     "",
     "# Persistence",
@@ -168,7 +168,7 @@
             ])),
         ]), batched: None), multiplicity: Flat, since: None, ident: "name", docs: [
             "Short name of the unit, shown by `ww list`.",
-        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false)), identity: None),
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
         (id: 2, kind: Property(ty: MaxLen(max_len: Fixed(256), ty: String), access: ReadWrite(observe: false), write_err_ty: Some(OutOfLine(type_idx: 1)), errors: Some([
             (ident: "TooLong", nested: None),
             (ident: "CommonError", nested: Some([
@@ -177,7 +177,7 @@
             ])),
         ]), batched: None), multiplicity: Flat, since: None, ident: "notes", docs: [
             "Free-form notes about the unit. A device with no room for them leaves this out.",
-        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false)), identity: None),
+        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
     ], compact_id: Some(145), meta: None), crate_idx: 0),
 ], ext_crates: [
     (crate_id: "ww_user_info", version: (major: 0, minor: 3, patch: 0, pre: None, build: None)),

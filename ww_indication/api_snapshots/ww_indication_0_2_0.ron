@@ -1,7 +1,7 @@
 // ww_indication 0.2.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 72c7e6553d757849fe171595cb59da797b69b647eeb2cb043a8bd4f99ad9801f
-(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
+// shrink_wrap sha256: 151893678c55d165101e1b71f7d5b8a98b5731146946a6ed8aebd2e73214547c
+(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
     "Device indication control (STD-28): one global mode every indicator (LED, buzzer, ...) follows.",
     "",
     "[`Indication::mode`] is the only item a device must implement. Per-unit [brightness](Indication::brightness),",
@@ -117,11 +117,11 @@
         (id: 0, kind: Property(ty: OutOfLine(type_idx: 0), access: ReadWrite(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "mode", docs: [
             "Global operation mode every indicator follows. Periodic animations are aligned to shared time when the device",
             "has it, see the [crate docs](crate).",
-        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None, staged: false)), identity: None),
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
         (id: 1, kind: Property(ty: OutOfLine(type_idx: 1), access: ReadWrite(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "brightness", docs: [
             "Brightness of all indicators; one setting covers every one of them. Left out by a device whose",
             "indicators have no adjustable brightness.",
-        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None, staged: false)), identity: None),
+        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
         (id: 2, kind: Method(args: [
             (ident: "duration", ty: Instance(type_idx: 2, args: [
                 Type(OutOfLine(type_idx: 3)),
@@ -135,7 +135,7 @@
         ])), multiplicity: Flat, since: None, ident: "identify", docs: [
             "Blinks every indicator for `duration` so the unit can be found on a bench or in a rack, then returns to",
             "`mode`. `Unsupported` on a device with no way to blink its indicators, `Busy` while already identifying.",
-        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None, staged: false)), identity: None),
+        ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
         (id: 3, kind: Property(ty: Vec(String), access: Const, write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "NAMES", docs: [
             "Indicator names, in the device\'s own order. Left out (empty on devices that implement it with nothing to",
             "name) to save flash.",

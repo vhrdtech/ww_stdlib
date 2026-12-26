@@ -1,7 +1,7 @@
 // ww_sd 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: c30e18b1e37ac2e56c06401d6dbc64a5057b1efc8c55f1d228dbcbe089fbdc13
-(magic: 2837124336, ww_self_version: (major: 0, minor: 17, patch: 0), root: (docs: [
+// shrink_wrap sha256: 5ffb24c0b72c5138a774a9d91ec6ad23bed26235c4b50bea93e9b9684523661d
+(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
     "Raw access to an SD card over WireWeaver (STD-40): its state, its registers as the card sent them, the init",
     "sequence with what each step answered, and single raw commands with their response, status bits and timing.",
     "",
@@ -708,10 +708,10 @@
         (id: 0, kind: Method(args: [], return_ty: Some(OutOfLine(type_idx: 0)), errors: None), multiplicity: Flat, since: None, ident: "capabilities", docs: [
             "What the device\'s host controller can do: interface, bus widths, clock, UHS, the size of a data phase,",
             "whether restricted commands go through.",
-        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false)), identity: None),
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
         (id: 1, kind: Method(args: [], return_ty: Some(OutOfLine(type_idx: 1)), errors: None), multiplicity: Flat, since: None, ident: "state", docs: [
             "The card in the slot and how it is driven now.",
-        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false)), identity: None),
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
         (id: 2, kind: Stream(ty: Bool, is_up: true), multiplicity: Flat, since: None, ident: "detect", docs: [
             "Card inserted (`true`) or removed (`false`), from the card detect switch or a failing poll.",
         ], optional: None, meta: None, identity: None),
@@ -725,7 +725,7 @@
             "(ACMD13), and the RCA. Decoding is the host\'s. Read at init and cached, safe at any time.",
             "",
             "`NoCard`, `Common(WrongState)` before the card is initialised.",
-        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false)), identity: None),
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
         (id: 4, kind: Method(args: [
             (ident: "lease", ty: OutOfLine(type_idx: 4), default: None, flatten: false),
             (ident: "max_clock", ty: Instance(type_idx: 5, args: [
@@ -749,7 +749,7 @@
             "",
             "A card that fails to come up is not an error: the report says where it stopped. `Common(Unsupported)` for",
             "a bus width or clock the controller can\'t do.",
-        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false)), identity: None),
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
         (id: 5, kind: Method(args: [
             (ident: "lease", ty: Option(some_ty: OutOfLine(type_idx: 4)), default: None, flatten: false),
             (ident: "cmd", ty: OutOfLine(type_idx: 11), default: None, flatten: false),
@@ -770,7 +770,7 @@
             "timing there were; an error here means the command wasn\'t sent. `Restricted` for CMD42 and CMD27 without",
             "`raw-sd-unrestricted`, `Common(Unsupported)` for a command the interface doesn\'t have (SPI mode),",
             "`Common(InvalidArgument)` for an index above 63 or a data phase over [`MAX_DATA`].",
-        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (12), track: None, staged: false)), identity: None),
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (12), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
     ], compact_id: Some(105), meta: None), crate_idx: 0),
 ], ext_crates: [
     (crate_id: "ww_sd", version: (major: 0, minor: 3, patch: 0, pre: None, build: None)),

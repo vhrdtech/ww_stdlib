@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-26
+
 ### Changed
 
 - **Breaking:** takes wire_weaver 0.23.0: `ww` has `lifecycle` and `hold`, firmware can declare holds and safe values.
