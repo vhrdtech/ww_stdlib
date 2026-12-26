@@ -24,6 +24,8 @@ fn generic_and_standard_library_commands_are_registered() {
         "call",
         "explain",
         "observe",
+        "lifecycle",
+        "hold",
         "stream",
         "sync",
         "dfu",
