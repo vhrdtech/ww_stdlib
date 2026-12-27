@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** takes wire_weaver 0.26.0 and shrink_wrap b46d206: less flash for served lists and batched properties.
+
 ## [0.27.0] - 2026-12-27
 
 ### Added
