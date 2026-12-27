@@ -80,6 +80,7 @@ pub struct ChannelState {
 /// The optional items the board serves.
 #[derive(Copy, Clone, Debug)]
 pub struct Optional {
+    pub filters: bool,
     pub tx_events: bool,
     pub tx_abort: bool,
 }
@@ -525,6 +526,9 @@ impl Server {
         index_chain: [ResourceIndex; 1],
         filters: FilterConfig<'_>,
     ) -> RpcResult<Result<(), wire_weaver::Error<'_, CanError>>> {
+        if !self.optional.filters {
+            return RpcResult::Unimplemented;
+        }
         let owned = FilterConfigOwned {
             filters: MaxLen::new_unchecked(
                 filters

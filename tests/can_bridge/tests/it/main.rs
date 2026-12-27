@@ -89,6 +89,7 @@ fn board(path: &str, rx_fifo_len: usize) -> (Bus, Board) {
 }
 
 const EVERYTHING: Optional = Optional {
+    filters: true,
     tx_events: true,
     tx_abort: true,
 };
@@ -559,6 +560,31 @@ async fn a_board_without_an_item_is_no_channel_of_several() {
                 .expect("both boards can");
             assert_eq!(twin.channels().len(), 2);
             assert!(twin.channels().iter().all(|channel| channel.works));
+        })
+        .await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_board_without_filters_passes_every_frame() {
+    LocalSet::new()
+        .run_until(async {
+            let no_filters = Optional {
+                filters: false,
+                ..EVERYTHING
+            };
+            let (bus, board) = board_serving("can_bridge/no_filters", 32, no_filters);
+            let other = bus.attach(NodeConfig::default());
+            let bridge = bridge("can_bridge/no_filters").await;
+            assert!(board.channels.borrow()[0].filters.is_none());
+            let standard = Frame::classic(Id::standard(0x123).expect("11 bits"), &[9]);
+            let standard = standard.expect("a frame");
+            other.send(standard).await.expect("sent");
+            let frame = bridge.receive().await.expect("a frame");
+            assert_eq!((frame.id, frame.extended), (0x123, false));
+            bridge
+                .close()
+                .await
+                .expect("nothing to restore but the rates");
         })
         .await;
 }

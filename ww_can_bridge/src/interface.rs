@@ -192,6 +192,10 @@ async fn set_filters(client: &CanClient, filters: FilterConfigOwned) -> Result<b
             debug!("ww_can: no filters: {common}");
             Ok(false)
         }
+        Err(CallError::Unimplemented { resource }) => {
+            debug!("ww_can: no filters: the device has no {resource}");
+            Ok(false)
+        }
         Err(e) => Err(call_error(&e)).context("setting its filters"),
     }
 }
