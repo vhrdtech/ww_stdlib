@@ -87,7 +87,7 @@ impl Board {
         Self::serving(path, nodes, config, true)
     }
 
-    /// [Self::start] of a board that doesn't serve the optional `set_filters`.
+    /// [`Self::start`] of a board that doesn't serve the optional `set_filters`.
     pub fn start_without_filters(path: &str, nodes: Vec<Option<Node>>, config: &CanConfig) -> Self {
         Self::serving(path, nodes, config, false)
     }
