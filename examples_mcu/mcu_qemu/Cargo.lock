@@ -18,6 +18,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
+name = "atomic-waker"
+version = "1.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
+dependencies = [
+ "portable-atomic",
+]
+
+[[package]]
 name = "bare-metal"
 version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -236,6 +245,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "embassy-futures"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc2d050bdc5c21e0862a89256ed8029ae6c290a93aecefc73084b3002cdebb01"
+
+[[package]]
 name = "embassy-sync"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -278,6 +293,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2564b9f813c544241430e147d8bc454815ef9ac998878d30cc3055449f7fd4c0"
 dependencies = [
  "embedded-io",
+]
+
+[[package]]
+name = "embedded-storage"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c815b3ed4213d85d6cfd274b871f430c0681084e28dfd4a537877f47f844ec83"
+
+[[package]]
+name = "embedded-storage-async"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69aa7787b8ba0cf4e626c95839f811d853b75e24a0f7312a1eef324fedc13b21"
+dependencies = [
+ "embedded-storage",
 ]
 
 [[package]]
@@ -383,6 +413,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
+name = "lifecycle_api"
+version = "0.1.0"
+dependencies = [
+ "ww_api",
+ "ww_lifecycle",
+ "ww_si",
+]
+
+[[package]]
 name = "lz4_flex"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -395,11 +434,22 @@ dependencies = [
  "cortex-m",
  "cortex-m-rt",
  "cortex-m-semihosting",
+ "embedded-storage-async",
+ "lifecycle_api",
  "panic-semihosting",
+ "portable-atomic",
+ "static_cell",
+ "wire_weaver",
  "ww_bus_slave",
+ "ww_client_server",
+ "ww_device",
  "ww_i2c",
+ "ww_lifecycle",
+ "ww_lifecycle_device",
+ "ww_settings",
  "ww_si",
  "ww_spi",
+ "ww_stream",
 ]
 
 [[package]]
@@ -460,6 +510,15 @@ name = "pin-project-lite"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+
+[[package]]
+name = "portable-atomic"
+version = "1.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"
+dependencies = [
+ "critical-section",
+]
 
 [[package]]
 name = "proc-macro-crate"
@@ -661,6 +720,15 @@ name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
+
+[[package]]
+name = "static_cell"
+version = "2.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0530892bb4fa575ee0da4b86f86c667132a94b74bb72160f58ee5a4afec74c23"
+dependencies = [
+ "portable-atomic",
+]
 
 [[package]]
 name = "strsim"
@@ -928,11 +996,49 @@ dependencies = [
 ]
 
 [[package]]
+name = "ww_client_core"
+version = "0.24.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#0c58cba68358db48d7482c914e82e6e84b1e470d"
+dependencies = [
+ "ww_client_server",
+ "ww_link",
+]
+
+[[package]]
+name = "ww_client_server"
+version = "0.2.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#0c58cba68358db48d7482c914e82e6e84b1e470d"
+dependencies = [
+ "wire_weaver",
+ "ww_error",
+ "ww_global",
+ "ww_si",
+]
+
+[[package]]
 name = "ww_crc"
 version = "0.5.0"
 source = "git+https://github.com/vhrdtech/ww_base#ee5b51aadcd910cdd57268591053d39c8caf5d31"
 dependencies = [
  "crc",
+]
+
+[[package]]
+name = "ww_device"
+version = "0.24.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#0c58cba68358db48d7482c914e82e6e84b1e470d"
+dependencies = [
+ "embassy-futures",
+ "embassy-sync",
+ "shrink_wrap",
+ "wire_weaver",
+ "ww_client_core",
+ "ww_client_server",
+ "ww_framer",
+ "ww_global",
+ "ww_link",
+ "ww_self",
+ "ww_tap",
 ]
 
 [[package]]
@@ -942,6 +1048,15 @@ source = "git+https://github.com/vhrdtech/ww_base#ee5b51aadcd910cdd57268591053d3
 dependencies = [
  "shrink_wrap",
  "ww_si",
+]
+
+[[package]]
+name = "ww_framer"
+version = "0.24.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#0c58cba68358db48d7482c914e82e6e84b1e470d"
+dependencies = [
+ "shrink_wrap",
+ "ww_crc",
 ]
 
 [[package]]
@@ -960,6 +1075,40 @@ version = "0.3.0"
 dependencies = [
  "ww_api",
  "ww_si",
+]
+
+[[package]]
+name = "ww_lifecycle"
+version = "0.1.0"
+dependencies = [
+ "ww_api",
+ "ww_si",
+]
+
+[[package]]
+name = "ww_lifecycle_device"
+version = "0.1.0"
+dependencies = [
+ "embedded-storage-async",
+ "wire_weaver",
+ "ww_client_server",
+ "ww_device",
+ "ww_error",
+ "ww_lifecycle",
+ "ww_settings",
+ "ww_si",
+]
+
+[[package]]
+name = "ww_link"
+version = "0.24.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#0c58cba68358db48d7482c914e82e6e84b1e470d"
+dependencies = [
+ "shrink_wrap",
+ "wire_weaver",
+ "ww_framer",
+ "ww_global",
+ "ww_version",
 ]
 
 [[package]]
@@ -993,6 +1142,28 @@ dependencies = [
  "ww_lz4",
  "ww_numeric",
  "ww_version",
+]
+
+[[package]]
+name = "ww_settings"
+version = "0.24.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#0c58cba68358db48d7482c914e82e6e84b1e470d"
+dependencies = [
+ "embedded-storage-async",
+ "shrink_wrap",
+ "ww_crc",
+ "ww_settings_derive",
+]
+
+[[package]]
+name = "ww_settings_derive"
+version = "0.24.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#0c58cba68358db48d7482c914e82e6e84b1e470d"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.3",
+ "wire_weaver_core",
 ]
 
 [[package]]
@@ -1030,6 +1201,26 @@ version = "0.3.0"
 dependencies = [
  "ww_api",
  "ww_si",
+]
+
+[[package]]
+name = "ww_stream"
+version = "0.24.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#0c58cba68358db48d7482c914e82e6e84b1e470d"
+dependencies = [
+ "atomic-waker",
+ "portable-atomic",
+ "wire_weaver",
+ "ww_client_server",
+ "ww_si",
+]
+
+[[package]]
+name = "ww_tap"
+version = "0.1.0"
+source = "git+https://github.com/vhrdtech/wire_weaver#0c58cba68358db48d7482c914e82e6e84b1e470d"
+dependencies = [
+ "wire_weaver",
 ]
 
 [[package]]
