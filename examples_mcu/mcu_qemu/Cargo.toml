@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 
+# the stored group of qemu-flash-lifecycle
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
 [dependencies]
 cortex-m = "0.7"
 cortex-m-rt = "0.7"
@@ -15,10 +19,55 @@ ww_i2c = { path = "../../ww_i2c", default-features = false }
 ww_spi = { path = "../../ww_spi", default-features = false }
 ww_si = { git = "https://github.com/vhrdtech/ww_base", default-features = false, features = ["electrical", "angle", "dimensionless", "information", "counting", "time", "i32", "u32"] }
 
+# only for qemu-flash-lifecycle
+embedded-storage-async = { version = "0.4", optional = true }
+lifecycle_api = { path = "../../tests/lifecycle_api", default-features = false, optional = true }
+portable-atomic = { version = "1", default-features = false, features = ["critical-section"], optional = true }
+static_cell = { version = "2", optional = true }
+wire_weaver = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
+ww_client_server = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["lifecycle"], optional = true }
+ww_device = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["lifecycle"], optional = true }
+ww_lifecycle = { path = "../../ww_lifecycle", default-features = false, optional = true }
+ww_lifecycle_device = { path = "../../ww_lifecycle_device", optional = true }
+ww_settings = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
+ww_stream = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
+
+[features]
+# qemu-flash-lifecycle, a server with one level that can be held: `lifecycle-shown` serves the last action,
+# `lifecycle-holds` the open holds too, `lifecycle-choices` also the choices and their store. With `lifecycle-device` it
+# has an observed property and stored settings of its own in any case
+lifecycle = [
+    "cortex-m/critical-section-single-core",
+    "dep:embedded-storage-async",
+    "dep:lifecycle_api",
+    "dep:portable-atomic",
+    "dep:static_cell",
+    "dep:wire_weaver",
+    "dep:ww_client_server",
+    "dep:ww_device",
+    "dep:ww_lifecycle",
+    "dep:ww_lifecycle_device",
+    "dep:ww_settings",
+    "dep:ww_stream",
+]
+lifecycle-choices = ["lifecycle-holds"]
+lifecycle-device = ["lifecycle"]
+lifecycle-holds = ["lifecycle-shown"]
+lifecycle-shown = ["lifecycle"]
+
 # to solve "can't find crate for test on IntelliJ"
 [[bin]]
 name = "qemu-bus-slave"
 path = "src/bin/bus_slave.rs"
+test = false
+doctest = false
+bench = false
+
+# built only, to weigh it: `just lifecycle-size`
+[[bin]]
+name = "qemu-flash-lifecycle"
+path = "src/bin/flash_lifecycle.rs"
+required-features = ["lifecycle"]
 test = false
 doctest = false
 bench = false

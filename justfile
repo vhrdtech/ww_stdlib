@@ -43,9 +43,19 @@ book-outputs:
 # cargo check what tests don't build: the board examples (each a workspace of its own on nightly)
 check:
     cd examples_mcu/mcu_qemu && cargo check
+    cd examples_mcu/mcu_qemu && cargo check --bin qemu-flash-lifecycle --features lifecycle-choices,lifecycle-device
+    cd examples_mcu/mcu_qemu && cargo check --bin qemu-flash-lifecycle --features lifecycle-shown
     cd examples_mcu/nucleo_h743zi2 && cargo check && cargo check --features streams
     cd examples_mcu/usb_stm32h725ig && cargo check && cargo check --features streams
     cd examples_mcu/rp2 && cargo check --features usb_log && cargo check --features rework_guard
+
+# Flash (text) and static memory (bss) of a Cortex-M0+ server with one held level at opt `z`, without LifecycleInfo and
+# with each part of it more, on a bare server and on one with an observed property and stored settings of its own
+lifecycle-size: (_lifecycle-size "lifecycle") (_lifecycle-size "lifecycle-shown") (_lifecycle-size "lifecycle-holds") (_lifecycle-size "lifecycle-choices") (_lifecycle-size "lifecycle-device") (_lifecycle-size "lifecycle-device,lifecycle-shown") (_lifecycle-size "lifecycle-device,lifecycle-holds") (_lifecycle-size "lifecycle-device,lifecycle-choices")
+
+_lifecycle-size features:
+    cd examples_mcu/mcu_qemu && cargo build -q --profile fw-z --target thumbv6m-none-eabi --bin qemu-flash-lifecycle --features {{features}}
+    size examples_mcu/mcu_qemu/target/thumbv6m-none-eabi/fw-z/qemu-flash-lifecycle
 
 # Format, manifests, spelling, clippy and rustdoc as CI runs them, warnings are errors; then `just api-check`
 lint: fmt-check sort-check typos clippy doc api-check

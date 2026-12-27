@@ -52,6 +52,8 @@ published = [
     "ww_i2c_hl",
     "ww_indication",
     "ww_interned",
+    "ww_lifecycle",
+    "ww_lifecycle_device",
     "ww_log",
     "ww_logic_analyzer",
     "ww_memory",

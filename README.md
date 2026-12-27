@@ -25,6 +25,8 @@
 | `ww_i2c_hl` | [![crates.io](https://img.shields.io/crates/v/ww_i2c_hl)](https://crates.io/crates/ww_i2c_hl) | [![docs.rs](https://img.shields.io/docsrs/ww_i2c_hl)](https://docs.rs/ww_i2c_hl) |
 | `ww_indication` | [![crates.io](https://img.shields.io/crates/v/ww_indication)](https://crates.io/crates/ww_indication) | [![docs.rs](https://img.shields.io/docsrs/ww_indication)](https://docs.rs/ww_indication) |
 | `ww_interned` | [![crates.io](https://img.shields.io/crates/v/ww_interned)](https://crates.io/crates/ww_interned) | [![docs.rs](https://img.shields.io/docsrs/ww_interned)](https://docs.rs/ww_interned) |
+| `ww_lifecycle` | [![crates.io](https://img.shields.io/crates/v/ww_lifecycle)](https://crates.io/crates/ww_lifecycle) | [![docs.rs](https://img.shields.io/docsrs/ww_lifecycle)](https://docs.rs/ww_lifecycle) |
+| `ww_lifecycle_device` | [![crates.io](https://img.shields.io/crates/v/ww_lifecycle_device)](https://crates.io/crates/ww_lifecycle_device) | [![docs.rs](https://img.shields.io/docsrs/ww_lifecycle_device)](https://docs.rs/ww_lifecycle_device) |
 | `ww_log` | [![crates.io](https://img.shields.io/crates/v/ww_log)](https://crates.io/crates/ww_log) | [![docs.rs](https://img.shields.io/docsrs/ww_log)](https://docs.rs/ww_log) |
 | `ww_logic_analyzer` | [![crates.io](https://img.shields.io/crates/v/ww_logic_analyzer)](https://crates.io/crates/ww_logic_analyzer) | [![docs.rs](https://img.shields.io/docsrs/ww_logic_analyzer)](https://docs.rs/ww_logic_analyzer) |
 | `ww_memory` | [![crates.io](https://img.shields.io/crates/v/ww_memory)](https://crates.io/crates/ww_memory) | [![docs.rs](https://img.shields.io/docsrs/ww_memory)](https://docs.rs/ww_memory) |
@@ -84,6 +86,7 @@ Every device implements these, so one host tool asks the same questions of any o
 | `ww_dfu` | firmware update: A/B and one-slot schemes, inventory, staging, boot control |
 | `ww_indication` | the device's indication LED |
 | `ww_pixels` | a strip of addressable pixels (WS2812, SK6812): effects, colour, brightness, host-drawn frames |
+| `ww_lifecycle`, `ww_lifecycle_device` | what happened to held levels last, who holds what, and what a person chose for them |
 | `ww_recorder` | control a recorder writing many tracks to an SD card or flash |
 
 ### IO
@@ -135,6 +138,7 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`ww_i2c`](ww_i2c) | api | I2C bus data types and remote bridging API |
 | [`ww_indication`](ww_indication) | api | Device indication (LED, buzzer, ...) control API |
 | [`ww_interned`](ww_interned) | api | Strings sent as an index into the firmware's string table, resolved on the host from its ELF |
+| [`ww_lifecycle`](ww_lifecycle) | api | What a device shows of its held levels, and what a person may change about them |
 | [`ww_log`](ww_log) | api | Logs of bare metal firmware: defmt frames and text records as reliable streams |
 | [`ww_logic_analyzer`](ww_logic_analyzer) | api | Logic analyzer remote API: triggered captures, streaming, raw and transition encodings |
 | [`ww_memory`](ww_memory) | api | WireWeaver traits for low-level access to memory or registers |
@@ -152,6 +156,7 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`ww_rework_guard`](ww_rework_guard) | shared | The rework guard's record reading, run by firmware and host: the boot check and the bench record from flash |
 | [`ww_bus_slave`](ww_bus_slave) | device | Device side of the ww_i2c and ww_spi slave modes: register map, answer queue, underrun policies, events |
 | [`ww_defmt_logger`](ww_defmt_logger) | device | defmt global logger for WireWeaver devices: whole frames into a reliable LogDefmt stream, teed to RTT |
+| [`ww_lifecycle_device`](ww_lifecycle_device) | device | Device side of ww_lifecycle: stores what a person chose for held levels and applies it to the holds |
 | [`ww_usb_net`](ww_usb_net) | device | Device side of a USB network interface: unit addresses, DHCP server, start page, access rules, API client |
 | [`ww_boot_rom`](ww_boot_rom) | host | Firmware updates through a chip's boot ROM, following the device there and back: RP2040/RP2350 BOOTSEL (PICOBOOT), STM32 system bootloader (DfuSe) |
 | [`ww_can_bridge`](ww_can_bridge) | host | A WireWeaver device serving ww_can_bus as a CAN interface of the host's bus: ww_can[:SERIAL][#CHANNEL]@BITRATE |
@@ -215,6 +220,8 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`io_spi_api`](tests/io_spi_api) | tests | Test API root for ww_spi |
 | [`io_uart`](tests/io_uart) | tests | End-to-end tests of ww_uart on a simulated device |
 | [`io_uart_api`](tests/io_uart_api) | tests | Test API root for ww_uart |
+| [`lifecycle`](tests/lifecycle) | tests | Tests of ww_lifecycle and ww_lifecycle_device: the stored choices, and a device through the real client |
+| [`lifecycle_api`](tests/lifecycle_api) | tests | Test API roots for ww_lifecycle |
 | [`log_defmt`](tests/log_defmt) | tests | End-to-end tests of ww_log and ww_defmt_logger on a simulated device |
 | [`log_defmt_api`](tests/log_defmt_api) | tests | Test API root for ww_log |
 | [`logic_analyzer`](tests/logic_analyzer) | tests | End-to-end tests of ww_logic_analyzer on a simulated analyzer |

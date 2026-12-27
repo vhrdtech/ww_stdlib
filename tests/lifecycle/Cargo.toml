@@ -1,0 +1,33 @@
+[package]
+name = "lifecycle"
+version = "0.1.0"
+description = "Tests of ww_lifecycle and ww_lifecycle_device: the stored choices, and a device through the real client"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# the tests store a later version of the settings group
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
+[dev-dependencies]
+embassy-futures.workspace = true
+lifecycle_api.workspace = true
+tests_common = { workspace = true, features = ["blocking_line"] }
+tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "test-util", "time"] }
+wire_weaver = { workspace = true, features = ["std"] }
+wire_weaver_client.workspace = true
+ww_client_server = { workspace = true, features = ["lifecycle"] }
+ww_device = { workspace = true, features = ["client", "lifecycle"] }
+ww_error = { workspace = true, features = ["std"] }
+ww_lifecycle = { workspace = true, features = ["std"] }
+ww_lifecycle_device.workspace = true
+ww_settings = { workspace = true, features = ["fake-flash"] }
+ww_si.workspace = true
+ww_stream.workspace = true
+
+[lints]
+workspace = true

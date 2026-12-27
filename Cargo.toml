@@ -20,6 +20,8 @@ members = [
     "ww_i2c_hl",
     "ww_indication",
     "ww_interned",
+    "ww_lifecycle",
+    "ww_lifecycle_device",
     "ww_log",
     "ww_logic_analyzer",
     "ww_memory",
@@ -117,23 +119,23 @@ ww_version = { version = "0.2.0", git = "https://github.com/vhrdtech/ww_base", d
 book_outputs = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 follow_reboot = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 tests_common = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver_cli = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver_client = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver_core = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["std"] }
-wire_weaver_evolution = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver_py = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_api = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver_cli = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver_client = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver_core = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["std"] }
+wire_weaver_evolution = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver_py = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_api = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_can_sim = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_client_server = { version = "0.2.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_device = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_framer = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_link = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_device = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_framer = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_link = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_lz4 = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_self = { version = "0.3.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["std"] }
-ww_settings = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_snapshots = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_stream = { version = "0.23.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_settings = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_snapshots = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_stream = { version = "0.24.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 
 # the boot ROM hosts: PICOBOOT in its own repository, the STM32 ROM DFU host in
 # wire_weaver until CLT-34 moves it
@@ -158,6 +160,8 @@ ww_i2c = { version = "0.3.0", path = "./ww_i2c", default-features = false }
 ww_i2c_hl = { version = "0.2.0", path = "./ww_i2c_hl" }
 ww_indication = { version = "0.2.0", path = "./ww_indication", default-features = false }
 ww_interned = { version = "0.2.0", path = "./ww_interned", default-features = false }
+ww_lifecycle = { version = "0.1.0", path = "./ww_lifecycle", default-features = false }
+ww_lifecycle_device = { version = "0.1.0", path = "./ww_lifecycle_device" }
 ww_log = { version = "0.2.0", path = "./ww_log", default-features = false }
 ww_logic_analyzer = { version = "0.3.0", path = "./ww_logic_analyzer", default-features = false }
 ww_onewire = { version = "0.3.0", path = "./ww_onewire", default-features = false }
@@ -201,6 +205,7 @@ io_onewire_api = { version = "0.1.0", path = "./tests/io_onewire_api" }
 io_pwm_api = { version = "0.1.0", path = "./tests/io_pwm_api" }
 io_spi_api = { version = "0.1.0", path = "./tests/io_spi_api" }
 io_uart_api = { version = "0.1.0", path = "./tests/io_uart_api" }
+lifecycle_api = { version = "0.1.0", path = "./tests/lifecycle_api" }
 log_defmt_api = { version = "0.1.0", path = "./tests/log_defmt_api" }
 logic_analyzer_api = { version = "0.1.0", path = "./tests/logic_analyzer_api" }
 node_api = { version = "0.1.0", path = "./examples/node_api" }

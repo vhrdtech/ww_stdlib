@@ -1,0 +1,27 @@
+[package]
+name = "lifecycle_api"
+version = "0.1.0"
+description = "Test API roots for ww_lifecycle"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Wire version of the API (EVO-31): link setup decides on its line, `#[since]` names its revisions
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
+[features]
+default = ["std"]
+# Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
+std = ["ww_api/std", "ww_lifecycle/std", "ww_si/std"]
+
+[dependencies]
+ww_api.workspace = true
+ww_lifecycle.workspace = true
+ww_si = { workspace = true, features = ["electrical", "time"] }
+
+[lints]
+workspace = true

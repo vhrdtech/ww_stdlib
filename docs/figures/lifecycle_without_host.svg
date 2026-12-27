@@ -1,0 +1,28 @@
+<svg class="vz-svg" viewBox="0 0 680 236" width="680" height="236" role="img" aria-label="One output of a level over time, after the program that holds it is lost. The program gives three signs of life, then none. One hold time after the last sign, the device ends the hold. With Stop the output goes to its safe value then. With KeepGoing the output stays as it was." xmlns="http://www.w3.org/2000/svg">
+  <title>A level whose program is lost, with Stop and with KeepGoing</title>
+  <desc>Three rows on one time line: the signs of life, the output with Stop, and the output with KeepGoing.</desc>
+  <!-- signs of life -->
+  <text x="20" y="52" class="small strong">signs of life</text>
+  <rect x="160.5" y="36" width="12" height="24" rx="2" class="tint-blue"/>
+  <rect x="230.5" y="36" width="12" height="24" rx="2" class="tint-blue"/>
+  <rect x="300.5" y="36" width="12" height="24" rx="2" class="tint-blue"/>
+  <text x="380" y="30" text-anchor="middle" class="soft small">hold time</text>
+  <path d="M306.5 42 H452" class="line"/>
+  <path d="M460 42 l-8 -4 v8 Z" class="line head"/>
+  <text x="476" y="52" class="accent small">the hold ends: Lost</text>
+  <path d="M460.5 24 V196" class="thin dash"/>
+  <!-- Stop -->
+  <text x="20" y="104" class="mono small strong">Stop</text>
+  <rect x="160.5" y="84" width="300" height="32" class="tint-green"/>
+  <text x="310" y="104" text-anchor="middle" class="small">output on</text>
+  <rect x="460.5" y="84" width="180" height="32" class="tint-amber"/>
+  <text x="550" y="104" text-anchor="middle" class="small">safe value</text>
+  <!-- KeepGoing -->
+  <text x="20" y="160" class="mono small strong">KeepGoing</text>
+  <rect x="160.5" y="140" width="480" height="32" class="tint-green"/>
+  <text x="400" y="160" text-anchor="middle" class="small">output on</text>
+  <!-- time -->
+  <path d="M160.5 204 H640" class="thin"/>
+  <path d="M648 204 l-8 -4 v8 Z" class="line head"/>
+  <text x="648" y="224" text-anchor="end" class="soft small">device time</text>
+</svg>

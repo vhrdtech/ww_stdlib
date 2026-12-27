@@ -174,6 +174,16 @@ fn ww_interned() {
 }
 
 #[test]
+fn ww_lifecycle() {
+    check("ww_lifecycle");
+}
+
+#[test]
+fn ww_lifecycle_device() {
+    check("ww_lifecycle_device");
+}
+
+#[test]
 fn ww_log() {
     check("ww_log");
 }
