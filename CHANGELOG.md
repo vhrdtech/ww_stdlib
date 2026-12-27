@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-27
+
 ### Added
 
 - `ww_usb_net`: a network client can hold levels, with the feature `lifecycle` and `ApiServer::with_lifecycle` (STD-148).
