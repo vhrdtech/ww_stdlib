@@ -4,6 +4,10 @@
 index_format = 1
 
 [files]
+"superseded/ww_pixels_0_2_0-trait-PixelStrip-2fc2f692ce41b189.leftout" = "1569319dcbc96225b38374bc1b26d13b1330574be42d4c0f533d317ce8620184"
+"superseded/ww_pixels_0_2_0-trait-PixelStrip-2fc2f692ce41b189.ww" = "2fc2f692ce41b1895c023ff438aedc406eb41d7a5d4009dacc25bc8f7ca6ca5f"
+"superseded/ww_pixels_0_2_0-type-Frame-58e9ea56c2f1cefe.leftout" = "037b562adc18bffb3d197f6105488a895ab273b04bfe7fb4f040c5e23eb9d424"
+"superseded/ww_pixels_0_2_0-type-Frame-58e9ea56c2f1cefe.ww" = "58e9ea56c2f1cefe43be6e2904e6558ad8355a25bc9a5ebbb0563d053747446a"
 "ww_pixels_0_1_0.ron" = "9620c8131f0f6506852a8184203476fb3c542bf0e7fd9cfafcb25ded6af51fe5"
 "ww_pixels_0_1_1.ron" = "c514b01207a4d67bbba2a6b7563916c5eff2373d74885d993238f61481381b7d"
-"ww_pixels_0_2_0.ron" = "e832c6b88d54cebeddff6141f30390471fda91d8e483c14a46e931dc9206fe90"
+"ww_pixels_0_2_0.ron" = "b9b1357c674d41378cdd24e8c10090bf04351e41958050ece0649ea953cea779"

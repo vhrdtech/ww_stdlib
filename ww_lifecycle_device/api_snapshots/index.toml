@@ -4,4 +4,6 @@
 index_format = 1
 
 [files]
-"ww_lifecycle_device_0_1_0.ron" = "d72e44cf9d6b8ed1b6a847b98022f401c020bd22e42c3059f7d92bf202d3d22e"
+"superseded/ww_lifecycle_device_0_1_0-type-stored.StoredChoice-ad3bf09a876d3dea.leftout" = "e5ebc761eb7051403b3014499e487c3e6275cb56c20ca96ffb1bc94a76fbcc7c"
+"superseded/ww_lifecycle_device_0_1_0-type-stored.StoredChoice-ad3bf09a876d3dea.ww" = "ad3bf09a876d3dea4f9962e7de5a1408c1b7ebf0d0d1535297124c6a5b50a0e8"
+"ww_lifecycle_device_0_1_0.ron" = "c8caade64f6c15ae0c87c195ecc714c7f43a0dd717f7fd2005f39de76f93f41e"

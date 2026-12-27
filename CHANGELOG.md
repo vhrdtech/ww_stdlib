@@ -7,6 +7,7 @@ the repository.
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-27
 
 ### Changed
 
