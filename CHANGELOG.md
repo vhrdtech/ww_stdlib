@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-27
+
 ### Added
 
 - `ww_lifecycle`, `ww_lifecycle_device`: last action, open holds and stored choices of a device's held levels (STD-149).
