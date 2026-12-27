@@ -7,7 +7,7 @@ Guidance for AI code assistants working in this repository.
 ww_stdlib is the standard library of [WireWeaver](https://github.com/vhrdtech/wire_weaver): ready-made API traits and
 types that a device puts into its own API. They cover buses and signals: GPIO, UART, I2C, SPI, CAN, 1-Wire, ADC, PWM
 and a logic analyzer. They also cover memory, block devices, SD cards, firmware info, board info, unique ids, logs,
-counters, indication, firmware update and recorder control. Beside them sit the device helpers (`ww_bus_slave`,
+counters, indication, holds, firmware update and recorder control. Beside them sit the device helpers (`ww_bus_slave`,
 `ww_defmt_logger`, `ww_usb_net`), the shared `ww_rework_guard`, the host helpers (`ww_gpio_hl`, `ww_i2c_hl`, `ww_report`,
 `ww_pin_probe`, `ww_boot_rom`) and the `ww` commands of these APIs (`ww_std_cli`).
 
@@ -27,6 +27,7 @@ crate follows: typed numbers (never a bare integer with its unit in the name), e
 | --- | --- |
 | `ww_<api>/` | one API crate each: `#[ww_trait]` traits and their types, `no_std`, on `ww_api`; its `api_snapshots/` |
 | `ww_gpio_hl/`, `ww_i2c_hl/` | host helpers: typed drivers over the GPIO and I2C traits (embedded-hal for I2C) |
+| `ww_lifecycle_device/` | device side of `ww_lifecycle`: stores the choices for held levels, applies them to `Holds` |
 | `ww_bus_slave/` | device side of the I2C and SPI slave data paths (register maps, queues, interrupt hooks) |
 | `ww_defmt_logger/` | a defmt global logger feeding `ww_log` streams |
 | `ww_usb_net/` | device side of a USB network interface: addresses, DHCP, start page, who may reach the API |
