@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** takes wire_weaver 0.24.0: a hand-written `lifecycle::Level` needs a `key`; generated servers have it.
+
 ## [0.25.0] - 2026-12-26
 
 ### Changed
