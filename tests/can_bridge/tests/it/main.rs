@@ -359,3 +359,26 @@ async fn a_channel_the_board_lacks_is_refused() {
         })
         .await;
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_board_without_filters_passes_every_frame() {
+    LocalSet::new()
+        .run_until(async {
+            let path = "can_bridge/no_filters";
+            let bus = Bus::new(BusConfig::classic(ww_can_sim::BitRate::M1));
+            let channel = bus.attach(NodeConfig::default());
+            let board = Board::start_without_filters(path, vec![Some(channel)], &before());
+            let other = bus.attach(NodeConfig::default());
+            let bridge = Bridge::open(device(path), Some(0), classic(RATE), BridgeConfig::new())
+                .await
+                .expect("the board opens");
+            assert!(board.channels.borrow()[0].filters.is_none());
+            let standard = Frame::classic(Id::standard(0x123).expect("11 bits"), &[9]);
+            let standard = standard.expect("a classic frame");
+            other.send(standard).await.expect("sent");
+            let frame = bridge.receive().await.expect("a frame");
+            assert_eq!((frame.id, frame.extended), (0x123, false));
+            bridge.close().await.expect("the channel is restored");
+        })
+        .await;
+}

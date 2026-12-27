@@ -84,6 +84,20 @@ impl Board {
     /// Serves `nodes.len()` channels at the in-process `path`, channel `i` on `nodes[i]` (none: a channel to no bus),
     /// each configured with `config` to start with. Its introspection data goes into the test resolver's cache.
     pub fn start(path: &str, nodes: Vec<Option<Node>>, config: &CanConfig) -> Self {
+        Self::serving(path, nodes, config, true)
+    }
+
+    /// [Self::start] of a board that doesn't serve the optional `set_filters`.
+    pub fn start_without_filters(path: &str, nodes: Vec<Option<Node>>, config: &CanConfig) -> Self {
+        Self::serving(path, nodes, config, false)
+    }
+
+    fn serving(
+        path: &str,
+        nodes: Vec<Option<Node>>,
+        config: &CanConfig,
+        has_filters: bool,
+    ) -> Self {
         let state = ChannelState {
             config: config.clone(),
             filters: None,
@@ -109,6 +123,7 @@ impl Board {
             rx: nodes.iter().map(|_| Counted::new()).collect(),
             tx: nodes.iter().map(|_| SinkCredit::new(TX_CREDIT)).collect(),
             nodes,
+            has_filters,
             stream_sessions: 0,
         };
         let task = tokio::task::spawn_local(serve(
@@ -212,6 +227,8 @@ struct Server {
     nodes: Vec<Option<Node>>,
     rx: Vec<Counted>,
     tx: Vec<SinkCredit>,
+    /// Whether it serves `set_filters`
+    has_filters: bool,
     stream_sessions: u32,
 }
 
@@ -394,6 +411,9 @@ impl Server {
         index_chain: [ResourceIndex; 1],
         filters: FilterConfig<'_>,
     ) -> RpcResult<Result<(), wire_weaver::Error<'_, CanError>>> {
+        if !self.has_filters {
+            return RpcResult::Unimplemented;
+        }
         let owned = FilterConfigOwned {
             filters: MaxLen::new_unchecked(
                 filters
