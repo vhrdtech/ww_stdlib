@@ -105,7 +105,7 @@ cnt_view = { version = "0.5.4", git = "https://github.com/romixlab/cnt", default
 
 # exact_units, the layer-2 base crates and the framework crates live in their own repositories, taken by git:
 # Cargo.lock pins each commit (`cargo update -p NAME` moves it)
-exact_units = { version = "0.2.0", git = "https://github.com/romixlab/exact_units", default-features = false }
+exact_units = { version = "0.3.1", git = "https://github.com/romixlab/exact_units", default-features = false }
 ww_crc = { version = "0.5.0", git = "https://github.com/vhrdtech/ww_base", default-features = false }
 ww_date_time = { version = "0.1.0", git = "https://github.com/vhrdtech/ww_base", default-features = false }
 ww_error = { version = "0.1.0", git = "https://github.com/vhrdtech/ww_base", default-features = false }
@@ -119,23 +119,23 @@ ww_version = { version = "0.2.0", git = "https://github.com/vhrdtech/ww_base", d
 book_outputs = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 follow_reboot = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 tests_common = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver_cli = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver_client = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver_core = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["std"] }
-wire_weaver_evolution = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-wire_weaver_py = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_api = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver_cli = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver_client = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver_core = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["std"] }
+wire_weaver_evolution = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+wire_weaver_py = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_api = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_can_sim = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_client_server = { version = "0.2.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_device = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_framer = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_link = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_device = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_framer = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_link = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_lz4 = { version = "0.1.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 ww_self = { version = "0.3.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["std"] }
-ww_settings = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_snapshots = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
-ww_stream = { version = "0.26.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_settings = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_snapshots = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
+ww_stream = { version = "0.27.0", git = "https://github.com/vhrdtech/wire_weaver", default-features = false }
 
 # the boot ROM hosts: PICOBOOT in its own repository, the STM32 ROM DFU host in
 # wire_weaver until CLT-34 moves it

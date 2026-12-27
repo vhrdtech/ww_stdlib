@@ -7,6 +7,11 @@ the repository.
 
 ## [Unreleased]
 
+
+### Changed
+
+- **Breaking:** takes wire_weaver 0.27.0 and exact_units 0.3.1: redundant CAN, constant answers, the `Arming` trait.
+
 ## [0.28.0] - 2026-12-27
 
 ### Changed
