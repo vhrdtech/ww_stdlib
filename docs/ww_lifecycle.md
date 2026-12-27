@@ -150,6 +150,9 @@ let mut shown = ShownHolds::new(&HOLDS);
 shown.set_levels(board.levels());
 ```
 
+Both take a `SmallHolds` table too, which leaves out the holder's own values and the detailed report. What they show stays
+the same.
+
 To show only the last action, write `omit = ["lifecycle.holds", "lifecycle.choices"]`.
 
 ## What it costs

@@ -1,4 +1,5 @@
 //! A device on a blocking server: another board holds a level of it and changes what it does without a host.
+//! Its table is a small one, without the holder's own values and without the detailed report.
 
 use std::time::Duration;
 
@@ -12,7 +13,7 @@ use wire_weaver::{BlockingEventQueue, CallContext, WireWeaverApiBackend};
 use ww_client_server::ResourceIndex;
 use ww_device::client::blocking::{Buffers, Clock as _};
 use ww_device::client::hold::Holder;
-use ww_device::lifecycle::{HoldTable, Holds};
+use ww_device::lifecycle::{HoldTable, SERVERS_MAX, SmallHolds};
 use ww_lifecycle::{
     ChoiceError, Event, HoldTime, LastAction, LevelChoices, OpenHold, Outcome, PathId, WithoutHost,
 };
@@ -22,8 +23,8 @@ use ww_settings::Store;
 use crate::device_tests::{CHOICES, Flash, new_flash, store_of};
 
 struct Server {
-    holds: &'static Holds<{ api_impl::PLACES }>,
-    held: HeldLevels<{ api_impl::PLACES }>,
+    holds: &'static SmallHolds<{ api_impl::PLACES }>,
+    held: HeldLevels<{ api_impl::PLACES }, 0, SERVERS_MAX, 0>,
     store: Store<Flash, 256>,
     supply_voltage: [lifecycle_api::Voltage; 2],
     motor_enabled: bool,
@@ -37,7 +38,7 @@ struct Server {
 )]
 impl Server {
     fn new(flash: Flash) -> Self {
-        let holds: &'static Holds<_> = Box::leak(Box::new(Holds::new()));
+        let holds: &'static SmallHolds<_> = Box::leak(Box::new(SmallHolds::new()));
         let mut server = Self {
             holds,
             held: HeldLevels::new(holds, CHOICES),

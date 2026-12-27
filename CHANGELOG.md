@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Added
+
+- `ww_lifecycle_device`: `ShownHolds` and `HeldLevels` take a `SmallHolds` table without the detailed report (STD-149).
+
 ### Changed
 
 - **Breaking:** takes wire_weaver 0.25.0: smaller holds, and `holds = false` for firmware that takes none.

@@ -29,7 +29,7 @@ use wire_weaver::shrink_wrap::{
     SerializeShrinkWrap, UNib32,
 };
 use ww_client_server::hold;
-use ww_device::lifecycle::{HoldTable, Holds, SERVERS_MAX, VALUES_LEN};
+use ww_device::lifecycle::{FAILED_LEN, HoldTable, Holds, SERVERS_MAX, VALUES_LEN};
 use ww_error::CommonError;
 use ww_lifecycle::{
     ChoiceError, Event, HoldTime, LastAction, LevelChoice, LevelChoices, OpenHold, Outcome, PathId,
@@ -70,13 +70,15 @@ pub struct Changed {
 /// The holds of a device as [`LifecycleInfo`](ww_lifecycle::LifecycleInfo) shows them.
 ///
 /// A device that lets nobody change its levels uses it alone, and leaves the group `choices` of the trait out.
-/// [`HeldLevels`] has one inside.
+/// [`HeldLevels`] has one inside. The parameters are those of the table, so a
+/// [`SmallHolds`](ww_device::lifecycle::SmallHolds) is shown as well.
 pub struct ShownHolds<
     const PLACES: usize,
     const BYTES: usize = VALUES_LEN,
     const SERVERS: usize = SERVERS_MAX,
+    const REPORT: usize = FAILED_LEN,
 > {
-    holds: &'static Holds<PLACES, BYTES, SERVERS>,
+    holds: &'static Holds<PLACES, BYTES, SERVERS, REPORT>,
     /// Empty before [`set_levels`](Self::set_levels)
     levels: &'static [Level],
     /// What [`poll`](Self::poll) saw last
@@ -88,11 +90,11 @@ pub struct ShownHolds<
     list: [[u8; ENTRY_LEN]; PLACES],
 }
 
-impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize>
-    ShownHolds<PLACES, BYTES, SERVERS>
+impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT: usize>
+    ShownHolds<PLACES, BYTES, SERVERS, REPORT>
 {
     /// Shows `holds`, without a level until [`set_levels`](Self::set_levels).
-    pub const fn new(holds: &'static Holds<PLACES, BYTES, SERVERS>) -> Self {
+    pub const fn new(holds: &'static Holds<PLACES, BYTES, SERVERS, REPORT>) -> Self {
         Self {
             holds,
             levels: &[],
@@ -181,7 +183,7 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize>
     }
 
     /// The levels of the device that have a place.
-    fn spots(&self) -> impl Iterator<Item = Spot> + use<PLACES, BYTES, SERVERS> {
+    fn spots(&self) -> impl Iterator<Item = Spot> + use<PLACES, BYTES, SERVERS, REPORT> {
         Spots::of(self.levels).filter(|spot| place_of::<PLACES>(*spot).is_some())
     }
 }
@@ -215,18 +217,19 @@ pub struct HeldLevels<
     const PLACES: usize,
     const BYTES: usize = VALUES_LEN,
     const SERVERS: usize = SERVERS_MAX,
+    const REPORT: usize = FAILED_LEN,
 > {
-    shown: ShownHolds<PLACES, BYTES, SERVERS>,
+    shown: ShownHolds<PLACES, BYTES, SERVERS, REPORT>,
     chosen: Settings<LifecycleSettings, RECORD_LEN>,
     state: StoreState,
     levels_changed: bool,
 }
 
-impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize>
-    HeldLevels<PLACES, BYTES, SERVERS>
+impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT: usize>
+    HeldLevels<PLACES, BYTES, SERVERS, REPORT>
 {
     /// Every level as the API says, until [`load`](Self::load). `key` is that of the choices in the settings store.
-    pub fn new(holds: &'static Holds<PLACES, BYTES, SERVERS>, key: Key) -> Self {
+    pub fn new(holds: &'static Holds<PLACES, BYTES, SERVERS, REPORT>, key: Key) -> Self {
         Self {
             shown: ShownHolds::new(holds),
             chosen: Settings::new(key, Debounce::default()),
