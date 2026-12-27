@@ -165,6 +165,12 @@ accept every frame. `ww` and the hub close their buses before they end. A bus dr
 restore in a task of the runtime, which a program that ends right after never finishes. When the device goes away, the
 bus closes with an error.
 
+Several bridges, or a bridge and another interface, can be the channels of one redundant bus:
+`ww_can:left@500k+ww_can:right@500k`. The device then has to serve the optional items `tx_events` and `tx_abort`. A
+frame counts as sent only when its event says so. A frame that a broken bus holds up is dropped with `tx_abort`, so that
+it never goes out late. A device without one of the two items is refused as a channel, and the error names the item. On
+its own it works as before.
+
 ## Tests
 
 `tests/io_can` runs two mock nodes end to end through the real host event loop. A minimal node leaves every optional
@@ -182,7 +188,8 @@ It also covers time-triggered operation and CAN XL frames.
 
 `tests/can_bridge` runs `ww_can_bridge` against a simulated board with two channels, one on a simulated bus of
 `ww_can_sim`. A host reads a node's ids through it. The test also checks the configuration, the filters, lost frames,
-a bit-rate switch and a refused one, the restore on close and an unplugged board.
+a bit-rate switch and a refused one, the restore on close and an unplugged board. Frames taken back, one that was sent
+before the abort, and a lost event are covered as well.
 
 ## More
 

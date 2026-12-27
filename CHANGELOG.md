@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Added
+
+- `ww_can_bridge`: a channel of a redundant bus, on a device with `tx_events` and `tx_abort` (STD-146).
+
 ## [0.28.0] - 2026-12-27
 
 ### Changed

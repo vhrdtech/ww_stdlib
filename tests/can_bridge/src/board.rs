@@ -1,19 +1,24 @@
 //! A simulated bridge board: `ww_can_bus::Can` channels in an array, served over the in-process medium.
 
-use tokio::sync::{mpsc, watch};
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+use tokio::sync::{Notify, mpsc, watch};
 use tokio::task::JoinHandle;
 use wire_weaver::prelude::*;
 use wire_weaver::{EventOut, RpcResult, ValidIndices};
 use wire_weaver_client::in_process::{self, TokioClock};
 use ww_can_bus::{
     CanConfig, CanError, CanId, Capabilities, ErrorState, FilterConfig, FilterConfigOwned,
-    FrameKind, NonMatching, Status, Timing, TimingLimits, TxFrame,
+    FrameKind, NonMatching, Status, Timing, TimingLimits, TxEvent, TxFrame, TxMarker, TxOutcome,
 };
 use ww_can_sim::{Frame, Id, Node};
 use ww_client_server::ResourceIndex;
 use ww_device::LinkConfig;
+use ww_si::prefix::One;
 use ww_si::ww_numeric::NumericValue;
-use ww_si::{Fixed, Hertz};
+use ww_si::{Fixed, Hertz, units};
 use ww_stream::sink::SinkCredit;
 use ww_stream::tx::Counted;
 
@@ -21,7 +26,7 @@ use ww_stream::tx::Counted;
 const MESSAGE_MAX: usize = 1024;
 /// Bytes of frames the board's sink takes before the host waits.
 const TX_CREDIT: u32 = 512;
-/// Frames the board's nodes passed on and the server didn't take yet.
+/// Frames and TX events the board's nodes passed on and the server didn't take yet.
 const RECEIVED_MAX: usize = 64;
 
 /// Whether a board built with the B135B's number types only (`u8`, `u16`, `u32`, `uvlq32`, `f32`) reads the
@@ -72,18 +77,44 @@ pub struct ChannelState {
     pub sent: usize,
 }
 
+/// The optional items the board serves.
+#[derive(Copy, Clone, Debug)]
+pub struct Optional {
+    pub tx_events: bool,
+    pub tx_abort: bool,
+}
+
+/// What happens to the TX events of the board.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Events {
+    /// The host gets them
+    Told,
+    /// They come once this changes
+    Held,
+    /// They are lost, and the next one tells so
+    Lost,
+}
+
 /// A board running on the test's `LocalSet`.
 pub struct Board {
     /// Its channels, as the tests see them: `subscribe()` waits for a change
     pub channels: watch::Sender<Vec<ChannelState>>,
     held: watch::Sender<bool>,
+    /// What happens to its TX events
+    pub events: watch::Sender<Events>,
     task: JoinHandle<()>,
 }
 
 impl Board {
     /// Serves `nodes.len()` channels at the in-process `path`, channel `i` on `nodes[i]` (none: a channel to no bus),
     /// each configured with `config` to start with. Its introspection data goes into the test resolver's cache.
-    pub fn start(path: &str, nodes: Vec<Option<Node>>, config: &CanConfig) -> Self {
+    /// It serves every item of `optional`.
+    pub fn start(
+        path: &str,
+        nodes: Vec<Option<Node>>,
+        config: &CanConfig,
+        optional: Optional,
+    ) -> Self {
         let state = ChannelState {
             config: config.clone(),
             filters: None,
@@ -94,6 +125,8 @@ impl Board {
         let channels = watch::Sender::new(vec![state; nodes.len()]);
         let (held, hold) = watch::channel(false);
         let (received_tx, received) = mpsc::channel(RECEIVED_MAX);
+        let (events, events_now) = watch::channel(Events::Told);
+        let queues: Vec<Rc<TxQueue>> = nodes.iter().map(|_| Rc::default()).collect();
         for (i, node) in nodes.iter().enumerate() {
             if let Some(node) = node {
                 tokio::task::spawn_local(pass_on(
@@ -102,13 +135,24 @@ impl Board {
                     hold.clone(),
                     received_tx.clone(),
                 ));
+                tokio::task::spawn_local(send_queued(
+                    i,
+                    node.clone(),
+                    queues[i].clone(),
+                    events_now.clone(),
+                    received_tx.clone(),
+                ));
             }
         }
         let server = Server {
             channels: channels.clone(),
             rx: nodes.iter().map(|_| Counted::new()).collect(),
             tx: nodes.iter().map(|_| SinkCredit::new(TX_CREDIT)).collect(),
+            tx_events: nodes.iter().map(|_| Counted::new()).collect(),
             nodes,
+            queues,
+            passed_on: received_tx,
+            optional,
             stream_sessions: 0,
         };
         let task = tokio::task::spawn_local(serve(
@@ -119,6 +163,7 @@ impl Board {
         Self {
             channels,
             held,
+            events,
             task,
         }
     }
@@ -139,6 +184,76 @@ enum Received {
     Frame(usize, Frame),
     /// Frames the node's receive FIFO lost
     Lost(usize, u64),
+    /// What became of a sent frame
+    Outcome(usize, TxEvent),
+    /// The same, but the event is lost
+    OutcomeLost(usize),
+}
+
+/// A frame of the host in the board's queue.
+struct Queued {
+    frame: Frame,
+    id: CanId,
+    marker: Option<TxMarker>,
+}
+
+impl Queued {
+    fn event(&self, outcome: TxOutcome) -> TxEvent {
+        TxEvent {
+            marker: self.marker,
+            id: self.id,
+            outcome,
+            queued: None,
+        }
+    }
+}
+
+/// The frames of a channel that its controller doesn't have yet.
+#[derive(Default)]
+struct TxQueue {
+    frames: RefCell<VecDeque<Queued>>,
+    added: Notify,
+}
+
+/// Sends channel `i`'s frames on `node`, one at a time, and tells what became of each.
+async fn send_queued(
+    i: usize,
+    node: Node,
+    queue: Rc<TxQueue>,
+    mut events: watch::Receiver<Events>,
+    to: mpsc::Sender<Received>,
+) {
+    loop {
+        let next = queue.frames.borrow_mut().pop_front();
+        let Some(next) = next else {
+            queue.added.notified().await;
+            continue;
+        };
+        let sent = node.stats().sent;
+        let outcome = match node.send(next.frame).await {
+            Err(_not_sendable) => TxOutcome::Rejected,
+            Ok(()) => {
+                node.flush().await;
+                if node.stats().sent > sent {
+                    TxOutcome::Sent
+                } else {
+                    TxOutcome::Aborted
+                }
+            }
+        };
+        let is_lost = match events.wait_for(|events| *events != Events::Held).await {
+            Ok(events) => *events == Events::Lost,
+            Err(_board_gone) => return,
+        };
+        let told = if is_lost {
+            Received::OutcomeLost(i)
+        } else {
+            Received::Outcome(i, next.event(outcome))
+        };
+        if to.send(told).await.is_err() {
+            return;
+        }
+    }
 }
 
 /// Passes channel `i`'s frames from `node` on, while not held.
@@ -212,16 +327,32 @@ struct Server {
     nodes: Vec<Option<Node>>,
     rx: Vec<Counted>,
     tx: Vec<SinkCredit>,
+    tx_events: Vec<Counted>,
+    queues: Vec<Rc<TxQueue>>,
+    passed_on: mpsc::Sender<Received>,
+    optional: Optional,
     stream_sessions: u32,
 }
 
 impl Server {
-    /// Sends a received frame to the host when the channel's filters let it through.
+    /// Sends a TX event to the host, or a received frame when the channel's filters let it through.
     async fn pass_on(&mut self, received: Received, out: &mut impl EventOut) {
         let (i, frame) = match received {
             Received::Frame(i, frame) => (i, frame),
             Received::Lost(i, units) => {
                 self.rx[i].lost(units);
+                return;
+            }
+            Received::OutcomeLost(i) => {
+                self.tx_events[i].lost(1);
+                return;
+            }
+            Received::Outcome(i, event) => {
+                let index = u32::try_from(i).expect("a few channels");
+                _ = api_impl::stream_data_ser()
+                    .can(index)
+                    .tx_events_send(&mut self.tx_events[i], &event, 1, None, out)
+                    .await;
                 return;
             }
         };
@@ -431,6 +562,49 @@ impl Server {
         &mut self.rx[channel(index_chain)]
     }
 
+    async fn can_tx_events(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        _index_chain: [ResourceIndex; 1],
+    ) -> RpcResult<()> {
+        if self.optional.tx_events {
+            RpcResult::Ready(())
+        } else {
+            RpcResult::Unimplemented
+        }
+    }
+
+    async fn close_can_tx_events(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        _index_chain: [ResourceIndex; 1],
+    ) {
+    }
+
+    async fn stream_can_tx_events(&mut self, index_chain: [ResourceIndex; 1]) -> &mut Counted {
+        &mut self.tx_events[channel(index_chain)]
+    }
+
+    async fn can_tx_abort(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        index_chain: [ResourceIndex; 1],
+    ) -> RpcResult<Fixed<units::Frame, One, u32>> {
+        if !self.optional.tx_abort {
+            return RpcResult::Unimplemented;
+        }
+        let i = channel(index_chain);
+        let queued = std::mem::take(&mut *self.queues[i].frames.borrow_mut());
+        for frame in &queued {
+            let event = Received::Outcome(i, frame.event(TxOutcome::Aborted));
+            self.passed_on.try_send(event).expect("room for the events");
+        }
+        // the one in the controller gets its event from `send_queued`
+        let in_controller = self.nodes[i].as_ref().map_or(0, Node::abort_pending);
+        let dropped = u32::try_from(queued.len() + in_controller).expect("a few frames");
+        RpcResult::Ready(Fixed::new(dropped))
+    }
+
     fn credit_can_tx(&mut self, index_chain: [ResourceIndex; 1]) -> &mut SinkCredit {
         &mut self.tx[channel(index_chain)]
     }
@@ -464,9 +638,14 @@ impl Server {
             _ => Frame::classic(id, data),
         }
         .expect("a frame the bus takes");
-        if let Some(node) = &self.nodes[i] {
+        if self.nodes[i].is_some() {
             // a frame no node acknowledges stays queued: the host's link times out
-            _ = node.send(frame).await;
+            self.queues[i].frames.borrow_mut().push_back(Queued {
+                frame,
+                id: value.frame.id,
+                marker: value.marker,
+            });
+            self.queues[i].added.notify_one();
         }
         let len = self.tx[i].last_item_len();
         self.tx[i].free(len);
@@ -505,7 +684,7 @@ mod api_impl {
         method_model = "_=immediate",
         property_model = "_=get_set",
         omit = [
-            "can.set_mode", "can.recover", "can.tx_abort", "can.tx_events", "can.bus_errors",
+            "can.set_mode", "can.recover", "can.bus_errors",
             "can.protocol_status", "can.bus_load", "can.detect_timing", "can.set_layout",
             "can.rx_buffers", "can.tx_buffers", "can.transceiver", "can.terminator", "can.test_pins"
         ],

@@ -3,20 +3,23 @@
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use anyhow::{Context as _, Result};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::AbortHandle;
+use tokio::time::timeout;
 use tracing::debug;
 use wire_weaver::shrink_wrap::MaxLen;
-use wire_weaver_client::can::{BusBitRates, CanFormat, CanFrame, CanInterface, RxQueue};
+use wire_weaver_client::can::{BusBitRates, CanFormat, CanFrame, CanInterface, RxQueue, TakeBack};
 use wire_weaver_client::{CallError, ClientConfig, Commander, DynClient, StreamEvent};
 use ww_can_bus::{
-    CanConfig, CanId, FilterConfigOwned, FrameKind, FrameOwned, NonMatching, RxFrameOwned,
+    CanConfig, CanId, FilterConfigOwned, FrameKind, FrameOwned, NonMatching, RxFrameOwned, TxEvent,
     TxFrameOwned,
 };
 use ww_report::path::TraitAt;
 
+use crate::handed::Handed;
 use crate::{BridgeConfig, bus_config, channel};
 
 /// Frames received from the device and not taken by the bus yet.
@@ -24,6 +27,9 @@ const RX_QUEUE_MAX: usize = 256;
 /// Frames handed to the sending task and not written to the device yet: one at a time keeps send's waiting for
 /// the device's queue.
 const TX_QUEUE_MAX: usize = 1;
+/// How long [`Bridge`] waits for the events of dropped frames before it asks the device again: a frame that reached the
+/// device after the first call is still in its queue.
+const ABORT_AGAIN: Duration = Duration::from_millis(10);
 
 /// Client of `ww_can_bus::Can` at an absolute path.
 struct CanClient {
@@ -48,6 +54,7 @@ pub struct Bridge {
     cmd: Commander,
     received: Arc<RxQueue>,
     to_device: mpsc::Sender<ToSend>,
+    handed: Arc<Handed>,
     /// The bit rates it was opened with
     rates: BusBitRates,
     /// The configuration in effect, which a bit-rate switch changes
@@ -56,7 +63,7 @@ pub struct Bridge {
     saved: CanConfig,
     /// Filters were set: on close every frame is accepted again
     filtered: bool,
-    tasks: [AbortHandle; 2],
+    tasks: Vec<AbortHandle>,
     /// [`CanInterface::close`] restored the channel: drop leaves it
     closed: AtomicBool,
     /// Keeps the connection up
@@ -115,21 +122,33 @@ impl Bridge {
             .call()
             .await
             .context("opening its frame stream")?;
+        let events = client.tx_events().call().await;
         let sink = client.tx().await.context("opening its frame sink")?;
 
         let received = Arc::new(RxQueue::new("ww_can", RX_QUEUE_MAX));
         let (to_device, from_bus) = mpsc::channel(TX_QUEUE_MAX);
         let reader = tokio::spawn(read_frames(stream, received.clone()));
-        let writer = tokio::spawn(write_frames(sink, from_bus));
+        let handed = Arc::new(Handed::new());
+        let writer = tokio::spawn(write_frames(sink, from_bus, handed.clone()));
+        let mut tasks = vec![reader.abort_handle(), writer.abort_handle()];
+        match events {
+            Ok(events) => {
+                tasks.push(tokio::spawn(read_events(events, handed.clone())).abort_handle());
+            }
+            Err(e) => handed.break_off(&format!(
+                "the device doesn't report the frames it sent (`tx_events`): {e}"
+            )),
+        }
         Ok(Self {
             cmd,
             received,
             to_device,
+            handed,
             rates,
             config: Mutex::new((wanted, config)),
             saved,
             filtered,
-            tasks: [reader.abort_handle(), writer.abort_handle()],
+            tasks,
             closed: AtomicBool::new(false),
             _device: device,
         })
@@ -208,10 +227,30 @@ async fn read_frames(
     }
 }
 
+/// Passes the outcome of sent frames on until the stream ends.
+async fn read_events(
+    mut stream: wire_weaver_client::PositionedStream<TxEvent>,
+    handed: Arc<Handed>,
+) {
+    let reason = loop {
+        match stream.recv_event().await {
+            Ok(StreamEvent::Item { value, .. }) => handed.report(value.marker, value.outcome),
+            Ok(StreamEvent::Gap { .. }) => handed.lost_events(),
+            Ok(StreamEvent::Disconnected | StreamEvent::Closed) => {
+                break "the device closed the stream of sent frames".to_owned();
+            }
+            Ok(_) => {}
+            Err(e) => break format!("the stream of sent frames failed: {e}"),
+        }
+    };
+    handed.break_off(&reason);
+}
+
 /// Writes the bus's frames to the device, one at a time, until the [Bridge] is dropped.
 async fn write_frames(
     mut sink: wire_weaver_client::Sink<TxFrameOwned>,
     mut from_bus: mpsc::Receiver<ToSend>,
+    handed: Arc<Handed>,
 ) {
     while let Some((frame, done)) = from_bus.recv().await {
         let result = sink.send_owned(frame).await.map_err(io::Error::other);
@@ -219,6 +258,7 @@ async fn write_frames(
         // the bus stopped waiting: the frame is sent anyway
         _ = done.send(result);
         if failed {
+            handed.break_off("a frame could not be written to the device");
             return;
         }
     }
@@ -237,7 +277,7 @@ fn from_device(frame: &FrameOwned) -> Option<CanFrame> {
     }
 }
 
-/// The device's frame of the bus's `frame`.
+/// The device's frame of the bus's `frame`, without a marker.
 fn to_device(frame: &CanFrame) -> io::Result<TxFrameOwned> {
     let id = if frame.extended {
         CanId::extended(frame.id)
@@ -269,15 +309,54 @@ fn to_device(frame: &CanFrame) -> io::Result<TxFrameOwned> {
 
 impl CanInterface for Bridge {
     async fn send(&self, frame: &CanFrame) -> io::Result<()> {
-        let frame = to_device(frame)?;
+        let mut frame = to_device(frame)?;
         let (done, result) = oneshot::channel();
-        self.to_device
-            .send((frame, done))
-            .await
-            .map_err(|_closed| self.received.closed_error())?;
+        let place = self.to_device.reserve().await;
+        let place = place.map_err(|_closed| self.received.closed_error())?;
+        // from here on the frame goes out, also when this call is dropped, so it counts from here on
+        frame.marker = self.handed.hand();
+        place.send((frame, done));
         result
             .await
             .map_err(|_dropped| self.received.closed_error())?
+    }
+
+    /// Waits for the TX event of every frame. A frame that the device dropped keeps it waiting until it is taken back.
+    async fn settled(&self) -> io::Result<()> {
+        self.handed.settled().await
+    }
+
+    /// Drops the frames queued on the device, until each has its TX event: one that was on the bus by then is sent.
+    async fn take_back(&self) -> io::Result<TakeBack> {
+        loop {
+            if let Some(found) = self.handed.take_back()? {
+                return Ok(found);
+            }
+            let aborted = self.client().tx_abort().call().await;
+            aborted.map_err(|e| io::Error::other(format!("dropping queued frames: {e}")))?;
+            // at the latest then it asks again
+            _ = timeout(ABORT_AGAIN, self.handed.known()).await;
+        }
+    }
+
+    /// Tries `tx_abort` while no frame waits, so the bus's frames are left alone.
+    async fn check_take_back(&self) -> io::Result<()> {
+        let refused = |why: String| io::Error::new(io::ErrorKind::Unsupported, why);
+        if let Some(why) = self.handed.broken() {
+            return Err(refused(why));
+        }
+        if self.handed.take_back()?.is_none() {
+            return Err(io::Error::new(
+                io::ErrorKind::WouldBlock,
+                "frames still wait to be sent on it",
+            ));
+        }
+        let aborted = self.client().tx_abort().call().await;
+        aborted.map(drop).map_err(|e| {
+            refused(format!(
+                "the device can't drop queued frames (`tx_abort`): {e}"
+            ))
+        })
     }
 
     async fn receive(&self) -> io::Result<CanFrame> {
@@ -315,6 +394,7 @@ impl CanInterface for Bridge {
         for task in &self.tasks {
             task.abort();
         }
+        self.handed.break_off("the bus is closed");
         self.closed.store(true, Ordering::Release);
         restore(self.client(), self.saved.clone(), self.filtered).await
     }

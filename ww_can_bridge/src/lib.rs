@@ -18,9 +18,13 @@
 //! [`BridgeConfig`]) and lets only 29-bit frames through, where the device has filters. `CanBus::close` restores the
 //! saved configuration and accepts every frame again before it returns; dropping the bus without it starts the same
 //! restore in a task of the runtime.
+//!
+//! A bridge is a channel of a redundant bus (`CanBus::redundant`) if its device serves `tx_events` and `tx_abort`: a
+//! frame counts as sent only by its event, and a frame that did not get out is dropped on the device.
 
 mod adapters;
 mod channel;
+mod handed;
 mod interface;
 
 use anyhow::Context as _;
