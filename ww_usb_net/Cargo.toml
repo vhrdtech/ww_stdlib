@@ -12,6 +12,8 @@ repository.workspace = true
 default = []
 # `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
 defmt = ["dep:defmt"]
+# Holds on trait levels for a network client: `serve::api::ApiServer::with_lifecycle`.
+lifecycle = ["ww_device", "ww_device/lifecycle"]
 # The servers (module `serve`): DHCP, the start page and the WireWeaver API over WebSocket and UDP, on embassy-net.
 ww_device = [
     "dep:cnt",
@@ -39,7 +41,7 @@ critical-section = { workspace = true, features = ["std"] }
 embassy-net = { workspace = true, features = ["dhcpv4"] }
 embassy-net-driver.workspace = true
 embassy-time = { workspace = true, features = ["generic-queue-8", "std"] }
-ww_client_server.workspace = true
+ww_client_server = { workspace = true, features = ["lifecycle"] }
 
 [lints]
 workspace = true

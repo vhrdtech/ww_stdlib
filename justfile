@@ -24,6 +24,8 @@ test-all: check
     # ww_block's crc32/crc32_update without std, at the default and the 256-entry table (TR-31)
     cargo nextest run -p ww_block --no-default-features
     cargo nextest run -p ww_block --no-default-features --features ww_crc/table-256
+    # the servers of ww_usb_net against a second IP stack (STD-148)
+    cargo nextest run -p ww_usb_net --features lifecycle
     # the Python scripts of the examples against their simulated devices, the book's Python outputs
     just test-py
 
