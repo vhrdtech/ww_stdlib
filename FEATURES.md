@@ -387,6 +387,8 @@ and what is planned. It serves humans and AI agents alike.
   - Feature `ww_device`: the servers on an `embassy-net` stack. One network client of the API at a time, over WebSocket
     or UDP, beside USB, until its session ends or it is silent for the link's peer timeout (10 s). The USB class and the
     tasks stay in the firmware.
+  - Feature `lifecycle`: the network client can hold levels (`ApiServer::with_lifecycle`). A hold ends by its own time and
+    goes on over a new connection.
   - Tested against a second IP stack over a cable in memory (`src/serve/tests.rs`) and on B135 rev B. Docs `docs/usb_net.md`.
 - ✅ **SRV-26 Device-side engine for I2C and SPI slaves** — `ww_bus_slave`, no_std, sans-IO, no alloc. `I2cSlave` and
   `SpiSlave` do what STD-35's API promises, so a firmware only wires its peripheral's interrupts to them.

@@ -2,7 +2,7 @@
 //! has the API.
 
 use super::api::{
-    self, ApiBuffers, ApiRx, ApiState, ApiTx, TransportBuffers, halves, ws_buffer_len,
+    self, ApiBuffers, ApiRx, ApiServer, ApiState, ApiTx, TransportBuffers, halves, ws_buffer_len,
 };
 use super::hub::Medium;
 use super::{Buffers, HTTP_SOCKETS, Hub, Metadata, SOCKETS, dhcp, http, stack_config};
@@ -40,6 +40,9 @@ use ww_device::ww_link::{
     Message, UdpFraming, WireVersion,
 };
 use ww_device::{LinkConfig, MessageRx, MessageTx, Priority};
+
+#[cfg(feature = "lifecycle")]
+mod lifecycle;
 
 const UID: [u8; 12] = *b"unit under t";
 const MESSAGE: usize = 512;
@@ -161,6 +164,9 @@ enum Api {
     Echo,
     /// The API server, with an API that answers nothing.
     Server,
+    /// The API server, with something that can be held.
+    #[cfg(feature = "lifecycle")]
+    Bench(&'static lifecycle::Bench),
 }
 
 struct Silent;
@@ -195,6 +201,16 @@ fn link_config() -> LinkConfig<'static> {
     );
     config.peer_timeout = PEER_TIMEOUT.into();
     config
+}
+
+fn new_server(
+    hub: &'static Hub,
+    socket: UdpSocket<'static>,
+    addresses: &Addresses,
+    state: &'static mut ApiState,
+) -> ApiServer<()> {
+    let buffers = leak(ApiBuffers::<MESSAGE, WS>::new());
+    api::server(link_config(), (), hub, socket, addresses, state, buffers)
 }
 
 /// Runs `test` on a computer that is set up by `config`, plugged into a device.
@@ -253,20 +269,16 @@ fn plugged_into(
                 .await
             }
             Api::Server => {
-                let buffers = leak(ApiBuffers::<MESSAGE, WS>::new());
-                let mut server = api::server(
-                    link_config(),
-                    (),
-                    hub,
-                    sockets.api,
-                    &addresses,
-                    state,
-                    buffers,
-                );
+                let mut server = new_server(hub, sockets.api, &addresses, state);
                 loop {
                     let woke = server.wait().await;
                     server.handle(woke, &mut Silent).await;
                 }
+            }
+            #[cfg(feature = "lifecycle")]
+            Api::Bench(bench) => {
+                let server = new_server(hub, sockets.api, &addresses, state);
+                bench.serve(server).await
             }
         }
     };
@@ -476,6 +488,10 @@ impl Session {
     async fn send(&mut self, pc: &Computer, message: &Message<'_>) {
         let mut scratch = [0; 120];
         let (kind, payload) = message.encode(&mut scratch).unwrap();
+        self.send_bytes(pc, kind, payload).await;
+    }
+
+    async fn send_bytes(&mut self, pc: &Computer, kind: u8, payload: &[u8]) {
         match self {
             Self::Udp(socket, framer) => {
                 assert!(framer.write(kind, payload).unwrap(), "the frame is empty");
@@ -486,7 +502,8 @@ impl Session {
         }
     }
 
-    async fn wait_for(&mut self, wanted: Kind) {
+    /// The payload of the next message of the kind `wanted`.
+    async fn wait_for(&mut self, wanted: Kind) -> Vec<u8> {
         let mut buf = [0; 1500];
         let mut framer = RxFramer::<UdpFraming>::new(leak([0; 3000]));
         loop {
@@ -502,7 +519,9 @@ impl Session {
                     loop {
                         framer.reassemble();
                         match framer.message() {
-                            Some((kind, _)) if kind == wanted as u8 => return,
+                            Some((kind, payload)) if kind == wanted as u8 => {
+                                return payload.to_vec();
+                            }
                             Some(_) => {}
                             None => break,
                         }
@@ -520,10 +539,18 @@ impl Session {
                     };
                     read_exact(socket, &mut buf[..len]).await;
                     if buf[0] == wanted as u8 {
-                        return;
+                        return buf[1..len].to_vec();
                     }
                 }
             }
+        }
+    }
+
+    /// The computer ends the connection of a program that was killed. UDP has none.
+    #[cfg(feature = "lifecycle")]
+    fn reset(&mut self) {
+        if let Self::WebSocket(socket) = self {
+            socket.abort();
         }
     }
 
