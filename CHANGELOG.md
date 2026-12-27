@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** takes wire_weaver 0.25.0: smaller holds, and `holds = false` for firmware that takes none.
+
 ## [0.26.1] - 2026-12-27
 
 ### Added
