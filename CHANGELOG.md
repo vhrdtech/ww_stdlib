@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-27
+
 ### Added
 
 - `ww_lifecycle_device`: `ShownHolds` and `HeldLevels` take a `SmallHolds` table without the detailed report (STD-149).
