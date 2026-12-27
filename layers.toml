@@ -143,6 +143,7 @@ ww_gpio = { layer = "api", no_std = true, contract = true }
 ww_i2c = { layer = "api", no_std = true, contract = true }
 ww_indication = { layer = "api", no_std = true, contract = true }
 ww_interned = { layer = "api", no_std = true, contract = true }
+ww_lifecycle = { layer = "api", no_std = true, contract = true }
 ww_log = { layer = "api", no_std = true, contract = true }
 ww_logic_analyzer = { layer = "api", no_std = true, contract = true }
 ww_memory = { layer = "api", no_std = true, contract = true }
@@ -163,6 +164,8 @@ ww_rework_guard = { layer = "shared", no_std = true, contract = true }
 
 ww_bus_slave = { layer = "device", no_std = true }
 ww_defmt_logger = { layer = "device", no_std = true, unsafe = true }
+# `contract`: its api_snapshots/ hold the settings group a device stores
+ww_lifecycle_device = { layer = "device", no_std = true, contract = true }
 ww_usb_net = { layer = "device", no_std = true }
 
 ww_boot_rom = { layer = "host" }
@@ -235,6 +238,8 @@ io_spi = { layer = "tests" }
 io_spi_api = { layer = "tests", no_std = true }
 io_uart = { layer = "tests" }
 io_uart_api = { layer = "tests", no_std = true }
+lifecycle = { layer = "tests" }
+lifecycle_api = { layer = "tests", no_std = true }
 log_defmt = { layer = "tests", unsafe = true }
 log_defmt_api = { layer = "tests", no_std = true }
 logic_analyzer = { layer = "tests" }
@@ -265,6 +270,7 @@ ww_gpio = ["wire_weaver", "wire_weaver_client"]
 ww_i2c = ["wire_weaver", "wire_weaver_client"]
 ww_indication = ["wire_weaver", "wire_weaver_client"]
 ww_interned = ["wire_weaver", "wire_weaver_client"]
+ww_lifecycle = ["wire_weaver", "wire_weaver_client"]
 ww_log = ["wire_weaver", "wire_weaver_client"]
 ww_logic_analyzer = ["wire_weaver", "wire_weaver_client"]
 ww_memory = ["wire_weaver", "wire_weaver_client"]

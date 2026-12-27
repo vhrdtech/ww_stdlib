@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Added
+
+- `ww_lifecycle`, `ww_lifecycle_device`: last action, open holds and stored choices of a device's held levels (STD-149).
+
 ### Changed
 
 - **Breaking:** takes wire_weaver 0.24.0: a hand-written `lifecycle::Level` needs a `key`; generated servers have it.

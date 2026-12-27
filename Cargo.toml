@@ -20,6 +20,8 @@ members = [
     "ww_i2c_hl",
     "ww_indication",
     "ww_interned",
+    "ww_lifecycle",
+    "ww_lifecycle_device",
     "ww_log",
     "ww_logic_analyzer",
     "ww_memory",
@@ -158,6 +160,8 @@ ww_i2c = { version = "0.3.0", path = "./ww_i2c", default-features = false }
 ww_i2c_hl = { version = "0.2.0", path = "./ww_i2c_hl" }
 ww_indication = { version = "0.2.0", path = "./ww_indication", default-features = false }
 ww_interned = { version = "0.2.0", path = "./ww_interned", default-features = false }
+ww_lifecycle = { version = "0.1.0", path = "./ww_lifecycle", default-features = false }
+ww_lifecycle_device = { version = "0.1.0", path = "./ww_lifecycle_device" }
 ww_log = { version = "0.2.0", path = "./ww_log", default-features = false }
 ww_logic_analyzer = { version = "0.3.0", path = "./ww_logic_analyzer", default-features = false }
 ww_onewire = { version = "0.3.0", path = "./ww_onewire", default-features = false }
@@ -201,6 +205,7 @@ io_onewire_api = { version = "0.1.0", path = "./tests/io_onewire_api" }
 io_pwm_api = { version = "0.1.0", path = "./tests/io_pwm_api" }
 io_spi_api = { version = "0.1.0", path = "./tests/io_spi_api" }
 io_uart_api = { version = "0.1.0", path = "./tests/io_uart_api" }
+lifecycle_api = { version = "0.1.0", path = "./tests/lifecycle_api" }
 log_defmt_api = { version = "0.1.0", path = "./tests/log_defmt_api" }
 logic_analyzer_api = { version = "0.1.0", path = "./tests/logic_analyzer_api" }
 node_api = { version = "0.1.0", path = "./examples/node_api" }

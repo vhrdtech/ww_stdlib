@@ -378,6 +378,10 @@ and what is planned. It serves humans and AI agents alike.
 
 ## Server / device side (`SRV`)
 
+- ✅ **STD-149 Holds of a device in one place** — `ww_lifecycle::LifecycleInfo`: the last action, the open holds, and per
+  level the hold time and "keep going" a person chose. `ww_lifecycle_device::HeldLevels` serves it, async and blocking.
+  - Stored as a `ww_settings` group on wire `w1`, keyed by the CRC-32C of the level's names (`LevelKey`), so it survives
+    levels that are added, removed or reordered. Docs `docs/ww_lifecycle.md`, tests `tests/lifecycle`.
 - 🧪 **STD-148 Device side of a USB network interface** — `ww_usb_net`, no_std: a /30 from the chip UID, the DHCP
   server for one computer, the start page, who may load it and open the WebSocket (`Host` and `Origin`), stream owners.
   - Feature `ww_device`: the servers on an `embassy-net` stack. One network client of the API at a time, over WebSocket

@@ -1,0 +1,38 @@
+[package]
+name = "ww_lifecycle_device"
+version = "0.1.0"
+authors.workspace = true
+description = "Device side of ww_lifecycle: stores what a person chose for held levels and applies it to the holds"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Wire version of the stored types of this crate (EVO-26): the choices a device keeps in its settings store
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
+[features]
+default = []
+# defmt::Format on the stored types
+defmt = [
+    "dep:defmt",
+    "ww_device/defmt",
+    "ww_lifecycle/defmt",
+    "ww_settings/defmt",
+    "ww_si/defmt",
+]
+
+[dependencies]
+defmt = { workspace = true, optional = true }
+embedded-storage-async.workspace = true
+wire_weaver.workspace = true
+ww_client_server = { workspace = true, features = ["lifecycle"] }
+ww_device = { workspace = true, features = ["lifecycle"] }
+ww_error.workspace = true
+ww_lifecycle.workspace = true
+ww_settings.workspace = true
+ww_si.workspace = true
+
+[lints]
+workspace = true
