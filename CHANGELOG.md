@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- Takes wire_weaver 0.27.3: time-triggered CAN and a new model format; each device's API hash changes once.
+
 ## [0.29.0] - 2026-12-27
 
 ### Changed
