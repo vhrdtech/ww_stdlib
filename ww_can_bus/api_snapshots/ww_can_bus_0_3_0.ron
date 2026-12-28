@@ -1,7 +1,7 @@
 // ww_can_bus 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 13b9f45c975970fca3c5c1ef041e410af6d70b93c65d27f9ed4ba6aa904df3a2
-(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
+// shrink_wrap sha256: 0de3977bf850ffc81280c6695582ad88c4841063235c5f0056d2e0e4903183c1
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "CAN bus over WireWeaver: a device (a USB-CAN adapter, a gateway, a node with a CAN port, a bus analyzer or",
     "debugger) lets a host send and receive frames on its CAN buses, configure them and watch their state.",
     "",

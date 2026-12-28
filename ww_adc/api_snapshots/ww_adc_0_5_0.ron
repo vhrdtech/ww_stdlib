@@ -1,7 +1,7 @@
 // ww_adc 0.5.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 66d786d78b3fa19c5c10cfc6b71d5275f5cbffc9bd8d1a55f1fe2cd1efa5e704
-(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
+// shrink_wrap sha256: 9860959c49f4c7b672ce474f36fa850e6138a500165e592cf70174247de38453
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "Analog inputs over WireWeaver: single calibrated readings, continuous sampling, and lossless captures into device",
     "RAM.",
     "",

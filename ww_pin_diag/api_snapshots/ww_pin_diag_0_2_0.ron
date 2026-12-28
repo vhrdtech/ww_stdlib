@@ -1,7 +1,7 @@
 // ww_pin_diag 0.2.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 8bb28cb7dd6d94901c89f2369a6ee0ceade26b63fe4c8d851c70f48fab525ddb
-(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
+// shrink_wrap sha256: 93415f4eb8e71ed00a3c529e9b4c885a75b34fd6b4140b36a02981544335e33b
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "Raw access to a board\'s digital points for bring-up, verification and production tests (STD-47).",
     "",
     "A *point* is anything digital the firmware lets a test touch: an MCU pin, an output of a shift register or an",

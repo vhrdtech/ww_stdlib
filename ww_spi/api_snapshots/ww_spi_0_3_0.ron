@@ -1,7 +1,7 @@
 // ww_spi 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 1069eecac8676ef5527e92852580dd4558e8889fb9f43a1c0d6bcf3ce8d19ee5
-(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
+// shrink_wrap sha256: 30f179e19eb12d04744681d0805ae53b9a7a406f34158894df41a240fb170755
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "SPI over WireWeaver: a device lets a host talk to the SPI devices on its bus, hold CS for several operations in",
     "one transaction, or watch a bus without taking part.",
     "",

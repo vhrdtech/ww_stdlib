@@ -1,7 +1,7 @@
 // ww_block 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: ea134095637d414803aaedd8491e0a05fd2f81c425981024ba6af3d7b5c66164
-(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
+// shrink_wrap sha256: 4c15a9085effef229317e1e3674d5497fd98d9516e101e84032bf5caf4bfe24a
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "A block device over WireWeaver (STD-39): an SD card, eMMC or flash read, checked, written and erased in whole",
     "blocks by their address (LBA).",
     "",

@@ -1,7 +1,7 @@
 // ww_signal_generator 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: abda97e88e7b4a5235e5e1a2a5f6667cc59c29658e021e3f9d68a5aa652b3c70
-(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
+// shrink_wrap sha256: ee7817fbd446154caed0fb9ac08c437f28fca00f2fa10fff2ff09276403d15de
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "Signal generators over WireWeaver: digital patterns on many pins at a fixed rate, and waveforms on DACs.",
     "",
     "# Traits",

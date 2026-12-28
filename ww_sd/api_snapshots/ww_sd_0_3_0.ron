@@ -1,7 +1,7 @@
 // ww_sd 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 8c2cdf0a47a517cb2c3f6344eec59a7544ea75b42f36c85b0da5b3e119c80ebd
-(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
+// shrink_wrap sha256: 323a63f820b317f221c0c275e6cb6eb7b6e01bb754b40c03b37c0ba22ec3cf76
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "Raw access to an SD card over WireWeaver (STD-40): its state, its registers as the card sent them, the init",
     "sequence with what each step answered, and single raw commands with their response, status bits and timing.",
     "",

@@ -1,7 +1,7 @@
 // ww_onewire 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 5a1e4757f0a6a8f976fd46ed50bfd151c98c953e9fbedc7fb826b11ce25bc27c
-(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
+// shrink_wrap sha256: 11cfb635b3856d6523887aef5ee20191941e14d9fa0cd8d8ed8356b05e961087
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "1-Wire over WireWeaver: a device (a USB adapter, a dev board, an instrument) lets a host reset the bus, find the",
     "ROM ids on it, and run addressed transactions against them.",
     "",
