@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-29
+
 ### Changed
 
 - **Breaking:** takes wire_weaver 0.28.0: CAN slots on real boards; drivers with `can::hold::Hold` need edits.
