@@ -82,7 +82,10 @@ async fn ping(pc: &Computer, client: &mut Session) -> Result<(), NotArmed> {
 #[test]
 fn a_silent_program_loses_its_level_before_its_place() {
     const TIME: Duration = Duration::from_millis(200);
-    assert!(TIME * 2 < PEER_TIMEOUT, "the time in force is the shorter one");
+    assert!(
+        TIME * 2 < PEER_TIMEOUT,
+        "the time in force is the shorter one"
+    );
     for medium in [Medium::Udp, Medium::WebSocket] {
         with_bench(async |pc, bench| {
             let mut client = Session::start(&pc, medium, 5000).await;

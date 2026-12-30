@@ -1,7 +1,7 @@
 //! The gateway of [`arming`](super::arming) on a device that takes holds: its table is `Holds`, and it leaves
 //! `Can::arming` out.
 
-use super::arming::Controller;
+use super::arming::{Controller, local};
 use super::{
     MockFrame, Model, RATE_500K, capabilities, configure, loopback, state_after, tx_frame,
 };
@@ -28,14 +28,6 @@ struct Server {
     stream_sessions: u32,
 }
 
-#[expect(
-    clippy::unused_self,
-    reason = "the generated dispatch calls every handler as a method"
-)]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "the generated dispatch hands every argument over by value"
-)]
 impl Server {
     fn lifecycle_gate(&self) -> &Gate {
         self.holds.gate()
@@ -44,6 +36,10 @@ impl Server {
     gateway_handlers!();
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated dispatch is async, and every handler here is not"
+)]
 mod api_impl {
     wire_weaver::ww_codegen!(
         io_can_api :: Gateway for super::Server,
@@ -138,11 +134,11 @@ async fn start(path: &str) -> (TestDevice, Client, Arc<Mutex<Model>>) {
 
 #[tokio::test(start_paused = true)]
 async fn a_held_gateway_leaves_the_bus_without_its_program() {
-    let test = async {
+    local(async {
         let (_device, client, model) = start("io_can/held_lost").await;
         // nobody can arm it: the device takes holds
         let armed = client.can().arm("gateway").send().await;
-        let error = armed.err().expect("no arming here");
+        let error = armed.map(drop).expect_err("no arming here");
         assert!(
             matches!(&error, Error::RemoteError(error) if matches!(error.kind, ErrorKindOwned::Unimplemented)),
             "{error:?}"
@@ -163,6 +159,6 @@ async fn a_held_gateway_leaves_the_bus_without_its_program() {
         drop(hold);
         sleep(700 * MS).await;
         assert_eq!(mode(), Mode::Off);
-    };
-    tokio::task::LocalSet::new().run_until(test).await;
+    })
+    .await;
 }

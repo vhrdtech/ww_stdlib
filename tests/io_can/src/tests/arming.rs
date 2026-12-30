@@ -3,6 +3,7 @@
 use super::{
     MockFrame, Model, RATE_500K, capabilities, configure, loopback, state_after, tx_frame,
 };
+use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tests_common::{ARM_PLACES, Fate, TestDevice, TestProcessEventsAsync};
@@ -119,14 +120,6 @@ struct Server {
     stream_sessions: u32,
 }
 
-#[expect(
-    clippy::unused_self,
-    reason = "the generated dispatch calls every handler as a method"
-)]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "the generated dispatch hands every argument over by value"
-)]
 impl Server {
     fn lifecycle_gate(&self) -> &Gate {
         self.arms.gate()
@@ -135,6 +128,10 @@ impl Server {
     gateway_handlers!();
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "the generated dispatch is async, and every handler here is not"
+)]
 mod api_impl {
     wire_weaver::ww_codegen!(
         io_can_api :: Gateway for super::Server,
@@ -228,8 +225,8 @@ async fn start(path: &str) -> (TestDevice, Client, Arc<Mutex<Model>>) {
 }
 
 /// Runs a test on a `LocalSet`, where the device's task is.
-async fn local(test: impl Future<Output = ()>) {
-    tokio::task::LocalSet::new().run_until(test).await;
+pub fn local(test: impl Future<Output = ()> + 'static) -> Pin<Box<dyn Future<Output = ()>>> {
+    Box::pin(async { tokio::task::LocalSet::new().run_until(test).await })
 }
 
 fn mode(model: &Mutex<Model>) -> Mode {
@@ -250,7 +247,7 @@ async fn a_gateway_leaves_the_bus_without_its_program() {
             sleep(100 * MS).await;
             armed.alive().await.unwrap();
         }
-        assert_eq!(model.lock().unwrap().sent, [frame.clone()]);
+        assert_eq!(model.lock().unwrap().sent, std::slice::from_ref(&frame));
         assert_eq!(mode(&model), Mode::InternalLoopback);
 
         sleep(700 * MS).await;

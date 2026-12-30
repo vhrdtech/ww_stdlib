@@ -137,7 +137,7 @@ impl<M: Copy, Q: TimedRequests> ApiServer<M, Q> {
     /// of an armed level take.
     #[must_use]
     pub fn with_send_limit(self, limit: core::time::Duration) -> Self {
-        ApiServer(self.0.with_send_limit(limit))
+        Self(self.0.with_send_limit(limit))
     }
 }
 
@@ -179,7 +179,11 @@ macro_rules! device_actions {
     };
 }
 
-device_actions!(#[cfg(feature = "lifecycle")] [], WithHolds<Q>);
+device_actions!(
+    #[cfg(feature = "lifecycle")]
+    [],
+    WithHolds<Q>
+);
 device_actions!(#[cfg(feature = "arming")] [const PLACES: usize], WithArms<Q, PLACES>);
 
 /// Length of a WebSocket buffer for messages of up to `max_message_len`, the `WS` of [`ApiBuffers`].

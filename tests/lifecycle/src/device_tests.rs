@@ -585,9 +585,17 @@ async fn a_time_and_what_happens_without_a_host_are_chosen_apart() {
         };
         assert_eq!(bench.levels().await.levels[0].time_min, Some(ms(10)));
         let at = || path(SUPPLY_0);
-        lifecycle.keep_going_without_host(at()).call().await.unwrap();
+        lifecycle
+            .keep_going_without_host(at())
+            .call()
+            .await
+            .unwrap();
         assert_eq!(supply().await, (None, WithoutHost::KeepGoing));
-        lifecycle.set_time(at(), Some(ms(700))).call().await.unwrap();
+        lifecycle
+            .set_time(at(), Some(ms(700)))
+            .call()
+            .await
+            .unwrap();
         assert_eq!(supply().await, (Some(ms(700)), WithoutHost::KeepGoing));
         lifecycle.stop_without_host(at()).call().await.unwrap();
         assert_eq!(supply().await, (Some(ms(700)), WithoutHost::Stop));

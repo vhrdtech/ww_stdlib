@@ -43,6 +43,13 @@ pub const LEVELS: &[Level] = &[Level {
 }];
 
 /// Which program has the motor.
+#[cfg_attr(
+    all(feature = "lifecycle", feature = "arming"),
+    expect(
+        clippy::large_enum_variant,
+        reason = "a test makes one, and leaks it as the static of a device"
+    )
+)]
 pub enum Table {
     #[cfg(feature = "lifecycle")]
     Holds(Holds<1>),

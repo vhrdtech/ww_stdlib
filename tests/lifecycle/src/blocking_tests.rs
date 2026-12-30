@@ -120,7 +120,9 @@ impl Server {
         _cx: &mut Context<'_, impl BlockingEventOut>,
         level: RefVec<'_, PathId>,
     ) -> RpcResult<Result<(), wire_weaver::Error<'_, ChoiceError>>> {
-        RpcResult::Ready(block_on(self.held.stop_without_host(&mut self.store, &level)))
+        RpcResult::Ready(block_on(
+            self.held.stop_without_host(&mut self.store, &level),
+        ))
     }
 
     fn lifecycle_keep_going_without_host(

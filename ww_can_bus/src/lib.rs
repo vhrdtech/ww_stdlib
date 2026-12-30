@@ -66,10 +66,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
-use ww_si::prefix::{Milli, One};
-use ww_si::units::{self, Per};
 /// The crate of [`Can`]'s trait `arming`, by which generated code names it.
 pub use ww_arming;
+use ww_si::prefix::{Milli, One};
+use ww_si::units::{self, Per};
 pub use ww_si::{Baud, Hertz, Ohm, Second};
 use ww_si::{Fixed, Index, Range};
 
