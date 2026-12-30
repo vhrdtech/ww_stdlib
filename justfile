@@ -25,7 +25,7 @@ test-all: check
     cargo nextest run -p ww_block --no-default-features
     cargo nextest run -p ww_block --no-default-features --features ww_crc/table-256
     # the servers of ww_usb_net against a second IP stack (STD-148)
-    cargo nextest run -p ww_usb_net --features lifecycle
+    cargo nextest run -p ww_usb_net --features lifecycle,arming
     # the Python scripts of the examples against their simulated devices, the book's Python outputs
     just test-py
 
