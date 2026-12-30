@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-31
+
 ### Added
 
 - `ww_lifecycle`, `ww_lifecycle_device`: armed levels beside holds, and a call for each part of a choice (STD-149).
