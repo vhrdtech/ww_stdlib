@@ -34,6 +34,21 @@
 //! time a frame waited in the transmit queue ([`TxEvent::queued`]), bus load (`Can::bus_load`), the transceiver loop
 //! delay ([`ProtocolStatus::tdc_value`]) and the bit timing of an unknown bus (`Can::detect_timing`).
 //!
+//! # A program that is gone
+//!
+//! A gateway may have to stop sending when the program behind it crashes. The API that mounts [Can] says how long the
+//! device waits and what its driver does then: `#[lifecycle(hold = optional, time = "1 s", steps = "leaves the bus",
+//! limit = "100 ms")]`. A program then arms the controller through its trait `arming` ([`ww_arming::Arming`]). When the
+//! program is gone, the server closes its streams, and the steps of the driver stop the controller. [Can] has no value
+//! that is safe on every bus, so without `steps` the controller stays on the bus and frames already queued still go
+//! out.
+//!
+//! With `hold = required` the device refuses `set_termination` and `test_pins` to a program that didn't arm the
+//! controller. It doesn't refuse `configure` and `tx`: they change settings and send frames, and drive no output of
+//! the device itself.
+//!
+//! A mount without such a declaration has no `arming`, so a bridge that doesn't want it changes nothing.
+//!
 //! # Time
 //!
 //! Every received frame, TX event and bus error says when it happened, as the time in its counted stream's event
@@ -53,6 +68,8 @@
 use ww_api::prelude::*;
 use ww_si::prefix::{Milli, One};
 use ww_si::units::{self, Per};
+/// The crate of [`Can`]'s trait `arming`, by which generated code names it.
+pub use ww_arming;
 pub use ww_si::{Baud, Hertz, Ohm, Second};
 use ww_si::{Fixed, Index, Range};
 
@@ -322,6 +339,12 @@ pub trait Can {
     #[errors(CommonError(WrongState))]
     #[effect(outbound, actuate)]
     fn test_pins(tx: TxPin) -> Result<BusLevel, CanError>;
+
+    /// A program arms the controller and pings; when it is gone, the device brings the controller to what the API that
+    /// mounts it declares. The server leaves this out by itself where the mount has no `#[lifecycle(hold = ..)]`.
+    #[optional]
+    #[since = "w3.1"]
+    ww_impl!(arming: ww_arming::Arming);
 }
 // --8<-- [end:can]
 
@@ -344,7 +367,7 @@ mod tests {
             version.major.0, version.minor.0, version.patch.0
         );
         assert_eq!(numbers, env!("CARGO_PKG_VERSION"));
-        assert_eq!((WIRE.line.0, WIRE.revision.0), (3, 0), "wire w3.0");
+        assert_eq!((WIRE.line.0, WIRE.revision.0), (3, 1), "wire w3.1");
     }
 
     /// The embedded bundle is the saved snapshot of this version and defines the received frame (STD-145).

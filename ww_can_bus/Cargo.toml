@@ -10,12 +10,12 @@ repository.workspace = true
 
 # Wire version of the traits and types of this crate (EVO-26): `#[since]` in it names its revisions
 [package.metadata.wire_weaver]
-wire = "w3.0"
+wire = "w3.1"
 
 [features]
 default = ["std"]
 # Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
-std = ["ww_api/std", "ww_si/std"]
+std = ["ww_api/std", "ww_arming/std", "ww_si/std"]
 # `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
 defmt = ["ww_api/defmt", "ww_si/defmt"]
 # CAN XL (`CanXl`, `XlFrame`): 2 KiB frames, so only devices with XL carry them
@@ -23,6 +23,8 @@ xl = []
 
 [dependencies]
 ww_api = { workspace = true, default-features = false }
+# `Can::arming`: a program arms a controller, which leaves the bus when the program is gone
+ww_arming.workspace = true
 ww_si = { workspace = true, default-features = false, features = ["time", "electrical", "dimensionless", "information", "counting"] }
 
 [dev-dependencies]
