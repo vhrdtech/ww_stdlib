@@ -1,9 +1,10 @@
 // ww_lifecycle_device 0.1.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: de8cca047ed155c5d09c40d1bdd0f0f80b077390fcceeee8c8f57b5abd282ee8
+// shrink_wrap sha256: daea115045a49636354f0a30bda1b0e8d7c7f89614e42ba022318baacbce56da
 (magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "Device side of [`ww_lifecycle`] (STD-149): [`HeldLevels`] shows what the holds of a device do, stores what a person",
-    "chose for its levels, and applies it.",
+    "chose for its levels, and applies it. `ArmedLevels`, with the feature `arming`, does the same for levels that",
+    "programs arm through `ww_arming::Arming`.",
     "",
     "```ignore",
     "static HOLDS: Holds<{ api_impl::PLACES }> = Holds::new();",
@@ -21,6 +22,10 @@
     "if changed.open_holds { board.mark_changed_lifecycle_open_holds() }",
     "if changed.levels { board.mark_changed_lifecycle_levels() }",
     "```",
+    "",
+    "With `static ARMS: Arms<{ api_impl::PLACES }> = Arms::new(&api_impl::ARMING)` it is `ArmedLevels::new(&ARMS, Key(2))`.",
+    "Its `open_holds` also takes the time, as `last_action` does. The rest is the same, and so are the stored choices: a",
+    "device that moves from holds to arming keeps them, when its levels keep their names.",
     "",
     "[stored] says what is kept and why it survives another version of the API.",
 ], crate_idx: 0, trait_name: "ww_lifecycle_device", items: [], compact_id: None, meta: None), types: [
@@ -181,10 +186,10 @@
     (crate_id: "ww_lifecycle_device", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
     (crate_id: "exact_units", version: (major: 0, minor: 3, patch: 1, pre: None, build: None)),
     (crate_id: "ww_lifecycle", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
-], root_omitted: None, wire: Some((line: 1, revision: 0)), ext_wire: Some([
-    Some((line: 1, revision: 0)),
+], root_omitted: None, wire: Some((line: 1, revision: 1)), ext_wire: Some([
+    Some((line: 1, revision: 1)),
     None,
-    Some((line: 1, revision: 0)),
+    Some((line: 1, revision: 1)),
 ]), settings: Some([
     (def: (size: Unsized, crate_idx: 0, docs: [
         "The choices of a person, as a group of the device\'s settings store.",
