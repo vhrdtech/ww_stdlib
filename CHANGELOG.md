@@ -17,6 +17,7 @@ the repository.
 
 - **Breaking:** a server of a held `ww_can_bus::Can` with `Holds` adds `omit = ["can.arming"]` (STD-151).
 - **Breaking:** a server with `lifecycle.choices` implements three more calls of `ww_lifecycle` (STD-149).
+- **Breaking:** takes wire_weaver dec93f0aab: a server with a mount slot turns on `ww_device/mounts` (SRV-129).
 
 ## [0.30.0] - 2026-12-29
 
