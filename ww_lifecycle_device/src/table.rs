@@ -1,34 +1,49 @@
 //! The tables a device keeps its levels in, as [`Shown`](crate::Shown) and [`Chosen`](crate::Chosen) read them.
 
 use wire_weaver::lifecycle::{Instant, Place};
-use wire_weaver::shrink_wrap::{ArrayString, UNib32};
-use ww_client_server::hold::{self, HOLDER_NAME_LEN_MAX, Millis};
+#[cfg(feature = "arming")]
+use wire_weaver::shrink_wrap::ArrayString;
+use wire_weaver::shrink_wrap::UNib32;
+use ww_client_server::hold::{self, Millis};
 #[cfg(feature = "arming")]
 use ww_device::arming::Arms;
-use ww_device::lifecycle::{HoldTable, Holds};
+use ww_device::lifecycle::{HoldTable, HolderName, Holds};
 use ww_lifecycle::{Event, Outcome};
 
 /// The table of a device's levels: `Holds`, or `Arms` with the feature `arming`.
 ///
 /// It can't be implemented elsewhere: its module is private.
 pub trait LevelTable: 'static {
+    /// The name of a program, as the table keeps it: a copy in another type costs flash.
+    type Name: ProgramName;
+
     /// Counts what `last_action` shows, and what `open_holds` does.
     fn changes(&self) -> Changes;
 
     /// What happened last, `None` when nothing did since the start.
-    fn last(&self, now: Instant) -> Option<Last>;
+    fn last(&self, now: Instant) -> Option<Last<Self::Name>>;
 
     /// What counts for `place`: the hold time of a program that asks for none, and what happens without one.
     fn choose(&self, place: Place, time: Option<Millis<u32>>, without_host: hold::WithoutHost);
 }
 
-/// The name of a program, as a table keeps it.
-pub(crate) type Name = ArrayString<HOLDER_NAME_LEN_MAX>;
+/// The name of a program in a table.
+pub trait ProgramName {
+    /// The name, empty for the device itself.
+    fn text(&self) -> &str;
+}
 
-/// `who` of a table, which keeps no name that is too long for this.
-pub(crate) fn name_of(who: &str) -> Name {
-    debug_assert!(who.len() <= HOLDER_NAME_LEN_MAX, "a table cuts names");
-    Name::try_from(who).unwrap_or_default()
+impl ProgramName for HolderName {
+    fn text(&self) -> &str {
+        self.as_str()
+    }
+}
+
+#[cfg(feature = "arming")]
+impl<const LEN: usize> ProgramName for ArrayString<LEN> {
+    fn text(&self) -> &str {
+        self.as_str()
+    }
 }
 
 /// The counters of a table.
@@ -39,18 +54,18 @@ pub struct Changes {
 }
 
 impl Changes {
-    pub(crate) const NONE: Self = Changes {
+    pub(crate) const NONE: Self = Self {
         last_action: 0,
         open_holds: 0,
     };
 }
 
 /// The last action of a table.
-pub struct Last {
+pub struct Last<N> {
     pub(crate) event: Event,
     /// `None` for the whole device
     pub(crate) place: Option<Place>,
-    pub(crate) who: Name,
+    pub(crate) who: N,
     pub(crate) ago: Millis<u32>,
     pub(crate) outcome: Outcome,
     pub(crate) failed: UNib32,
@@ -59,6 +74,8 @@ pub struct Last {
 impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT: usize> LevelTable
     for Holds<PLACES, BYTES, SERVERS, REPORT>
 {
+    type Name = HolderName;
+
     fn changes(&self) -> Changes {
         Changes {
             last_action: self.ends(),
@@ -66,7 +83,7 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
         }
     }
 
-    fn last(&self, now: Instant) -> Option<Last> {
+    fn last(&self, now: Instant) -> Option<Last<Self::Name>> {
         let last = self.last_action(now)?;
         Some(Last {
             event: match last.event {
@@ -78,7 +95,7 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
                 hold::HoldEvent::Unknown(other) => Event::Unknown(other),
             },
             place: last.place,
-            who: name_of(last.who.as_str()),
+            who: last.who,
             ago: last.ago,
             outcome: match last.progress {
                 _ if last.kept => Outcome::Kept,
@@ -100,7 +117,8 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
 
 #[cfg(feature = "arming")]
 impl<const PLACES: usize> LevelTable for Arms<PLACES> {
-    /// The table has one counter for both: what one of them shows may be the same as before.
+    type Name = ArrayString<{ ww_arming::NAME_LEN_MAX }>;
+
     fn changes(&self) -> Changes {
         let changes = Arms::changes(self);
         Changes {
@@ -109,7 +127,7 @@ impl<const PLACES: usize> LevelTable for Arms<PLACES> {
         }
     }
 
-    fn last(&self, now: Instant) -> Option<Last> {
+    fn last(&self, now: Instant) -> Option<Last<Self::Name>> {
         use ww_arming::{Ended, Steps};
 
         let last = self.last_end(now)?;

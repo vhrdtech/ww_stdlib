@@ -48,7 +48,7 @@ pub mod stored;
 mod table;
 
 use stored::{CHOICES_MAX, LifecycleSettings, NO_PATH, PathIds, Spot, Spots, hold_time};
-use table::{Changes, LevelTable, Name, name_of};
+use table::{Changes, LevelTable, ProgramName};
 
 /// Error of a call that stores a choice.
 pub type SetError = wire_weaver::Error<'static, ChoiceError>;
@@ -161,7 +161,7 @@ impl<T: LevelTable, const PLACES: usize> Shown<T, PLACES> {
             return GetResult::Value(LastAction::NothingSinceStart);
         }
         let spot = last.place.and_then(|place| self.spot(place));
-        let who = last.who.as_str().as_bytes();
+        let who = last.who.text().as_bytes();
         let Some(name) = self.list.as_flattened_mut().get_mut(..who.len()) else {
             return no_room();
         };
@@ -181,7 +181,7 @@ impl<T: LevelTable, const PLACES: usize> Shown<T, PLACES> {
     /// The property `open_holds`, from the levels that programs have now.
     fn open<D>(
         &mut self,
-        open: impl Iterator<Item = Open>,
+        open: impl Iterator<Item = Open<T::Name>>,
     ) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_, D>> {
         let levels = self.levels;
         let open = open.filter_map(|open| {
@@ -194,7 +194,7 @@ impl<T: LevelTable, const PLACES: usize> Shown<T, PLACES> {
                 level: RefVec::Slice {
                     slice: spot.path(&mut ids),
                 },
-                who: open.who.as_str(),
+                who: open.who.text(),
                 time: hold_time(open.time),
                 ago: open.ago.map(hold_time),
             };
@@ -221,7 +221,7 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
         let table = self.table;
         self.open(table.open_holds().map(|hold| Open {
             place: hold.place,
-            who: name_of(hold.who.as_str()),
+            who: hold.who,
             time: hold.time,
             ago: None,
         }))
@@ -246,10 +246,19 @@ impl<const PLACES: usize> ShownArms<PLACES> {
 }
 
 /// What a person changes about a level.
-enum Change {
-    Both(Option<HoldTime>, WithoutHost),
-    Time(Option<HoldTime>),
-    WithoutHost(WithoutHost),
+#[derive(Clone, Copy)]
+struct Change {
+    time: NewTime,
+    /// `None` stays as it is
+    without_host: Option<WithoutHost>,
+}
+
+/// The hold time in a [`Change`].
+#[derive(Clone, Copy)]
+enum NewTime {
+    Same,
+    /// `None` is the author's time
+    Set(Option<HoldTime>),
 }
 
 /// The table `T` of a device as [`LifecycleInfo`](ww_lifecycle::LifecycleInfo) shows it, and what a person chose for
@@ -312,7 +321,14 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
         time: Option<HoldTime>,
         without_host: WithoutHost,
     ) -> impl Future<Output = Result<(), SetError>> {
-        self.change(store, path, Change::Both(time, without_host))
+        self.change(
+            store,
+            path,
+            Change {
+                time: NewTime::Set(time),
+                without_host: Some(without_host),
+            },
+        )
     }
 
     /// Stores the hold time a person chose for the level at `path` and applies it:
@@ -327,7 +343,14 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
         path: &RefVec<'_, PathId>,
         time: Option<HoldTime>,
     ) -> impl Future<Output = Result<(), SetError>> {
-        self.change(store, path, Change::Time(time))
+        self.change(
+            store,
+            path,
+            Change {
+                time: NewTime::Set(time),
+                without_host: None,
+            },
+        )
     }
 
     /// Stores that the level at `path` goes to its safe state without a host, and applies it:
@@ -341,7 +364,14 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
         store: &mut Store<F, B, K>,
         path: &RefVec<'_, PathId>,
     ) -> impl Future<Output = Result<(), SetError>> {
-        self.change(store, path, Change::WithoutHost(WithoutHost::Stop))
+        self.change(
+            store,
+            path,
+            Change {
+                time: NewTime::Same,
+                without_host: Some(WithoutHost::Stop),
+            },
+        )
     }
 
     /// Stores that the level at `path` keeps its outputs without a host, and applies it:
@@ -355,7 +385,14 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
         store: &mut Store<F, B, K>,
         path: &RefVec<'_, PathId>,
     ) -> impl Future<Output = Result<(), SetError>> {
-        self.change(store, path, Change::WithoutHost(WithoutHost::KeepGoing))
+        self.change(
+            store,
+            path,
+            Change {
+                time: NewTime::Same,
+                without_host: Some(WithoutHost::KeepGoing),
+            },
+        )
     }
 
     /// Stores what counts for the level at `path` from now on and applies it, when the API allows it. The one future
@@ -386,16 +423,16 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
     ) -> Result<LifecycleSettings, SetError> {
         self.check_store()?;
         // one of a later version of the API
-        if matches!(change, Change::Both(_, WithoutHost::Unknown(_))) {
+        if matches!(change.without_host, Some(WithoutHost::Unknown(_))) {
             return Err(CommonError::Unsupported.into());
         }
         let spot = self.spot_at(path)?;
         let (time, without_host) = spot.in_force(self.chosen.get());
-        let (time, without_host) = match change {
-            Change::Both(time, without_host) => (time, without_host),
-            Change::Time(time) => (time, without_host),
-            Change::WithoutHost(without_host) => (time, without_host),
+        let time = match change.time {
+            NewTime::Same => time,
+            NewTime::Set(new) => new,
         };
+        let without_host = change.without_host.unwrap_or(without_host);
         spot.check(time, without_host)?;
         Ok(self.with_choice(spot, time, without_host)?)
     }
@@ -582,9 +619,9 @@ const fn no_room<T, D>() -> GetResult<T, CommonError<'static, D>> {
 }
 
 /// A level a program has.
-struct Open {
+struct Open<N> {
     place: Place,
-    who: Name,
+    who: N,
     time: hold::Millis<u32>,
     /// `None` where the table doesn't know
     ago: Option<hold::Millis<u32>>,
