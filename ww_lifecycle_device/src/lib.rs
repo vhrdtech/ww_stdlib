@@ -245,6 +245,13 @@ impl<const PLACES: usize> ShownArms<PLACES> {
     }
 }
 
+/// What a person changes about a level.
+enum Change {
+    Both(Option<HoldTime>, WithoutHost),
+    Time(Option<HoldTime>),
+    WithoutHost(WithoutHost),
+}
+
 /// The table `T` of a device as [`LifecycleInfo`](ww_lifecycle::LifecycleInfo) shows it, and what a person chose for
 /// its levels: [`HeldLevels`] or `ArmedLevels`.
 ///
@@ -298,20 +305,14 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
     /// # Errors
     ///
     /// When the API doesn't allow the choice, or it can't be stored. Nothing changed then.
-    pub async fn set_level<F: NorFlash, const B: usize, const K: usize>(
+    pub fn set_level<F: NorFlash, const B: usize, const K: usize>(
         &mut self,
         store: &mut Store<F, B, K>,
         path: &RefVec<'_, PathId>,
         time: Option<HoldTime>,
         without_host: WithoutHost,
-    ) -> Result<(), SetError> {
-        self.check_store()?;
-        // one of a later version of the API
-        if matches!(without_host, WithoutHost::Unknown(_)) {
-            return Err(CommonError::Unsupported.into());
-        }
-        let spot = self.spot_at(path)?;
-        self.choose(store, spot, time, without_host).await
+    ) -> impl Future<Output = Result<(), SetError>> {
+        self.change(store, path, Change::Both(time, without_host))
     }
 
     /// Stores the hold time a person chose for the level at `path` and applies it:
@@ -320,16 +321,13 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
     /// # Errors
     ///
     /// When the API doesn't allow the time, or it can't be stored. Nothing changed then.
-    pub async fn set_time<F: NorFlash, const B: usize, const K: usize>(
+    pub fn set_time<F: NorFlash, const B: usize, const K: usize>(
         &mut self,
         store: &mut Store<F, B, K>,
         path: &RefVec<'_, PathId>,
         time: Option<HoldTime>,
-    ) -> Result<(), SetError> {
-        self.check_store()?;
-        let spot = self.spot_at(path)?;
-        let (_, without_host) = spot.in_force(self.chosen.get());
-        self.choose(store, spot, time, without_host).await
+    ) -> impl Future<Output = Result<(), SetError>> {
+        self.change(store, path, Change::Time(time))
     }
 
     /// Stores that the level at `path` goes to its safe state without a host, and applies it:
@@ -338,12 +336,12 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
     /// # Errors
     ///
     /// When no level at `path` can be held, or the choice can't be stored. Nothing changed then.
-    pub async fn stop_without_host<F: NorFlash, const B: usize, const K: usize>(
+    pub fn stop_without_host<F: NorFlash, const B: usize, const K: usize>(
         &mut self,
         store: &mut Store<F, B, K>,
         path: &RefVec<'_, PathId>,
-    ) -> Result<(), SetError> {
-        self.set_without_host(store, path, WithoutHost::Stop).await
+    ) -> impl Future<Output = Result<(), SetError>> {
+        self.change(store, path, Change::WithoutHost(WithoutHost::Stop))
     }
 
     /// Stores that the level at `path` keeps its outputs without a host, and applies it:
@@ -352,38 +350,24 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
     /// # Errors
     ///
     /// When the API doesn't allow this level to keep going, or the choice can't be stored. Nothing changed then.
-    pub async fn keep_going_without_host<F: NorFlash, const B: usize, const K: usize>(
+    pub fn keep_going_without_host<F: NorFlash, const B: usize, const K: usize>(
         &mut self,
         store: &mut Store<F, B, K>,
         path: &RefVec<'_, PathId>,
-    ) -> Result<(), SetError> {
-        self.set_without_host(store, path, WithoutHost::KeepGoing)
-            .await
+    ) -> impl Future<Output = Result<(), SetError>> {
+        self.change(store, path, Change::WithoutHost(WithoutHost::KeepGoing))
     }
 
-    async fn set_without_host<F: NorFlash, const B: usize, const K: usize>(
+    /// Stores what counts for the level at `path` from now on and applies it, when the API allows it. The one future
+    /// of all calls that store a choice, so a firmware has its code once.
+    async fn change<F: NorFlash, const B: usize, const K: usize>(
         &mut self,
         store: &mut Store<F, B, K>,
         path: &RefVec<'_, PathId>,
-        without_host: WithoutHost,
+        change: Change,
     ) -> Result<(), SetError> {
-        self.check_store()?;
-        let spot = self.spot_at(path)?;
-        let (time, _) = spot.in_force(self.chosen.get());
-        self.choose(store, spot, time, without_host).await
-    }
-
-    /// Stores what counts for `spot` from now on and applies it, when the API allows it.
-    async fn choose<F: NorFlash, const B: usize, const K: usize>(
-        &mut self,
-        store: &mut Store<F, B, K>,
-        spot: Spot,
-        time: Option<HoldTime>,
-        without_host: WithoutHost,
-    ) -> Result<(), SetError> {
-        spot.check(time, without_host)?;
-        let mut other = self.with_choice(spot, time, without_host)?;
         // `other` has the choices before this one after it
+        let mut other = self.changed(path, change)?;
         self.chosen
             .set(0, |chosen| core::mem::swap(chosen, &mut other));
         if let Err(error) = self.chosen.persist(store).await {
@@ -392,6 +376,28 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
         }
         self.apply();
         Ok(())
+    }
+
+    /// The choices with `change` made for the level at `path`, when the API allows it.
+    fn changed(
+        &self,
+        path: &RefVec<'_, PathId>,
+        change: Change,
+    ) -> Result<LifecycleSettings, SetError> {
+        self.check_store()?;
+        // one of a later version of the API
+        if matches!(change, Change::Both(_, WithoutHost::Unknown(_))) {
+            return Err(CommonError::Unsupported.into());
+        }
+        let spot = self.spot_at(path)?;
+        let (time, without_host) = spot.in_force(self.chosen.get());
+        let (time, without_host) = match change {
+            Change::Both(time, without_host) => (time, without_host),
+            Change::Time(time) => (time, without_host),
+            Change::WithoutHost(without_host) => (time, without_host),
+        };
+        spot.check(time, without_host)?;
+        Ok(self.with_choice(spot, time, without_host)?)
     }
 
     /// Forgets every choice, also a record that can't be read:
