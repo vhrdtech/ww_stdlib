@@ -1,6 +1,6 @@
 # io_can
 
-`ww_can_bus` end to end: a full node with every optional item, and a minimal node that leaves them all out.
+`ww_can_bus` end to end: a full node with every optional item, a minimal node that leaves them all out, and a gateway that leaves the bus without its program.
 
 Its API root is [`io_can_api`](../io_can_api/README.md).
 

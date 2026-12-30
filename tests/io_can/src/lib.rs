@@ -7,6 +7,8 @@
 
 #[cfg(test)]
 mod tests {
+    mod arming;
+
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
     use tests_common::TestDevice;
@@ -2042,6 +2044,28 @@ mod tests {
         assert!(not_here(
             &client.can().read_termination().read().await.unwrap_err()
         ));
+    }
+
+    /// An API that declares no hold time for its controller has the trait `arming` of [`ww_can_bus::Can`] too. The
+    /// servers leave it out by themselves, also the one that names none of its optional items in `omit`.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_bridge_without_a_hold_has_no_arming() {
+        async fn assert_no_arming(device: TestDevice) {
+            let client = connect(&device).await;
+            let state = client.can().arming().read_state().read().await;
+            let error = state.unwrap_err();
+            assert!(
+                matches!(
+                    error,
+                    wire_weaver_client::Error::NotImplementedByDevice { .. }
+                ),
+                "{error:?}"
+            );
+            // the rest works as before
+            client.can().config().call().await.unwrap();
+        }
+        assert_no_arming(start_full("io_can/no_hold_full").0).await;
+        assert_no_arming(start_minimal("io_can/no_hold_minimal").0).await;
     }
 
     /// The host code of `docs/ww_can_bus.md` and `docs/ww_can_bus_reference.md`, run against the full node.

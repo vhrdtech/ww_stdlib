@@ -40,8 +40,8 @@
 //! device waits and what its driver does then: `#[lifecycle(hold = optional, time = "1 s", steps = "leaves the bus",
 //! limit = "100 ms")]`. A program then arms the controller through its trait `arming` ([`ww_arming::Arming`]). When the
 //! program is gone, the server closes its streams, and the steps of the driver stop the controller. [Can] has no value
-//! that is safe on every bus, so without `steps` the controller stays on the bus and frames already queued still go
-//! out.
+//! that is safe on every bus, so without `steps` the controller stays on the bus: queued frames and the cyclic ones
+//! of `tx_buffer` still go out.
 //!
 //! With `hold = required` the device refuses `set_termination` and `test_pins` to a program that didn't arm the
 //! controller. It doesn't refuse `configure` and `tx`: they change settings and send frames, and drive no output of
