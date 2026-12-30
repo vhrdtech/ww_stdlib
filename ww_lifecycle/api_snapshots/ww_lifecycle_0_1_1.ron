@@ -1,0 +1,512 @@
+// ww_lifecycle 0.1.1 traits and types, saved by `ww api save`.
+// Do not edit, bump the crate version and save a new snapshot instead.
+// shrink_wrap sha256: d3e6179663a2ecd921b8dbf466d262d288194017c06189d0fd3bfab8c5e63331
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
+    "What a device shows of its held levels, and what a person may change about them (STD-149).",
+    "",
+    "A program holds a [level that declares it](https://docs.rs/wire_weaver) or arms it (`ww_arming::Arming`), and gives",
+    "signs of life. When they stop, the device brings the level to its safe state. [`LifecycleInfo`] shows this for the",
+    "whole device: what happened last, who has what now, and what a person chose for each level. An armed level is shown",
+    "as a held one.",
+    "",
+    "`ww_lifecycle_device` serves the trait in firmware and stores the choices.",
+    "",
+    "Nothing here has the token of a hold or the id of an arming: it proves whose the level is, and only the program and",
+    "the device know it.",
+], crate_idx: 0, trait_name: "ww_lifecycle", items: [
+    (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "LifecycleInfo", docs: [], optional: None, meta: None, identity: None),
+], compact_id: None, meta: None), types: [
+    InLine(ty: Enum((size: Unsized, repr: Nibble, crate_idx: 0, docs: [
+        "The last action of a device.",
+    ], ident: "LastAction", generics: [], variants: [
+        (docs: [
+            "No hold ended since the device started, and every value of its start was written.",
+        ], ident: "NothingSinceStart", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "A hold ended, or the whole device acted.",
+        ], ident: "Action", fields: Named([
+            (ident: Some("event"), default: None, since: None, ty: OutOfLine(type_idx: 11), docs: [
+                "What happened.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("level"), default: None, since: None, ty: Vec(Instance(type_idx: 3, args: [
+                Type(OutOfLine(type_idx: 4)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ])), docs: [
+                "The level that was held, as its path from the root. Empty for the whole device.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("who"), default: None, since: None, ty: String, docs: [
+                "Name of the program that held it. Empty for the whole device, and for a program that gave none.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("ago"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+                Type(OutOfLine(type_idx: 7)),
+                Type(OutOfLine(type_idx: 8)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ]), docs: [
+                "How long ago it happened, when this was sent.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("outcome"), default: None, since: None, ty: OutOfLine(type_idx: 12), docs: [
+                "How it went.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("failed"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+                Type(OutOfLine(type_idx: 4)),
+                Type(OutOfLine(type_idx: 13)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ]), docs: [
+                "Safe values that could not be written.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "A level that is held.",
+    ], ident: "OpenHold", generics: [], fields: Named([
+        (ident: Some("level"), default: None, since: None, ty: Vec(Instance(type_idx: 3, args: [
+            Type(OutOfLine(type_idx: 4)),
+            Type(NumericAny(Base(UNib32))),
+            Type(OutOfLine(type_idx: 5)),
+        ])), docs: [
+            "Its path from the root.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("who"), default: None, since: None, ty: String, docs: [
+            "Name of the program that holds it.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("time"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+            Type(OutOfLine(type_idx: 7)),
+            Type(OutOfLine(type_idx: 8)),
+            Type(NumericAny(Base(UNib32))),
+            Type(OutOfLine(type_idx: 5)),
+        ]), docs: [
+            "How long the device waits for a sign of life, as this hold was granted.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("ago"), default: Some(Bool(false)), since: Some((line: 1, revision: 1)), ty: Option(some_ty: Instance(type_idx: 6, args: [
+            Type(OutOfLine(type_idx: 7)),
+            Type(OutOfLine(type_idx: 8)),
+            Type(NumericAny(Base(UNib32))),
+            Type(OutOfLine(type_idx: 5)),
+        ])), docs: [
+            "How long ago the program took the level, when this was sent. `None` from a device that doesn\'t know: one with",
+            "holds, or on `w1.0`.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "What counts for the levels of a device.",
+    ], ident: "LevelChoices", generics: [], fields: Named([
+        (ident: Some("stored"), default: None, since: None, ty: OutOfLine(type_idx: 14), docs: [
+            "Whether the stored choices are in force.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("levels"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 15)), docs: [
+            "Every level that can be held.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "Index", signature: [
+        221,
+        170,
+        25,
+        41,
+        124,
+        100,
+        50,
+        122,
+        48,
+        9,
+        30,
+        190,
+        61,
+        210,
+        104,
+        51,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "units::Item", signature: [
+        171,
+        78,
+        165,
+        230,
+        55,
+        63,
+        58,
+        231,
+        95,
+        11,
+        200,
+        167,
+        241,
+        250,
+        125,
+        110,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "Unbounded", signature: [
+        231,
+        21,
+        225,
+        237,
+        67,
+        14,
+        89,
+        241,
+        222,
+        63,
+        201,
+        74,
+        234,
+        249,
+        90,
+        148,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "Fixed", signature: [
+        223,
+        197,
+        254,
+        246,
+        200,
+        72,
+        219,
+        255,
+        57,
+        191,
+        136,
+        69,
+        91,
+        13,
+        152,
+        171,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "units::Second", signature: [
+        69,
+        174,
+        83,
+        238,
+        109,
+        162,
+        120,
+        76,
+        70,
+        202,
+        150,
+        168,
+        232,
+        22,
+        118,
+        154,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::Milli", signature: [
+        217,
+        126,
+        125,
+        246,
+        122,
+        94,
+        47,
+        96,
+        91,
+        89,
+        237,
+        163,
+        1,
+        239,
+        19,
+        77,
+    ]),
+    InLine(ty: Enum((size: Unsized, repr: Nibble, crate_idx: 0, docs: [
+        "What a level does when its holder is lost.",
+    ], ident: "WithoutHost", generics: [], variants: [
+        (docs: [
+            "It goes to its safe state.",
+        ], ident: "Stop", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "It keeps its outputs.",
+        ], ident: "KeepGoing", fields: Unit, discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "Why a choice was not stored. Nothing changed then.",
+    ], ident: "ChoiceError", generics: [], variants: [
+        (docs: [
+            "No level at this path can be held",
+        ], ident: "NoSuchLevel", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "The API doesn\'t allow this level to keep going without a host",
+        ], ident: "KeepGoingNotAllowed", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "The hold time has to be from {min} to {max}",
+        ], ident: "TimeOutOfRange", fields: Named([
+            (ident: Some("min"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+                Type(OutOfLine(type_idx: 7)),
+                Type(OutOfLine(type_idx: 8)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ]), docs: [
+                "The shortest hold time of any device.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("max"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+                Type(OutOfLine(type_idx: 7)),
+                Type(OutOfLine(type_idx: 8)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ]), docs: [
+                "The level\'s `time_max`.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+        (docs: [
+            "The device can\'t store a choice for another level, {max} at most",
+        ], ident: "Full", fields: Named([
+            (ident: Some("max"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+                Type(OutOfLine(type_idx: 4)),
+                Type(OutOfLine(type_idx: 13)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ]), docs: [
+                "How many levels can differ from what the API says.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 3, since: None),
+        (docs: [
+            "The stored choices can\'t be read, reset them first",
+        ], ident: "StoreUnreadable", fields: Unit, discriminant: 4, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: Nibble, crate_idx: 0, docs: [
+        "Why a device acted.",
+    ], ident: "Event", generics: [], variants: [
+        (docs: [
+            "The holder ended its hold.",
+        ], ident: "Closed", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "The holder was lost: its hub or its client library said that it is gone. A device with holds says this of",
+            "every loss, also of [`TimeOver`](Self::TimeOver) and [`Stopped`](Self::Stopped).",
+        ], ident: "Lost", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "The holder left the level as it was.",
+        ], ident: "Left", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "The device was about to restart, take an update or lose its power.",
+        ], ident: "GoingDown", fields: Unit, discriminant: 3, since: None),
+        (docs: [
+            "The device started, and not every value of its start could be written.",
+        ], ident: "Start", fields: Unit, discriminant: 4, since: None),
+        (docs: [
+            "The program that armed the level gave no sign of life in time.",
+        ], ident: "TimeOver", fields: Unit, discriminant: 5, since: Some((line: 1, revision: 1))),
+        (docs: [
+            "Somebody else ended the arming, such as a person in the hub.",
+        ], ident: "Stopped", fields: Unit, discriminant: 6, since: Some((line: 1, revision: 1))),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: Nibble, crate_idx: 0, docs: [
+        "How an action went.",
+    ], ident: "Outcome", generics: [], variants: [
+        (docs: [
+            "It is not over: a step runs or values wait to be written.",
+        ], ident: "Acting", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "The levels are in their safe state, except for the values that failed.",
+        ], ident: "Done", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "The outputs stayed as they were: the holder left them, or a person chose that they keep going.",
+        ], ident: "Kept", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "A step failed. The values were written all the same.",
+        ], ident: "StepFailed", fields: Unit, discriminant: 3, since: None),
+        (docs: [
+            "The steps took longer than their limit. The values were written all the same.",
+        ], ident: "StepLate", fields: Unit, discriminant: 4, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::One", signature: [
+        3,
+        215,
+        251,
+        47,
+        111,
+        152,
+        131,
+        52,
+        101,
+        190,
+        109,
+        192,
+        225,
+        204,
+        220,
+        190,
+    ]),
+    InLine(ty: Enum((size: Unsized, repr: Nibble, crate_idx: 0, docs: [
+        "Whether a device read what was stored.",
+    ], ident: "StoreState", generics: [], variants: [
+        (docs: [
+            "The firmware has not read its store yet. Every level stops without a host.",
+        ], ident: "NotLoaded", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "The store was read. It holds nothing before the first choice.",
+        ], ident: "Loaded", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "The store can\'t be read. Every level stops without a host, until [LifecycleInfo::reset_levels] clears it.",
+        ], ident: "Unreadable", fields: Unit, discriminant: 2, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "What counts for one level.",
+    ], ident: "LevelChoice", generics: [], fields: Named([
+        (ident: Some("level"), default: None, since: None, ty: Vec(Instance(type_idx: 3, args: [
+            Type(OutOfLine(type_idx: 4)),
+            Type(NumericAny(Base(UNib32))),
+            Type(OutOfLine(type_idx: 5)),
+        ])), docs: [
+            "Its path from the root.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("time_default"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+            Type(OutOfLine(type_idx: 7)),
+            Type(OutOfLine(type_idx: 8)),
+            Type(NumericAny(Base(UNib32))),
+            Type(OutOfLine(type_idx: 5)),
+        ]), docs: [
+            "The hold time of the API\'s author, for a program that asks for none.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("time_max"), default: None, since: None, ty: Instance(type_idx: 6, args: [
+            Type(OutOfLine(type_idx: 7)),
+            Type(OutOfLine(type_idx: 8)),
+            Type(NumericAny(Base(UNib32))),
+            Type(OutOfLine(type_idx: 5)),
+        ]), docs: [
+            "The longest hold time of the level.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("keep_going_allowed"), default: None, since: None, ty: Bool, docs: [
+            "The author allows [WithoutHost::KeepGoing].",
+        ], slot: None, series_opaque: false),
+        (ident: Some("time"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 6, args: [
+            Type(OutOfLine(type_idx: 7)),
+            Type(OutOfLine(type_idx: 8)),
+            Type(NumericAny(Base(UNib32))),
+            Type(OutOfLine(type_idx: 5)),
+        ])), docs: [
+            "The hold time a person chose instead of `time_default`.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("without_host"), default: None, since: None, ty: OutOfLine(type_idx: 9), docs: [
+            "What the level does when its holder is lost.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("time_min"), default: Some(Bool(false)), since: Some((line: 1, revision: 1)), ty: Option(some_ty: Instance(type_idx: 6, args: [
+            Type(OutOfLine(type_idx: 7)),
+            Type(OutOfLine(type_idx: 8)),
+            Type(NumericAny(Base(UNib32))),
+            Type(OutOfLine(type_idx: 5)),
+        ])), docs: [
+            "The shortest hold time a person can choose. `None` from a device on `w1.0`.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+], traits: [
+    InLine(level: (docs: [
+        "What the device did with its held levels, who holds them, and what a person chose for them.",
+    ], crate_idx: 0, trait_name: "LifecycleInfo", items: [
+        (id: 0, kind: Property(ty: OutOfLine(type_idx: 0), access: ReadOnly(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "last_action", docs: [
+            "The last time a hold ended or the device went down, whichever level it was. Sent when an action begins and when",
+            "it is over. [`LastAction::Action`]\'s `ago` is its age when the value was sent.",
+        ], optional: None, meta: None, identity: None),
+        (id: 1, kind: Property(ty: Vec(OutOfLine(type_idx: 1)), access: ReadOnly(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "open_holds", docs: [
+            "The levels that are held now. Sent when a hold is taken or ends, never for a sign of life.",
+        ], optional: Some((group: Some("holds"))), meta: None, identity: None),
+        (id: 2, kind: Property(ty: OutOfLine(type_idx: 2), access: ReadOnly(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "levels", docs: [
+            "What counts for each level that can be held, one entry per element of an array.",
+        ], optional: Some((group: Some("choices"))), meta: None, identity: None),
+        (id: 3, kind: Method(args: [
+            (ident: "level", ty: Vec(Instance(type_idx: 3, args: [
+                Type(OutOfLine(type_idx: 4)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ])), default: None, flatten: false),
+            (ident: "time", ty: Option(some_ty: Instance(type_idx: 6, args: [
+                Type(OutOfLine(type_idx: 7)),
+                Type(OutOfLine(type_idx: 8)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ])), default: None, flatten: false),
+            (ident: "without_host", ty: OutOfLine(type_idx: 9), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: Some([
+            (ident: "NoSuchLevel", nested: None),
+            (ident: "KeepGoingNotAllowed", nested: None),
+            (ident: "TimeOutOfRange", nested: None),
+            (ident: "Full", nested: None),
+            (ident: "StoreUnreadable", nested: None),
+            (ident: "CommonError", nested: Some([
+                "Unsupported",
+                "Busy",
+                "Fault",
+            ])),
+        ])), multiplicity: Flat, since: None, ident: "set_level", docs: [
+            "Stores what a person chose for the level at `level`: both the hold time and what happens without a host.",
+            "",
+            "The choice is stored before the answer. `without_host` counts at once, for an open hold too. `time` is what a",
+            "program gets that asks for none, from the next hold on. `None` is the author\'s time.",
+        ], optional: Some((group: Some("choices"))), meta: Some((claim: None, shares: [], labels: [], effects: (516), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 4, kind: Method(args: [], return_ty: None, errors: Some([
+            (ident: "CommonError", nested: Some([
+                "Busy",
+                "Fault",
+            ])),
+        ])), multiplicity: Flat, since: None, ident: "reset_levels", docs: [
+            "Forgets what was chosen for every level, also a store the device can\'t read. Every level stops without a host",
+            "after this, and has the author\'s hold time.",
+        ], optional: Some((group: Some("choices"))), meta: Some((claim: None, shares: [], labels: [], effects: (524), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 5, kind: Method(args: [
+            (ident: "level", ty: Vec(Instance(type_idx: 3, args: [
+                Type(OutOfLine(type_idx: 4)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ])), default: Some("Default::default()"), flatten: false),
+            (ident: "time", ty: Option(some_ty: Instance(type_idx: 6, args: [
+                Type(OutOfLine(type_idx: 7)),
+                Type(OutOfLine(type_idx: 8)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ])), default: Some("None"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: Some([
+            (ident: "NoSuchLevel", nested: None),
+            (ident: "TimeOutOfRange", nested: None),
+            (ident: "Full", nested: None),
+            (ident: "StoreUnreadable", nested: None),
+            (ident: "CommonError", nested: Some([
+                "Busy",
+                "Fault",
+            ])),
+        ])), multiplicity: Flat, since: Some((line: 1, revision: 1)), ident: "set_time", docs: [
+            "Stores the hold time a person chose for the level at `level`, and leaves what happens without a host.",
+            "",
+            "It is what a program gets that asks for none, from the next hold on. `None` is the author\'s time.",
+        ], optional: Some((group: Some("choices"))), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 6, kind: Method(args: [
+            (ident: "level", ty: Vec(Instance(type_idx: 3, args: [
+                Type(OutOfLine(type_idx: 4)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ])), default: Some("Default::default()"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: Some([
+            (ident: "NoSuchLevel", nested: None),
+            (ident: "StoreUnreadable", nested: None),
+            (ident: "CommonError", nested: Some([
+                "Busy",
+                "Fault",
+            ])),
+        ])), multiplicity: Flat, since: Some((line: 1, revision: 1)), ident: "stop_without_host", docs: [
+            "Stores that the level at `level` goes to its safe state when its holder is lost, and leaves the hold time. It",
+            "counts at once, for an open hold too.",
+        ], optional: Some((group: Some("choices"))), meta: Some((claim: None, shares: [], labels: [], effects: (4), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 7, kind: Method(args: [
+            (ident: "level", ty: Vec(Instance(type_idx: 3, args: [
+                Type(OutOfLine(type_idx: 4)),
+                Type(NumericAny(Base(UNib32))),
+                Type(OutOfLine(type_idx: 5)),
+            ])), default: Some("Default::default()"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: Some([
+            (ident: "NoSuchLevel", nested: None),
+            (ident: "KeepGoingNotAllowed", nested: None),
+            (ident: "Full", nested: None),
+            (ident: "StoreUnreadable", nested: None),
+            (ident: "CommonError", nested: Some([
+                "Busy",
+                "Fault",
+            ])),
+        ])), multiplicity: Flat, since: Some((line: 1, revision: 1)), ident: "keep_going_without_host", docs: [
+            "Stores that the level at `level` keeps its outputs when its holder is lost, and leaves the hold time. It counts",
+            "at once, for an open hold too.",
+        ], optional: Some((group: Some("choices"))), meta: Some((claim: None, shares: [], labels: [], effects: (516), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: Some(148), meta: None), crate_idx: 0),
+], ext_crates: [
+    (crate_id: "ww_lifecycle", version: (major: 0, minor: 1, patch: 1, pre: None, build: None)),
+    (crate_id: "exact_units", version: (major: 0, minor: 3, patch: 1, pre: None, build: None)),
+], root_omitted: None, wire: Some((line: 1, revision: 1)), ext_wire: Some([
+    Some((line: 1, revision: 1)),
+]), settings: None, moved_types: None, detail: None, short_name: None, bus: None)

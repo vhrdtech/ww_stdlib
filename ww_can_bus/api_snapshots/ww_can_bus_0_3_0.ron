@@ -1,6 +1,6 @@
 // ww_can_bus 0.3.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: d48bb8431cd4ea482c6d7021e8cfa34970b9fef6cc55150b6b22b1e5c03fa33e
+// shrink_wrap sha256: 0de3977bf850ffc81280c6695582ad88c4841063235c5f0056d2e0e4903183c1
 (magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "CAN bus over WireWeaver: a device (a USB-CAN adapter, a gateway, a node with a CAN port, a bus analyzer or",
     "debugger) lets a host send and receive frames on its CAN buses, configure them and watch their state.",
@@ -37,21 +37,6 @@
     "What the device sees better than the host is measured there: receive and send times (in the stream heads), the",
     "time a frame waited in the transmit queue ([`TxEvent::queued`]), bus load (`Can::bus_load`), the transceiver loop",
     "delay ([`ProtocolStatus::tdc_value`]) and the bit timing of an unknown bus (`Can::detect_timing`).",
-    "",
-    "# A program that is gone",
-    "",
-    "A gateway may have to stop sending when the program behind it crashes. The API that mounts [Can] says how long the",
-    "device waits and what its driver does then: `#[lifecycle(hold = optional, time = \"1 s\", steps = \"leaves the bus\",",
-    "limit = \"100 ms\")]`. A program then arms the controller through its trait `arming` ([`ww_arming::Arming`]). When the",
-    "program is gone, the server closes its streams, and the steps of the driver stop the controller. [Can] has no value",
-    "that is safe on every bus, so without `steps` the controller stays on the bus: queued frames and the cyclic ones",
-    "of `tx_buffer` still go out.",
-    "",
-    "With `hold = required` the device refuses `set_termination` and `test_pins` to a program that didn\'t arm the",
-    "controller. It doesn\'t refuse `configure` and `tx`: they change settings and send frames, and drive no output of",
-    "the device itself.",
-    "",
-    "A mount without such a declaration has no `arming`, so a bridge that doesn\'t want it changes nothing.",
     "",
     "# Time",
     "",
@@ -2068,10 +2053,6 @@
             "In [`Mode::Test`]: drives the TX pin as `tx` says and answers the level on the RX pin. `WrongState` in any",
             "other mode.",
         ], optional: Some((group: None)), meta: Some((claim: None, shares: [], labels: [], effects: (96), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
-        (id: 23, kind: Trait(trait_idx: 4, omitted: None), multiplicity: Flat, since: Some((line: 3, revision: 1)), ident: "arming", docs: [
-            "A program arms the controller and pings; when it is gone, the device brings the controller to what the API that",
-            "mounts it declares. The server leaves this out by itself where the mount has no `#[lifecycle(hold = ..)]`.",
-        ], optional: Some((group: None)), meta: None, identity: None),
     ], compact_id: Some(42), meta: Some((claim: Some(Exclusive), shares: [], labels: [], effects: (0), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
     InLine(level: (docs: [
         "Controllers that share a clock, power and message memory, as all FDCAN instances of an STM32: none of them can be",
@@ -2179,32 +2160,12 @@
             "XL frames to send; credit-based. Reported on `Can::tx_events` with their marker, where present.",
         ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (32), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
     ], compact_id: Some(90), meta: Some((claim: Some(Exclusive), shares: [], labels: [], effects: (0), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
-    SkippedFullVersion(crate_idx: 3, trait_name: "Arming", signature: [
-        239,
-        106,
-        157,
-        252,
-        38,
-        74,
-        80,
-        152,
-        106,
-        202,
-        54,
-        185,
-        229,
-        196,
-        116,
-        201,
-    ]),
 ], ext_crates: [
     (crate_id: "ww_can_bus", version: (major: 0, minor: 3, patch: 0, pre: None, build: None)),
     (crate_id: "exact_units", version: (major: 0, minor: 3, patch: 1, pre: None, build: None)),
     (crate_id: "ww_si", version: (major: 0, minor: 5, patch: 0, pre: None, build: None)),
-    (crate_id: "ww_arming", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
-], root_omitted: None, wire: Some((line: 3, revision: 1)), ext_wire: Some([
-    Some((line: 3, revision: 1)),
+], root_omitted: None, wire: Some((line: 3, revision: 0)), ext_wire: Some([
+    Some((line: 3, revision: 0)),
     None,
     Some((line: 5, revision: 0)),
-    Some((line: 1, revision: 0)),
 ]), settings: None, moved_types: None, detail: None, short_name: None, bus: None)

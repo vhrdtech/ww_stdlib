@@ -1,6 +1,6 @@
 [package]
 name = "ww_lifecycle_device"
-version = "0.1.0"
+version = "0.1.1"
 authors.workspace = true
 description = "Device side of ww_lifecycle: stores what a person chose for held or armed levels and applies it"
 edition.workspace = true

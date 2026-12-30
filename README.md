@@ -156,7 +156,7 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`ww_rework_guard`](ww_rework_guard) | shared | The rework guard's record reading, run by firmware and host: the boot check and the bench record from flash |
 | [`ww_bus_slave`](ww_bus_slave) | device | Device side of the ww_i2c and ww_spi slave modes: register map, answer queue, underrun policies, events |
 | [`ww_defmt_logger`](ww_defmt_logger) | device | defmt global logger for WireWeaver devices: whole frames into a reliable LogDefmt stream, teed to RTT |
-| [`ww_lifecycle_device`](ww_lifecycle_device) | device | Device side of ww_lifecycle: stores what a person chose for held levels and applies it to the holds |
+| [`ww_lifecycle_device`](ww_lifecycle_device) | device | Device side of ww_lifecycle: stores what a person chose for held or armed levels and applies it |
 | [`ww_usb_net`](ww_usb_net) | device | Device side of a USB network interface: unit addresses, DHCP server, start page, access rules, API client |
 | [`ww_boot_rom`](ww_boot_rom) | host | Firmware updates through a chip's boot ROM, following the device there and back: RP2040/RP2350 BOOTSEL (PICOBOOT), STM32 system bootloader (DfuSe) |
 | [`ww_can_bridge`](ww_can_bridge) | host | A WireWeaver device serving ww_can_bus as a CAN interface of the host's bus: ww_can[:SERIAL][#CHANNEL]@BITRATE |

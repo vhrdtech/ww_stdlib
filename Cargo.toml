@@ -150,7 +150,7 @@ ww_board_info = { version = "0.4.0", path = "./ww_board_info", default-features 
 ww_boot_rom = { version = "0.30.0", path = "./ww_boot_rom" }
 ww_bus_slave = { version = "0.30.0", path = "./ww_bus_slave" }
 ww_can_bridge = { version = "0.30.0", path = "./ww_can_bridge" }
-ww_can_bus = { version = "0.3.0", path = "./ww_can_bus", default-features = false }
+ww_can_bus = { version = "0.3.1", path = "./ww_can_bus", default-features = false }
 ww_counters = { version = "0.3.0", path = "./ww_counters", default-features = false }
 ww_defmt_logger = { version = "0.30.0", path = "./ww_defmt_logger" }
 ww_dfu = { version = "0.3.0", path = "./ww_dfu", default-features = false }
@@ -161,8 +161,8 @@ ww_i2c = { version = "0.3.0", path = "./ww_i2c", default-features = false }
 ww_i2c_hl = { version = "0.2.0", path = "./ww_i2c_hl" }
 ww_indication = { version = "0.2.0", path = "./ww_indication", default-features = false }
 ww_interned = { version = "0.2.0", path = "./ww_interned", default-features = false }
-ww_lifecycle = { version = "0.1.0", path = "./ww_lifecycle", default-features = false }
-ww_lifecycle_device = { version = "0.1.0", path = "./ww_lifecycle_device" }
+ww_lifecycle = { version = "0.1.1", path = "./ww_lifecycle", default-features = false }
+ww_lifecycle_device = { version = "0.1.1", path = "./ww_lifecycle_device" }
 ww_log = { version = "0.2.0", path = "./ww_log", default-features = false }
 ww_logic_analyzer = { version = "0.3.0", path = "./ww_logic_analyzer", default-features = false }
 ww_onewire = { version = "0.3.0", path = "./ww_onewire", default-features = false }

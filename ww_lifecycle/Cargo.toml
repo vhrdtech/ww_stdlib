@@ -1,6 +1,6 @@
 [package]
 name = "ww_lifecycle"
-version = "0.1.0"
+version = "0.1.1"
 authors.workspace = true
 description = "What a device shows of its held levels, and what a person may change about them"
 edition.workspace = true

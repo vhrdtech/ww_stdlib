@@ -28,4 +28,5 @@ index_format = 1
 "superseded/ww_lifecycle_0_1_0-type-OpenHold-4ed80cf2e4744ae1.ww" = "4ed80cf2e4744ae144bd8191d7d39c2556c6f772356289ed03f3f9a7ea838dc1"
 "superseded/ww_lifecycle_0_1_0-type-OpenHold-90c0e954f1906a8d.leftout" = "2f07641b1c87860ced119b163ea1882d2e184fe2f1c00ee0e36d2d7de76cc0b5"
 "superseded/ww_lifecycle_0_1_0-type-OpenHold-90c0e954f1906a8d.ww" = "90c0e954f1906a8db37f9da6b5e3f838ec46eb77b3c3c9fba7484adacf55b5eb"
-"ww_lifecycle_0_1_0.ron" = "d7e4e65b875d4b20a235dce8c7f356f35bb2e51469c59b0d9fefbf7375c803a7"
+"ww_lifecycle_0_1_0.ron" = "06f161f8ad2f81d0487a5b821a91c3dffbc6fd87f0a944c52f98006b957345b4"
+"ww_lifecycle_0_1_1.ron" = "21365752c5271ff9fd22a20346cd47681f65b39ff9eeb0fd31dcce71ec4bd018"
