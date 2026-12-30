@@ -13,6 +13,11 @@ the repository.
 - `ww_usb_net`: a network client can arm levels, with the feature `arming` (STD-148).
 - `ww_can_bus`: a program can arm a controller, where the API declares a hold time (STD-151).
 
+### Changed
+
+- **Breaking:** a server of a held `ww_can_bus::Can` with `Holds` adds `omit = ["can.arming"]` (STD-151).
+- **Breaking:** a server with `lifecycle.choices` implements three more calls of `ww_lifecycle` (STD-149).
+
 ## [0.30.0] - 2026-12-29
 
 ### Changed

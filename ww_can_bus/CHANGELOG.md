@@ -1,9 +1,12 @@
 ## Unreleased
 
+### Breaking
+
+- A device that serves a held `Can` with `Holds` writes `omit = ["can.arming"]`, with its own path (STD-151).
+
 ### Features
 
 - Wire `w3.1`: `Can::arming` lets a program arm a controller; servers without a hold time leave it out (STD-151).
-- A device that serves a held `Can` with `Holds` writes `omit = ["can.arming"]`, with its own path (STD-151).
 
 ## [0.3.0] - 2026-12-23
 
