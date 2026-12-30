@@ -7,7 +7,9 @@
 
 #[cfg(test)]
 mod tests {
+    #[macro_use]
     mod arming;
+    mod holds;
 
     use std::sync::{Arc, Mutex};
     use std::time::Duration;

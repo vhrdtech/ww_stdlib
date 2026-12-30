@@ -18,7 +18,7 @@ wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client.workspace = true
 ww_can_bus = { workspace = true, features = ["std"] }
 ww_client_server.workspace = true
-ww_device = { workspace = true, features = ["arming"] }
+ww_device = { workspace = true, features = ["arming", "lifecycle"] }
 ww_si.workspace = true
 ww_stream = { workspace = true, features = ["std"] }
 

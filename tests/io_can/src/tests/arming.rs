@@ -1,7 +1,7 @@
 //! A gateway whose controller a program arms: without the program it leaves the bus.
 
 use super::{
-    Model, MockFrame, RATE_500K, capabilities, configure, loopback, state_after, tx_frame,
+    MockFrame, Model, RATE_500K, capabilities, configure, loopback, state_after, tx_frame,
 };
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -19,8 +19,8 @@ use ww_stream::tx::Counted;
 const MS: Duration = Duration::from_millis(1);
 
 /// The driver of the controller.
-struct Controller {
-    model: Arc<Mutex<Model>>,
+pub struct Controller {
+    pub model: Arc<Mutex<Model>>,
 }
 
 impl Lifecycle for Controller {
@@ -30,6 +30,85 @@ impl Lifecycle for Controller {
         model.status.state = state_after(Mode::Off);
         Step::Done
     }
+}
+
+/// The handlers of a gateway's server, with its `controller`, `can_rx_stream`, `can_tx_credit` and `stream_sessions`.
+macro_rules! gateway_handlers {
+    () => {
+        fn can_lifecycle(&mut self) -> &mut impl Lifecycle {
+            &mut self.controller
+        }
+
+        fn new_stream_session(&mut self) -> u32 {
+            self.stream_sessions = self.stream_sessions.wrapping_add(1);
+            self.stream_sessions
+        }
+
+        fn can_capabilities(
+            &mut self,
+            _cx: &mut Context<'_, impl EventOut>,
+        ) -> RpcResult<Capabilities<'_>> {
+            Ready(capabilities(false))
+        }
+
+        fn can_configure(
+            &mut self,
+            _cx: &mut Context<'_, impl EventOut>,
+            config: CanConfig,
+        ) -> RpcResult<Result<CanConfig, wire_weaver::Error<'_, CanError>>> {
+            let configured = configure(&capabilities(false), &config);
+            if let Ok(actual) = &configured {
+                let mut model = self.controller.model.lock().unwrap();
+                model.config = actual.clone();
+                model.status.state = state_after(actual.mode);
+            }
+            Ready(configured)
+        }
+
+        fn can_config(&mut self, _cx: &mut Context<'_, impl EventOut>) -> RpcResult<CanConfig> {
+            Ready(self.controller.model.lock().unwrap().config.clone())
+        }
+
+        fn get_can_status(
+            &mut self,
+            _cx: &mut Context<'_, impl EventOut>,
+        ) -> GetResult<Status, CommonError<'_>> {
+            Value(self.controller.model.lock().unwrap().status)
+        }
+
+        fn can_rx(&mut self, _cx: &mut Context<'_, impl EventOut>) -> RpcResult<()> {
+            Ready(())
+        }
+
+        fn close_can_rx(&mut self, _cx: &mut Context<'_, impl EventOut>) {}
+
+        fn stream_can_rx(&mut self) -> &mut Counted {
+            &mut self.can_rx_stream
+        }
+
+        fn credit_can_tx(&mut self) -> &mut SinkCredit {
+            &mut self.can_tx_credit
+        }
+
+        fn sideband_can_tx(
+            &mut self,
+            _cx: &mut Context<'_, impl EventOut>,
+            _sideband: ww_client_server::StreamSideband,
+        ) -> Option<ww_client_server::StreamSideband> {
+            None
+        }
+
+        fn write_can_tx(&mut self, _cx: &mut Context<'_, impl EventOut>, value: TxFrame<'_>) {
+            let frame = MockFrame {
+                id: value.frame.id,
+                kind: value.frame.kind,
+                data: value.frame.data.as_slice().to_vec(),
+            };
+            self.controller.model.lock().unwrap().sent.push(frame);
+            let len = self.can_tx_credit.last_item_len();
+            self.can_tx_credit.free(len);
+        }
+    };
 }
 
 struct Server {
@@ -53,79 +132,7 @@ impl Server {
         self.arms.gate()
     }
 
-    fn can_lifecycle(&mut self) -> &mut impl Lifecycle {
-        &mut self.controller
-    }
-
-    fn new_stream_session(&mut self) -> u32 {
-        self.stream_sessions = self.stream_sessions.wrapping_add(1);
-        self.stream_sessions
-    }
-
-    fn can_capabilities(
-        &mut self,
-        _cx: &mut Context<'_, impl EventOut>,
-    ) -> RpcResult<Capabilities<'_>> {
-        Ready(capabilities(false))
-    }
-
-    fn can_configure(
-        &mut self,
-        _cx: &mut Context<'_, impl EventOut>,
-        config: CanConfig,
-    ) -> RpcResult<Result<CanConfig, wire_weaver::Error<'_, CanError>>> {
-        let configured = configure(&capabilities(false), &config);
-        if let Ok(actual) = &configured {
-            let mut model = self.controller.model.lock().unwrap();
-            model.config = actual.clone();
-            model.status.state = state_after(actual.mode);
-        }
-        Ready(configured)
-    }
-
-    fn can_config(&mut self, _cx: &mut Context<'_, impl EventOut>) -> RpcResult<CanConfig> {
-        Ready(self.controller.model.lock().unwrap().config.clone())
-    }
-
-    fn get_can_status(
-        &mut self,
-        _cx: &mut Context<'_, impl EventOut>,
-    ) -> GetResult<Status, CommonError<'_>> {
-        Value(self.controller.model.lock().unwrap().status)
-    }
-
-    fn can_rx(&mut self, _cx: &mut Context<'_, impl EventOut>) -> RpcResult<()> {
-        Ready(())
-    }
-
-    fn close_can_rx(&mut self, _cx: &mut Context<'_, impl EventOut>) {}
-
-    fn stream_can_rx(&mut self) -> &mut Counted {
-        &mut self.can_rx_stream
-    }
-
-    fn credit_can_tx(&mut self) -> &mut SinkCredit {
-        &mut self.can_tx_credit
-    }
-
-    fn sideband_can_tx(
-        &mut self,
-        _cx: &mut Context<'_, impl EventOut>,
-        _sideband: ww_client_server::StreamSideband,
-    ) -> Option<ww_client_server::StreamSideband> {
-        None
-    }
-
-    fn write_can_tx(&mut self, _cx: &mut Context<'_, impl EventOut>, value: TxFrame<'_>) {
-        let frame = MockFrame {
-            id: value.frame.id,
-            kind: value.frame.kind,
-            data: value.frame.data.as_slice().to_vec(),
-        };
-        self.controller.model.lock().unwrap().sent.push(frame);
-        let len = self.can_tx_credit.last_item_len();
-        self.can_tx_credit.free(len);
-    }
+    gateway_handlers!();
 }
 
 mod api_impl {
