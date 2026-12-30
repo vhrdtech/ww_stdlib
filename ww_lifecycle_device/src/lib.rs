@@ -137,8 +137,6 @@ impl<T: LevelTable, const PLACES: usize> Shown<T, PLACES> {
     }
 
     /// What changed since the last call. Call it before `poll_properties`, and mark what it says as changed.
-    ///
-    /// Armed levels have one count for both properties, so both are sent when a level is armed or its arming ends.
     pub fn poll(&mut self) -> Changed {
         let now = self.table.changes();
         let seen = core::mem::replace(&mut self.seen, now);

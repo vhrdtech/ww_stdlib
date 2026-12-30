@@ -138,9 +138,6 @@ One call differs. `open_holds` takes the time, because it says how long ago each
 --8<-- "tests/lifecycle/src/arming_tests.rs:open_holds"
 ```
 
-The table counts the changes of both lists together. An observer of `last_action` therefore gets the same value again
-when a program arms a level.
-
 A device that moves from holds to arming keeps the stored choices, as long as its levels keep their names.
 
 ### Memory and dependencies

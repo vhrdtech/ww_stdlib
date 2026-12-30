@@ -1,4 +1,4 @@
-//! The bench of [device_tests](crate::device_tests) with levels that programs arm, through the real client.
+//! The bench of [`device_tests`](crate::device_tests) with levels that programs arm, through the real client.
 
 use std::sync::{Arc, Mutex};
 
@@ -406,27 +406,24 @@ async fn an_observer_hears_of_armings_and_actions_and_of_no_ping() {
         let last = lifecycle.observe_last_action(on_change(MS));
         let mut last = last.subscribe().await.unwrap();
 
+        // the values to start from: the second subscription at a level sends those of the first again
+        sleep(50 * MS).await;
+        while let Some(start) = open.try_recv().unwrap() {
+            assert_eq!(start.value, NOBODY);
+        }
+        while let Some(start) = last.try_recv().unwrap() {
+            assert_eq!(start.value, LastActionOwned::NothingSinceStart);
+        }
+
         let supply = bench.client.supply(0).arm("bench").auto_ping();
         let supply = supply.send().await.unwrap();
-        // the values to start from come first
-        let held = loop {
-            let held = value(open.recv().await);
-            if !held.is_empty() {
-                break held;
-            }
-        };
+        let held = value(open.recv().await);
         assert_eq!(held.len(), 1);
         assert_eq!(held[0].who, "bench");
-        // the table has one count for both properties, so the last action may come again unchanged
-        sleep(100 * MS).await;
-        while open.try_recv().unwrap().is_some() {}
-        while let Some(same) = last.try_recv().unwrap() {
-            assert_eq!(same.value, LastActionOwned::NothingSinceStart);
-        }
         // pinged twenty times
         sleep(10_000 * MS).await;
         assert!(open.try_recv().unwrap().is_none(), "no traffic for a ping");
-        assert!(last.try_recv().unwrap().is_none());
+        assert!(last.try_recv().unwrap().is_none(), "nothing ended");
 
         supply.disarm(End::Closed).send().await.unwrap();
         assert_eq!(value(open.recv().await), NOBODY);
@@ -436,6 +433,15 @@ async fn an_observer_hears_of_armings_and_actions_and_of_no_ping() {
             told = action(value(last.recv().await));
         }
         assert_eq!(told, closed);
+        sleep(100 * MS).await;
+        assert!(open.try_recv().unwrap().is_none(), "once for an end");
+
+        // another program takes it: the last action is the same
+        let again = bench.client.supply(0).arm("other").auto_ping();
+        let _again = again.send().await.unwrap();
+        assert_eq!(value(open.recv().await)[0].who, "other");
+        sleep(100 * MS).await;
+        assert!(last.try_recv().unwrap().is_none(), "nothing ended");
     })
     .await;
 }

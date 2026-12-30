@@ -120,10 +120,9 @@ impl<const PLACES: usize> LevelTable for Arms<PLACES> {
     type Name = ArrayString<{ ww_arming::NAME_LEN_MAX }>;
 
     fn changes(&self) -> Changes {
-        let changes = Arms::changes(self);
         Changes {
-            last_action: changes,
-            open_holds: changes,
+            last_action: self.end_changes(),
+            open_holds: self.armed_changes(),
         }
     }
 
