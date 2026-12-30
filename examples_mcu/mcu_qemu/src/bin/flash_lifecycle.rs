@@ -173,6 +173,32 @@ impl Board {
     ) -> RpcResult<Result<(), CommonError<'_>>> {
         Ready(self.held.reset_levels(&mut self.store).await)
     }
+
+    async fn lifecycle_set_time(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        level: RefVec<'_, PathId>,
+        time: Option<HoldTime>,
+    ) -> RpcResult<Result<(), wire_weaver::Error<'_, ChoiceError>>> {
+        Ready(self.held.set_time(&mut self.store, &level, time).await)
+    }
+
+    async fn lifecycle_stop_without_host(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        level: RefVec<'_, PathId>,
+    ) -> RpcResult<Result<(), wire_weaver::Error<'_, ChoiceError>>> {
+        Ready(self.held.stop_without_host(&mut self.store, &level).await)
+    }
+
+    async fn lifecycle_keep_going_without_host(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        level: RefVec<'_, PathId>,
+    ) -> RpcResult<Result<(), wire_weaver::Error<'_, ChoiceError>>> {
+        let set = self.held.keep_going_without_host(&mut self.store, &level);
+        Ready(set.await)
+    }
 }
 
 macro_rules! server {
@@ -196,7 +222,7 @@ macro_rules! shown_server {
         #[cfg(feature = "lifecycle-choices")]
         server!(
             $root,
-            "lifecycle.set_level|lifecycle.reset_levels=async, _=sync",
+            "lifecycle.set_level|lifecycle.reset_levels|lifecycle.set_time|lifecycle.stop_without_host|lifecycle.keep_going_without_host=async, _=sync",
             []
         );
         #[cfg(all(feature = "lifecycle-holds", not(feature = "lifecycle-choices")))]
