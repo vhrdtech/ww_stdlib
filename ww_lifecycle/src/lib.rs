@@ -1,12 +1,14 @@
 //! What a device shows of its held levels, and what a person may change about them (STD-149).
 //!
-//! A program holds a [level that declares it](https://docs.rs/wire_weaver) and gives signs of life. When they stop, the
-//! device brings the level to its safe state. [`LifecycleInfo`] shows this for the whole device: what happened last,
-//! who holds what now, and what a person chose for each level.
+//! A program holds a [level that declares it](https://docs.rs/wire_weaver) or arms it (`ww_arming::Arming`), and gives
+//! signs of life. When they stop, the device brings the level to its safe state. [`LifecycleInfo`] shows this for the
+//! whole device: what happened last, who has what now, and what a person chose for each level. An armed level is shown
+//! as a held one.
 //!
 //! `ww_lifecycle_device` serves the trait in firmware and stores the choices.
 //!
-//! Nothing here has the token of a hold: it proves who the holder is, and only the holder and the device know it.
+//! Nothing here has the token of a hold or the id of an arming: it proves whose the level is, and only the program and
+//! the device know it.
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use ww_api::prelude::*;
@@ -64,6 +66,43 @@ pub trait LifecycleInfo {
     #[errors(CommonError(Busy, Fault))]
     #[effect(destructive, unprotect, persist)]
     fn reset_levels();
+
+    /// Stores the hold time a person chose for the level at `level`, and leaves what happens without a host.
+    ///
+    /// It is what a program gets that asks for none, from the next hold on. `None` is the author's time.
+    #[since = "w1.1"]
+    #[optional(choices)]
+    #[errors(
+        NoSuchLevel,
+        TimeOutOfRange,
+        Full,
+        StoreUnreadable,
+        CommonError(Busy, Fault)
+    )]
+    #[effect(persist)]
+    fn set_time(level: RefVec<'i, PathId>, time: Option<HoldTime>) -> Result<(), ChoiceError>;
+
+    /// Stores that the level at `level` goes to its safe state when its holder is lost, and leaves the hold time. It
+    /// counts at once, for an open hold too.
+    #[since = "w1.1"]
+    #[optional(choices)]
+    #[errors(NoSuchLevel, StoreUnreadable, CommonError(Busy, Fault))]
+    #[effect(persist)]
+    fn stop_without_host(level: RefVec<'i, PathId>) -> Result<(), ChoiceError>;
+
+    /// Stores that the level at `level` keeps its outputs when its holder is lost, and leaves the hold time. It counts
+    /// at once, for an open hold too.
+    #[since = "w1.1"]
+    #[optional(choices)]
+    #[errors(
+        NoSuchLevel,
+        KeepGoingNotAllowed,
+        Full,
+        StoreUnreadable,
+        CommonError(Busy, Fault)
+    )]
+    #[effect(unprotect, persist)]
+    fn keep_going_without_host(level: RefVec<'i, PathId>) -> Result<(), ChoiceError>;
 }
 // --8<-- [end:trait]
 
@@ -106,7 +145,8 @@ pub enum LastAction<'i> {
 pub enum Event {
     /// The holder ended its hold.
     Closed,
-    /// The holder was lost: it gave no sign of life in time, or its hub said that it is gone.
+    /// The holder was lost: its hub or its client library said that it is gone. A device with holds says this of
+    /// every loss, also of [`TimeOver`](Self::TimeOver) and [`Stopped`](Self::Stopped).
     Lost,
     /// The holder left the level as it was.
     Left,
@@ -114,6 +154,12 @@ pub enum Event {
     GoingDown,
     /// The device started, and not every value of its start could be written.
     Start,
+    /// The program that armed the level gave no sign of life in time.
+    #[since = "w1.1"]
+    TimeOver,
+    /// Somebody else ended the arming, such as a person in the hub.
+    #[since = "w1.1"]
+    Stopped,
 }
 
 /// How an action went.
@@ -150,6 +196,11 @@ pub struct OpenHold<'i> {
     pub who: &'i str,
     /// How long the device waits for a sign of life, as this hold was granted.
     pub time: HoldTime,
+    /// How long ago the program took the level, when this was sent. `None` from a device that doesn't know: one with
+    /// holds, or on `w1.0`.
+    #[since = "w1.1"]
+    #[default = None]
+    pub ago: Option<HoldTime>,
 }
 
 /// What counts for the levels of a device.
@@ -201,6 +252,10 @@ pub struct LevelChoice<'i> {
     pub time: Option<HoldTime>,
     /// What the level does when its holder is lost.
     pub without_host: WithoutHost,
+    /// The shortest hold time a person can choose. `None` from a device on `w1.0`.
+    #[since = "w1.1"]
+    #[default = None]
+    pub time_min: Option<HoldTime>,
 }
 
 /// What a level does when its holder is lost.
