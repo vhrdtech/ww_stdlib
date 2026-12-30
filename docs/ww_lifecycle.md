@@ -39,10 +39,16 @@ program `bench` was lost".
 | `Event`     | Meaning                                                                           |
 |-------------|-----------------------------------------------------------------------------------|
 | `Closed`    | The program ended its hold.                                                       |
-| `Lost`      | The program gave no sign of life in time.                                         |
+| `Lost`      | The program is gone. A device with holds says this for every loss.                |
+| `TimeOver`  | An armed level only: no ping came in time.                                        |
+| `Stopped`   | An armed level only: a person ended the arming.                                   |
 | `Left`      | The program ended its hold and left the outputs as they were.                     |
 | `GoingDown` | The device was about to restart, take an update, or lose its power.               |
 | `Start`     | The device started, and not every value of its start could be written.            |
+
+The events of an **armed level** come from a device whose levels programs arm through the trait `Arming`
+([Arming a level](../advanced/arming.md)). `LifecycleInfo` shows both kinds of levels in the same way. This page says
+"hold" for both where they do not differ.
 
 The field `ago` is the age of the action when the value was sent. A device does not send it again as time passes, so an
 observer adds the time since it received the value.
@@ -56,8 +62,11 @@ the outputs stayed as they were. `failed` counts the safe values that could not 
 its sign of life, the **hold time**. An observer
 gets a new list when a hold is taken or ends. A sign of life changes nothing in the list, so it causes no traffic.
 
-The list never contains the token of a hold. The token proves who the holder is, and no property, error, log, or debug
-output of this crate shows it.
+For an armed level, `ago` says how long ago the program took it, counted when the value was sent. A device with holds
+does not know this, so `ago` is `None` there.
+
+The list never contains the token of a hold or the id of an arming. These prove who the holder is, and no property,
+error, log, or debug output of this crate shows them.
 
 ## What a person can change
 
@@ -68,6 +77,17 @@ things for one level:
 - What happens without a host is `Stop` or `KeepGoing`. `KeepGoing` is refused with `KeepGoingNotAllowed` unless
   the API declares `keep_going = allowed` for the level.
 
+The shortest hold time is `time_min` of the level's entry. It is `None` when the device has an older version of the
+trait.
+
+Three more methods change one of the two and leave the other as it is, so a tool does not have to read the level first:
+
+| Method                    | What it changes                                               | Effect on the protection |
+|---------------------------|---------------------------------------------------------------|--------------------------|
+| `set_time`                | The hold time, or back to the author's time with `None`       | none                     |
+| `stop_without_host`       | The level stops without a host                                | none                     |
+| `keep_going_without_host` | The level keeps its outputs without a host, where it is allowed | `unprotect`            |
+
 <figure class="vz-figure" markdown="0">
 --8<-- "docs/figures/lifecycle_without_host.svg"
 <figcaption>An output of a level whose program is lost. The hold ends one hold time after the last sign of life. Then the output goes to its safe value, or it stays on.</figcaption>
@@ -76,8 +96,8 @@ things for one level:
 `without_host` counts at once, for an open hold too. The hold time counts from the next hold on, and an open hold keeps
 the time it was granted.
 
-Both methods have the effect `unprotect`, so a tool asks a person before it calls them. This is so for a shorter hold
-time as well. `reset_levels` forgets every choice.
+`set_level`, `keep_going_without_host`, and `reset_levels` have the effect `unprotect`, so a tool asks a person before
+it calls them. `reset_levels` forgets every choice.
 
 ## Serving it in firmware
 
@@ -89,7 +109,7 @@ for the first hold:
 --8<-- "tests/lifecycle/src/device_tests.rs:load"
 ```
 
-The read handlers of the level pass each call on. `set_level` and `reset_levels` do the same with the store:
+The read handlers of the level pass each call on. The methods that change a level do the same with the store:
 
 ```rust
 --8<-- "tests/lifecycle/src/device_tests.rs:handlers"
@@ -101,8 +121,32 @@ After each request or timer, `poll` says what changed, and the generated `mark_c
 --8<-- "tests/lifecycle/src/device_tests.rs:poll"
 ```
 
-The same calls work on a blocking server. `HeldLevels` allocates nothing. Put it in a `static` with the rest of the
-device's state.
+### Levels that programs arm
+
+`ArmedLevels` does the same for a table `Arms`. Turn on the feature `arming` of `ww_lifecycle_device`, and give it the
+table that the server gets with `with_arming`:
+
+```rust
+static ARMS: Arms<{ api_impl::PLACES }> = Arms::new(&api_impl::ARMING);
+
+let mut held = ArmedLevels::new(&ARMS, Key(2));
+```
+
+One call differs. `open_holds` takes the time, because it says how long ago each level was armed:
+
+```rust
+--8<-- "tests/lifecycle/src/arming_tests.rs:open_holds"
+```
+
+The table counts the changes of both lists together. An observer of `last_action` therefore gets the same value again
+when a program arms a level.
+
+A device that moves from holds to arming keeps the stored choices, as long as its levels keep their names.
+
+### Memory and dependencies
+
+The same calls work on a blocking server. `HeldLevels` and `ArmedLevels` allocate nothing. Put yours in a `static` with
+the rest of the device's state.
 
 The API crate and the firmware need `ww_stream`, because the properties are observed. A board that reads
 `LifecycleInfo` with the embedded client sets `slot_len = 512` in `ww_codegen!`, because the lists have no longest
@@ -134,7 +178,7 @@ When the store can't be read, every level stops without a host. The property `le
 
 ## Taking only a part
 
-`last_action` is always there. The open holds are the optional group `holds`, and the choices with their two methods are
+`last_action` is always there. The open holds are the optional group `holds`, and the choices with their methods are
 the group `choices`. A device names the groups that it leaves out in `ww_codegen!`
 ([Optional items](../api/optional_items.md)). This server shows the last action and the open holds, and lets nobody
 change the levels:
@@ -150,8 +194,10 @@ let mut shown = ShownHolds::new(&HOLDS);
 shown.set_levels(board.levels());
 ```
 
-Both take a `SmallHolds` table too, which leaves out the holder's own values and the detailed report. What they show stays
-the same.
+With armed levels, `ShownArms` takes the place of `ShownHolds`.
+
+`ShownHolds` and `HeldLevels` take a `SmallHolds` table too, which leaves out the holder's own values and the detailed
+report. What they show stays the same.
 
 To show only the last action, write `omit = ["lifecycle.holds", "lifecycle.choices"]`.
 

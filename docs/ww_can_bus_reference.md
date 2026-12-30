@@ -41,6 +41,7 @@ This page covers what [`ww_can_bus`](ww_can_bus.md) offers beyond the common cas
 | `set_transceiver`, `transceiver_state` (`transceiver`) | | Transceiver standby / silent / sleep, bus wiring faults |
 | `set_termination`, `termination` (`terminator`) | | A switchable terminator (relay, MOSFET) |
 | `test_pins` | | Production test: drive TX, read RX |
+| `arming` | | A program arms the controller, only where the API declares a hold time (see [A gateway without its program](ww_can_bus.md#a-gateway-without-its-program)) |
 
 Which controllers have what:
 

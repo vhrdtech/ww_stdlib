@@ -156,6 +156,10 @@ and what is planned. It serves humans and AI agents alike.
   - Errors on `CommonError` + `OutOfFilters`, `OutOfMemory`, `BusOff`; `defmt` no longer pulls `std`.
   - Docs `docs/std_library/ww_can_bus.md`, tests `tests/io_can` (full and minimal node), `tests/io_can_group` (group,
     TTCAN, XL).
+- ✅ **STD-151 `ww_can_bus` armed controller** — `Can` has the optional trait `arming` (`ww_arming::Arming`), on wire
+  `w3.1`: a gateway leaves the bus when its program is gone, by the `steps` that its API declares.
+  - A server leaves the trait out where the API declares no hold time, so other bridges need no change.
+  - Tests `tests/io_can` (a gateway, and the nodes without a hold). [Docs](docs/ww_can_bus.md#a-gateway-without-its-program).
 - ✅ **STD-142 `ww_pixels` pixel strip API** — `PixelStrip` for one strip of addressable pixels (WS2812, SK6812 RGBW).
   - Settings `#[effect(edit, persist)]`: `effect` (`Off`, `Solid`, `Breath`, `Rainbow`, `Wave`, `Reactive`, `Host`;
     `Unknown` for later ones), `colour: Rgbw`, `period` (100 ms to 60 s), perceptual `brightness` (0-100 %).
@@ -382,6 +386,9 @@ and what is planned. It serves humans and AI agents alike.
   level the hold time and "keep going" a person chose. `ww_lifecycle_device::HeldLevels` serves it, async and blocking.
   - Stored as a `ww_settings` group on wire `w1`, keyed by the CRC-32C of the level's names (`LevelKey`), so it survives
     levels that are added, removed or reordered. Docs `docs/ww_lifecycle.md`, tests `tests/lifecycle`.
+  - Feature `arming`: `ArmedLevels` and `ShownArms` do the same for levels that programs arm through
+    `ww_arming::Arming` (wire_weaver's SRV-122), with the age of an arming and the reasons `TimeOver` and `Stopped`.
+  - `set_time`, `stop_without_host` and `keep_going_without_host` change one part of a choice, on wire `w1.1`.
 - 🧪 **STD-148 Device side of a USB network interface** — `ww_usb_net`, no_std: a /30 from the chip UID, the DHCP
   server for one computer, the start page, who may load it and open the WebSocket (`Host` and `Origin`), stream owners.
   - Feature `ww_device`: the servers on an `embassy-net` stack. One network client of the API at a time, over WebSocket
@@ -389,6 +396,7 @@ and what is planned. It serves humans and AI agents alike.
     tasks stay in the firmware.
   - Feature `lifecycle`: the network client can hold levels (`ApiServer::with_lifecycle`). A hold ends by its own time and
     goes on over a new connection.
+  - Feature `arming`: the same for levels that programs arm (`ApiServer::with_arming`), with a limit for each send.
   - Tested against a second IP stack over a cable in memory (`src/serve/tests.rs`) and on B135 rev B. Docs `docs/usb_net.md`.
 - ✅ **SRV-26 Device-side engine for I2C and SPI slaves** — `ww_bus_slave`, no_std, sans-IO, no alloc. `I2cSlave` and
   `SpiSlave` do what STD-35's API promises, so a firmware only wires its peripheral's interrupts to them.

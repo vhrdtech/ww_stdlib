@@ -124,6 +124,21 @@ depends on how the old connection ended:
   a silent UDP client. If the program must continue its hold in this case, choose a `peer_timeout` shorter than the
   hold time, but longer than the 3 seconds between two pings.
 
+### Arming a level instead
+
+A device whose levels programs arm through the trait `Arming` uses the feature `arming` and its table `Arms`.
+[Arming a level](../advanced/arming.md) explains the trait. The rest is the same as for holds, and what this section
+says about connections and times is true for both:
+
+```rust
+let mut server = api::server(link_config, medium, hub, sockets.api, &addresses, state, buffers).with_arming(&ARMS);
+server.on_device_start(start, &mut backend).await;
+```
+
+A computer that takes no more data could block the server in the middle of a message, and the safe values would wait.
+The server therefore gives up a message after 250 ms (`SEND_LIMIT`) and lets go of the client. Choose another time with
+`with_send_limit`. The time adds to the one that the safe values take.
+
 ## Adding it to a firmware
 
 The firmware brings the USB class, such as `cdc_ncm` of `embassy-usb`, and the tasks:

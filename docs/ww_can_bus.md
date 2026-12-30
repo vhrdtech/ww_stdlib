@@ -135,6 +135,27 @@ Each method lists what it
 returns with `#[errors(..)]`. Errors on the bus are not errors of a call: they are counted in `Status` and reported
 one by one on `bus_errors`.
 
+## A gateway without its program
+
+A gateway may have to stop sending when the program behind it crashes. The controller has the optional trait `arming`
+for this ([Arming a level](../advanced/arming.md)). An API turns it on where it mounts `Can`, by saying how long the
+device waits and what its driver does then:
+
+```rust
+--8<-- "tests/io_can_api/src/lib.rs:gateway"
+```
+
+A program calls `arm` on the controller and pings it. When the pings stop, the device closes the streams of the
+controller and runs the driver's steps, which here take the controller off the bus. No value of `Can` is safe on every
+bus, so the API crate declares none. Without `steps`, the controller stays on the bus and sends what is queued.
+
+With `hold = required`, the device refuses `set_termination` and `test_pins` until a program has armed the controller.
+It does not refuse `configure` and `tx`, because they do not drive an output of the device itself.
+
+A bridge that mounts `Can` without such a declaration has no `arming`, and its firmware does not change. A device that
+already declares a `hold` for a controller and serves it with the table `Holds` leaves the trait out with
+`omit = ["can.arming"]`.
+
 ## A CAN interface for the host
 
 `ww_can_bridge` makes a device that serves `ww_can_bus::Can` a CAN interface of the host. A host program then reaches
