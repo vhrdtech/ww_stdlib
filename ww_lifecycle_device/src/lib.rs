@@ -1,5 +1,6 @@
 //! Device side of [`ww_lifecycle`] (STD-149): [`HeldLevels`] shows what the holds of a device do, stores what a person
-//! chose for its levels, and applies it.
+//! chose for its levels, and applies it. `ArmedLevels`, with the feature `arming`, does the same for levels that
+//! programs arm through `ww_arming::Arming`.
 //!
 //! ```ignore
 //! static HOLDS: Holds<{ api_impl::PLACES }> = Holds::new();
@@ -18,6 +19,10 @@
 //! if changed.levels { board.mark_changed_lifecycle_levels() }
 //! ```
 //!
+//! With `static ARMS: Arms<{ api_impl::PLACES }> = Arms::new(&api_impl::ARMING)` it is `ArmedLevels::new(&ARMS, Key(2))`.
+//! Its `open_holds` also takes the time, as `last_action` does. The rest is the same, and so are the stored choices: a
+//! device that moves from holds to arming keeps them, when its levels keep their names.
+//!
 //! [stored] says what is kept and why it survives another version of the API.
 #![no_std]
 
@@ -29,7 +34,9 @@ use wire_weaver::shrink_wrap::{
     SerializeShrinkWrap, UNib32,
 };
 use ww_client_server::hold;
-use ww_device::lifecycle::{FAILED_LEN, HoldTable, Holds, SERVERS_MAX, VALUES_LEN};
+#[cfg(feature = "arming")]
+use ww_device::arming::Arms;
+use ww_device::lifecycle::{FAILED_LEN, Holds, SERVERS_MAX, VALUES_LEN};
 use ww_error::CommonError;
 use ww_lifecycle::{
     ChoiceError, Event, HoldTime, LastAction, LevelChoice, LevelChoices, OpenHold, Outcome, PathId,
@@ -38,8 +45,10 @@ use ww_lifecycle::{
 use ww_settings::{Debounce, Key, LoadReport, Settings, Store, StoreError};
 
 pub mod stored;
+mod table;
 
 use stored::{CHOICES_MAX, LifecycleSettings, NO_PATH, PathIds, Spot, Spots, hold_time};
+use table::{Changes, LevelTable, Name, name_of};
 
 /// Error of a call that stores a choice.
 pub type SetError = wire_weaver::Error<'static, ChoiceError>;
@@ -47,8 +56,8 @@ pub type SetError = wire_weaver::Error<'static, ChoiceError>;
 /// Longest record of [`LifecycleSettings`]: a header of 13 bytes, then 15 for each choice at most.
 pub const RECORD_LEN: usize = 144;
 
-/// Bytes one held level takes in an answer at most: its path of [`SAFE_PATH_LEN_MAX`] numbers, a name of 16 bytes and
-/// the hold time, or the path and what counts for the level.
+/// Bytes one held level takes in an answer at most: its path of [`SAFE_PATH_LEN_MAX`] numbers, a name of 16 bytes, the
+/// hold time and the age, or the path and what counts for the level.
 pub const ENTRY_LEN: usize = 80; // spirit-level: allow(C0033) an array length has to be a usize
 
 const _: () = assert!(
@@ -56,7 +65,7 @@ const _: () = assert!(
     "`ENTRY_LEN` counts with these"
 );
 
-/// What an observer has to hear of, see [`HeldLevels::poll`].
+/// What an observer has to hear of, see [`Chosen::poll`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Changed {
     /// [`LifecycleInfo::last_action`](ww_lifecycle::LifecycleInfo)
@@ -69,37 +78,54 @@ pub struct Changed {
 
 /// The holds of a device as [`LifecycleInfo`](ww_lifecycle::LifecycleInfo) shows them.
 ///
-/// A device that lets nobody change its levels uses it alone, and leaves the group `choices` of the trait out.
-/// [`HeldLevels`] has one inside. The parameters are those of the table, so a
-/// [`SmallHolds`](ww_device::lifecycle::SmallHolds) is shown as well.
-pub struct ShownHolds<
+/// The parameters are those of the table, so a [`SmallHolds`](ww_device::lifecycle::SmallHolds) is shown as well.
+pub type ShownHolds<
     const PLACES: usize,
     const BYTES: usize = VALUES_LEN,
     const SERVERS: usize = SERVERS_MAX,
     const REPORT: usize = FAILED_LEN,
-> {
-    holds: &'static Holds<PLACES, BYTES, SERVERS, REPORT>,
+> = Shown<Holds<PLACES, BYTES, SERVERS, REPORT>, PLACES>;
+
+/// The holds of a device, and what a person chose for its levels.
+pub type HeldLevels<
+    const PLACES: usize,
+    const BYTES: usize = VALUES_LEN,
+    const SERVERS: usize = SERVERS_MAX,
+    const REPORT: usize = FAILED_LEN,
+> = Chosen<Holds<PLACES, BYTES, SERVERS, REPORT>, PLACES>;
+
+/// The armed levels of a device as [`LifecycleInfo`](ww_lifecycle::LifecycleInfo) shows them.
+#[cfg(feature = "arming")]
+pub type ShownArms<const PLACES: usize> = Shown<Arms<PLACES>, PLACES>;
+
+/// The armed levels of a device, and what a person chose for them.
+#[cfg(feature = "arming")]
+pub type ArmedLevels<const PLACES: usize> = Chosen<Arms<PLACES>, PLACES>;
+
+/// The table `T` of a device as [`LifecycleInfo`](ww_lifecycle::LifecycleInfo) shows it: [`ShownHolds`] or
+/// `ShownArms`.
+///
+/// A device that lets nobody change its levels uses it alone, and leaves the group `choices` of the trait out.
+/// [`Chosen`] has one inside.
+pub struct Shown<T: 'static, const PLACES: usize> {
+    table: &'static T,
     /// Empty before [`set_levels`](Self::set_levels)
     levels: &'static [Level],
     /// What [`poll`](Self::poll) saw last
-    ends: u32,
-    open_changes: u32,
+    seen: Changes,
     /// The path of the last action
     path: PathIds,
     /// The last list or name that was read, as its bytes
     list: [[u8; ENTRY_LEN]; PLACES],
 }
 
-impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT: usize>
-    ShownHolds<PLACES, BYTES, SERVERS, REPORT>
-{
-    /// Shows `holds`, without a level until [`set_levels`](Self::set_levels).
-    pub const fn new(holds: &'static Holds<PLACES, BYTES, SERVERS, REPORT>) -> Self {
+impl<T: LevelTable, const PLACES: usize> Shown<T, PLACES> {
+    /// Shows `table`, without a level until [`set_levels`](Self::set_levels).
+    pub const fn new(table: &'static T) -> Self {
         Self {
-            holds,
+            table,
             levels: &[],
-            ends: 0,
-            open_changes: 0,
+            seen: Changes::NONE,
             path: NO_PATH,
             list: [[0; ENTRY_LEN]; PLACES],
         }
@@ -111,12 +137,14 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
     }
 
     /// What changed since the last call. Call it before `poll_properties`, and mark what it says as changed.
+    ///
+    /// Armed levels have one count for both properties, so both are sent when a level is armed or its arming ends.
     pub fn poll(&mut self) -> Changed {
-        let ends = self.holds.ends();
-        let open_changes = self.holds.open_changes();
+        let now = self.table.changes();
+        let seen = core::mem::replace(&mut self.seen, now);
         Changed {
-            last_action: core::mem::replace(&mut self.ends, ends) != ends,
-            open_holds: core::mem::replace(&mut self.open_changes, open_changes) != open_changes,
+            last_action: seen.last_action != now.last_action,
+            open_holds: seen.open_holds != now.open_holds,
             levels: false,
         }
     }
@@ -126,17 +154,10 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
         &mut self,
         now: Instant,
     ) -> GetResult<LastAction<'_>, CommonError<'_, D>> {
-        let Some(last) = self.holds.last_action(now) else {
+        let Some(last) = self.table.last(now) else {
             return GetResult::Value(LastAction::NothingSinceStart);
         };
-        let outcome = if last.kept {
-            Outcome::Kept
-        } else {
-            outcome_of(last.progress)
-        };
-        let failed = last.failed.get();
-        let event = event_of(last.event);
-        if event == Event::Start && outcome == Outcome::Done && failed.0 == 0 {
+        if last.event == Event::Start && last.outcome == Outcome::Done && last.failed.0 == 0 {
             return GetResult::Value(LastAction::NothingSinceStart);
         }
         let spot = last.place.and_then(|place| self.spot(place));
@@ -146,32 +167,36 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
         };
         name.copy_from_slice(who);
         GetResult::Value(LastAction::Action {
-            event,
+            event: last.event,
             level: RefVec::Slice {
                 slice: spot.map_or(&[], |spot| spot.path(&mut self.path)),
             },
             who: core::str::from_utf8(name).unwrap_or_default(),
             ago: hold_time(last.ago),
-            outcome,
-            failed: ValueCount::new(failed),
+            outcome: last.outcome,
+            failed: ValueCount::new(last.failed),
         })
     }
 
-    /// The property `open_holds`.
-    pub fn open_holds<D>(&mut self) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_, D>> {
-        let (holds, levels) = (self.holds, self.levels);
-        let open = holds.open_holds().filter_map(|hold| {
-            let spot = spot_of::<PLACES>(levels, hold.place)?;
-            Some((spot, hold))
+    /// The property `open_holds`, from the levels that programs have now.
+    fn open<D>(
+        &mut self,
+        open: impl Iterator<Item = Open>,
+    ) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_, D>> {
+        let levels = self.levels;
+        let open = open.filter_map(|open| {
+            let spot = spot_of::<PLACES>(levels, open.place)?;
+            Some((spot, open))
         });
-        let written = write_list(self.list.as_flattened_mut(), open, |(spot, hold), wr| {
+        let written = write_list(self.list.as_flattened_mut(), open, |(spot, open), wr| {
             let mut ids = NO_PATH;
             let entry = OpenHold {
                 level: RefVec::Slice {
                     slice: spot.path(&mut ids),
                 },
-                who: hold.who.as_str(),
-                time: hold_time(hold.time),
+                who: open.who.as_str(),
+                time: hold_time(open.time),
+                ago: open.ago.map(hold_time),
             };
             entry.ser_shrink_wrap(wr)
         });
@@ -183,55 +208,59 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
     }
 
     /// The levels of the device that have a place.
-    fn spots(&self) -> impl Iterator<Item = Spot> + use<PLACES, BYTES, SERVERS, REPORT> {
+    fn spots(&self) -> impl Iterator<Item = Spot> + use<T, PLACES> {
         Spots::of(self.levels).filter(|spot| place_of::<PLACES>(*spot).is_some())
     }
 }
 
-fn outcome_of(progress: hold::HoldProgress) -> Outcome {
-    match progress {
-        hold::HoldProgress::Acting => Outcome::Acting,
-        hold::HoldProgress::Done => Outcome::Done,
-        hold::HoldProgress::StepFailed => Outcome::StepFailed,
-        hold::HoldProgress::StepLate => Outcome::StepLate,
-        hold::HoldProgress::Unknown(other) => Outcome::Unknown(other),
+impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT: usize>
+    ShownHolds<PLACES, BYTES, SERVERS, REPORT>
+{
+    /// The property `open_holds`. A table of holds doesn't know since when: `ago` is `None`.
+    pub fn open_holds<D>(&mut self) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_, D>> {
+        let table = self.table;
+        self.open(table.open_holds().map(|hold| Open {
+            place: hold.place,
+            who: name_of(hold.who.as_str()),
+            time: hold.time,
+            ago: None,
+        }))
     }
 }
 
-fn event_of(event: hold::HoldEvent) -> Event {
-    match event {
-        hold::HoldEvent::Closed => Event::Closed,
-        hold::HoldEvent::Lost => Event::Lost,
-        hold::HoldEvent::Left => Event::Left,
-        hold::HoldEvent::GoingDown => Event::GoingDown,
-        hold::HoldEvent::Start => Event::Start,
-        hold::HoldEvent::Unknown(other) => Event::Unknown(other),
+#[cfg(feature = "arming")]
+impl<const PLACES: usize> ShownArms<PLACES> {
+    /// The property `open_holds`: the levels that programs have armed.
+    pub fn open_holds<D>(
+        &mut self,
+        now: Instant,
+    ) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_, D>> {
+        let table = self.table;
+        self.open(table.armed(now).map(|armed| Open {
+            place: armed.place,
+            who: armed.by,
+            time: armed.time,
+            ago: Some(armed.ago),
+        }))
     }
 }
 
-/// The holds of a device as [`LifecycleInfo`](ww_lifecycle::LifecycleInfo) shows them, and what a person chose for
-/// them.
+/// The table `T` of a device as [`LifecycleInfo`](ww_lifecycle::LifecycleInfo) shows it, and what a person chose for
+/// its levels: [`HeldLevels`] or `ArmedLevels`.
 ///
-/// It is the only one that calls `set_time` and `set_without_host` of `holds`: each change sets every place anew.
-pub struct HeldLevels<
-    const PLACES: usize,
-    const BYTES: usize = VALUES_LEN,
-    const SERVERS: usize = SERVERS_MAX,
-    const REPORT: usize = FAILED_LEN,
-> {
-    shown: ShownHolds<PLACES, BYTES, SERVERS, REPORT>,
+/// It is the only one that calls `set_time` and `set_without_host` of the table: each change sets every place anew.
+pub struct Chosen<T: 'static, const PLACES: usize> {
+    shown: Shown<T, PLACES>,
     chosen: Settings<LifecycleSettings, RECORD_LEN>,
     state: StoreState,
     levels_changed: bool,
 }
 
-impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT: usize>
-    HeldLevels<PLACES, BYTES, SERVERS, REPORT>
-{
+impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
     /// Every level as the API says, until [`load`](Self::load). `key` is that of the choices in the settings store.
-    pub fn new(holds: &'static Holds<PLACES, BYTES, SERVERS, REPORT>, key: Key) -> Self {
+    pub fn new(table: &'static T, key: Key) -> Self {
         Self {
-            shown: ShownHolds::new(holds),
+            shown: Shown::new(table),
             chosen: Settings::new(key, Debounce::default()),
             state: StoreState::NotLoaded,
             levels_changed: false,
@@ -276,7 +305,83 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
         time: Option<HoldTime>,
         without_host: WithoutHost,
     ) -> Result<(), SetError> {
-        let spot = self.checked_spot(path, time, without_host)?;
+        self.check_store()?;
+        // one of a later version of the API
+        if matches!(without_host, WithoutHost::Unknown(_)) {
+            return Err(CommonError::Unsupported.into());
+        }
+        let spot = self.spot_at(path)?;
+        self.choose(store, spot, time, without_host).await
+    }
+
+    /// Stores the hold time a person chose for the level at `path` and applies it:
+    /// [`LifecycleInfo::set_time`](ww_lifecycle::LifecycleInfo). What happens without a host stays.
+    ///
+    /// # Errors
+    ///
+    /// When the API doesn't allow the time, or it can't be stored. Nothing changed then.
+    pub async fn set_time<F: NorFlash, const B: usize, const K: usize>(
+        &mut self,
+        store: &mut Store<F, B, K>,
+        path: &RefVec<'_, PathId>,
+        time: Option<HoldTime>,
+    ) -> Result<(), SetError> {
+        self.check_store()?;
+        let spot = self.spot_at(path)?;
+        let (_, without_host) = spot.in_force(self.chosen.get());
+        self.choose(store, spot, time, without_host).await
+    }
+
+    /// Stores that the level at `path` goes to its safe state without a host, and applies it:
+    /// [`LifecycleInfo::stop_without_host`](ww_lifecycle::LifecycleInfo). The hold time stays.
+    ///
+    /// # Errors
+    ///
+    /// When no level at `path` can be held, or the choice can't be stored. Nothing changed then.
+    pub async fn stop_without_host<F: NorFlash, const B: usize, const K: usize>(
+        &mut self,
+        store: &mut Store<F, B, K>,
+        path: &RefVec<'_, PathId>,
+    ) -> Result<(), SetError> {
+        self.set_without_host(store, path, WithoutHost::Stop).await
+    }
+
+    /// Stores that the level at `path` keeps its outputs without a host, and applies it:
+    /// [`LifecycleInfo::keep_going_without_host`](ww_lifecycle::LifecycleInfo). The hold time stays.
+    ///
+    /// # Errors
+    ///
+    /// When the API doesn't allow this level to keep going, or the choice can't be stored. Nothing changed then.
+    pub async fn keep_going_without_host<F: NorFlash, const B: usize, const K: usize>(
+        &mut self,
+        store: &mut Store<F, B, K>,
+        path: &RefVec<'_, PathId>,
+    ) -> Result<(), SetError> {
+        self.set_without_host(store, path, WithoutHost::KeepGoing)
+            .await
+    }
+
+    async fn set_without_host<F: NorFlash, const B: usize, const K: usize>(
+        &mut self,
+        store: &mut Store<F, B, K>,
+        path: &RefVec<'_, PathId>,
+        without_host: WithoutHost,
+    ) -> Result<(), SetError> {
+        self.check_store()?;
+        let spot = self.spot_at(path)?;
+        let (time, _) = spot.in_force(self.chosen.get());
+        self.choose(store, spot, time, without_host).await
+    }
+
+    /// Stores what counts for `spot` from now on and applies it, when the API allows it.
+    async fn choose<F: NorFlash, const B: usize, const K: usize>(
+        &mut self,
+        store: &mut Store<F, B, K>,
+        spot: Spot,
+        time: Option<HoldTime>,
+        without_host: WithoutHost,
+    ) -> Result<(), SetError> {
+        spot.check(time, without_host)?;
         let mut other = self.with_choice(spot, time, without_host)?;
         // `other` has the choices before this one after it
         self.chosen
@@ -325,11 +430,6 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
         self.shown.last_action(now)
     }
 
-    /// The property `open_holds`.
-    pub fn open_holds<D>(&mut self) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_, D>> {
-        self.shown.open_holds()
-    }
-
     /// The property `levels`.
     pub fn levels<D>(&mut self) -> GetResult<LevelChoices<'_>, CommonError<'_, D>> {
         let (spots, chosen) = (self.shown.spots(), self.chosen.get());
@@ -345,6 +445,7 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
                 keep_going_allowed: spot.rule.keep_going,
                 time,
                 without_host,
+                time_min: Some(spot.times().0),
             };
             entry.ser_shrink_wrap(wr)
         });
@@ -355,35 +456,21 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
         )
     }
 
-    /// The level at `path`, when its choices can be stored and the API allows this one.
-    fn checked_spot(
-        &self,
-        path: &RefVec<'_, PathId>,
-        time: Option<HoldTime>,
-        without_host: WithoutHost,
-    ) -> Result<Spot, SetError> {
+    /// Whether a choice can be stored: the ones before it were read.
+    fn check_store(&self) -> Result<(), SetError> {
         match self.state {
-            StoreState::Loaded => {}
-            StoreState::NotLoaded => return Err(CommonError::Busy.into()),
-            _ => return Err(ChoiceError::StoreUnreadable.into()),
+            StoreState::Loaded => Ok(()),
+            StoreState::NotLoaded => Err(CommonError::Busy.into()),
+            _ => Err(ChoiceError::StoreUnreadable.into()),
         }
-        // one of a later version of the API
-        if matches!(without_host, WithoutHost::Unknown(_)) {
-            return Err(CommonError::Unsupported.into());
-        }
-        let spot = self
-            .shown
-            .spots()
+    }
+
+    /// The level at `path`.
+    fn spot_at(&self, path: &RefVec<'_, PathId>) -> Result<Spot, ChoiceError> {
+        let mut spots = self.shown.spots();
+        spots
             .find(|spot| spot.is_at(path))
-            .ok_or(ChoiceError::NoSuchLevel)?;
-        if without_host == WithoutHost::KeepGoing && !spot.rule.keep_going {
-            return Err(ChoiceError::KeepGoingNotAllowed.into());
-        }
-        if time.is_some_and(|time| !spot.takes(time)) {
-            let (min, max) = spot.times();
-            return Err(ChoiceError::TimeOutOfRange { min, max }.into());
-        }
-        Ok(spot)
+            .ok_or(ChoiceError::NoSuchLevel)
     }
 
     /// The choices with this one in place of an older one for the same level. One that is what the API says is none.
@@ -425,7 +512,7 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
         Ok(next)
     }
 
-    /// Tells the holds what counts for every level.
+    /// Tells the table what counts for every level.
     fn apply(&mut self) {
         self.levels_changed = true;
         for spot in Spots::of(self.shown.levels) {
@@ -434,15 +521,32 @@ impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT
             };
             let (time, without_host) = spot.in_force(self.chosen.get());
             let time = time.map(|time| ww_si::Millis::new(time.get().0));
-            self.shown.holds.set_time(place, time);
-            self.shown.holds.set_without_host(
-                place,
-                match without_host {
-                    WithoutHost::KeepGoing => hold::WithoutHost::KeepGoing,
-                    _ => hold::WithoutHost::Stop,
-                },
-            );
+            let without_host = match without_host {
+                WithoutHost::KeepGoing => hold::WithoutHost::KeepGoing,
+                _ => hold::WithoutHost::Stop,
+            };
+            self.shown.table.choose(place, time, without_host);
         }
+    }
+}
+
+impl<const PLACES: usize, const BYTES: usize, const SERVERS: usize, const REPORT: usize>
+    HeldLevels<PLACES, BYTES, SERVERS, REPORT>
+{
+    /// The property `open_holds`. A table of holds doesn't know since when: `ago` is `None`.
+    pub fn open_holds<D>(&mut self) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_, D>> {
+        self.shown.open_holds()
+    }
+}
+
+#[cfg(feature = "arming")]
+impl<const PLACES: usize> ArmedLevels<PLACES> {
+    /// The property `open_holds`: the levels that programs have armed.
+    pub fn open_holds<D>(
+        &mut self,
+        now: Instant,
+    ) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_, D>> {
+        self.shown.open_holds(now)
     }
 }
 
@@ -469,6 +573,15 @@ const fn no_room<T, D>() -> GetResult<T, CommonError<'static, D>> {
     GetResult::GetError(CommonError::Fault {
         code: FAULT_NO_ROOM,
     })
+}
+
+/// A level a program has.
+struct Open {
+    place: Place,
+    who: Name,
+    time: hold::Millis<u32>,
+    /// `None` where the table doesn't know
+    ago: Option<hold::Millis<u32>>,
 }
 
 /// The place of `spot` in a table of `PLACES`.

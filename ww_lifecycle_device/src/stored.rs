@@ -4,7 +4,7 @@ use wire_weaver::lifecycle::{HoldRule, Level, SAFE_PATH_LEN_MAX};
 use wire_weaver::prelude::*;
 use wire_weaver::shrink_wrap::ArrayVec;
 use ww_client_server::hold::HOLD_TIME_MIN;
-use ww_lifecycle::{HoldTime, PathId, WithoutHost};
+use ww_lifecycle::{ChoiceError, HoldTime, PathId, WithoutHost};
 
 /// Levels whose choices a device stores.
 ///
@@ -145,7 +145,23 @@ impl Spot {
         (hold_time(HOLD_TIME_MIN), hold_time(self.rule.time_max))
     }
 
-    pub(crate) fn takes(self, time: HoldTime) -> bool {
+    /// Whether the API allows a choice for it.
+    pub(crate) fn check(
+        self,
+        time: Option<HoldTime>,
+        without_host: WithoutHost,
+    ) -> Result<(), ChoiceError> {
+        if without_host == WithoutHost::KeepGoing && !self.rule.keep_going {
+            return Err(ChoiceError::KeepGoingNotAllowed);
+        }
+        if time.is_some_and(|time| !self.takes(time)) {
+            let (min, max) = self.times();
+            return Err(ChoiceError::TimeOutOfRange { min, max });
+        }
+        Ok(())
+    }
+
+    fn takes(self, time: HoldTime) -> bool {
         let (min, max) = self.times();
         (min.get().0..=max.get().0).contains(&time.get().0)
     }
