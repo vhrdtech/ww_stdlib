@@ -10,6 +10,8 @@ repository.workspace = true
 
 [features]
 default = []
+# Levels that a network client arms (`ww_arming::Arming`): `serve::api::ApiServer::with_arming`.
+arming = ["ww_device", "ww_device/arming", "ww_device/send-limit"]
 # `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
 defmt = ["dep:defmt"]
 # Holds on trait levels for a network client: `serve::api::ApiServer::with_lifecycle`.
@@ -41,6 +43,8 @@ critical-section = { workspace = true, features = ["std"] }
 embassy-net = { workspace = true, features = ["dhcpv4"] }
 embassy-net-driver.workspace = true
 embassy-time = { workspace = true, features = ["generic-queue-8", "std"] }
+# the calls of the trait, as a program makes them
+ww_arming.workspace = true
 ww_client_server = { workspace = true, features = ["lifecycle"] }
 
 [lints]

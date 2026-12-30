@@ -1,24 +1,14 @@
 //! Holds of the network's client: they end by their own time, and go on over a new connection.
 
-use super::super::api::ApiServer;
 use super::super::hub::Medium;
-use super::{Api, Computer, PEER_TIMEOUT, Session, VERSION, leak, plugged_into, static_config};
+use super::bench::{Bench, Cut, START, Table};
+use super::{Api, Computer, PEER_TIMEOUT, Session, plugged_into, static_config};
 use crate::PREFIX_LEN;
-use core::cell::RefCell;
-use core::future::{Future, ready};
-use embassy_futures::select::{Either, select};
-use embassy_sync::blocking_mutex::raw::NoopRawMutex;
-use embassy_sync::signal::Signal;
-use embassy_time::{Duration, Instant, Timer};
+use embassy_time::{Duration, Instant};
 use std::vec;
 use std::vec::Vec;
-use wire_weaver::lifecycle::{
-    CheckError, Event, GoingDown, HoldRule, Instant as ServerInstant, Level, LevelKey, Levels,
-    Place, ResetCause, SafeValue, Start, Step,
-};
-use wire_weaver::shrink_wrap::{DeserializeShrinkWrap, Error as ShrinkWrapError, UNib32};
-use wire_weaver::ww_version::FullVersion;
-use wire_weaver::{CallContext, CriticalSectionRawMutex, EventQueue, WireWeaverAsyncApiBackend};
+use wire_weaver::lifecycle::{Event, GoingDown};
+use wire_weaver::shrink_wrap::{DeserializeShrinkWrap, UNib32};
 use ww_client_server::hold::{
     HoldEnd, HoldGranted, HoldOp, HoldState, HoldToken, Millis, write_hold,
 };
@@ -29,128 +19,10 @@ use ww_device::lifecycle::Holds;
 use ww_device::ww_link::Kind;
 
 const TOKEN: HoldToken = HoldToken::from_random(0x5eed);
-const START: Start = Start {
-    cause: ResetCause::PowerOn,
-    was_held: false,
-};
-
-/// The motor, the only thing that can be held.
-const LEVELS: &[Level] = &[Level {
-    key: LevelKey::new(1),
-    path: &[Some(0)],
-    first: Place::new(0).expect("the first place"),
-    elements: ww_client_server::ww_si::Fixed::new(1),
-    hold: Some(HoldRule {
-        required: true,
-        keep_going: false,
-        time: Millis::new(500),
-        time_max: Millis::new(20_000),
-    }),
-    limit: None,
-}];
-
-/// A device with a motor, and what happened to it.
-pub(super) struct Bench {
-    holds: Holds<1>,
-    seen: RefCell<Vec<(Event, Instant)>>,
-    going_down: Signal<NoopRawMutex, GoingDown>,
-}
-
-impl Bench {
-    fn new() -> &'static Self {
-        leak(Self {
-            holds: Holds::new(),
-            seen: RefCell::default(),
-            going_down: Signal::new(),
-        })
-    }
-
-    /// Serves the network's client as a firmware does.
-    pub async fn serve(&'static self, server: ApiServer<()>) -> ! {
-        let mut server = server.with_lifecycle(&self.holds);
-        let mut motor = Motor(self);
-        server.on_device_start(START, &mut motor).await;
-        loop {
-            match select(server.wait(), self.going_down.wait()).await {
-                Either::First(woke) => {
-                    server.handle(woke, &mut motor).await;
-                }
-                Either::Second(why) => server.on_going_down(why, &mut motor).await,
-            }
-        }
-    }
-
-    fn events(&self) -> Vec<Event> {
-        self.seen.borrow().iter().map(|(event, _)| *event).collect()
-    }
-
-    /// Waits for the event after the start, and returns when it came.
-    async fn next(&self, event: Event) -> Instant {
-        while self.seen.borrow().len() < 2 {
-            Timer::after_millis(1).await;
-        }
-        assert_eq!(self.events(), [Event::Start(START), event]);
-        self.seen.borrow()[1].1
-    }
-}
-
-struct Motor(&'static Bench);
-
-impl WireWeaverAsyncApiBackend for Motor {
-    type Medium = ();
-    type Lock = CriticalSectionRawMutex;
-
-    fn process_bytes<'a>(
-        &mut self,
-        _origin: &CallContext,
-        _out: &mut EventQueue<'_, Self::Lock>,
-        _medium: (),
-        _data: &[u8],
-        _scratch: &'a mut [u8],
-    ) -> impl Future<Output = Result<&'a [u8], ShrinkWrapError>> {
-        ready(Ok(&[][..]))
-    }
-
-    fn version(&self) -> FullVersion<'_> {
-        VERSION
-    }
-
-    fn levels(&mut self) -> Option<&mut dyn Levels> {
-        Some(self)
-    }
-}
-
-impl Levels for Motor {
-    fn levels(&self) -> &'static [Level] {
-        LEVELS
-    }
-
-    fn forget(&mut self, _place: Place) {}
-
-    fn step(&mut self, _place: Place, event: Event, _now: ServerInstant) -> Step {
-        self.0.seen.borrow_mut().push((event, Instant::now()));
-        Step::Done
-    }
-
-    fn safe_value<'b>(
-        &mut self,
-        _place: Place,
-        _event: Event,
-        _index: usize,
-        _path: &'b mut [UNib32],
-        _value: &'b mut [u8],
-    ) -> Result<Option<SafeValue<'b>>, ShrinkWrapError> {
-        Ok(None)
-    }
-
-    fn check(&self, _path: &[UNib32], _value: &[u8]) -> Result<(), CheckError> {
-        Err(CheckError::NotWritable)
-    }
-}
 
 /// Runs `test` on a computer plugged into the bench.
 fn with_bench(test: impl AsyncFnOnce(Computer, &'static Bench)) {
-    let bench = Bench::new();
+    let bench = Bench::new(Table::Holds(Holds::new()));
     plugged_into(
         Api::Bench(bench),
         |a| static_config(a.host, PREFIX_LEN),
@@ -231,19 +103,6 @@ fn a_hold_ends_in_time_without_a_connection() {
             assert_eq!(pc.medium(), None);
         });
     }
-}
-
-/// How the holder's first connection ends.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-enum Cut {
-    /// The program says goodbye.
-    Disconnected,
-    /// The computer closes it, as for a program that was killed.
-    Reset,
-    /// Not at all: the program goes on with another one.
-    Silent,
-    /// Not at all, and only the peer timeout makes room for another one.
-    TimedOut,
 }
 
 #[test]

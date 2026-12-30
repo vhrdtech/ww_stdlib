@@ -17,9 +17,11 @@ use core::pin::pin;
 use embassy_futures::select::{Either, select};
 use embassy_net::udp::UdpSocket;
 use embassy_time::{Duration, Instant, with_deadline};
-#[cfg(feature = "lifecycle")]
+#[cfg(any(feature = "arming", feature = "lifecycle"))]
 use wire_weaver::lifecycle::{GoingDown, Start};
 use wire_weaver::{EventWriter, WireWeaverAsyncApiBackend};
+#[cfg(feature = "arming")]
+use ww_device::arming::{Arms, WithArms};
 #[cfg(feature = "lifecycle")]
 use ww_device::lifecycle::{HoldTable, WithHolds};
 use ww_device::timed::{NoTimed, TimedRequests};
@@ -30,6 +32,10 @@ use ww_device::{
     Priority, Ready, RxBuffer, Server, SessionEvent, Sink,
 };
 
+/// How long the server of armed levels tries to send a message, unless [`ApiServer::with_send_limit`] says otherwise.
+#[cfg(feature = "arming")]
+pub const SEND_LIMIT: core::time::Duration = core::time::Duration::from_millis(250);
+
 /// The client is gone, or took nothing for 250 ms.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -39,7 +45,7 @@ pub struct ClientGone;
 /// the session of this one is over.
 ///
 /// `Q` is what the server asks beside the link, as in [`Server`]: the device's holds after `with_lifecycle` (feature
-/// `lifecycle`), nothing by default.
+/// `lifecycle`), its armed levels after `with_arming` (feature `arming`), nothing by default.
 pub struct ApiServer<M, Q = NoTimed>(Server<'static, ApiTx, ApiRx, EmbassyClock, M, 1, Q>);
 
 impl<M: Copy, Q: TimedRequests> ApiServer<M, Q> {
@@ -97,35 +103,84 @@ impl<M: Copy> ApiServer<M> {
     }
 }
 
-/// What happens to the whole device.
-#[cfg(feature = "lifecycle")]
-impl<M: Copy, Q: TimedRequests> ApiServer<M, WithHolds<Q>> {
-    /// The device started: writes the `start` values of every level, a parent's before its children's, and returns
-    /// when they are written. Call it on one of the device's servers, before the loop and before any medium is up.
+#[cfg(feature = "arming")]
+impl<M: Copy> ApiServer<M> {
+    /// Lets the network's client arm levels of the API with `arms`, a `static` of the firmware that every server of the
+    /// device gets. The backend's `levels()` has to hand out the generated server; without it every arming is refused.
     ///
-    /// Until then the levels are open. After [`on_going_down`](Self::on_going_down) without a restart (an update that
-    /// failed) it opens them again.
-    pub async fn on_device_start<B: WireWeaverAsyncApiBackend<Medium = M>>(
-        &mut self,
-        start: Start,
-        backend: &mut B,
-    ) {
-        pin!(self.0.on_device_start(start, backend)).await;
-    }
-
-    /// The device is about to restart or lose power: ends every hold, brings every level to its safe state, and
-    /// returns when that is done, at the latest at the limits of their steps. Call it on one of the device's servers,
-    /// before the reset.
+    /// An arming belongs to the program and not to its connection. It ends by its own time, with or without a client,
+    /// and needs only the loop of [`wait`](Self::wait) and [`handle`](Self::handle). A program that connects again in
+    /// time goes on with its pings, once the client before it is let go of, see the crate's documentation page.
     ///
-    /// Nothing is received meanwhile, and the levels stay closed until [`on_device_start`](Self::on_device_start).
-    pub async fn on_going_down<B: WireWeaverAsyncApiBackend<Medium = M>>(
-        &mut self,
-        why: GoingDown,
-        backend: &mut B,
-    ) {
-        pin!(self.0.on_going_down(why, backend)).await;
+    /// A client that takes no data can hold up the safe values for [`SEND_LIMIT`], then it is let go of.
+    /// [`with_send_limit`](Self::with_send_limit) sets another time.
+    ///
+    /// Every server with `arms` runs at one priority on one core, and a handler that waits holds up the safe values,
+    /// see [`arming`](ww_device::arming).
+    ///
+    /// Call [`on_device_start`](ApiServer::on_device_start) before the loop, on one of the device's servers.
+    ///
+    /// # Panics
+    ///
+    /// When more than [`SERVERS_MAX`](ww_device::arming::SERVERS_MAX) servers have `arms`.
+    pub fn with_arming<const PLACES: usize>(
+        self,
+        arms: &'static Arms<PLACES>,
+    ) -> ApiServer<M, WithArms<NoTimed, PLACES>> {
+        ApiServer(self.0.with_arming(arms).with_send_limit(SEND_LIMIT))
     }
 }
+
+#[cfg(feature = "arming")]
+impl<M: Copy, Q: TimedRequests> ApiServer<M, Q> {
+    /// Lets go of a client that doesn't take a message within `limit`. This time adds to the one that the safe values
+    /// of an armed level take.
+    #[must_use]
+    pub fn with_send_limit(self, limit: core::time::Duration) -> Self {
+        ApiServer(self.0.with_send_limit(limit))
+    }
+}
+
+/// What happens to the whole device, for a server with the table `$table` of its levels.
+#[cfg(any(feature = "arming", feature = "lifecycle"))]
+macro_rules! device_actions {
+    ($(#[$cfg:meta])* [$($places:tt)*], $table:ty) => {
+        /// What happens to the whole device.
+        $(#[$cfg])*
+        impl<M: Copy, Q: TimedRequests, $($places)*> ApiServer<M, $table> {
+            /// The device started: writes the `start` values of every level, a parent's before its children's, and
+            /// returns when they are written. Call it on one of the device's servers, before the loop and before any
+            /// medium is up.
+            ///
+            /// Until then the levels are open. After [`on_going_down`](Self::on_going_down) without a restart (an
+            /// update that failed) it opens them again.
+            pub async fn on_device_start<B: WireWeaverAsyncApiBackend<Medium = M>>(
+                &mut self,
+                start: Start,
+                backend: &mut B,
+            ) {
+                pin!(self.0.on_device_start(start, backend)).await;
+            }
+
+            /// The device is about to restart or lose power: takes every level from its program, brings it to its
+            /// safe state, and returns when that is done, at the latest at the limits of their steps. Call it on one
+            /// of the device's servers, before the reset.
+            ///
+            /// Nothing is received meanwhile, and the levels stay closed until
+            /// [`on_device_start`](Self::on_device_start).
+            pub async fn on_going_down<B: WireWeaverAsyncApiBackend<Medium = M>>(
+                &mut self,
+                why: GoingDown,
+                backend: &mut B,
+            ) {
+                pin!(self.0.on_going_down(why, backend)).await;
+            }
+        }
+    };
+}
+
+device_actions!(#[cfg(feature = "lifecycle")] [], WithHolds<Q>);
+device_actions!(#[cfg(feature = "arming")] [const PLACES: usize], WithArms<Q, PLACES>);
 
 /// Length of a WebSocket buffer for messages of up to `max_message_len`, the `WS` of [`ApiBuffers`].
 pub const fn ws_buffer_len(max_message_len: usize) -> usize {
