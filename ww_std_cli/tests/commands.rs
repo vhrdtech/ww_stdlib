@@ -25,6 +25,7 @@ fn generic_and_standard_library_commands_are_registered() {
         "explain",
         "observe",
         "lifecycle",
+        "arm",
         "hold",
         "stream",
         "sync",
