@@ -1,19 +1,19 @@
-//! A device on a blocking server whose levels programs arm: its loop runs here, on a clock set by hand.
+//! A device on a blocking server whose levels another board arms, on a clock set by hand.
+
+use std::time::Duration;
 
 use embassy_futures::block_on;
+use tests_common::blocking_line::{Packets, Sim};
 use wire_weaver::lifecycle::{ArmTable, Gate, GoingDown, HoldRule, Instant, Level, Levels};
 use wire_weaver::prelude::*;
-use wire_weaver::shrink_wrap::{Error as ShrinkWrapError, SerializeShrinkWrap, UNib32};
+use wire_weaver::shrink_wrap::{Error as ShrinkWrapError, UNib32};
 use wire_weaver::ww_version::FullVersion;
-use wire_weaver::{BlockingEventQueue, CallContext, Priority, WireWeaverApiBackend};
-use ww_arming::calls::{ARM, ArmArgs};
-use ww_arming::{ArmId, Take};
+use wire_weaver::{BlockingEventQueue, CallContext, WireWeaverApiBackend};
 use ww_client_server::ResourceIndex;
-use ww_client_server::builder::{PlainKind, write_request};
 use ww_device::arming::{Arms, WithArms};
-use ww_device::blocking::{PacketSink, Server as LinkServer};
+use ww_device::client::arming::Program;
+use ww_device::client::blocking::{Buffers, Clock as _};
 use ww_device::timed::NoTimed;
-use ww_device::ww_link::{Hello, LinkSetup, Message, Role, UsbFraming};
 use ww_lifecycle::{Event, HoldTime, LastAction, OpenHold, Outcome, WithoutHost};
 use ww_lifecycle_device::{ArmedLevels, ShownArms};
 use ww_settings::Store;
@@ -127,101 +127,29 @@ impl WireWeaverApiBackend for Server {
     }
 }
 
+mod remote {
+    wire_weaver::ww_codegen!(
+        lifecycle_api :: ArmedBench for Remote,
+        client = "embedded", use_async = false, slot_len = 512,
+    );
+}
+
 fn leak<T>(value: T) -> &'static mut T {
     Box::leak(Box::new(value))
 }
 
-/// A medium that takes every packet at once. What the device answers is not looked at.
-struct Sink;
+type World<const P: usize> = Sim<Packets, Server, WithArms<NoTimed, P>>;
 
-impl PacketSink for Sink {
-    type Error = ();
-    type Framing = UsbFraming;
-
-    fn write_packet(&mut self, _packet: &[u8]) -> Result<(), ()> {
-        Ok(())
-    }
-}
-
-/// The loop of a device with a table of `P` places and a host connected to it.
-struct Device<const P: usize> {
-    server: LinkServer<'static, Sink, (), WithArms<NoTimed, P>>,
-    backend: Server,
-}
-
-impl<const P: usize> Device<P> {
-    fn new(arms: &'static Arms<P>, backend: Server) -> Self {
-        let mut config = ww_device::LinkConfig::new(
-            lifecycle_api::ARMED_BENCH_FULL_GID,
-            lifecycle_api::ARMED_BENCH_WIRE_VERSION,
-            api_impl::api_hash(),
-            api_impl::image_facts(),
-            ww_client_server::COMPACT_VERSION,
-        );
-        // only the armed levels have a time that runs out here
-        config.ping_interval = std::time::Duration::from_secs(1000);
-        config.peer_timeout = std::time::Duration::from_secs(3000);
-        let server = LinkServer::new(
-            config,
-            Sink,
-            leak([0; 64]),
-            leak([0; 576]),
-            leak([0; 512]),
-            leak([0; 512]),
-        );
-        let mut device = Device {
-            server: server.with_arming(arms),
-            backend,
-        };
-        let session = 0x5eed;
-        device.server.on_transport_up(device.backend.now);
-        let hello = Hello::new(Role::Host, ww_client_server::GENERATION, session);
-        device.push(&Message::Hello(hello));
-        device.push(&Message::LinkSetup(LinkSetup {
-            host_user_version: lifecycle_api::ARMED_BENCH_FULL_GID,
-            host_max_message_len: 512,
-            token: session,
-            client_meta: None,
-            host_user_wire: Some(lifecycle_api::ARMED_BENCH_WIRE_VERSION),
-            host_model_wire: None,
-        }));
-        assert!(device.server.is_up());
-        device
-    }
-
-    fn push(&mut self, message: &Message<'_>) {
-        let mut buf = [0; 512];
-        let (kind, payload) = message.encode(&mut buf).unwrap();
-        let now = self.backend.now;
-        self.server
-            .on_message(now, kind, payload, &mut self.backend);
-    }
-
-    /// Arms a level whose trait is at `trait_at`, for the time in force.
-    fn arm(&mut self, trait_at: impl IntoIterator<Item = u32>, who: &str) {
-        let (mut args, mut request) = ([0; 64], [0; 256]);
-        let id = ArmId::from_random(token());
-        let take = Take { time: None, who };
-        let args = ArmArgs { id, take }.to_ww_bytes(&mut args).unwrap();
-        let path = trait_at.into_iter().chain([ARM]);
-        let path: Vec<_> = path.map(|id| ResourceIndex::new(UNib32(id))).collect();
-        let kind = PlainKind::Call(args);
-        let request = write_request(&mut request, 7, Priority::NORMAL, &path, kind).unwrap();
-        self.push(&Message::Data {
-            channel: 0,
-            bytes: request,
-        });
-    }
-
-    /// The loop comes round after `ms`, with nothing received.
-    fn pass(&mut self, ms: u64) {
-        let now = Instant::from_millis(self.backend.now.as_micros() / 1000 + ms);
-        self.backend.now = now;
-        while self.server.timed_timeout().is_some_and(|at| at <= now) {
-            self.server.poll_timed(now, &mut self.backend);
-        }
-        self.server.poll(now);
-    }
+/// A device that serves `backend`, with a table of `P` places.
+fn world<const P: usize>(arms: &'static Arms<P>, backend: Server) -> World<P> {
+    let config = ww_device::LinkConfig::new(
+        lifecycle_api::ARMED_BENCH_FULL_GID,
+        lifecycle_api::ARMED_BENCH_WIRE_VERSION,
+        api_impl::api_hash(),
+        api_impl::image_facts(),
+        ww_client_server::COMPACT_VERSION,
+    );
+    World::with_arming(config, backend, arms)
 }
 
 #[track_caller]
@@ -232,6 +160,15 @@ fn got<T>(value: GetResult<T, CommonError<'_>>) -> T {
     }
 }
 
+/// How long ago the one armed level was armed.
+#[track_caller]
+fn age(held: &mut ArmedLevels<PLACES>, now: Instant) -> u32 {
+    let open = got(held.open_holds(now));
+    assert_eq!(open.len(), 1);
+    let open = open.iter().next().expect("one").expect("an armed level");
+    open.ago.expect("the table knows it").get().0
+}
+
 #[test]
 fn a_blocking_device_shows_who_armed_a_level_and_keeps_its_id() {
     let mut backend = Server::new();
@@ -240,29 +177,40 @@ fn a_blocking_device_shows_who_armed_a_level_and_keeps_its_id() {
     let time = Some(HoldTime::new(UNib32(300)));
     let (held, store) = (&mut backend.held, &mut backend.store);
     block_on(held.set_level(store, &supply, time, WithoutHost::KeepGoing)).expect("stored");
-    let mut device = Device::new(backend.arms, backend);
-    _ = device.backend.held.poll();
+    let world = world(backend.arms, backend);
+    let mut buffers = Buffers::<{ remote::MESSAGE_LEN }>::new();
+    let config = remote::link_config(token);
+    let mut board = remote::Remote::connect(world.line(), world.clone(), config, &mut buffers)
+        .expect("connect");
+    _ = world.device().backend.held.poll();
 
-    device.arm([1, 1, 1], "other board");
-    assert!(device.backend.held.poll().open_holds);
-    device.pass(100);
-    let now = device.backend.now;
-    let open: Vec<_> = got(device.backend.held.open_holds(now))
-        .iter()
-        .map(|open| open.expect("an armed level"))
-        .collect();
-    let expected = OpenHold {
-        level: supply,
-        who: "other board",
-        time: HoldTime::new(UNib32(300)),
-        ago: Some(HoldTime::new(UNib32(100))),
-    };
-    assert_eq!(open, [expected]);
-    assert_no_token(&open);
+    let at = board.supply(1).arm_path();
+    let me = Program::new(token(), "other board");
+    let armed = board.link().arm(&me, &at, None);
+    let _armed = armed.expect("armed");
+    let taken = world.now();
+    {
+        let mut device = world.device();
+        let changed = device.backend.held.poll();
+        assert!(changed.open_holds);
+        assert!(!changed.last_action, "nothing ended");
+        let now = taken + Duration::from_millis(100);
+        let at_first = age(&mut device.backend.held, taken);
+        let open: Vec<_> = got(device.backend.held.open_holds(now))
+            .iter()
+            .map(|open| open.expect("an armed level"))
+            .collect();
+        assert_eq!(open.len(), 1);
+        assert_eq!((open[0].level, open[0].who), (supply, "other board"));
+        assert_eq!(open[0].time, HoldTime::new(UNib32(300)));
+        assert_no_token(&open);
+        assert_eq!(age(&mut device.backend.held, now), at_first + 100);
+    }
 
     // nobody pings
-    device.pass(300);
-    let now = device.backend.now;
+    world.pass(Duration::from_millis(400));
+    let now = world.now();
+    let mut device = world.device();
     assert!(device.backend.held.poll().last_action);
     let last = got(device.backend.held.last_action(now));
     assert_no_token(&last);
@@ -286,16 +234,22 @@ fn a_device_that_goes_down_shows_it_as_its_last_action() {
     let backend = Server::new();
     // what a device without choices uses alone
     let mut shown = ShownArms::new(backend.arms);
-    let mut device = Device::new(backend.arms, backend);
+    let world = world(backend.arms, backend);
+    let mut buffers = Buffers::<{ remote::MESSAGE_LEN }>::new();
+    let config = remote::link_config(token);
+    let mut board = remote::Remote::connect(world.line(), world.clone(), config, &mut buffers)
+        .expect("connect");
+    let at = board.motor().arm_path();
+    let me = Program::new(token(), "ramp test");
+    let armed = board.link().arm(&me, &at, None);
+    let _armed = armed.expect("armed");
+    let now = world.now();
+    let mut device = world.device();
     shown.set_levels(device.backend.levels());
-    device.arm([2, 1], "ramp test");
     device.backend.motor_enabled = true;
     _ = (device.backend.held.poll(), shown.poll());
 
-    let now = device.backend.now;
-    device
-        .server
-        .on_going_down(GoingDown::Reboot, || now, &mut device.backend);
+    device.go_down(GoingDown::Reboot);
     assert!(!device.backend.motor_enabled, "its safe value");
     assert!(device.backend.held.poll().last_action);
     assert!(shown.poll().last_action);
@@ -340,12 +294,20 @@ fn the_longest_armed_level_fits() {
     let arms: &'static Arms<1> = leak(Arms::new(&TABLE));
     let mut shown = ShownArms::new(arms);
     shown.set_levels(LEVELS);
-    let mut device = Device::new(arms, Server::new());
+    let world = world(arms, Server::new());
     let who = "sixteen letters!";
     assert_eq!(who.len(), ww_arming::NAME_LEN_MAX);
-    device.arm([u32::MAX; 8].into_iter().chain([1]), who);
+    let mut buffers = Buffers::<{ remote::MESSAGE_LEN }>::new();
+    let config = remote::link_config(token);
+    let mut board = remote::Remote::connect(world.line(), world.clone(), config, &mut buffers)
+        .expect("connect");
+    let mut at = [ResourceIndex::new(UNib32(u32::MAX)); 9];
+    at[8] = ResourceIndex::new(UNib32(1));
+    let armed = board.link().arm(&Program::new(token(), who), &at, None);
+    let _armed = armed.expect("armed");
 
-    let open = got(shown.open_holds(Instant::from_millis(u32::MAX.into())));
+    // as long after it as an age can say
+    let open = got(shown.open_holds(world.now() + Duration::from_millis(u32::MAX.into())));
     let open: Vec<_> = open.iter().map(|open| open.expect("it fits")).collect();
     assert_eq!(open.len(), 1);
     assert_eq!(open[0].who, who);
