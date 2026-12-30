@@ -212,7 +212,7 @@ choices, the settings store:
 |--------------------------------------------|---------:|--------------:|-------------------:|---------------------------:|
 | The last action                            |  3,160 B |         232 B |           12,600 B |                      540 B |
 | The open holds too                         |  5,388 B |         288 B |           14,852 B |                      596 B |
-| The stored choices too, which is all of it | 15,192 B |         944 B |           33,376 B |                    1,692 B |
+| The stored choices too, which is all of it | 15,172 B |         944 B |           33,356 B |                    1,692 B |
 
 About half of the last step is the settings group: its record, its codec, and writing it to flash.
 

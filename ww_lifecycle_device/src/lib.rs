@@ -403,16 +403,34 @@ impl<T: LevelTable, const PLACES: usize> Chosen<T, PLACES> {
         path: &RefVec<'_, PathId>,
         change: Change,
     ) -> Result<(), SetError> {
-        // `other` has the choices before this one after it
-        let mut other = self.changed(path, change)?;
-        self.chosen
-            .set(0, |chosen| core::mem::swap(chosen, &mut other));
+        let mut before = LifecycleSettings::default();
+        self.take(path, change, &mut before)?;
         if let Err(error) = self.chosen.persist(store).await {
-            self.chosen.set(0, |chosen| *chosen = other);
+            self.swap(&mut before);
             return Err(store_fault(&error).into());
         }
         self.apply();
         Ok(())
+    }
+
+    /// Takes `change` for the level at `path`, when the API allows it. `before` gets the choices before it.
+    // its frame is gone before the choices are written, which needs a deep stack itself
+    #[inline(never)]
+    fn take(
+        &mut self,
+        path: &RefVec<'_, PathId>,
+        change: Change,
+        before: &mut LifecycleSettings,
+    ) -> Result<(), SetError> {
+        *before = self.changed(path, change)?;
+        self.swap(before);
+        Ok(())
+    }
+
+    /// The choices for `other`, and `other` for them.
+    #[inline(never)]
+    fn swap(&mut self, other: &mut LifecycleSettings) {
+        self.chosen.set(0, |chosen| core::mem::swap(chosen, other));
     }
 
     /// The choices with `change` made for the level at `path`, when the API allows it.

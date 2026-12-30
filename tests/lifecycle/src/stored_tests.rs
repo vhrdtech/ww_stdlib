@@ -275,6 +275,23 @@ fn a_store_that_cannot_be_read_stops_every_level_and_says_so() {
     assert!(wide.in_force()[1].2);
 }
 
+/// The flash loses power within the first word of the new choices.
+#[test]
+fn a_choice_that_is_not_stored_changes_nothing() {
+    let mut bench = Firmware::start(device_tests::levels(), chosen());
+    let before = bench.in_force();
+    bench.store.flash().cut_after(1);
+    let refused = bench.choose(&[2], Some(900), Stop).unwrap_err();
+    let code = ww_lifecycle_device::FAULT_FLASH;
+    assert_eq!(refused, CommonError::Fault { code }.into());
+    assert_eq!(bench.in_force(), before);
+
+    let mut flash = bench.flash();
+    flash.power_on();
+    let mut bench = Firmware::start(device_tests::levels(), flash);
+    assert_eq!(bench.in_force(), before);
+}
+
 #[test]
 fn before_the_store_is_read_nothing_is_changed() {
     let holds: &'static Holds<PLACES> = Box::leak(Box::new(Holds::new()));

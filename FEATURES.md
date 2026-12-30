@@ -389,6 +389,8 @@ and what is planned. It serves humans and AI agents alike.
   - Feature `arming`: `ArmedLevels` and `ShownArms` do the same for levels that programs arm through
     `ww_arming::Arming` (wire_weaver's SRV-122), with the age of an arming and the reasons `TimeOver` and `Stopped`.
   - `set_time`, `stop_without_host` and `keep_going_without_host` change one part of a choice, on wire `w1.1`.
+  - Flash of `w1.1` over `w1.0` on a Cortex-M0+: 1.8 KB with the choices, 132 B with the open holds, 8 B with the last
+    action alone. No more stack.
 - 🧪 **STD-148 Device side of a USB network interface** — `ww_usb_net`, no_std: a /30 from the chip UID, the DHCP
   server for one computer, the start page, who may load it and open the WebSocket (`Host` and `Origin`), stream owners.
   - Feature `ww_device`: the servers on an `embassy-net` stack. One network client of the API at a time, over WebSocket
