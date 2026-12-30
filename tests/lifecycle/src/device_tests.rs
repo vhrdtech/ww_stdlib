@@ -24,7 +24,7 @@ use ww_lifecycle_device::HeldLevels;
 use ww_settings::fake_flash::FakeFlash;
 use ww_settings::{Key, Store};
 
-const MS: Duration = Duration::from_millis(1);
+pub const MS: Duration = Duration::from_millis(1);
 
 pub type Flash = FakeFlash<8, 2048>;
 pub const FLASH_BASE: u32 = 0x0800_0000;
@@ -40,9 +40,9 @@ pub fn store_of(flash: Flash) -> Store<Flash, 256> {
 
 /// What the device does with its outputs, and its flash after each request.
 #[derive(Default)]
-struct Seen {
-    writes: Vec<String>,
-    flash: Option<Flash>,
+pub struct Seen {
+    pub writes: Vec<String>,
+    pub flash: Option<Flash>,
 }
 
 struct Server {
@@ -141,6 +141,8 @@ impl Server {
     ) -> RpcResult<Result<(), CommonError<'_>>> {
         RpcResult::Ready(self.held.reset_levels(&mut self.store).await)
     }
+
+    choice_handlers!();
 
     async fn set_supply_voltage(
         &mut self,
@@ -271,15 +273,15 @@ struct Bench {
 }
 
 /// Places of the levels' ids on their paths from the root.
-const SUPPLY_0: &[u32] = &[1, 0];
-const SUPPLY_1: &[u32] = &[1, 1];
-const MOTOR: &[u32] = &[2];
+pub const SUPPLY_0: &[u32] = &[1, 0];
+pub const SUPPLY_1: &[u32] = &[1, 1];
+pub const MOTOR: &[u32] = &[2];
 
-fn path(ids: &[u32]) -> Vec<PathId> {
+pub fn path(ids: &[u32]) -> Vec<PathId> {
     ids.iter().map(|id| PathId::new(UNib32(*id))).collect()
 }
 
-fn ms(ms: u32) -> HoldTime {
+pub fn ms(ms: u32) -> HoldTime {
     HoldTime::new(UNib32(ms))
 }
 
@@ -345,7 +347,7 @@ impl Bench {
 }
 
 #[track_caller]
-fn action(last: LastActionOwned) -> (Event, Vec<PathId>, String, Outcome) {
+pub fn action(last: LastActionOwned) -> (Event, Vec<PathId>, String, Outcome) {
     match last {
         LastActionOwned::Action {
             event,
@@ -359,7 +361,7 @@ fn action(last: LastActionOwned) -> (Event, Vec<PathId>, String, Outcome) {
 }
 
 #[track_caller]
-fn value<T: std::fmt::Debug, E: std::fmt::Debug>(event: Result<Observed<T>, E>) -> T {
+pub fn value<T: std::fmt::Debug, E: std::fmt::Debug>(event: Result<Observed<T>, E>) -> T {
     match event {
         Ok(update) => update.value,
         Err(e) => panic!("an update, got {e:?}"),
@@ -367,7 +369,7 @@ fn value<T: std::fmt::Debug, E: std::fmt::Debug>(event: Result<Observed<T>, E>) 
 }
 
 /// Runs a test on a `LocalSet`, where the device's task is.
-fn local(test: impl Future<Output = ()> + 'static) -> Pin<Box<dyn Future<Output = ()>>> {
+pub fn local(test: impl Future<Output = ()> + 'static) -> Pin<Box<dyn Future<Output = ()>>> {
     Box::pin(async { tokio::task::LocalSet::new().run_until(test).await })
 }
 
@@ -392,11 +394,13 @@ async fn every_client_sees_what_happened_last_and_who_holds_what() {
                 level: path(SUPPLY_1),
                 who: "bench".into(),
                 time: ms(2000),
+                ago: None,
             },
             OpenHoldOwned {
                 level: path(MOTOR),
                 who: "ramp test".into(),
                 time: ms(500),
+                ago: None,
             },
         ];
         assert_eq!(open, expected);
@@ -537,7 +541,7 @@ async fn keep_going_counts_for_an_open_hold_and_a_time_for_the_next_one() {
 }
 
 #[track_caller]
-fn refused(result: Result<(), CallError<ChoiceError>>) -> ChoiceError {
+pub fn refused(result: Result<(), CallError<ChoiceError>>) -> ChoiceError {
     match result {
         Err(CallError::Device(e)) => e,
         other => panic!("{other:?}"),
@@ -562,6 +566,60 @@ async fn a_choice_the_api_does_not_allow_is_refused() {
             let none = bench.choose(level, None, WithoutHost::Stop).await;
             assert_eq!(refused(none), ChoiceError::NoSuchLevel, "{level:?}");
         }
+        let levels = bench.levels().await.levels;
+        assert!(levels.iter().all(|l| l.time.is_none()));
+        assert!(levels.iter().all(|l| l.without_host == WithoutHost::Stop));
+    })
+    .await;
+}
+
+/// Each part of a choice has a call of its own, which leaves the other part as it was.
+#[tokio::test(start_paused = true)]
+async fn a_time_and_what_happens_without_a_host_are_chosen_apart() {
+    local(async {
+        let bench = Bench::start("std_lifecycle/apart", new_flash()).await;
+        let lifecycle = bench.client.lifecycle();
+        let supply = async || {
+            let level = bench.levels().await.levels.swap_remove(0);
+            (level.time, level.without_host)
+        };
+        assert_eq!(bench.levels().await.levels[0].time_min, Some(ms(10)));
+        let at = || path(SUPPLY_0);
+        lifecycle.keep_going_without_host(at()).call().await.unwrap();
+        assert_eq!(supply().await, (None, WithoutHost::KeepGoing));
+        lifecycle.set_time(at(), Some(ms(700))).call().await.unwrap();
+        assert_eq!(supply().await, (Some(ms(700)), WithoutHost::KeepGoing));
+        lifecycle.stop_without_host(at()).call().await.unwrap();
+        assert_eq!(supply().await, (Some(ms(700)), WithoutHost::Stop));
+        lifecycle.set_time(at(), None).call().await.unwrap();
+        assert_eq!(supply().await, (None, WithoutHost::Stop));
+
+        // both parts at once, as before
+        let both = bench.choose(SUPPLY_0, Some(ms(300)), WithoutHost::KeepGoing);
+        both.await.unwrap();
+        assert_eq!(supply().await, (Some(ms(300)), WithoutHost::KeepGoing));
+    })
+    .await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_part_of_a_choice_the_api_does_not_allow_is_refused() {
+    local(async {
+        let bench = Bench::start("std_lifecycle/part_refused", new_flash()).await;
+        let lifecycle = bench.client.lifecycle();
+        let keep_going = lifecycle.keep_going_without_host(path(MOTOR)).call().await;
+        assert_eq!(refused(keep_going), ChoiceError::KeepGoingNotAllowed);
+        let time = lifecycle.set_time(path(MOTOR), Some(ms(9))).call().await;
+        let range = ChoiceError::TimeOutOfRange {
+            min: ms(10),
+            max: ms(1000),
+        };
+        assert_eq!(refused(time), range);
+        let nowhere = || path(&[9]);
+        let time = lifecycle.set_time(nowhere(), None).call().await;
+        assert_eq!(refused(time), ChoiceError::NoSuchLevel);
+        let stop = lifecycle.stop_without_host(nowhere()).call().await;
+        assert_eq!(refused(stop), ChoiceError::NoSuchLevel);
         let levels = bench.levels().await.levels;
         assert!(levels.iter().all(|l| l.time.is_none()));
         assert!(levels.iter().all(|l| l.without_host == WithoutHost::Stop));

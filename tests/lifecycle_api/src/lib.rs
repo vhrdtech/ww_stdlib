@@ -47,6 +47,40 @@ pub trait BenchShort {
     ww_impl!(motor: Motor);
 }
 
+// --8<-- [start:armed]
+/// The [Bench] of a device whose levels programs arm through a trait: the same names, times and safe values.
+#[ww_api_root]
+pub trait ArmedBench {
+    ww_impl!(lifecycle: ww_lifecycle::LifecycleInfo);
+    #[lifecycle(hold = optional, time = "2 s", time_max = "5 s", keep_going = allowed)]
+    ww_impl!(supply[]: ArmedSupply);
+    #[lifecycle(hold = required, time = "500 ms", time_max = "1 s")]
+    ww_impl!(motor: ArmedMotor);
+}
+
+/// One output of a supply.
+#[ww_trait]
+#[effect(actuate)]
+pub trait ArmedSupply {
+    /// Output voltage
+    #[safe(Voltage::bounded(0))]
+    property!(rw voltage: Voltage);
+    /// Who watches it.
+    ww_impl!(arming: ww_arming::Arming);
+}
+// --8<-- [end:armed]
+
+/// Something that turns.
+#[ww_trait]
+#[effect(actuate)]
+pub trait ArmedMotor {
+    /// It turns.
+    #[safe(false)]
+    property!(rw enabled: bool);
+    /// Who watches it.
+    ww_impl!(arming: ww_arming::Arming);
+}
+
 /// One output of a supply.
 #[ww_trait]
 #[effect(actuate)]

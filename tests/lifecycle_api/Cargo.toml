@@ -16,10 +16,11 @@ wire = "w1.0"
 [features]
 default = ["std"]
 # Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
-std = ["ww_api/std", "ww_lifecycle/std", "ww_si/std"]
+std = ["ww_api/std", "ww_arming/std", "ww_lifecycle/std", "ww_si/std"]
 
 [dependencies]
 ww_api.workspace = true
+ww_arming.workspace = true
 ww_lifecycle.workspace = true
 ww_si = { workspace = true, features = ["electrical", "time"] }
 

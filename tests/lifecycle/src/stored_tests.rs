@@ -86,7 +86,7 @@ fn ms(ms: u32) -> HoldTime {
 }
 
 /// Flash of the bench with a choice for each of its levels.
-fn chosen() -> Flash {
+pub fn chosen() -> Flash {
     let mut bench = Firmware::start(device_tests::levels(), new_flash());
     bench.choose(&[1, 0], None, KeepGoing).unwrap();
     bench.choose(&[1, 1], Some(4000), Stop).unwrap();
@@ -160,7 +160,7 @@ fn a_time_over_a_later_limit_is_ignored_and_the_rest_counts() {
     assert_eq!(short.in_force(), [(vec![0], None, true)]);
 }
 
-const fn level(key: u32, elements: u8, path: &'static [Option<u32>], first: u8) -> Level {
+pub const fn level(key: u32, elements: u8, path: &'static [Option<u32>], first: u8) -> Level {
     Level {
         key: LevelKey::new(key),
         path,

@@ -106,6 +106,32 @@ impl Server {
         RpcResult::Ready(block_on(self.held.reset_levels(&mut self.store)))
     }
 
+    fn lifecycle_set_time(
+        &mut self,
+        _cx: &mut Context<'_, impl BlockingEventOut>,
+        level: RefVec<'_, PathId>,
+        time: Option<HoldTime>,
+    ) -> RpcResult<Result<(), wire_weaver::Error<'_, ChoiceError>>> {
+        RpcResult::Ready(block_on(self.held.set_time(&mut self.store, &level, time)))
+    }
+
+    fn lifecycle_stop_without_host(
+        &mut self,
+        _cx: &mut Context<'_, impl BlockingEventOut>,
+        level: RefVec<'_, PathId>,
+    ) -> RpcResult<Result<(), wire_weaver::Error<'_, ChoiceError>>> {
+        RpcResult::Ready(block_on(self.held.stop_without_host(&mut self.store, &level)))
+    }
+
+    fn lifecycle_keep_going_without_host(
+        &mut self,
+        _cx: &mut Context<'_, impl BlockingEventOut>,
+        level: RefVec<'_, PathId>,
+    ) -> RpcResult<Result<(), wire_weaver::Error<'_, ChoiceError>>> {
+        let set = self.held.keep_going_without_host(&mut self.store, &level);
+        RpcResult::Ready(block_on(set))
+    }
+
     fn changed_supply_voltage(
         &mut self,
         _cx: &mut Context<'_, impl BlockingEventOut>,
@@ -157,17 +183,17 @@ mod remote {
     );
 }
 
-fn token() -> u64 {
+pub fn token() -> u64 {
     0x1234_5678_9abc_def0
 }
 
-fn path(ids: [u32; 2]) -> [PathId; 2] {
+pub fn path(ids: [u32; 2]) -> [PathId; 2] {
     ids.map(|id| PathId::new(UNib32(id)))
 }
 
 /// `shown` has the token in no way that a number is printed.
 #[track_caller]
-fn assert_no_token(shown: &impl std::fmt::Debug) {
+pub fn assert_no_token(shown: &impl std::fmt::Debug) {
     let shown = format!("{shown:?} {shown:x?}");
     for token in [format!("{}", token()), format!("{:x}", token())] {
         assert!(!shown.contains(&token), "{shown}");
@@ -242,6 +268,7 @@ fn a_blocking_device_stores_and_shows_the_same() {
             level: supply,
             who: "other board",
             time: HoldTime::new(UNib32(300)),
+            ago: None,
         };
         assert_eq!(open, [expected]);
         assert_no_token(&open);
