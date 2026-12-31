@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-31
+
 ### Changed
 
 - **Breaking:** `ww_lifecycle_device` and `ww_usb_net` serve armed levels only; holds are gone (STD-149, STD-148).
