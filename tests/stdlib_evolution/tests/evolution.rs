@@ -204,6 +204,11 @@ fn ww_onewire() {
 }
 
 #[test]
+fn ww_panel() {
+    check("ww_panel");
+}
+
+#[test]
 fn ww_pin_diag() {
     check("ww_pin_diag");
 }

@@ -20,12 +20,15 @@ members = [
     "ww_i2c_hl",
     "ww_indication",
     "ww_interned",
+    "ww_kdl",
     "ww_lifecycle",
     "ww_lifecycle_device",
     "ww_log",
     "ww_logic_analyzer",
     "ww_memory",
     "ww_onewire",
+    "ww_panel",
+    "ww_panel_kdl",
     "ww_pin_diag",
     "ww_pin_probe",
     "ww_pixels",
@@ -80,6 +83,7 @@ gimli = { version = "0.34", default-features = false, features = ["endian-reader
 indicatif = { version = "0.18", default-features = false, features = ["unicode-width"] }
 # commands of the ww command line register themselves from their own crate and module
 inventory = { version = "0.3", default-features = false }
+kdl = { version = "6.7", default-features = false, features = ["span"] }
 nusb = { version = "0.2", default-features = false, features = ["tokio"] }
 object = { version = "0.40", default-features = false, features = ["read_core", "elf", "std"] }
 pyo3 = { version = "0.29", default-features = false, features = ["macros"] }
@@ -161,11 +165,14 @@ ww_i2c = { version = "0.3.0", path = "./ww_i2c", default-features = false }
 ww_i2c_hl = { version = "0.2.0", path = "./ww_i2c_hl" }
 ww_indication = { version = "0.2.0", path = "./ww_indication", default-features = false }
 ww_interned = { version = "0.2.0", path = "./ww_interned", default-features = false }
+ww_kdl = { version = "0.34.0", path = "./ww_kdl" }
 ww_lifecycle = { version = "0.1.1", path = "./ww_lifecycle", default-features = false }
 ww_lifecycle_device = { version = "0.2.0", path = "./ww_lifecycle_device" }
 ww_log = { version = "0.2.0", path = "./ww_log", default-features = false }
 ww_logic_analyzer = { version = "0.3.0", path = "./ww_logic_analyzer", default-features = false }
 ww_onewire = { version = "0.3.0", path = "./ww_onewire", default-features = false }
+ww_panel = { version = "0.1.0", path = "./ww_panel", default-features = false }
+ww_panel_kdl = { version = "0.34.0", path = "./ww_panel_kdl" }
 ww_pin_diag = { version = "0.2.0", path = "./ww_pin_diag", default-features = false }
 ww_pin_probe = { version = "0.34.0", path = "./ww_pin_probe" }
 ww_pixels = { version = "0.2.0", path = "./ww_pixels", default-features = false }
@@ -211,6 +218,7 @@ log_defmt_api = { version = "0.1.0", path = "./tests/log_defmt_api" }
 logic_analyzer_api = { version = "0.1.0", path = "./tests/logic_analyzer_api" }
 node_api = { version = "0.1.0", path = "./examples/node_api" }
 node_device = { version = "0.1.0", path = "./examples/node_device" }
+panel_api = { version = "0.1.0", path = "./tests/panel_api" }
 pin_diag_api = { version = "0.1.0", path = "./tests/pin_diag_api" }
 pixels_api = { version = "0.1.0", path = "./tests/pixels_api" }
 recorder_groups_api = { version = "0.1.0", path = "./tests/recorder_groups_api" }

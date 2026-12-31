@@ -1,0 +1,29 @@
+panel supply title="Bench supply" words=1 {
+    uses {
+        device psu api="ww_power_supply" help="The supply that this panel drives"
+        track vout from="psu.output.voltage_samples"
+        value energy unit=Wh help="Energy given out since the last reset"
+        table steps help="What the last sweep measured" {
+            column load unit=A
+            column voltage unit=V
+        }
+        call sweep effect=edit help="Works out the sweep from the recorded track"
+    }
+    section output title="Output" {
+        field set-v to="psu.output.voltage" label="Voltage" max=(V)24 step=(mV)10
+        field set-i to="psu.output.current_limit" label="Current limit"
+        switch on to="psu.output.enabled" label="Output"
+    }
+    section now title="Now" {
+        reading v of="psu.output.measured_voltage" label="Voltage" digits=4
+        reading i of="psu.output.measured_current" label="Current" warn-above=(A)2.5
+        reading e of=energy label="Energy"
+        chart trend of=vout span=(s)30 label="Output voltage"
+    }
+    section sweep title="Load sweep" {
+        table result of=steps label="Measured steps"
+        button run does=sweep label="Work out the sweep" {
+            off-when "psu.output.enabled" is=#false why="Switch the output on first"
+        }
+    }
+}

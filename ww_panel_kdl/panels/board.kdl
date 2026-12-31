@@ -1,0 +1,46 @@
+panel board title="Charger board" help="Every word once" words=1 {
+    uses {
+        device pack api="ww_battery"
+        track amps from="pack.current" help="Pack current"
+        setting rate help="How fast it charges"
+        value mode holds=text help="What the charger does"
+        value armed holds=bool help="Whether it may start"
+        value charge unit=% help="How full the pack is"
+        value slope unit="V/s" help="How fast the voltage rises"
+        table cells help="One row a cell" {
+            column name label="Cell"
+            column volts label="Voltage" unit=mV
+        }
+        call start effect=actuate help="Starts to charge"
+    }
+    text intro says="Connect the pack first.\nThen \"arm\" it."
+    grid main columns=12 title="Main" {
+        progress full of=charge label="Charge" max=(%)100 column=1 row=1 column-span=6
+        status state of=mode label="State" column=7 row=1 column-span=6
+        slider pace to=rate label="Pace" min=0.5 max=2.0 step=0.1 column=1 row=2 column-span=12 row-span=2
+    }
+    free sketch area-width=640 area-height=480 title="Sketch" {
+        canvas picture draws=picture label="Pack" help="The pack from above" x=0 y=0 width=640 height=480
+        switch arm to=armed label="Armed" x=20 y=30 width=120 height=40
+    }
+    tabs more {
+        row controls {
+            choice how to=mode label="Mode" {
+                option "fast" label="Fast"
+                option "gentle"
+            }
+            button go does=start label="Start" {
+                off-when armed is-not=#true why="Arm it first"
+                off-when charge above=(%)99.5 why="The pack is full"
+                off-when "pack.temperature" below=(°C)-5 why="The pack is too cold"
+            }
+        }
+        section lists title="Lists" {
+            table rows of=cells label="Cells"
+            reading rise of=slope label="Rise" warn-below=("mV/min")-20
+            settings form label="Settings"
+            canvas curve draws=marks label="Curve" help="Voltage over charge"
+            chart flow of=amps label="Current"
+        }
+    }
+}

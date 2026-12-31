@@ -7,6 +7,12 @@ the repository.
 
 ## [Unreleased]
 
+### Added
+
+- `ww_panel`: panels of modules and devices as evolvable types, read in place from flash (STD-153).
+- `ww_panel_kdl`: panels as KDL 2.0 text, errors with their line, for programs and build scripts (STD-154).
+- `ww_kdl`: strict KDL 2.0 documents with units and limits, for other document formats (STD-155).
+
 ## [0.34.0] - 2026-12-31
 
 ### Changed

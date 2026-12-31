@@ -34,6 +34,8 @@ crate follows: typed numbers (never a bare integer with its unit in the name), e
 | `ww_rework_guard/` | the rework guard's boot check: the bench record and the allowance read from flash |
 | `ww_report/`, `ww_pin_probe/` | the device report (`ww report`) and pin probing (`ww pins`) libraries |
 | `ww_boot_rom/` | updates through a chip's boot ROM (PICOBOOT, STM32 DfuSe), following the device there and back (`ww dfu rp`, `ww dfu stm32`) |
+| `ww_panel_kdl/`, `ww_kdl/` | panels as KDL text (host and build scripts), and strict KDL documents of any kind |
+| `fuzz/` | the fuzz targets, a workspace of its own; `just test-fuzz-smoke` replays their seeds on stable |
 | `ww_std_cli/` | the `ww` commands of these APIs (board, counters, dfu, pins, report, ...); they register themselves |
 | `tests/<name>` + `tests/<name>_api` | one integration-test crate per API with its fixture API crate |
 | `tests/book` + `tests/book_api` | the API roots and `ww_codegen!` calls the crate pages include |

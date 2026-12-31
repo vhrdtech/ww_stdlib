@@ -28,6 +28,27 @@ test-all: check
     cargo nextest run -p ww_usb_net --features arming
     # the Python scripts of the examples against their simulated devices, the book's Python outputs
     just test-py
+    # the fuzz targets' seeds and changed copies of them (STD-153, STD-154)
+    just test-fuzz-smoke
+    # a panel read from flash on an emulated Cortex-M3, its stack measured (STD-153)
+    just test-panel-stack
+
+# The fuzz targets on stable Rust: their seeds and changed copies of them, a short smoke run
+[working-directory('fuzz')]
+test-fuzz-smoke:
+    cargo test -q --lib
+
+# Fuzz one target of fuzz/ (panel-bytes, panel-text) until it is stopped or finds something
+[working-directory('fuzz')]
+fuzz target *args:
+    mkdir -p corpus/{{target}}
+    cargo +nightly-2026-11-19 fuzz run {{target}} corpus/{{target}} seeds/{{target}} -- -max_len=8192 {{args}}
+
+# The stack that a walk over a panel in flash takes in QEMU, at the profile firmware ships with
+[working-directory('examples_mcu/mcu_qemu')]
+test-panel-stack:
+    @command -v qemu-system-arm >/dev/null || { echo "skipped: qemu-system-arm missing"; exit 0; }; \
+    cargo run -q --profile fw-z --bin qemu-panel-reader --features panel
 
 # The Python scripts of the standard library examples against their simulated devices, their output checked
 # against docs/generated/
@@ -47,6 +68,7 @@ check:
     cd examples_mcu/mcu_qemu && cargo check
     cd examples_mcu/mcu_qemu && cargo check --bin qemu-flash-lifecycle --features lifecycle-choices,lifecycle-device
     cd examples_mcu/mcu_qemu && cargo check --bin qemu-flash-lifecycle --features lifecycle-shown
+    cd examples_mcu/mcu_qemu && cargo check --bin qemu-panel-reader --features panel
     cd examples_mcu/nucleo_h743zi2 && cargo check && cargo check --features streams
     cd examples_mcu/usb_stm32h725ig && cargo check && cargo check --features streams
     cd examples_mcu/rp2 && cargo check --features usb_log && cargo check --features rework_guard
@@ -65,6 +87,7 @@ lint: fmt-check sort-check typos clippy doc api-check
 # rustfmt of the workspace and of each board example workspace
 fmt-check:
     cargo fmt --all --check
+    cd fuzz && cargo fmt --check
     cd examples_mcu/mcu_qemu && cargo fmt --check
     cd examples_mcu/nucleo_h743zi2 && cargo fmt --check
     cd examples_mcu/usb_stm32h725ig && cargo fmt --check

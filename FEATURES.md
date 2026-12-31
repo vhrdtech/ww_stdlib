@@ -163,6 +163,23 @@ and what is planned. It serves humans and AI agents alike.
   `w3.1`: a gateway leaves the bus when its program is gone, by the `steps` that its API declares.
   - A server leaves the trait out where the API declares no hold time, so other bridges need no change.
   - Tests `tests/io_can` (a gateway, and the nodes without a hold). [Docs](docs/ww_can_bus.md#a-gateway-without-its-program).
+- ✅ **STD-153 `ww_panel` panels of modules and devices** — what a panel shows, as evolvable types without nesting: a
+  flat list of nodes, each with an id and its parent, and the items it uses. Global id 160.
+  - `PanelReader` walks the stored bytes in flash without a heap. Its stack does not grow with the panel: 696 B on a
+    Cortex-M3 (opt-level `z`, fat LTO), above the 512 B aimed at. A kind of node it doesn't know is skipped by its
+    length.
+  - Containers: sections, rows, tabs, a `Grid` and a `Free` area. Every limit is a constant in `limits`, and `check`
+    judges bytes from anywhere.
+  - Trait `Panels`: hash first, then the description in pieces of 128 B from flash; live values and events are
+    `#[optional(live)]`.
+  - Tests `ww_panel/tests/it`, `tests/panel`, fuzz target `panel-bytes`, `just test-panel-stack` (QEMU Cortex-M3).
+    [Docs](docs/ww_panel.md).
+- ✅ **STD-154 `ww_panel_kdl` panels as text** — `read` and `write` between KDL 2.0 and `ww_panel`, unchanged both ways;
+  `compile_file` writes a constant for firmware from a build script. Errors name line and column.
+  - Tests `ww_panel_kdl/tests/it`, fuzz target `panel-text`. [Docs](docs/ww_panel.md#the-text-of-a-panel).
+- ✅ **STD-155 `ww_kdl` strict KDL documents** — the part of `ww_panel_kdl` that knows no panels: words asked for by name,
+  numbers with units, limits on size and nesting, a writer. Test `ww_kdl/tests/it/layout.rs` reads a window layout.
+  [Docs](docs/ww_panel.md#other-documents).
 - ✅ **STD-142 `ww_pixels` pixel strip API** — `PixelStrip` for one strip of addressable pixels (WS2812, SK6812 RGBW).
   - Settings `#[effect(edit, persist)]`: `effect` (`Off`, `Solid`, `Breath`, `Rainbow`, `Wave`, `Reactive`, `Host`;
     `Unknown` for later ones), `colour: Rgbw`, `period` (100 ms to 60 s), perceptual `brightness` (0-100 %).

@@ -148,6 +148,7 @@ ww_log = { layer = "api", no_std = true, contract = true }
 ww_logic_analyzer = { layer = "api", no_std = true, contract = true }
 ww_memory = { layer = "api", no_std = true, contract = true }
 ww_onewire = { layer = "api", no_std = true, contract = true }
+ww_panel = { layer = "api", no_std = true, contract = true }
 ww_pin_diag = { layer = "api", no_std = true, contract = true }
 ww_pixels = { layer = "api", no_std = true, contract = true }
 ww_pwm = { layer = "api", no_std = true, contract = true }
@@ -172,6 +173,8 @@ ww_boot_rom = { layer = "host" }
 ww_gpio_hl = { layer = "host", contract = true }
 ww_i2c_hl = { layer = "host", contract = true }
 ww_can_bridge = { layer = "host" }
+ww_kdl = { layer = "host" }
+ww_panel_kdl = { layer = "host" }
 ww_pin_probe = { layer = "host" }
 ww_report = { layer = "host" }
 
@@ -245,6 +248,8 @@ log_defmt_api = { layer = "tests", no_std = true }
 logic_analyzer = { layer = "tests" }
 logic_analyzer_api = { layer = "tests", no_std = true }
 nucleo_g0b1re_fixture = { layer = "tests" }
+panel = { layer = "tests" }
+panel_api = { layer = "tests", no_std = true }
 pin_diag = { layer = "tests" }
 pin_diag_api = { layer = "tests", no_std = true }
 pixels = { layer = "tests" }
@@ -275,6 +280,7 @@ ww_log = ["wire_weaver", "wire_weaver_client"]
 ww_logic_analyzer = ["wire_weaver", "wire_weaver_client"]
 ww_memory = ["wire_weaver", "wire_weaver_client"]
 ww_onewire = ["wire_weaver", "wire_weaver_client"]
+ww_panel = ["wire_weaver", "wire_weaver_client", "kdl", "ww_kdl", "ww_panel_kdl"]
 ww_pin_diag = ["wire_weaver", "wire_weaver_client"]
 ww_pixels = ["wire_weaver", "wire_weaver_client"]
 ww_pwm = ["wire_weaver", "wire_weaver_client"]

@@ -33,7 +33,16 @@ ww_lifecycle_device = { path = "../../ww_lifecycle_device", optional = true }
 ww_settings = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
 ww_stream = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
 
+# only for qemu-panel-reader
+ww_panel = { path = "../../ww_panel", default-features = false, optional = true }
+
+[build-dependencies]
+# only for qemu-panel-reader: the build script reads the panels, the firmware has their bytes
+ww_panel_kdl = { path = "../../ww_panel_kdl", optional = true }
+
 [features]
+# qemu-panel-reader: walks panels in flash and measures the stack
+panel = ["cortex-m/critical-section-single-core", "dep:ww_panel", "dep:ww_panel_kdl"]
 # qemu-flash-lifecycle, a server with one level that programs arm: `lifecycle-shown` serves the last action,
 # `lifecycle-holds` the open holds too, `lifecycle-choices` also the choices and their store. With `lifecycle-device` it
 # has an observed property and stored settings of its own in any case
@@ -70,6 +79,14 @@ bench = false
 name = "qemu-flash-lifecycle"
 path = "src/bin/flash_lifecycle.rs"
 required-features = ["lifecycle"]
+test = false
+doctest = false
+bench = false
+
+[[bin]]
+name = "qemu-panel-reader"
+path = "src/bin/panel_reader.rs"
+required-features = ["panel"]
 test = false
 doctest = false
 bench = false

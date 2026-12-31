@@ -1,0 +1,16 @@
+[package]
+name = "ww_kdl"
+version.workspace = true
+authors.workspace = true
+description = "KDL 2.0 documents read strictly: numbers with units, limits, and errors that name their line and column"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+exact_units = { workspace = true, features = ["shrink_wrap", "std"] }
+kdl.workspace = true
+
+[lints]
+workspace = true

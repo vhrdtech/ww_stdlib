@@ -39,6 +39,8 @@ values and [[counted streams]].
 * [`ww_pwm`](ww_pwm.md) — `Pwm`, `PwmCapture`: PWM outputs, pulse and frequency measurement
 * [`ww_pixels`](ww_pixels.md) — `PixelStrip`: an addressable pixel strip (WS2812, SK6812): effect, colour, period and
   brightness kept as settings, frames drawn by the host
+* [`ww_panel`](ww_panel.md) — `Panels`: control panels that a device or module describes, with live values; read
+  from flash without a heap, written as KDL text with `ww_panel_kdl`
 * [`ww_onewire`](ww_onewire.md) — `OneWire`: reset, ROM search, addressed transactions, strong pull-up
 * [`ww_timebase`](ww_timebase.md) — `Clock`: device time, clock sync (master/slave), time of day (in
   `wire_weaver`)

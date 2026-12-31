@@ -1,0 +1,19 @@
+[package]
+name = "ww_panel_kdl"
+version.workspace = true
+authors.workspace = true
+description = "Panels as KDL 2.0 text: to the types of ww_panel and back, and into a constant for firmware at build time"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+exact_units = { workspace = true, features = ["shrink_wrap", "std"] }
+thiserror.workspace = true
+ww_api = { workspace = true, features = ["std"] }
+ww_kdl.workspace = true
+ww_panel = { workspace = true, features = ["std"] }
+
+[lints]
+workspace = true
