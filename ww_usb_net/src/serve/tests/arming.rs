@@ -26,7 +26,7 @@ const ID: ArmId = ArmId::from_random(0x5eed);
 static ARMING: ArmTable = ArmTable {
     levels: LEVELS,
     items: &[Some(1)],
-    version: ww_arming::ARMING_FULL_GID.version,
+    version: Some(ww_arming::ARMING_FULL_GID.version),
 };
 
 /// Runs `test` on a computer plugged into the bench.

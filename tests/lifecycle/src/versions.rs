@@ -50,10 +50,6 @@ macro_rules! version {
 }
 
 version!(
-    #[expect(
-        clippy::unnested_or_patterns,
-        reason = "the generated dispatch has a pattern for each level"
-    )]
     More,
     more,
     BenchMore,

@@ -10,8 +10,8 @@ use embassy_sync::signal::Signal;
 use embassy_time::{Instant, Timer};
 use std::vec::Vec;
 use wire_weaver::lifecycle::{
-    CheckError, Event, GoingDown, HoldRule, Instant as ServerInstant, Level, LevelKey, Levels,
-    Place, ResetCause, SafeValue, Start, Step,
+    Event, GoingDown, HoldRule, Instant as ServerInstant, Level, LevelKey, Levels, Place,
+    ResetCause, SafeValue, Start, Step,
 };
 use wire_weaver::shrink_wrap::{Error as ShrinkWrapError, UNib32};
 use wire_weaver::ww_version::FullVersion;
@@ -132,10 +132,6 @@ impl Levels for Motor {
         _value: &'b mut [u8],
     ) -> Result<Option<SafeValue<'b>>, ShrinkWrapError> {
         Ok(None)
-    }
-
-    fn check(&self, _path: &[UNib32], _value: &[u8]) -> Result<(), CheckError> {
-        Err(CheckError::NotWritable)
     }
 }
 

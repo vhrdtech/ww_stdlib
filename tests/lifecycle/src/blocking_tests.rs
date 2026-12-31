@@ -369,7 +369,7 @@ fn the_longest_armed_level_fits() {
     static TABLE: ArmTable = ArmTable {
         levels: LEVELS,
         items: &[Some(1)],
-        version: ww_arming::ARMING_FULL_GID.version,
+        version: Some(ww_arming::ARMING_FULL_GID.version),
     };
     let arms: &'static Arms<1> = leak(Arms::new(&TABLE));
     let mut shown = ShownArms::new(arms);

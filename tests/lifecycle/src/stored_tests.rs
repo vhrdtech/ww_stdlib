@@ -25,7 +25,7 @@ const PLACES: usize = 12;
 static NO_API: ArmTable = ArmTable {
     levels: &[],
     items: &[],
-    version: ww_arming::ARMING_FULL_GID.version,
+    version: Some(ww_arming::ARMING_FULL_GID.version),
 };
 
 /// A firmware of one version of the API, started on `flash`.
