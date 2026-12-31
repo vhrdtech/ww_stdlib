@@ -1071,7 +1071,7 @@ dependencies = [
 
 [[package]]
 name = "ww_bus_slave"
-version = "0.34.0"
+version = "0.35.0"
 dependencies = [
  "wire_weaver",
  "ww_error",
@@ -1174,7 +1174,7 @@ dependencies = [
 
 [[package]]
 name = "ww_kdl"
-version = "0.34.0"
+version = "0.35.0"
 dependencies = [
  "exact_units",
  "kdl",
@@ -1243,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "ww_panel_kdl"
-version = "0.34.0"
+version = "0.35.0"
 dependencies = [
  "exact_units",
  "thiserror",

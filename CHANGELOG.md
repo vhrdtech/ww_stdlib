@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-31
+
 ### Changed
 
 - **Breaking:** the crates need wire_weaver 0.32.0 and exact_units 0.3.4; snapshots saved again.
