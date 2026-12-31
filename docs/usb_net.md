@@ -94,50 +94,43 @@ if log.allows(client) {
 let was_open = log.release(client);
 ```
 
-## Holding a level from the network
+## Arming a level from the network
 
-A program can hold a level of the API, such as a power supply output, so that the device brings it to a safe state when
-the program is gone. [When the host goes away](../advanced/lifecycle.md) explains how. The network client can do this
-when the firmware turns on the feature `lifecycle` and gives the API server its table of holds:
-
-```rust
-let mut server = api::server(link_config, medium, hub, sockets.api, &addresses, state, buffers).with_lifecycle(&HOLDS);
-server.on_device_start(start, &mut backend).await;
-```
-
-Give the same table to the USB server. Call `on_device_start` and `on_going_down` on one of the servers only.
-
-A hold belongs to the program and not to its connection, so two times count separately:
-
-- **The hold time** decides when the outputs go to their safe state. It runs with or without a connection, and the
-  peer timeout does not extend it.
-- The peer timeout decides when the place of a silent client is free for the next one.
-
-A program that loses its connection keeps its hold if it connects again within the hold time. How soon it can connect
-depends on how the old connection ended:
-
-- After a disconnect, or after the computer closed the WebSocket, the place is free at once.
-- A UDP client takes over from the UDP client before it, even while that one holds a level. The hold stays open for its
-  hold time, and only the program that took it can continue it.
-- A WebSocket that ends without a word, for example because the cable was pulled from a device with its own supply,
-  keeps the place until the peer timeout. The program then gets the answer 503. The same is true for a WebSocket after
-  a silent UDP client. If the program must continue its hold in this case, choose a `peer_timeout` shorter than the
-  hold time, but longer than the 3 seconds between two pings.
-
-### Arming a level instead
-
-A device whose levels programs arm through the trait `Arming` uses the feature `arming` and its table `Arms`.
-[Arming a level](../advanced/arming.md) explains the trait. The rest is the same as for holds, and what this section
-says about connections and times is true for both:
+A program can arm a level of the API, such as a power supply output, so that the device brings it to a safe state when
+the program is gone. [Arming a level](../advanced/arming.md) explains how. The network client can do this when the
+firmware turns on the feature `arming` and gives the API server its table `Arms`:
 
 ```rust
 let mut server = api::server(link_config, medium, hub, sockets.api, &addresses, state, buffers).with_arming(&ARMS);
 server.on_device_start(start, &mut backend).await;
 ```
 
+Give the same table to the USB server. Call `on_device_start` and `on_going_down` on one of the servers only.
+
+An arming belongs to the program and not to its connection, so two times count separately:
+
+- **The hold time** is how long the device waits for a ping of the program. It decides when the outputs go to their safe
+  state. It runs with or without a connection, and the peer timeout does not extend it.
+- The peer timeout decides when the place of a silent client is free for the next one.
+
+A program that loses its connection keeps its level if it connects again within the hold time. How soon it can connect
+depends on how the old connection ended:
+
+- After a disconnect, or after the computer closed the WebSocket, the place is free at once.
+- A UDP client takes over from the UDP client before it, even while that one has a level armed. The level stays
+  armed for its hold time, and only the program that armed it can continue.
+- A WebSocket that ends without a word, for example because the cable was pulled from a device with its own supply,
+  keeps the place until the peer timeout. The program then gets the answer 503. The same is true for a WebSocket after
+  a silent UDP client. If the program must keep its level in this case, choose a `peer_timeout` shorter than the
+  hold time, but longer than the 3 seconds between two pings.
+
 A computer that takes no more data could block the server in the middle of a message, and the safe values would wait.
-The server therefore gives up a message after 250 ms (`SEND_LIMIT`) and lets go of the client. Choose another time with
-`with_send_limit`. The time adds to the one that the safe values take.
+The server therefore gives up a message after 250 ms (`SEND_LIMIT`) and lets go of the client. The time
+adds to the one that the safe values take. Choose another one with `with_send_limit`:
+
+```rust
+let mut server = server.with_send_limit(Duration::from_millis(100));
+```
 
 ## Adding it to a firmware
 

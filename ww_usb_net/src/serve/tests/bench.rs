@@ -1,4 +1,4 @@
-//! A device with one motor that a program holds or arms, for the tests of both.
+//! A device with one motor that a program arms.
 
 use super::super::api::ApiServer;
 use super::{VERSION, leak};
@@ -16,11 +16,8 @@ use wire_weaver::lifecycle::{
 use wire_weaver::shrink_wrap::{Error as ShrinkWrapError, UNib32};
 use wire_weaver::ww_version::FullVersion;
 use wire_weaver::{CallContext, CriticalSectionRawMutex, EventQueue, WireWeaverAsyncApiBackend};
-use ww_client_server::hold::Millis;
-#[cfg(feature = "arming")]
+use ww_client_server::terms::Millis;
 use ww_device::arming::Arms;
-#[cfg(feature = "lifecycle")]
-use ww_device::lifecycle::Holds;
 
 pub const START: Start = Start {
     cause: ResetCause::PowerOn,
@@ -42,60 +39,35 @@ pub const LEVELS: &[Level] = &[Level {
     limit: None,
 }];
 
-/// Which program has the motor.
-#[cfg_attr(
-    all(feature = "lifecycle", feature = "arming"),
-    expect(
-        clippy::large_enum_variant,
-        reason = "a test makes one, and leaks it as the static of a device"
-    )
-)]
-pub enum Table {
-    #[cfg(feature = "lifecycle")]
-    Holds(Holds<1>),
-    #[cfg(feature = "arming")]
-    Arms(Arms<1>),
-}
-
 /// A device with a motor, and what happened to it.
 pub struct Bench {
-    pub table: Table,
+    /// Which program has the motor
+    pub arms: Arms<1>,
     pub going_down: Signal<NoopRawMutex, GoingDown>,
     seen: RefCell<Vec<(Event, Instant)>>,
 }
 
-/// Serves the network's client with `$server` as a firmware does.
-macro_rules! serve {
-    ($bench:expr, $server:expr) => {{
-        let mut server = $server;
-        let mut motor = Motor($bench);
-        server.on_device_start(START, &mut motor).await;
-        loop {
-            match select(server.wait(), $bench.going_down.wait()).await {
-                Either::First(woke) => {
-                    server.handle(woke, &mut motor).await;
-                }
-                Either::Second(why) => server.on_going_down(why, &mut motor).await,
-            }
-        }
-    }};
-}
-
 impl Bench {
-    pub fn new(table: Table) -> &'static Self {
+    pub fn new(arms: Arms<1>) -> &'static Self {
         leak(Self {
-            table,
+            arms,
             going_down: Signal::new(),
             seen: RefCell::default(),
         })
     }
 
+    /// Serves the network's client with `server` as a firmware does.
     pub async fn serve(&'static self, server: ApiServer<()>) -> ! {
-        match &self.table {
-            #[cfg(feature = "lifecycle")]
-            Table::Holds(holds) => serve!(self, server.with_lifecycle(holds)),
-            #[cfg(feature = "arming")]
-            Table::Arms(arms) => serve!(self, server.with_arming(arms)),
+        let mut server = server.with_arming(&self.arms);
+        let mut motor = Motor(self);
+        server.on_device_start(START, &mut motor).await;
+        loop {
+            match select(server.wait(), self.going_down.wait()).await {
+                Either::First(woke) => {
+                    server.handle(woke, &mut motor).await;
+                }
+                Either::Second(why) => server.on_going_down(why, &mut motor).await,
+            }
         }
     }
 

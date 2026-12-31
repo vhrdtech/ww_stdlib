@@ -25,7 +25,7 @@ test-all: check
     cargo nextest run -p ww_block --no-default-features
     cargo nextest run -p ww_block --no-default-features --features ww_crc/table-256
     # the servers of ww_usb_net against a second IP stack (STD-148)
-    cargo nextest run -p ww_usb_net --features lifecycle,arming
+    cargo nextest run -p ww_usb_net --features arming
     # the Python scripts of the examples against their simulated devices, the book's Python outputs
     just test-py
 
@@ -51,7 +51,7 @@ check:
     cd examples_mcu/usb_stm32h725ig && cargo check && cargo check --features streams
     cd examples_mcu/rp2 && cargo check --features usb_log && cargo check --features rework_guard
 
-# Flash (text) and static memory (bss) of a Cortex-M0+ server with one held level at opt `z`, without LifecycleInfo and
+# Flash (text) and static memory (bss) of a Cortex-M0+ server with one armed level at opt `z`, without LifecycleInfo and
 # with each part of it more, on a bare server and on one with an observed property and stored settings of its own
 lifecycle-size: (_lifecycle-size "lifecycle") (_lifecycle-size "lifecycle-shown") (_lifecycle-size "lifecycle-holds") (_lifecycle-size "lifecycle-choices") (_lifecycle-size "lifecycle-device") (_lifecycle-size "lifecycle-device,lifecycle-shown") (_lifecycle-size "lifecycle-device,lifecycle-holds") (_lifecycle-size "lifecycle-device,lifecycle-choices")
 

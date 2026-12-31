@@ -43,10 +43,8 @@ use ww_device::{LinkConfig, MessageRx, MessageTx, Priority};
 
 #[cfg(feature = "arming")]
 mod arming;
-#[cfg(any(feature = "arming", feature = "lifecycle"))]
+#[cfg(feature = "arming")]
 mod bench;
-#[cfg(feature = "lifecycle")]
-mod lifecycle;
 
 const UID: [u8; 12] = *b"unit under t";
 const MESSAGE: usize = 512;
@@ -168,8 +166,8 @@ enum Api {
     Echo,
     /// The API server, with an API that answers nothing.
     Server,
-    /// The API server, with something that can be held or armed.
-    #[cfg(any(feature = "arming", feature = "lifecycle"))]
+    /// The API server, with something that can be armed.
+    #[cfg(feature = "arming")]
     Bench(&'static bench::Bench),
 }
 
@@ -279,7 +277,7 @@ fn plugged_into(
                     server.handle(woke, &mut Silent).await;
                 }
             }
-            #[cfg(any(feature = "arming", feature = "lifecycle"))]
+            #[cfg(feature = "arming")]
             Api::Bench(bench) => {
                 let server = new_server(hub, sockets.api, &addresses, state);
                 bench.serve(server).await
@@ -551,7 +549,7 @@ impl Session {
     }
 
     /// The computer ends the connection of a program that was killed. UDP has none.
-    #[cfg(any(feature = "arming", feature = "lifecycle"))]
+    #[cfg(feature = "arming")]
     fn reset(&mut self) {
         if let Self::WebSocket(socket) = self {
             socket.abort();

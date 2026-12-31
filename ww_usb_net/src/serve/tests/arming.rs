@@ -1,7 +1,7 @@
 //! Levels that the network's client arms: they end by their own time, and go on over a new connection.
 
 use super::super::hub::Medium;
-use super::bench::{Bench, Cut, LEVELS, START, Table};
+use super::bench::{Bench, Cut, LEVELS, START};
 use super::{Api, Computer, PEER_TIMEOUT, Session, frame, plugged_into, static_config};
 use crate::PREFIX_LEN;
 use core::future::pending;
@@ -13,8 +13,8 @@ use wire_weaver::shrink_wrap::{DeserializeShrinkWrap, SerializeShrinkWrap, UNib3
 use ww_arming::calls::{ARM, ArmArgs, DISARM, DisarmArgs, PING, PingArgs};
 use ww_arming::{ArmId, End, Ended, Granted, NotArmed, Take};
 use ww_client_server::builder::{PlainKind, write_request};
-use ww_client_server::hold::Millis;
 use ww_client_server::resource_path;
+use ww_client_server::terms::Millis;
 use ww_client_server::util::{Reply, read_reply};
 use ww_device::Priority;
 use ww_device::arming::Arms;
@@ -31,7 +31,7 @@ static ARMING: ArmTable = ArmTable {
 
 /// Runs `test` on a computer plugged into the bench.
 fn with_bench(test: impl AsyncFnOnce(Computer, &'static Bench)) {
-    let bench = Bench::new(Table::Arms(Arms::new(&ARMING)));
+    let bench = Bench::new(Arms::new(&ARMING));
     plugged_into(
         Api::Bench(bench),
         |a| static_config(a.host, PREFIX_LEN),
