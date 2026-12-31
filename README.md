@@ -25,12 +25,15 @@
 | `ww_i2c_hl` | [![crates.io](https://img.shields.io/crates/v/ww_i2c_hl)](https://crates.io/crates/ww_i2c_hl) | [![docs.rs](https://img.shields.io/docsrs/ww_i2c_hl)](https://docs.rs/ww_i2c_hl) |
 | `ww_indication` | [![crates.io](https://img.shields.io/crates/v/ww_indication)](https://crates.io/crates/ww_indication) | [![docs.rs](https://img.shields.io/docsrs/ww_indication)](https://docs.rs/ww_indication) |
 | `ww_interned` | [![crates.io](https://img.shields.io/crates/v/ww_interned)](https://crates.io/crates/ww_interned) | [![docs.rs](https://img.shields.io/docsrs/ww_interned)](https://docs.rs/ww_interned) |
+| `ww_kdl` | [![crates.io](https://img.shields.io/crates/v/ww_kdl)](https://crates.io/crates/ww_kdl) | [![docs.rs](https://img.shields.io/docsrs/ww_kdl)](https://docs.rs/ww_kdl) |
 | `ww_lifecycle` | [![crates.io](https://img.shields.io/crates/v/ww_lifecycle)](https://crates.io/crates/ww_lifecycle) | [![docs.rs](https://img.shields.io/docsrs/ww_lifecycle)](https://docs.rs/ww_lifecycle) |
 | `ww_lifecycle_device` | [![crates.io](https://img.shields.io/crates/v/ww_lifecycle_device)](https://crates.io/crates/ww_lifecycle_device) | [![docs.rs](https://img.shields.io/docsrs/ww_lifecycle_device)](https://docs.rs/ww_lifecycle_device) |
 | `ww_log` | [![crates.io](https://img.shields.io/crates/v/ww_log)](https://crates.io/crates/ww_log) | [![docs.rs](https://img.shields.io/docsrs/ww_log)](https://docs.rs/ww_log) |
 | `ww_logic_analyzer` | [![crates.io](https://img.shields.io/crates/v/ww_logic_analyzer)](https://crates.io/crates/ww_logic_analyzer) | [![docs.rs](https://img.shields.io/docsrs/ww_logic_analyzer)](https://docs.rs/ww_logic_analyzer) |
 | `ww_memory` | [![crates.io](https://img.shields.io/crates/v/ww_memory)](https://crates.io/crates/ww_memory) | [![docs.rs](https://img.shields.io/docsrs/ww_memory)](https://docs.rs/ww_memory) |
 | `ww_onewire` | [![crates.io](https://img.shields.io/crates/v/ww_onewire)](https://crates.io/crates/ww_onewire) | [![docs.rs](https://img.shields.io/docsrs/ww_onewire)](https://docs.rs/ww_onewire) |
+| `ww_panel` | [![crates.io](https://img.shields.io/crates/v/ww_panel)](https://crates.io/crates/ww_panel) | [![docs.rs](https://img.shields.io/docsrs/ww_panel)](https://docs.rs/ww_panel) |
+| `ww_panel_kdl` | [![crates.io](https://img.shields.io/crates/v/ww_panel_kdl)](https://crates.io/crates/ww_panel_kdl) | [![docs.rs](https://img.shields.io/docsrs/ww_panel_kdl)](https://docs.rs/ww_panel_kdl) |
 | `ww_pin_diag` | [![crates.io](https://img.shields.io/crates/v/ww_pin_diag)](https://crates.io/crates/ww_pin_diag) | [![docs.rs](https://img.shields.io/docsrs/ww_pin_diag)](https://docs.rs/ww_pin_diag) |
 | `ww_pin_probe` | [![crates.io](https://img.shields.io/crates/v/ww_pin_probe)](https://crates.io/crates/ww_pin_probe) | [![docs.rs](https://img.shields.io/docsrs/ww_pin_probe)](https://docs.rs/ww_pin_probe) |
 | `ww_pixels` | [![crates.io](https://img.shields.io/crates/v/ww_pixels)](https://crates.io/crates/ww_pixels) | [![docs.rs](https://img.shields.io/docsrs/ww_pixels)](https://docs.rs/ww_pixels) |
@@ -86,6 +89,7 @@ Every device implements these, so one host tool asks the same questions of any o
 | `ww_dfu` | firmware update: A/B and one-slot schemes, inventory, staging, boot control |
 | `ww_indication` | the device's indication LED |
 | `ww_pixels` | a strip of addressable pixels (WS2812, SK6812): effects, colour, brightness, host-drawn frames |
+| `ww_panel` | control panels that a device or module describes, with live values |
 | `ww_lifecycle`, `ww_lifecycle_device` | what happened to armed levels last, who has which, and what a person chose for them |
 | `ww_recorder` | control a recorder writing many tracks to an SD card or flash |
 
@@ -114,6 +118,7 @@ Every device implements these, so one host tool asks the same questions of any o
 | `ww_usb_net` | a USB network interface: addresses, DHCP, start page, the API over WebSocket and UDP |
 | `ww_rework_guard` | the boot check of the rework guard: the bench record and the allowance read from flash |
 | `ww_gpio_hl`, `ww_i2c_hl` | typed host drivers over the GPIO and I2C traits (embedded-hal for I2C) |
+| `ww_panel_kdl`, `ww_kdl` | panels as KDL text for programs and build scripts, and strict KDL documents of any kind |
 | `ww_report`, `ww_pin_probe` | the device report and pin probing libraries |
 | `ww_boot_rom` | firmware updates through a chip's boot ROM (RP2040/RP2350 BOOTSEL, STM32 system bootloader), following the device there and back |
 | `ww_std_cli` | the `ww` commands of these APIs: board, counters, dfu, pins, report, ... |
@@ -143,6 +148,7 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`ww_logic_analyzer`](ww_logic_analyzer) | api | Logic analyzer remote API: triggered captures, streaming, raw and transition encodings |
 | [`ww_memory`](ww_memory) | api | WireWeaver traits for low-level access to memory or registers |
 | [`ww_onewire`](ww_onewire) | api | 1-Wire bus data types and remote API |
+| [`ww_panel`](ww_panel) | api | Panels of modules and devices: their description as evolvable types, a reader for flash, limits, a check |
 | [`ww_pin_diag`](ww_pin_diag) | api | Raw access to a board's digital points for bring-up and production tests: shorts, pulls, connectivity |
 | [`ww_pixels`](ww_pixels) | api | Addressable pixel strip (WS2812, SK6812) API: effect, colour, period, brightness, host-drawn frames |
 | [`ww_pwm`](ww_pwm) | api | PWM output and capture data types and remote API |
@@ -162,6 +168,8 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`ww_can_bridge`](ww_can_bridge) | host | A WireWeaver device serving ww_can_bus as a CAN interface of the host's bus: ww_can[:SERIAL][#CHANNEL]@BITRATE |
 | [`ww_gpio_hl`](ww_gpio_hl) | host | High-level wrapper over ww_gpio to control IO on microcontrollers |
 | [`ww_i2c_hl`](ww_i2c_hl) | host | embedded-hal I2C (blocking and async) over a remote ww_i2c::I2c master |
+| [`ww_kdl`](ww_kdl) | host | KDL 2.0 documents read strictly: numbers with units, limits, and errors that name their line and column |
+| [`ww_panel_kdl`](ww_panel_kdl) | host | Panels as KDL 2.0 text: to the types of ww_panel and back, and into a constant for firmware at build time |
 | [`ww_pin_probe`](ww_pin_probe) | host | Host side of ww_pin_diag: shorts, pulls and floating pins on any WireWeaver device serving PinDiag, plan files |
 | [`ww_report`](ww_report) | host | Device info and bug report of any WireWeaver device: firmware, board, ids, counters, log and last reset decoded with its ELF |
 | [`ww_std_cli`](ww_std_cli) | cli | The ww commands of the WireWeaver standard library APIs: board, counters, dfu, pins, report, the device parts of info and sync, and ww_can CAN buses |
@@ -227,6 +235,8 @@ runtime, the client, `ww_timebase`, `ww_client_server`) in [wire_weaver](https:/
 | [`logic_analyzer`](tests/logic_analyzer) | tests | End-to-end tests of ww_logic_analyzer on a simulated analyzer |
 | [`logic_analyzer_api`](tests/logic_analyzer_api) | tests | Test API root for ww_logic_analyzer |
 | [`nucleo_g0b1re_fixture`](tests/nucleo_g0b1re_fixture) | tests | Checks the frozen nucleo_g0b1re_api fixture, a deployed firmware's API on the stdlib crates, against its old-format snapshots (EVO-70): a compatible stdlib change passes it, a break fails it. |
+| [`panel`](tests/panel) | tests | End-to-end tests of ww_panel on simulated devices |
+| [`panel_api`](tests/panel_api) | tests | Test API root for ww_panel |
 | [`pin_diag`](tests/pin_diag) | tests | End-to-end tests of ww_pin_diag and ww_pin_probe on a simulated board |
 | [`pin_diag_api`](tests/pin_diag_api) | tests | Test API root for ww_pin_diag |
 | [`pixels`](tests/pixels) | tests | End-to-end tests of ww_pixels on simulated devices |

@@ -1,6 +1,6 @@
 # ww_panel_kdl
 
-Panels written as KDL 2.0 text, read into the types of `ww_panel` and written back, with the line of each error.
+Panels written as KDL (KDL Document Language) 2.0 text, read into the types of `ww_panel` and written back, with the line of each error.
 
 Read [the documentation page](../docs/ww_panel.md) for the words and how to use them.
 
