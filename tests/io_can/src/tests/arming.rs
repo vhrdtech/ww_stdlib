@@ -40,6 +40,10 @@ macro_rules! gateway_handlers {
             &mut self.controller
         }
 
+        fn observe_state(&mut self) -> &mut api_impl::ObserveState {
+            &mut self.observe
+        }
+
         fn new_stream_session(&mut self) -> u32 {
             self.stream_sessions = self.stream_sessions.wrapping_add(1);
             self.stream_sessions
@@ -118,6 +122,7 @@ struct Server {
     can_rx_stream: Counted,
     can_tx_credit: SinkCredit,
     stream_sessions: u32,
+    observe: api_impl::ObserveState,
 }
 
 impl Server {
@@ -204,6 +209,7 @@ async fn start(path: &str) -> (TestDevice, Client, Arc<Mutex<Model>>) {
         can_rx_stream: Counted::new(),
         can_tx_credit: SinkCredit::new(super::TX_BUFFER),
         stream_sessions: 0,
+        observe: api_impl::ObserveState::new(Default::default()),
     };
     let device = tests_common::start_device_async_udp(
         path,

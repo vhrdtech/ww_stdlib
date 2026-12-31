@@ -4,6 +4,7 @@ pub struct Server {
     pub can_rx_stream: ww_stream::tx::Counted,
     pub can_tx_credit: ww_stream::sink::SinkCredit,
     pub stream_sessions: u32,
+    pub observe: ObserveState,
 }
 
 #[expect(
@@ -97,6 +98,10 @@ impl Server {
         _index_chain: [ww_client_server::ResourceIndex; 1],
         _value: ww_can_bus::TxFrameOwned,
     ) {
+    }
+
+    fn observe_state(&mut self) -> &mut ObserveState {
+        &mut self.observe
     }
 
     fn new_stream_session(&mut self) -> u32 {

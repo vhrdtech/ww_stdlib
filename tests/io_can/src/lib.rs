@@ -16,6 +16,7 @@ mod tests {
     use tests_common::TestDevice;
     use wire_weaver::prelude::*;
     use wire_weaver_client::StreamEvent;
+    use wire_weaver_client::observe::{LevelUpdate, Observer, on_change};
     use ww_can_bus::{
         Activity, BitTiming, BufferIndex, BusError, BusLevel, BusLoad, CanConfig, CanError, CanId,
         Capabilities, Direction, ErrorState, FdConfig, FifoIndex, Filter, FilterAction,
@@ -81,6 +82,8 @@ mod tests {
         pending: Vec<Pending>,
         layout: MemoryLayout,
         transceiver: TransceiverState,
+        /// The last window the device measured, `None` before the first
+        bus_load: Option<BusLoad>,
         /// Nominal timing the other nodes of the mock's bus run at, for `detect_timing`
         bus_timing: BitTiming,
         /// Mode to return to on a wake-up
@@ -166,6 +169,7 @@ mod tests {
                     mode: TransceiverMode::Normal,
                     fault: None,
                 },
+                bus_load: None,
                 bus_timing: segments_for(Baud::kilo(250u16), Share::try_new(875).unwrap()).unwrap(),
                 before_sleep: Mode::Off,
             }
@@ -442,6 +446,8 @@ mod tests {
             pub can_bus_errors_stream: Counted,
             pub stream_sessions: u32,
             pub start: std::time::Instant,
+            pub observe: api_impl::ObserveState,
+            pub observe_buf: [u8; 256],
         }
 
         #[expect(
@@ -459,11 +465,9 @@ mod tests {
                 reason = "the mock drops a stream event it cannot send, as a device does"
             )]
             fn produce(&mut self, out: &mut impl BlockingEventOut) {
-                let (pending, status) = {
-                    let mut m = self.m.lock().unwrap();
-                    (std::mem::take(&mut m.pending), m.status)
-                };
-                let t = Some(Second::micro(self.start.elapsed().as_micros() as u32));
+                let pending = std::mem::take(&mut self.m.lock().unwrap().pending);
+                let now_us = self.start.elapsed().as_micros() as u64;
+                let t = Some(Second::micro(now_us as u32));
                 let ser = api_impl::stream_data_ser();
                 for p in pending {
                     let _ = match p {
@@ -503,20 +507,29 @@ mod tests {
                             out,
                         ),
                         Pending::Status => {
-                            let _ = ser.can().status_send_blocking(&status, out);
+                            self.mark_changed_can_status();
                             Ok(())
                         }
                         Pending::BusLoad(load) => {
-                            let _ = ser.can().bus_load_send_blocking(&load, out);
+                            self.m.lock().unwrap().bus_load = Some(load);
+                            self.mark_changed_can_bus_load();
                             Ok(())
                         }
                         Pending::Transceiver => {
-                            let state = self.m.lock().unwrap().transceiver;
-                            let _ = ser.can().transceiver_state_send_blocking(&state, out);
+                            self.mark_changed_can_transceiver_state();
                             Ok(())
                         }
                     };
                 }
+                // --8<-- [start:observe_device]
+                let mut buf = self.observe_buf;
+                let _ = self.poll_properties(out, (), now_us, &mut buf);
+                self.observe_buf = buf;
+                // --8<-- [end:observe_device]
+            }
+
+            fn observe_state(&mut self) -> &mut api_impl::ObserveState {
+                &mut self.observe
             }
 
             fn new_stream_session(&mut self) -> u32 {
@@ -667,13 +680,13 @@ mod tests {
                 &mut self,
                 _cx: &mut Context<'_, impl BlockingEventOut>,
             ) -> GetResult<BusLoad, CommonError<'_>> {
-                let frames = self.m.lock().unwrap().sent.len() as u32;
-                Value(BusLoad {
+                let m = self.m.lock().unwrap();
+                Value(m.bus_load.unwrap_or(BusLoad {
                     window: Second::milli(100u8),
                     load: Share::try_new(0).unwrap(),
-                    frames: Fixed::new(frames),
+                    frames: Fixed::new(m.sent.len() as u32),
                     errors: Fixed::new(0),
-                })
+                }))
             }
 
             fn can_detect_timing(
@@ -1002,6 +1015,7 @@ mod tests {
             pub can_rx_stream: Counted,
             pub can_tx_credit: SinkCredit,
             pub stream_sessions: u32,
+            pub observe: api_impl::ObserveState,
         }
 
         #[expect(
@@ -1040,6 +1054,10 @@ mod tests {
                         );
                     }
                 }
+            }
+
+            fn observe_state(&mut self) -> &mut api_impl::ObserveState {
+                &mut self.observe
             }
 
             fn new_stream_session(&mut self) -> u32 {
@@ -1193,6 +1211,8 @@ mod tests {
             can_bus_errors_stream: ww_stream::tx::Counted::new(),
             stream_sessions: 0,
             start: std::time::Instant::now(),
+            observe: full_server::api_impl::ObserveState::new(Default::default()),
+            observe_buf: [0; 256],
         };
         let device = tests_common::start_device(
             path,
@@ -1212,6 +1232,7 @@ mod tests {
             can_rx_stream: ww_stream::tx::Counted::new(),
             can_tx_credit: ww_stream::sink::SinkCredit::new(TX_BUFFER),
             stream_sessions: 0,
+            observe: minimal_server::api_impl::ObserveState::new(Default::default()),
         };
         let device = tests_common::start_device(
             path,
@@ -1586,11 +1607,33 @@ mod tests {
         ));
     }
 
+    /// The next value the device tells an observer. The mock polls its observers only when a request arrives, where a real
+    /// device does so from its event loop: requests are made until the update is there.
+    async fn next_update<U: LevelUpdate, T: Clone + Send + 'static>(
+        client: &StdClient,
+        observer: &mut Observer<U, T>,
+    ) -> T {
+        loop {
+            tokio::select! {
+                biased;
+                update = observer.recv() => return update.unwrap().value,
+                r = client.can().config().call() => {
+                    r.unwrap();
+                }
+            }
+        }
+    }
+
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn status_bus_off_and_recovery() {
         let (device, m) = start_full("io_can/status");
         let client = connect(&device).await;
-        let mut status = client.can().observe_status().await.unwrap();
+        let mut status = client
+            .can()
+            .observe_status(on_change(Duration::ZERO))
+            .subscribe()
+            .await
+            .unwrap();
         let mut errors = client.can().bus_errors().call().await.unwrap();
 
         client
@@ -1613,6 +1656,15 @@ mod tests {
             Some(CommonErrorOwned::WrongState { .. })
         ));
 
+        // too many errors: error passive, which the host is told without asking
+        m.lock().unwrap().set_state(ErrorState::Passive, 128);
+        client.can().config().call().await.unwrap();
+        let mut s = next_update(&client, &mut status).await;
+        while s.state != ErrorState::Passive {
+            s = next_update(&client, &mut status).await;
+        }
+        assert_eq!(s.tec, 128);
+
         // nobody acknowledges: ACK errors until bus-off
         {
             let mut m = m.lock().unwrap();
@@ -1628,9 +1680,9 @@ mod tests {
         client.can().config().call().await.unwrap();
         let e = errors.recv().await.unwrap();
         assert_eq!((e.kind, e.dir), (ProtocolError::Ack, Direction::Tx));
-        let mut s = status.recv().await.unwrap();
+        let mut s = next_update(&client, &mut status).await;
         while s.state != ErrorState::BusOff {
-            s = status.recv().await.unwrap();
+            s = next_update(&client, &mut status).await;
         }
         assert_eq!((s.tec, s.last_error), (255, Some(ProtocolError::Ack)));
 
@@ -1648,7 +1700,10 @@ mod tests {
 
         client.can().recover().call().await.unwrap();
         client.can().config().call().await.unwrap();
-        assert_eq!(status.recv().await.unwrap().state, ErrorState::Active);
+        assert_eq!(
+            next_update(&client, &mut status).await.state,
+            ErrorState::Active
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1887,7 +1942,12 @@ mod tests {
             Some(CommonErrorOwned::InvalidArgument { .. })
         ));
 
-        let mut load = client.can().observe_bus_load().await.unwrap();
+        let mut load = client
+            .can()
+            .observe_bus_load(on_change(Duration::ZERO))
+            .subscribe()
+            .await
+            .unwrap();
         let measured = BusLoad {
             window: Second::milli(100u8),
             load: Share::try_new(347).unwrap(),
@@ -1895,8 +1955,7 @@ mod tests {
             errors: Fixed::new(1),
         };
         m.lock().unwrap().pending.push(Pending::BusLoad(measured));
-        client.can().config().call().await.unwrap();
-        assert_eq!(load.recv().await.unwrap(), measured);
+        while next_update(&client, &mut load).await != measured {}
         assert_eq!(
             client.can().read_bus_load().read().await.unwrap().window,
             Second::milli(100u8)
@@ -1907,7 +1966,12 @@ mod tests {
     async fn sleep_wake_and_transceiver() {
         let (device, m) = start_full("io_can/sleep");
         let client = connect(&device).await;
-        let mut status = client.can().observe_status().await.unwrap();
+        let mut status = client
+            .can()
+            .observe_status(on_change(Duration::ZERO))
+            .subscribe()
+            .await
+            .unwrap();
         let mut config = CanConfig {
             mode: Mode::Normal,
             nominal: RATE_500K(),
@@ -1923,9 +1987,9 @@ mod tests {
             .await
             .unwrap();
         client.can().config().call().await.unwrap();
-        let mut s = status.recv().await.unwrap();
+        let mut s = next_update(&client, &mut status).await;
         while s.state != ErrorState::Sleeping {
-            s = status.recv().await.unwrap();
+            s = next_update(&client, &mut status).await;
         }
 
         // activity on the bus wakes it up, back in the mode before sleeping
@@ -1936,7 +2000,10 @@ mod tests {
             m.set_state(ErrorState::Active, 0);
         }
         client.can().config().call().await.unwrap();
-        assert_eq!(status.recv().await.unwrap().state, ErrorState::Active);
+        assert_eq!(
+            next_update(&client, &mut status).await.state,
+            ErrorState::Active
+        );
         assert_eq!(
             client.can().config().call().await.unwrap().mode,
             Mode::Normal
@@ -1952,16 +2019,20 @@ mod tests {
             Some(CommonErrorOwned::Unsupported)
         ));
         // a wiring fault reaches observers
-        let mut trx = client.can().observe_transceiver_state().await.unwrap();
+        let mut trx = client
+            .can()
+            .observe_transceiver_state(on_change(Duration::ZERO))
+            .subscribe()
+            .await
+            .unwrap();
         {
             let mut m = m.lock().unwrap();
             m.transceiver.fault = Some(TransceiverFault::CanHighShortToGround);
             m.pending.push(Pending::Transceiver);
         }
-        client.can().config().call().await.unwrap();
-        let mut t = trx.recv().await.unwrap();
+        let mut t = next_update(&client, &mut trx).await;
         while t.fault.is_none() {
-            t = trx.recv().await.unwrap();
+            t = next_update(&client, &mut trx).await;
         }
         assert_eq!(t.fault, Some(TransceiverFault::CanHighShortToGround));
         assert_eq!(
@@ -2074,6 +2145,7 @@ mod tests {
     mod book {
         use super::*;
         use std::error::Error;
+        use wire_weaver_client::observe;
         use ww_can_bus::{FilterConfigOwned, FrameOwned, TxFrameOwned};
 
         async fn send_and_receive(
@@ -2131,9 +2203,10 @@ mod tests {
 
         async fn recover_from_bus_off(node: &StdClient) -> Result<(), Box<dyn Error>> {
             // --8<-- [start:status]
-            let mut status = node.can().observe_status().await?;
+            let on_change = observe::on_change(Duration::ZERO);
+            let mut status = node.can().observe_status(on_change).subscribe().await?;
             while let Ok(s) = status.recv().await {
-                if s.state == ErrorState::BusOff {
+                if s.value.state == ErrorState::BusOff {
                     node.can().recover().call().await?;
                 }
             }

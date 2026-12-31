@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- `ww_can_bus`: state properties are `+observe`; breaking for Rust servers and clients (STD-152).
+
 ## [0.31.0] - 2026-12-31
 
 ### Added

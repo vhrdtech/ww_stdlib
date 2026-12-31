@@ -125,6 +125,7 @@ impl Board {
             nodes,
             has_filters,
             stream_sessions: 0,
+            observe: api_impl::ObserveState::new(Default::default()),
         };
         let task = tokio::task::spawn_local(serve(
             in_process::device(path, MESSAGE_MAX),
@@ -230,6 +231,7 @@ struct Server {
     /// Whether it serves `set_filters`
     has_filters: bool,
     stream_sessions: u32,
+    observe: api_impl::ObserveState,
 }
 
 impl Server {
@@ -353,6 +355,10 @@ fn capabilities() -> Capabilities<'static> {
 impl Server {
     fn valid_indices_root_can(&mut self) -> ValidIndices<'_> {
         ValidIndices::range_u32(0..u32::try_from(self.nodes.len()).expect("a few channels"))
+    }
+
+    fn observe_state(&mut self) -> &mut api_impl::ObserveState {
+        &mut self.observe
     }
 
     fn new_stream_session(&mut self) -> u32 {

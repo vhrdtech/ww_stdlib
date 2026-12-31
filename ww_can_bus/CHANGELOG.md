@@ -3,9 +3,12 @@
 ### Breaking
 
 - A device that serves a held `Can` with `Holds` writes `omit = ["can.arming"]`, with its own path (STD-151).
+- Servers of `Can` add `ObserveState`, `observe_state()` and `poll_properties`; the wire stays compatible (STD-152).
+- Clients' `observe_status()`, `observe_bus_load()`, `observe_transceiver_state()` now take a mode (STD-152).
 
 ### Features
 
+- `status`, `bus_load` and `transceiver_state` of `Can` can be observed (STD-152).
 - Wire `w3.1`: `Can::arming` lets a program arm a controller; servers without a hold time leave it out (STD-151).
 
 ## [0.3.0] - 2026-12-23
