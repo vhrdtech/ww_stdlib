@@ -7,9 +7,13 @@ the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the crates need wire_weaver 0.33.0.
+
 ### Fixed
 
-- Built with wire_weaver 0.32.2: two tasks waiting on one device client no longer run out of places.
+- Two tasks waiting on one device client no longer run out of places.
 
 ## [0.35.0] - 2026-12-31
 
