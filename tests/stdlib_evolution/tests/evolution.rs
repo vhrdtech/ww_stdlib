@@ -77,31 +77,43 @@ fn resolver() -> Resolver {
 }
 
 /// Consecutive versions in each crate's `api_snapshots/` follow the rules: every crate of [`crate_dirs`], side by
-/// side, as the work grows with every release.
+/// side, as the work grows with every release. The definitions they refer to come from [`resolver`] alone: a search of
+/// everything Cargo has on the machine takes longer the more is on it.
 #[test]
 fn saved_snapshots_evolve_correctly() {
+    let resolver = &resolver();
     std::thread::scope(|s| {
         for crate_dir in crate_dirs() {
-            s.spawn(move || snapshots_evolve_correctly(&crate_dir));
+            s.spawn(move || snapshots_evolve_correctly(resolver, &crate_dir));
         }
     });
 }
 
 /// Consecutive versions in the `api_snapshots/` of the crate in `crate_dir` follow the rules.
-fn snapshots_evolve_correctly(crate_dir: &Path) {
+fn snapshots_evolve_correctly(resolver: &Resolver, crate_dir: &Path) {
     let dir = ww_snapshots::Dir::of_crate(crate_dir);
     let mut snapshots: Vec<_> = dir
         .files()
         .unwrap()
         .into_iter()
         .map(|(version, path)| {
-            let bundle = wire_weaver_evolution::snapshot_files::parse(&path).unwrap();
-            (version, bundle)
+            let snapshot = wire_weaver_evolution::snapshot_files::read(&path).unwrap();
+            (version, snapshot)
         })
         .collect();
     snapshots.sort_by_key(|(v, _)| (v.version.major.0, v.version.minor.0, v.version.patch.0));
     for pair in snapshots.windows(2) {
-        let report = wire_weaver_evolution::compare(&pair[0].1, &pair[1].1).unwrap();
+        let (old, new) = (&pair[0].1, &pair[1].1);
+        let report = wire_weaver_evolution::compare_recorded(
+            resolver,
+            &old.bundle,
+            &old.recorded,
+            &new.bundle,
+            &new.recorded,
+            &[],
+            &[],
+        )
+        .unwrap();
         report
             .check_version()
             .unwrap_or_else(|e| panic!("{}: {e}: {:?}", crate_dir.display(), report.breaking));
