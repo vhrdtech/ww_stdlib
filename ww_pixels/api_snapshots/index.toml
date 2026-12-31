@@ -6,8 +6,12 @@ index_format = 1
 [files]
 "superseded/ww_pixels_0_2_0-trait-PixelStrip-2fc2f692ce41b189.leftout" = "1569319dcbc96225b38374bc1b26d13b1330574be42d4c0f533d317ce8620184"
 "superseded/ww_pixels_0_2_0-trait-PixelStrip-2fc2f692ce41b189.ww" = "2fc2f692ce41b1895c023ff438aedc406eb41d7a5d4009dacc25bc8f7ca6ca5f"
+"superseded/ww_pixels_0_2_0-trait-PixelStrip-bfd06292dafa0f4d.leftout" = "b03dcb933922fe725523b8f8645c732cbafab048895cc1c218bf361e89c7982a"
+"superseded/ww_pixels_0_2_0-trait-PixelStrip-bfd06292dafa0f4d.ww" = "bfd06292dafa0f4d5ff96d796b6f7d5f8b7ffba08f3cfce2e87aaf2619bb04cb"
 "superseded/ww_pixels_0_2_0-type-Frame-58e9ea56c2f1cefe.leftout" = "037b562adc18bffb3d197f6105488a895ab273b04bfe7fb4f040c5e23eb9d424"
 "superseded/ww_pixels_0_2_0-type-Frame-58e9ea56c2f1cefe.ww" = "58e9ea56c2f1cefe43be6e2904e6558ad8355a25bc9a5ebbb0563d053747446a"
+"superseded/ww_pixels_0_2_0-type-Frame-e5cb53d14cb95b54.leftout" = "6954e3c2f24aaecea3c1e77b716a81c3a7d33ec6d43d2af644d82e1eaa9e39ec"
+"superseded/ww_pixels_0_2_0-type-Frame-e5cb53d14cb95b54.ww" = "e5cb53d14cb95b54624483690d94eaf71e07bbd16107b41f7a6b7e5bafe4b2f8"
 "ww_pixels_0_1_0.ron" = "9620c8131f0f6506852a8184203476fb3c542bf0e7fd9cfafcb25ded6af51fe5"
 "ww_pixels_0_1_1.ron" = "c514b01207a4d67bbba2a6b7563916c5eff2373d74885d993238f61481381b7d"
-"ww_pixels_0_2_0.ron" = "527209482899b54527ba37945da54bc58cfd4fcd5421e6fb6ac6c212f65f38f2"
+"ww_pixels_0_2_0.ron" = "c1469d83afa8dc59e5a9b50f5509d10a14ba188db23279d2baf8b16adb93fefe"

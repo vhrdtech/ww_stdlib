@@ -6,8 +6,10 @@ index_format = 1
 [files]
 "superseded/ww_interned_0_1_0-type-Interned-41325a72cd2f3a7d.ww" = "41325a72cd2f3a7d873441eef58fcad470ea4264d5a9a37eff5c06e53566fd0c"
 "superseded/ww_interned_0_1_0-type-Interned-98c005bb04d9135f.ww" = "98c005bb04d9135fb06fa6c462c972e5f4df077e5c5d34544059c9ba1115b87b"
+"superseded/ww_interned_0_2_0-type-Interned-5d5f3109cba863f1.leftout" = "d5c55ca9065242126145deb1ad09e5908d64a08c8d9a899b94e42fc155bd7f81"
+"superseded/ww_interned_0_2_0-type-Interned-5d5f3109cba863f1.ww" = "5d5f3109cba863f1edea2af0d9883a4b46df1cc0e9beadd0b49235ee20728de0"
 "superseded/ww_interned_0_2_0-type-Interned-f986e1139900fe5e.leftout" = "0171a3200914303109332d0be754211e1104a1e020cb9a5bad6963d180a19351"
 "superseded/ww_interned_0_2_0-type-Interned-f986e1139900fe5e.ww" = "f986e1139900fe5e99acffb177b9645eab4c362b00b41a9bfcf55691b0c2a569"
 "ww_interned_0_1_0.ron" = "e8b1ed47d490f5719af0365abe14088bb025cf9e317f11a0cc4cb2691d01826f"
 "ww_interned_0_1_1.ron" = "8d0f14a3010e0d15388a9a7b2faa90533e7bc3f435fd48a08b853e2600413754"
-"ww_interned_0_2_0.ron" = "bcd1ad4df6856511046dc093a95296114f92c242ad593f407732248b1487c81c"
+"ww_interned_0_2_0.ron" = "6fd787a47cf266926b620806bb720e002d559a2c3d62e95696f386a7024e2806"

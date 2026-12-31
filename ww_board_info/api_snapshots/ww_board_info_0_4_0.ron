@@ -1,6 +1,6 @@
 // ww_board_info 0.4.0 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 6cb66b774e4d46d198f27eed1d817beddacaeb67898f2765ae16f637e7b72f4c
+// shrink_wrap sha256: 72b3d23e9c834380a871c8d87d1209dec21edf4dd5008cf70f5e3362ad59d298
 (magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
     "PCB and PCBA information (STD-24).",
     "",
@@ -124,22 +124,22 @@
         ], ident: "Provisional", fields: Unit, discriminant: 3, since: Some((line: 1, revision: 1))),
     ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
     SkippedFullVersion(crate_idx: 1, type_name: "DateTime", signature: [
-        85,
-        39,
-        75,
-        206,
-        6,
-        253,
-        48,
-        141,
-        52,
-        27,
-        82,
-        85,
-        110,
-        201,
-        1,
-        251,
+        157,
+        118,
+        205,
+        12,
+        11,
+        176,
+        228,
+        81,
+        41,
+        183,
+        83,
+        77,
+        139,
+        213,
+        28,
+        63,
     ]),
     InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
         "Number of a rework in the board revision\'s rework list, `7` for \"rework 7\". Numbers are per board revision.",
