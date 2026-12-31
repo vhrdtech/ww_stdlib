@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-31
+
 ### Changed
 
 - **Breaking:** the crates need wire_weaver 0.33.0.
