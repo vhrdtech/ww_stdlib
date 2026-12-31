@@ -41,6 +41,7 @@ published = [
     "ww_board_info",
     "ww_boot_rom",
     "ww_bus_slave",
+    "ww_can_bridge",
     "ww_can_bus",
     "ww_counters",
     "ww_defmt_logger",
