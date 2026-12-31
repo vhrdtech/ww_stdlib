@@ -9,7 +9,7 @@
 mod tests {
     #[macro_use]
     mod arming;
-    mod holds;
+    mod left_out;
 
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
