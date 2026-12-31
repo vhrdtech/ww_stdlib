@@ -524,6 +524,7 @@ mod api_impl {
         server = true, no_alloc = true, use_async = true,
         method_model = "_=immediate",
         property_model = "_=get_set",
+        not_observed = ["can.status"],
         omit = [
             "can.set_mode", "can.recover", "can.tx_abort", "can.tx_events", "can.bus_errors",
             "can.protocol_status", "can.bus_load", "can.detect_timing", "can.set_layout",

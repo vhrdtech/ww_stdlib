@@ -32,13 +32,13 @@ This page covers what [`ww_can_bus`](ww_can_bus.md) offers beyond the common cas
 | `tx_events` | | When each sent frame went on the bus, with its marker and how long it waited, or why it didn't |
 | `bus_errors` | | Every error detected on the bus: kind, phase, direction |
 | `protocol_status()` | | The controller's raw protocol state |
-| `bus_load` | | Bus load the device measures, sent once per window |
+| `bus_load` | | Bus load the device measures, observable, sent once per window |
 | `detect_timing` | | Find the bit timing of a running bus |
 | `set_filters` (`filters`) | | Acceptance filters: exact ID, mask or range, into a FIFO (optionally high priority), a dedicated buffer, or rejected |
 | `set_layout` | | Divide the message memory between filters, FIFOs, buffers and TX events |
 | `rx_buffer` (`rx_buffers`) | | The latest frame of a dedicated RX buffer, without streaming every frame |
 | `tx_buffer` (`tx_buffers`) | | A dedicated TX buffer: send once, or cyclically every `period` by the device |
-| `set_transceiver`, `transceiver_state` (`transceiver`) | | Transceiver standby / silent / sleep, bus wiring faults |
+| `set_transceiver`, `transceiver_state` (`transceiver`) | | Transceiver standby / silent / sleep, bus wiring faults (observable) |
 | `set_termination`, `termination` (`terminator`) | | A switchable terminator (relay, MOSFET) |
 | `test_pins` | | Production test: drive TX, read RX |
 | `arming` | | A program arms the controller, only where the API declares a hold time (see [A gateway without its program](ww_can_bus.md#a-gateway-without-its-program)) |

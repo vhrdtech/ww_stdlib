@@ -109,6 +109,7 @@ impl Server {
 wire_weaver::ww_codegen!(
     book_api::Bridge for Server,
     server = true,
+    not_observed = ["can.status"],
     omit = [
         "can.set_mode", "can.recover", "can.tx_abort", "can.tx_events", "can.bus_errors",
         "can.protocol_status", "can.bus_load", "can.detect_timing", "can.filters", "can.set_layout",

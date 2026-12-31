@@ -193,7 +193,7 @@ pub trait Can {
 
     /// Error state and counters of the controller. The device sends it to observers when the error state changes
     /// (and may on counter changes), so a bus-off or a wake-up reaches the host without polling.
-    property!(ro status: Status);
+    property!(ro+observe status: Status);
 
     /// Received frames, in the order they were received. A counted stream, unit: frame; the head's time is when
     /// the frame was received (see [`Capabilities::timestamps`]), and the head counts the frames the device lost (a
@@ -254,7 +254,7 @@ pub trait Can {
 
     /// Bus load the device measures over [`BusLoad::window`], sent to observers once per window.
     #[optional]
-    property!(ro bus_load: BusLoad);
+    property!(ro+observe bus_load: BusLoad);
 
     /// Finds the bit timing of a running bus: listens without acknowledging ([`Mode::ListenOnly`]) at each of
     /// `candidates` in turn for up to `per_candidate`, and answers the first one a frame was received at without
@@ -320,7 +320,7 @@ pub trait Can {
 
     /// Transceiver mode and the bus wiring faults it detects; sent to observers when a fault appears or clears.
     #[optional(transceiver)]
-    property!(ro transceiver_state: TransceiverState);
+    property!(ro+observe transceiver_state: TransceiverState);
 
     /// Switches the terminator and answers the one in effect. `Unsupported` for a value not in
     /// [`Capabilities::termination`].
@@ -367,7 +367,7 @@ mod tests {
             version.major.0, version.minor.0, version.patch.0
         );
         assert_eq!(numbers, env!("CARGO_PKG_VERSION"));
-        assert_eq!((WIRE.line.0, WIRE.revision.0), (3, 1), "wire w3.1");
+        assert_eq!((WIRE.line.0, WIRE.revision.0), (3, 2), "wire w3.2");
     }
 
     /// The embedded bundle is the saved snapshot of this version and defines the received frame (STD-145).

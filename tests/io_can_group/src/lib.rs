@@ -151,6 +151,7 @@ mod tests {
             pub rx_xl: Counted,
             pub tx_xl: SinkCredit,
             pub stream_sessions: u32,
+            pub observe: api_impl::ObserveState,
             /// Clock source names, as `ClockSource` borrows them
             pub names: [&'static str; 2],
         }
@@ -220,6 +221,10 @@ mod tests {
                         }
                     }
                 }
+            }
+
+            fn observe_state(&mut self) -> &mut api_impl::ObserveState {
+                &mut self.observe
             }
 
             fn new_stream_session(&mut self) -> u32 {
@@ -752,6 +757,7 @@ mod tests {
             // two XL frames of 2 KiB
             tx_xl: ww_stream::sink::SinkCredit::new(2 * 2100),
             stream_sessions: 0,
+            observe: server::api_impl::ObserveState::new(Default::default()),
             names: [SOURCES[0].0, SOURCES[1].0],
         };
         let device = tests_common::start_device(

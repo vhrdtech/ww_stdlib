@@ -118,11 +118,24 @@ On a device without a clock, `Capabilities::timestamps` is `None` and the heads 
 
 `status` is an observable read-only [property](../api/properties.md): `Status { state, tec, rec, last_error,
 last_data_error }`, `state` being `Stopped`, `Active`, `Warning`, `Passive`, `BusOff` or `Sleeping`. The device
-sends it to [[observers]] when the state changes:
+sends it to [[observers]] when the state changes. `bus_load` and `transceiver_state` are observable the same way:
 
 ```rust
 --8<-- "tests/io_can/src/lib.rs:status"
 ```
+
+A device that serves `Can` keeps an `ObserveState` and hands it out with `observe_state()`. It calls
+`mark_changed_..()` for each property it changes by itself, and `poll_properties` from its event loop: without that
+call an observer gets nothing ([the device's side of observing](../advanced/observe_device.md)). The mock server of
+`tests/io_can` does this:
+
+```rust
+--8<-- "tests/io_can/src/lib.rs:observe_device"
+```
+
+A device that doesn't send these changes names the properties in its `ww_codegen!` call, such as
+`not_observed = ["can.status"]`, and then needs no `ObserveState`. It refuses to have them observed, as a device older
+than wire version `w3.2` does, and a host reads them instead.
 
 [[Methods]] return `CanError`: the [common errors](../api/errors.md#common-errors) (unsupported, invalid argument,
 in use, wrong state, ...) and three of its own:

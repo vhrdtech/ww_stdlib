@@ -58,6 +58,9 @@ and what is planned. It serves humans and AI agents alike.
 - ✅ **STD-145 `ww_can_bus` bundle** — `SNAPSHOT_BUNDLE` and `SNAPSHOT_API_HASH` embed the crate's saved API
   snapshot, so a recording of frames carries their type and a reader decodes their fields without this crate
   (`ww_can_bus/src/lib.rs`, unit test `the_bundle_is_the_saved_snapshot`).
+- ✅ **STD-152 `ww_can_bus` observed state** — `status`, `bus_load` and `transceiver_state` are `+observe`, so a host
+  observes a bus going passive or off, its load and wiring faults on any device. Test `tests/io_can`.
+  [Docs](docs/ww_can_bus.md#status-and-errors).
 - 🧪 **STD-146 `ww_can_bus` device as a host CAN interface** — `ww_can_bridge` opens a device serving
   `ww_can_bus::Can` as a CAN interface of the host's bus, named `ww_can[:SERIAL][#CHANNEL]@BITRATE[/DATA_BITRATE]`
   (wire_weaver's TR-38), and `ww_std_cli` registers it. It configures the channel, lets only 29-bit frames through,
