@@ -10,6 +10,11 @@ the repository.
 ### Changed
 
 - `ww_can_bus`: state properties are `+observe`; breaking for Rust servers and clients (STD-152).
+- The crates need wire_weaver 0.30.0.
+
+### Fixed
+
+- `ww dfu` and rework commands leave the hub alone with `WW_HUB=off`.
 
 ## [0.31.0] - 2026-12-31
 
