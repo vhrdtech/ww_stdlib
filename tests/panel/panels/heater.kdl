@@ -1,0 +1,7 @@
+panel heater title="Heater" help="Holds the plate at a temperature" words=1 {
+    grid main columns=2 {
+        field target to="self.target" label="Target" max=(°C)250 step=(°C)1 column=1 row=1
+        reading plate of="self.temperature" label="Plate" column=2 row=1
+        switch on to="self.enabled" label="Heat" column=1 row=2 column-span=2
+    }
+}

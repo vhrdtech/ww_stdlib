@@ -1,0 +1,1333 @@
+// ww_panel 0.1.0 traits and types, saved by `ww api save`.
+// Do not edit, bump the crate version and save a new snapshot instead.
+// shrink_wrap sha256: a2a3cea28a1fd4fe3c1369b71899991fc46f5315fc264a0f9c06a3d129daa2ce
+(magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
+    "Panels of modules and devices (STD-153): what a panel is made of, how it is stored and how it is checked.",
+    "",
+    "A [`Panel`] first lists what it [uses](Use), then its [nodes](Node): a flat list in drawing order, each with an id",
+    "and the number of its parent. Its bytes are these types as WireWeaver writes them, stored plain. A program reads",
+    "them into a [`Panel`], and firmware walks them in flash with a [`PanelReader`], one node at a time.",
+    "",
+    "Every type can grow: a reader skips a kind of node it doesn\'t know by its stored length, see",
+    "[`Node::is_understood`]. The limits are in [`limits`], and [`check()`] judges bytes from anywhere against them.",
+    "",
+    "A device serves its panels with the trait [`Panels`]. `ww_panel_kdl` reads and writes panels as text.",
+], crate_idx: 0, trait_name: "ww_panel", items: [
+    (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "Panels", docs: [], optional: None, meta: None, identity: None),
+], compact_id: None, meta: None), types: [
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "What a panel is, before its description is read.",
+    ], ident: "PanelInfo", generics: [], fields: Named([
+        (ident: Some("id"), default: None, since: None, ty: String, docs: [
+            "The id of the panel.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("title"), default: None, since: None, ty: String, docs: [
+            "Its title.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("size"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+            Type(OutOfLine(type_idx: 8)),
+            Type(OutOfLine(type_idx: 9)),
+            Type(NumericAny(Base(U32))),
+            Type(OutOfLine(type_idx: 4)),
+        ]), docs: [
+            "The size of its description.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("hash"), default: None, since: None, ty: OutOfLine(type_idx: 10), docs: [
+            "The hash of its description.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("revision"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 11)),
+            Type(NumericAny(Base(U32))),
+            Type(OutOfLine(type_idx: 4)),
+        ]), docs: [
+            "The revision that its description has now.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "Changes that belong together: a reader applies all of them or none.",
+    ], ident: "Batch", generics: [], fields: Named([
+        (ident: Some("revision"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 11)),
+            Type(NumericAny(Base(U32))),
+            Type(OutOfLine(type_idx: 4)),
+        ]), docs: [
+            "The revision that the changes belong to. A reader with another one drops the batch and opens the panel again.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("seen"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 12, args: [
+            Type(OutOfLine(type_idx: 13)),
+            Type(NumericAny(Base(U32))),
+        ])), docs: [
+            "The last event the module has seen. A reader ignores values for a control with a newer event.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("full"), default: None, since: None, ty: Bool, docs: [
+            "Whether these are all values: the first batch after an open. Entries that are not in it have no value.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("changes"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 14)), docs: [
+            "The changes, in the order they are applied.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "Index", signature: [
+        64,
+        160,
+        24,
+        66,
+        230,
+        159,
+        93,
+        13,
+        79,
+        124,
+        107,
+        109,
+        104,
+        41,
+        34,
+        234,
+    ]),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One panel of a module or device.",
+    ], ident: "PanelEntry", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "PanelEntry"), names: (symbol: "panel", ascii: None, long: "panel", plural: "panels", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "PanelEntry"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "Unbounded", signature: [
+        67,
+        50,
+        162,
+        45,
+        194,
+        142,
+        19,
+        235,
+        223,
+        2,
+        205,
+        112,
+        164,
+        36,
+        8,
+        86,
+    ]),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "What a person or a checked command did to a control of the module.",
+    ], ident: "Event", generics: [], fields: Named([
+        (ident: Some("number"), default: None, since: None, ty: Instance(type_idx: 12, args: [
+            Type(OutOfLine(type_idx: 13)),
+            Type(NumericAny(Base(U32))),
+        ]), docs: [
+            "The number of the event.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("node"), default: None, since: None, ty: String, docs: [
+            "The id of the node.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("what"), default: None, since: None, ty: OutOfLine(type_idx: 15), docs: [
+            "What happened.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "Why a module did not take an event.",
+    ], ident: "ActError", generics: [], variants: [
+        (docs: [
+            "{why}",
+        ], ident: "Refused", fields: Named([
+            (ident: Some("why"), default: None, since: None, ty: String, docs: [
+                "A sentence for the person.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "The panel is not open",
+        ], ident: "NotOpen", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "The panel has no such control",
+        ], ident: "NoSuchNode", fields: Unit, discriminant: 2, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "Fixed", signature: [
+        50,
+        216,
+        212,
+        7,
+        0,
+        7,
+        69,
+        246,
+        115,
+        143,
+        144,
+        142,
+        97,
+        90,
+        177,
+        235,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "units::Byte", signature: [
+        1,
+        165,
+        146,
+        200,
+        95,
+        188,
+        1,
+        61,
+        155,
+        150,
+        129,
+        140,
+        191,
+        3,
+        40,
+        141,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::One", signature: [
+        169,
+        97,
+        40,
+        18,
+        164,
+        125,
+        78,
+        141,
+        100,
+        189,
+        120,
+        93,
+        215,
+        40,
+        24,
+        155,
+    ]),
+    InLine(ty: Struct((size: UnsizedFinalStructure, crate_idx: 0, docs: [
+        "The hash of a description: the first 8 bytes of its SHA-256, as WireWeaver hashes an API.",
+        "",
+        "It finds a description that was read before. It is no proof of where the bytes came from.",
+    ], ident: "PanelHash", generics: [], fields: Unnamed([
+        (ident: None, default: None, since: None, ty: Array(len: Fixed(8), ty: NumericAny(Base(U8))), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: Some((transparent: true, marker: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One change of a description.",
+    ], ident: "Revised", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "Revised"), names: (symbol: "rev", ascii: None, long: "revision", plural: "revisions", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "Revised"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "Seq", signature: [
+        81,
+        102,
+        99,
+        136,
+        210,
+        37,
+        253,
+        193,
+        71,
+        54,
+        20,
+        142,
+        91,
+        39,
+        55,
+        226,
+    ]),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One event of a panel.",
+    ], ident: "PanelEvent", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "PanelEvent"), names: (symbol: "event", ascii: None, long: "event", plural: "events", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "PanelEvent"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "One change of an open panel.",
+    ], ident: "Change", generics: [], variants: [
+        (docs: [
+            "A new value.",
+        ], ident: "Value", fields: Named([
+            (ident: Some("of"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "A [value](crate::UseKind::Value) of the module.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("value"), default: None, since: None, ty: OutOfLine(type_idx: 17), docs: [
+                "What it is now.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "New rows of a table.",
+        ], ident: "Rows", fields: Named([
+            (ident: Some("of"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "A [table](crate::UseKind::Table) of the module.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("rows"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 18)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "How many rows the table has now. Rows past it are gone.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("first"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 18)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "The row the cells start at.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("cells"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 17)), docs: [
+                "The cells, row by row. Whole rows only.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [
+            "Switches a control off.",
+        ], ident: "Off", fields: Named([
+            (ident: Some("node"), default: None, since: None, ty: String, docs: [
+                "The id of the node.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("why"), default: None, since: None, ty: String, docs: [
+                "The sentence that says why.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+        (docs: [
+            "Lets a control be on again, unless a condition keeps it off.",
+        ], ident: "On", fields: Named([
+            (ident: Some("node"), default: None, since: None, ty: String, docs: [
+                "The id of the node.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 3, since: None),
+        (docs: [
+            "Puts other nodes into a section. They can use only what the panel lists already.",
+        ], ident: "Section", fields: Named([
+            (ident: Some("node"), default: None, since: None, ty: String, docs: [
+                "The id of the section.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("nodes"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 19)), docs: [
+                "Its new content. A parent is a number in this list, `None` for the section itself.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 4, since: None),
+        (docs: [
+            "A few lines of a picture. The picture shows once its last line is there.",
+        ], ident: "Strip", fields: Named([
+            (ident: Some("node"), default: None, since: None, ty: String, docs: [
+                "The id of the canvas.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("width"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 20)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "The width of the picture.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("height"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 20)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "The height of the picture.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("first"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 20)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "The line the pixels start at.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("rgba"), default: None, since: None, ty: Vec(NumericAny(Base(U8))), docs: [
+                "Whole lines from left to right, each pixel as red, green, blue and opacity.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 5, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "The kinds of events.",
+    ], ident: "Act", generics: [], variants: [
+        (docs: [
+            "A field, slider, switch or choice has a new value.",
+        ], ident: "Set", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 17), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "A button was pressed.",
+        ], ident: "Press", fields: Unit, discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One entry of what a panel uses.",
+    ], ident: "PanelUse", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "PanelUse"), names: (symbol: "use", ascii: None, long: "use", plural: "uses", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "PanelUse"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "A constant of a panel, or a value that a module sends.",
+    ], ident: "Value", generics: [], variants: [
+        (docs: [
+            "There is no value now.",
+        ], ident: "Missing", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "On or off.",
+        ], ident: "Bool", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [
+            "A number with its unit.",
+        ], ident: "Number", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 21), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+        (docs: [
+            "Text, also the name of an enum\'s variant.",
+        ], ident: "Text", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 3, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One row of a table of a module.",
+    ], ident: "TableRow", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "TableRow"), names: (symbol: "row", ascii: None, long: "row", plural: "rows", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "TableRow"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One part of a panel: a widget, or a container for others.",
+    ], ident: "Node", generics: [], fields: Named([
+        (ident: Some("id"), default: None, since: None, ty: String, docs: [
+            "Permanent id, unique in the panel. Layouts, agents and tests name the part by it.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("parent"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 22)),
+            Type(NumericAny(Base(U16))),
+            Type(OutOfLine(type_idx: 4)),
+        ])), docs: [
+            "The container it stands in, `None` at the top.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("label"), default: None, since: None, ty: String, docs: [
+            "Its label, or the title of a section.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("help"), default: None, since: None, ty: String, docs: [
+            "Its tooltip. Empty where the entry it uses, or the API of a device item, has the text.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("needs"), default: None, since: None, ty: OutOfLine(type_idx: 23), docs: [
+            "The version of the words that a reader must know to show it right, see [`Node::is_understood`].",
+        ], slot: None, series_opaque: false),
+        (ident: Some("conditions"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 24)), docs: [
+            "It is off while any of these holds.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("position"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 25)), docs: [
+            "Where it stands in a [grid](Kind::Grid) or a [free area](Kind::Free), `None` in any other container.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("kind"), default: None, since: None, ty: OutOfLine(type_idx: 26), docs: [
+            "What it is.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One pixel of a picture\'s side.",
+    ], ident: "PicturePixel", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "PicturePixel"), names: (symbol: "px", ascii: None, long: "pixel", plural: "pixels", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "PicturePixel"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "An exact decimal number with its unit: 2.50 V is 250 with 2 decimals.",
+    ], ident: "Number", generics: [], fields: Named([
+        (ident: Some("digits"), default: None, since: None, ty: NumericAny(Base(I32)), docs: [
+            "Every digit of the number, without the decimal point.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("decimals"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+            Type(OutOfLine(type_idx: 27)),
+            Type(OutOfLine(type_idx: 9)),
+            Type(NumericAny(Base(U8))),
+            Type(OutOfLine(type_idx: 4)),
+        ]), docs: [
+            "How many of the digits stand after the decimal point.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("unit"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 28)),
+            Type(NumericAny(Base(U8))),
+            Type(OutOfLine(type_idx: 4)),
+        ])), docs: [
+            "Its unit, `None` for a plain number.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One node of a panel.",
+    ], ident: "PanelNode", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "PanelNode"), names: (symbol: "node", ascii: None, long: "node", plural: "nodes", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "PanelNode"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: UnsizedFinalStructure, crate_idx: 0, docs: [
+        "A version of the words of a panel.",
+    ], ident: "WordsVersion", generics: [], fields: Unnamed([
+        (ident: None, default: None, since: None, ty: NumericAny(Base(U16)), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: Some((transparent: true, marker: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "Something that switches a node off, with the sentence that says why.",
+    ], ident: "Condition", generics: [], fields: Named([
+        (ident: Some("of"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 16)),
+            Type(NumericAny(Base(U8))),
+            Type(OutOfLine(type_idx: 4)),
+        ]), docs: [
+            "The value that is compared.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("test"), default: None, since: None, ty: OutOfLine(type_idx: 29), docs: [
+            "The comparison. The node is off while it holds.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("why"), default: None, since: None, ty: String, docs: [
+            "Shown while the node is off.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "Where a node stands in its container.",
+    ], ident: "Position", generics: [], variants: [
+        (docs: [
+            "In a [grid](Kind::Grid). No two nodes share a cell.",
+        ], ident: "Cell", fields: Named([
+            (ident: Some("column"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "The first column it covers.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("row"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 31)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "The first row it covers.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("columns"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "How many columns it covers.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("rows"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 31)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "How many rows it covers.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "In a [free area](Kind::Free). Where two nodes overlap, the later one lies above and gets the clicks.",
+        ], ident: "Points", fields: Named([
+            (ident: Some("x"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 32)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "From the left edge of the area.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("y"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 32)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "From the upper edge of the area.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("width"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 32)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "Its width.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("height"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 32)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "Its height.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "The kinds of nodes.",
+        "",
+        "A reader that doesn\'t know a container shows what stands in it in order, as it shows a section. The order of the",
+        "nodes is also the order in which the keyboard goes through them, in every container.",
+    ], ident: "Kind", generics: [], variants: [
+        (docs: [
+            "A container with a title.",
+        ], ident: "Section", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "A container that shows one child at a time.",
+        ], ident: "Tabs", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "A container whose children stand side by side.",
+        ], ident: "Row", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "A block of plain text.",
+        ], ident: "Text", fields: Named([
+            (ident: Some("text"), default: None, since: None, ty: String, docs: [
+                "The text, with `\\n` between its lines.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 3, since: None),
+        (docs: [
+            "A value that is only shown.",
+        ], ident: "Reading", fields: Named([
+            (ident: Some("of"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "What it shows.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("digits"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 27)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ])), docs: [
+                "How many significant digits it shows, `None` for as many as the value has.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("warn_above"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "Above this the value is shown as a warning.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("warn_below"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "Below this the value is shown as a warning.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 4, since: None),
+        (docs: [
+            "A value to type in.",
+        ], ident: "Field", fields: Named([
+            (ident: Some("to"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "What it sets.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("min"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "Narrows the range from below. It never widens the range of a device item.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("max"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "Narrows the range from above. It never widens the range of a device item.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("step"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "The step of plus and minus.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 5, since: None),
+        (docs: [
+            "A value to drag.",
+        ], ident: "Slider", fields: Named([
+            (ident: Some("to"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "What it sets.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("min"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "Narrows the range from below. It never widens the range of a device item.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("max"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "Narrows the range from above. It never widens the range of a device item.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("step"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "The step between two places.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 6, since: None),
+        (docs: [
+            "On or off.",
+        ], ident: "Switch", fields: Named([
+            (ident: Some("to"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "What it sets.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 7, since: None),
+        (docs: [
+            "One of a few values.",
+        ], ident: "Choice", fields: Named([
+            (ident: Some("to"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "What it sets.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("options"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 33)), docs: [
+                "What can be chosen. Empty for the variants that the API of a device item has.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 8, since: None),
+        (docs: [
+            "Calls something.",
+        ], ident: "Button", fields: Named([
+            (ident: Some("does"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "What it calls.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 9, since: None),
+        (docs: [
+            "How far something is.",
+        ], ident: "Progress", fields: Named([
+            (ident: Some("of"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "The value it shows.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("min"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "The value at the start, `None` for 0.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("max"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "The value at the end, `None` for 100 %.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 10, since: None),
+        (docs: [
+            "A state in a word.",
+        ], ident: "Status", fields: Named([
+            (ident: Some("of"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "What it shows.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 11, since: None),
+        (docs: [
+            "A small chart of the last samples.",
+        ], ident: "Chart", fields: Named([
+            (ident: Some("of"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "What it shows.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("span"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 21)), docs: [
+                "How much time it shows, `None` to leave it to the reader.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 12, since: None),
+        (docs: [
+            "Rows and columns.",
+        ], ident: "Table", fields: Named([
+            (ident: Some("of"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "What it shows.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 13, since: None),
+        (docs: [
+            "The form of all settings of the module.",
+        ], ident: "SettingsForm", fields: Unit, discriminant: 14, since: None),
+        (docs: [
+            "A place that the module draws.",
+        ], ident: "Canvas", fields: Named([
+            (ident: Some("draws"), default: None, since: None, ty: OutOfLine(type_idx: 34), docs: [
+                "What the module sends for it.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 15, since: None),
+        (docs: [
+            "A container that places its children in cells. Its rows are as high as their content.",
+        ], ident: "Grid", fields: Named([
+            (ident: Some("columns"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "How many columns of one width it has.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 16, since: None),
+        (docs: [
+            "A container that places its children by points. A reader with less room scales the area or scrolls it.",
+        ], ident: "Free", fields: Named([
+            (ident: Some("width"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 32)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "The width of the area.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("height"), default: None, since: None, ty: Instance(type_idx: 7, args: [
+                Type(OutOfLine(type_idx: 32)),
+                Type(OutOfLine(type_idx: 9)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), docs: [
+                "The height of the area.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 17, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One digit of a number.",
+    ], ident: "Digit", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "Digit"), names: (symbol: "digit", ascii: None, long: "digit", plural: "digits", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "Digit"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One entry of a panel\'s list of units.",
+    ], ident: "PanelUnitEntry", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "PanelUnitEntry"), names: (symbol: "unit", ascii: None, long: "unit", plural: "units", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "PanelUnitEntry"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "A comparison of a value with a constant.",
+    ], ident: "Comparison", generics: [], variants: [
+        (docs: [
+            "The value is this one.",
+        ], ident: "Is", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 17), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "The value is another one.",
+        ], ident: "IsNot", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 17), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [
+            "The value is above this number.",
+        ], ident: "Above", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 21), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+        (docs: [
+            "The value is below this number.",
+        ], ident: "Below", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 21), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 3, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One column of a grid.",
+    ], ident: "GridColumn", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "GridColumn"), names: (symbol: "column", ascii: None, long: "column", plural: "columns", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "GridColumn"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One row of a grid.",
+    ], ident: "GridRow", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "GridRow"), names: (symbol: "row", ascii: None, long: "row", plural: "rows", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "GridRow"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "A point of a layout: the size of the reader\'s own texts and controls is given in it, whatever the screen.",
+    ], ident: "LayoutPoint", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "LayoutPoint"), names: (symbol: "pt", ascii: None, long: "point", plural: "points", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "LayoutPoint"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One value of a [choice](Kind::Choice).",
+    ], ident: "ChoiceOption", generics: [], fields: Named([
+        (ident: Some("value"), default: None, since: None, ty: OutOfLine(type_idx: 17), docs: [
+            "The value that is set.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("label"), default: None, since: None, ty: String, docs: [
+            "How it is called, empty to show the value.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "What a module sends for a [canvas](Kind::Canvas).",
+    ], ident: "CanvasContent", generics: [], variants: [
+        (docs: [
+            "Marks on scales, which the reader draws.",
+        ], ident: "Marks", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "A picture.",
+        ], ident: "Picture", fields: Unit, discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "MarkerId", signature: [
+        80,
+        78,
+        92,
+        135,
+        164,
+        198,
+        54,
+        88,
+        118,
+        140,
+        177,
+        145,
+        197,
+        162,
+        247,
+        247,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "Prefix", signature: [
+        68,
+        117,
+        90,
+        76,
+        88,
+        126,
+        174,
+        86,
+        235,
+        49,
+        215,
+        173,
+        51,
+        79,
+        43,
+        252,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "SIExpr", signature: [
+        150,
+        225,
+        187,
+        54,
+        86,
+        73,
+        194,
+        129,
+        168,
+        199,
+        126,
+        213,
+        243,
+        193,
+        216,
+        45,
+    ]),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "What a call of a module does, in the words of WireWeaver\'s `#[effect(..)]`.",
+    ], ident: "CallEffect", generics: [], variants: [
+        (docs: [
+            "Changes nothing.",
+        ], ident: "Read", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "Changes something that can be changed back.",
+        ], ident: "Edit", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "Deletes or overwrites something.",
+        ], ident: "Destructive", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "Moves, heats or powers something.",
+        ], ident: "Actuate", fields: Unit, discriminant: 3, since: None),
+        (docs: [
+            "Sends something out.",
+        ], ident: "Outbound", fields: Unit, discriminant: 4, since: None),
+        (docs: [
+            "Restarts something.",
+        ], ident: "Reset", fields: Unit, discriminant: 5, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "A column of a table.",
+    ], ident: "Column", generics: [], fields: Named([
+        (ident: Some("id"), default: None, since: None, ty: String, docs: [
+            "Permanent id, unique in the table.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("label"), default: None, since: None, ty: String, docs: [
+            "The head of the column, empty to show the id.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("unit"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 28)),
+            Type(NumericAny(Base(U8))),
+            Type(OutOfLine(type_idx: 4)),
+        ])), docs: [
+            "The unit of its numbers.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "The description of one panel.",
+        "",
+        "The nodes stand before the lists they refer to, so that a walk over them never touches the units.",
+    ], ident: "Panel", generics: [], fields: Named([
+        (ident: Some("id"), default: None, since: None, ty: String, docs: [
+            "Permanent id, unique among the panels of a module or device.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("title"), default: None, since: None, ty: String, docs: [
+            "Shown at the head of the panel.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("help"), default: None, since: None, ty: String, docs: [
+            "What the panel is for. May be empty.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("words"), default: None, since: None, ty: OutOfLine(type_idx: 23), docs: [
+            "The version of the words it is written in.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("nodes"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 19)), docs: [
+            "The parts of the panel in drawing order, a parent before its children.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("uses"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 41)), docs: [
+            "Everything the panel reads, writes or calls. The device items that nodes name by path stand last.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("units"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 42)), docs: [
+            "The units of its numbers.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One thing that a panel uses.",
+    ], ident: "Use", generics: [], fields: Named([
+        (ident: Some("id"), default: None, since: None, ty: String, docs: [
+            "Permanent id, unique among the entries of the panel. Empty for an [item](UseKind::Item).",
+        ], slot: None, series_opaque: false),
+        (ident: Some("help"), default: None, since: None, ty: String, docs: [
+            "What it is. Empty for an [item](UseKind::Item), whose API documents it.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("kind"), default: None, since: None, ty: OutOfLine(type_idx: 43), docs: [
+            "Which kind of thing it is.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "A unit that numbers of the panel are written in.",
+    ], ident: "PanelUnit", generics: [], fields: Named([
+        (ident: Some("symbol"), default: None, since: None, ty: String, docs: [
+            "As written after a number, prefix and all: `mV`. A display shows it without a table of units.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("prefix"), default: None, since: None, ty: OutOfLine(type_idx: 36), docs: [
+            "The factor between the symbol and `unit`: `Milli` for `mV`.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("unit"), default: None, since: None, ty: OutOfLine(type_idx: 37), docs: [
+            "The unit without the prefix. A unit of `exact_units` is a reference, any other stands in full.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("scale"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 35)), docs: [
+            "The scale the number is read on, when it has a zero of its own: `exact_units::Celsius` for `°C`, whose `unit`",
+            "is the kelvin. `None` for a number that counts from the zero of its unit.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "The kinds of things a panel uses.",
+    ], ident: "UseKind", generics: [], variants: [
+        (docs: [
+            "A device with an API. The person picks which one, so the panel never names a serial number.",
+        ], ident: "Device", fields: Named([
+            (ident: Some("api"), default: None, since: None, ty: String, docs: [
+                "The crate of the API.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "A track recorded from a stream of a device.",
+        ], ident: "Track", fields: Named([
+            (ident: Some("device"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ])), docs: [
+                "The [device](UseKind::Device), `None` for the level the panel was found at (`self`).",
+            ], slot: None, series_opaque: false),
+            (ident: Some("path"), default: None, since: None, ty: String, docs: [
+                "The path of names to the stream: `output.voltage_samples`.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [
+            "A setting of the module, named by the entry\'s id.",
+        ], ident: "Setting", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "A value that the module sends and gets.",
+        ], ident: "Value", fields: Named([
+            (ident: Some("holds"), default: None, since: None, ty: OutOfLine(type_idx: 44), docs: [
+                "What it holds.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("unit"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 28)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ])), docs: [
+                "The unit of a number, `None` for a plain one.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 3, since: None),
+        (docs: [
+            "A table that the module sends.",
+        ], ident: "Table", fields: Named([
+            (ident: Some("columns"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 39)), docs: [
+                "Its columns, from left to right.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 4, since: None),
+        (docs: [
+            "A call of the module.",
+        ], ident: "Call", fields: Named([
+            (ident: Some("effect"), default: None, since: None, ty: OutOfLine(type_idx: 38), docs: [
+                "What the call does to the world.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 5, since: None),
+        (docs: [
+            "An item of a device: a property, a stream or a method.",
+        ], ident: "Item", fields: Named([
+            (ident: Some("device"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 16)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ])), docs: [
+                "The [device](UseKind::Device), `None` for the level the panel was found at (`self`).",
+            ], slot: None, series_opaque: false),
+            (ident: Some("path"), default: None, since: None, ty: String, docs: [
+                "The path of names to the item: `output.voltage`, `can[1].enabled`.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 6, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "What a value of a module holds.",
+    ], ident: "ValueType", generics: [], variants: [
+        (docs: [
+            "A number.",
+        ], ident: "Number", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "On or off.",
+        ], ident: "Bool", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "Text.",
+        ], ident: "Text", fields: Unit, discriminant: 2, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One batch of changes.",
+    ], ident: "BatchEntry", generics: [], fields: Unit, sparse: false, path: Some([
+        "limits",
+    ]), instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "BatchEntry"), names: (symbol: "batch", ascii: None, long: "batch", plural: "batches", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "BatchEntry"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One value or cell in a batch.",
+    ], ident: "BatchValue", generics: [], fields: Unit, sparse: false, path: Some([
+        "limits",
+    ]), instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "BatchValue"), names: (symbol: "value", ascii: None, long: "value", plural: "values", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "BatchValue"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One condition of a node.",
+    ], ident: "ConditionEntry", generics: [], fields: Unit, sparse: false, path: Some([
+        "limits",
+    ]), instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "ConditionEntry"), names: (symbol: "condition", ascii: None, long: "condition", plural: "conditions", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "ConditionEntry"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One level of nodes.",
+    ], ident: "Level", generics: [], fields: Unit, sparse: false, path: Some([
+        "limits",
+    ]), instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "Level"), names: (symbol: "level", ascii: None, long: "level", plural: "levels", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "Level"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One menu entry of a module.",
+    ], ident: "MenuEntry", generics: [], fields: Unit, sparse: false, path: Some([
+        "limits",
+    ]), instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "MenuEntry"), names: (symbol: "entry", ascii: None, long: "entry", plural: "entries", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "MenuEntry"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One open copy of a panel.",
+    ], ident: "OpenCopy", generics: [], fields: Unit, sparse: false, path: Some([
+        "limits",
+    ]), instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "OpenCopy"), names: (symbol: "copy", ascii: None, long: "copy", plural: "copies", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "OpenCopy"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One value of a choice.",
+    ], ident: "OptionEntry", generics: [], fields: Unit, sparse: false, path: Some([
+        "limits",
+    ]), instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "OptionEntry"), names: (symbol: "option", ascii: None, long: "option", plural: "options", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "OptionEntry"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One picture of a canvas.",
+    ], ident: "Picture", generics: [], fields: Unit, sparse: false, path: Some([
+        "limits",
+    ]), instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "Picture"), names: (symbol: "picture", ascii: None, long: "picture", plural: "pictures", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "Picture"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "One column of a table.",
+    ], ident: "TableColumn", generics: [], fields: Unit, sparse: false, path: Some([
+        "limits",
+    ]), instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_panel", name: "TableColumn"), names: (symbol: "column", ascii: None, long: "column", plural: "columns", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_panel", name: "TableColumn"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+], traits: [
+    InLine(level: (docs: [
+        "The panels of a module or a device.",
+        "",
+        "A device whose panels bind only to its own API serves [`panel`](Panels::panel) and",
+        "[`description`](Panels::description) alone.",
+    ], crate_idx: 0, trait_name: "Panels", items: [
+        (id: 0, kind: Property(ty: OutOfLine(type_idx: 0), access: ReadOnly(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Array(index_type_idx: None), since: None, ident: "panel", docs: [
+            "What each panel is: its id, title, size and hash. A host that knows the hash needs no description.",
+        ], optional: None, meta: None, identity: None),
+        (id: 1, kind: Stream(ty: Vec(NumericAny(Base(U8))), is_up: true), multiplicity: Array(index_type_idx: None), since: None, ident: "description", docs: [
+            "The bytes of one panel, in order, in pieces of at most 128 B. The device closes the stream after the last one.",
+            "A host checks the size and the hash of what arrived, and opens the stream again when they differ.",
+        ], optional: None, meta: None, identity: None),
+        (id: 2, kind: Stream(ty: OutOfLine(type_idx: 1), is_up: true), multiplicity: Array(index_type_idx: None), since: None, ident: "changes", docs: [
+            "Values of an open panel. Opening the stream opens the panel, and the first batch holds every value; closing the",
+            "stream closes it.",
+        ], optional: Some((group: Some("live"))), meta: None, identity: None),
+        (id: 3, kind: Method(args: [
+            (ident: "panel", ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 3)),
+                Type(NumericAny(Base(U8))),
+                Type(OutOfLine(type_idx: 4)),
+            ]), default: None, flatten: false),
+            (ident: "event", ty: OutOfLine(type_idx: 5), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 6))), errors: Some([
+            (ident: "Refused", nested: None),
+            (ident: "NotOpen", nested: None),
+            (ident: "NoSuchNode", nested: None),
+        ])), multiplicity: Flat, since: None, ident: "act", docs: [
+            "Tells the module what the person did. It answers at once, also when the work goes on.",
+        ], optional: Some((group: Some("live"))), meta: Some((claim: None, shares: [], labels: [], effects: (64), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: Some(160), meta: None), crate_idx: 0),
+], ext_crates: [
+    (crate_id: "ww_panel", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
+    (crate_id: "exact_units", version: (major: 0, minor: 3, patch: 4, pre: None, build: None)),
+], root_omitted: None, wire: Some((line: 1, revision: 0)), ext_wire: Some([
+    Some((line: 1, revision: 0)),
+]), settings: None, moved_types: None, detail: None, short_name: None, bus: None)

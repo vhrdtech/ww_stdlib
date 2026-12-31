@@ -1,0 +1,34 @@
+[package]
+name = "ww_panel"
+version = "0.1.0"
+authors.workspace = true
+description = "Panels of modules and devices: their description as evolvable types, a reader for flash, limits, a check"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Wire version of the traits and types of this crate (EVO-26): `#[since]` in it names its revisions
+[package.metadata.wire_weaver]
+wire = "w1.0"
+
+[features]
+default = ["std"]
+# Host side: the `std` of the WireWeaver crates this one builds on, for clients and tests. Firmware leaves it off.
+std = ["hash", "ww_api/std", "ww_si/std"]
+# `defmt::Format` for the types, to log them from firmware. Needs a defmt global logger in the binary.
+defmt = ["dep:defmt", "ww_api/defmt", "ww_si/defmt"]
+# `PanelHash::of`: works out the hash of a description. Firmware stores the hash its build worked out.
+hash = ["dep:sha2"]
+
+[dependencies]
+defmt = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+ww_api = { workspace = true, default-features = false }
+ww_si = { workspace = true, default-features = false, features = ["time", "information", "counting"] }
+
+[dev-dependencies]
+exact_units = { workspace = true, features = ["shrink_wrap", "std"] }
+
+[lints]
+workspace = true

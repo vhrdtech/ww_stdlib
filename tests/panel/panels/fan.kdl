@@ -1,0 +1,10 @@
+panel fan title="Fan" words=1 {
+    section now title="Now" {
+        reading rpm of="self.speed" label="Speed" digits=4
+        reading hot of="self.temperature" label="Temperature" warn-above=(°C)70
+        status state of="self.turning" label="Turning"
+    }
+    button start does="self.start" label="Start" {
+        off-when "self.turning" is=#true why="The fan turns already"
+    }
+}
