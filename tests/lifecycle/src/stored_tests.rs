@@ -1,6 +1,7 @@
 //! What is stored survives a restart and another version of the API, and gives a level nothing that its API refuses.
 
 use embassy_futures::block_on;
+use embedded_storage_async::nor_flash::NorFlash;
 use wire_weaver::lifecycle::{ArmTable, HoldRule, Level, LevelKey, Place};
 use wire_weaver::prelude::*;
 use wire_weaver::shrink_wrap::{ArrayVec, UNib32};
@@ -9,6 +10,8 @@ use ww_lifecycle::WithoutHost::{KeepGoing, Stop};
 use ww_lifecycle::{ChoiceError, HoldTime, LevelChoices, PathId, StoreState, WithoutHost};
 use ww_lifecycle_device::stored::{ARRAYS_MAX, CHOICES_MAX, LifecycleSettings, StoredChoice};
 use ww_lifecycle_device::{ArmedLevels, SetError};
+use ww_settings::dump::analyze;
+use ww_settings::record::Record;
 use ww_settings::{Debounce, Settings, Store};
 use ww_si::{Fixed, Millis};
 
@@ -134,10 +137,28 @@ fn choices_are_there_after_a_restart() {
     assert_eq!(bench.in_force(), expected);
 }
 
+/// The slots of the choices stored last on `flash`. The record also names the version of the crate that wrote it, which
+/// is for people: no firmware refuses a record for it.
+fn stored_slots(flash: &Flash) -> Vec<(u32, Vec<u8>)> {
+    let image = flash.image().to_vec();
+    let (word, page) = (
+        <Flash as NorFlash>::WRITE_SIZE,
+        <Flash as NorFlash>::ERASE_SIZE,
+    );
+    let dump = analyze(&image, device_tests::FLASH_BASE, word, page).expect("a store");
+    let mut choices = dump.current.iter().filter(|record| record.key == CHOICES.0);
+    let record = choices.next().expect("the choices");
+    let record = Record::parse(record.bytes).expect("a record");
+    let slots = record.blobs().map(|slot| slot.expect("a slot"));
+    slots.map(|(slot, bytes)| (slot, bytes.to_vec())).collect()
+}
+
 /// A device that had holds keeps its choices, and its older firmware reads the ones made since.
 #[test]
 fn choices_are_stored_as_a_device_with_holds_stored_them() {
-    assert_eq!(chosen().image(), chosen_with_holds().image());
+    let slots = stored_slots(&chosen());
+    assert_ne!(slots, []);
+    assert_eq!(slots, stored_slots(&chosen_with_holds()));
 }
 
 /// The fan is new, the motor and the supply changed their places and ids.

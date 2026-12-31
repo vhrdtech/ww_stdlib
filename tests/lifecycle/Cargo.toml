@@ -15,6 +15,7 @@ wire = "w1.0"
 
 [dev-dependencies]
 embassy-futures.workspace = true
+embedded-storage-async.workspace = true
 lifecycle_api.workspace = true
 tests_common = { workspace = true, features = ["blocking_line"] }
 tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros", "test-util", "time"] }
@@ -26,7 +27,7 @@ ww_device = { workspace = true, features = ["arming", "client"] }
 ww_error = { workspace = true, features = ["std"] }
 ww_lifecycle = { workspace = true, features = ["std"] }
 ww_lifecycle_device.workspace = true
-ww_settings = { workspace = true, features = ["fake-flash"] }
+ww_settings = { workspace = true, features = ["dump", "fake-flash"] }
 ww_si.workspace = true
 ww_stream.workspace = true
 

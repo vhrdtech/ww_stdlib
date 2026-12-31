@@ -7,4 +7,5 @@ index_format = 1
 "superseded/ww_lifecycle_device_0_1_0-type-stored.StoredChoice-ad3bf09a876d3dea.leftout" = "e5ebc761eb7051403b3014499e487c3e6275cb56c20ca96ffb1bc94a76fbcc7c"
 "superseded/ww_lifecycle_device_0_1_0-type-stored.StoredChoice-ad3bf09a876d3dea.ww" = "ad3bf09a876d3dea4f9962e7de5a1408c1b7ebf0d0d1535297124c6a5b50a0e8"
 "ww_lifecycle_device_0_1_0.ron" = "f5edde88181a1b1fb1c15e5ce33b2e61ac3526a8ea4434d935a741d3b90b7c62"
-"ww_lifecycle_device_0_1_1.ron" = "9d5a4b0f2a6db6a757e751d2125616b07d1dd6a184c7917f73f98996a0f75443"
+"ww_lifecycle_device_0_1_1.ron" = "64547488decdccc0ae48077fd1996395a9d1698b248695d3f0753c3cde7104ad"
+"ww_lifecycle_device_0_2_0.ron" = "631ec5b9877ef421fd6c1fb8bdc28bd21d82fe9ffe11462162ee4f40b730fa4d"

@@ -2609,6 +2609,7 @@ name = "lifecycle"
 version = "0.1.0"
 dependencies = [
  "embassy-futures",
+ "embedded-storage-async",
  "lifecycle_api",
  "tests_common",
  "tokio",
@@ -6106,7 +6107,7 @@ dependencies = [
 
 [[package]]
 name = "ww_lifecycle_device"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "defmt 1.2.0",
  "embedded-storage-async",

@@ -162,7 +162,7 @@ ww_i2c_hl = { version = "0.2.0", path = "./ww_i2c_hl" }
 ww_indication = { version = "0.2.0", path = "./ww_indication", default-features = false }
 ww_interned = { version = "0.2.0", path = "./ww_interned", default-features = false }
 ww_lifecycle = { version = "0.1.1", path = "./ww_lifecycle", default-features = false }
-ww_lifecycle_device = { version = "0.1.1", path = "./ww_lifecycle_device" }
+ww_lifecycle_device = { version = "0.2.0", path = "./ww_lifecycle_device" }
 ww_log = { version = "0.2.0", path = "./ww_log", default-features = false }
 ww_logic_analyzer = { version = "0.3.0", path = "./ww_logic_analyzer", default-features = false }
 ww_onewire = { version = "0.3.0", path = "./ww_onewire", default-features = false }
