@@ -1,0 +1,35 @@
+[package]
+name = "fuzz"
+license = "MIT"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+exact_units = { git = "https://github.com/romixlab/exact_units", default-features = false, features = ["shrink_wrap", "std"] }
+libfuzzer-sys = "0.4"
+ww_panel = { path = "../ww_panel", features = ["std", "hash"] }
+ww_panel_kdl = { path = "../ww_panel_kdl" }
+
+[[bin]]
+name = "panel-bytes"
+path = "src/panel_bytes.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "panel-text"
+path = "src/panel_text.rs"
+test = false
+doc = false
+bench = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# apart from the repository's workspace: cargo-fuzz builds it with its own flags
+[workspace]

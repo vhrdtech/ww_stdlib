@@ -27,6 +27,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "autocfg"
+version = "1.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
+
+[[package]]
 name = "bare-metal"
 version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -318,8 +324,8 @@ checksum = "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f"
 
 [[package]]
 name = "exact_units"
-version = "0.3.1"
-source = "git+https://github.com/romixlab/exact_units#2f58c00103f91404724a47e54812498aabd316bf"
+version = "0.3.4"
+source = "git+https://github.com/romixlab/exact_units#b1b94be5cca1e55122fae1b7168eac23d03a5307"
 dependencies = [
  "libm",
  "serde",
@@ -401,6 +407,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
+name = "kdl"
+version = "6.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "082ddf81b2acd76fe04412655d17befedfff1837db772f8e74c38050d25ed670"
+dependencies = [
+ "miette",
+ "num-traits",
+ "winnow 0.7.15",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.189"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -448,6 +465,8 @@ dependencies = [
  "ww_i2c",
  "ww_lifecycle",
  "ww_lifecycle_device",
+ "ww_panel",
+ "ww_panel_kdl",
  "ww_settings",
  "ww_si",
  "ww_spi",
@@ -459,6 +478,16 @@ name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+
+[[package]]
+name = "miette"
+version = "7.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5f98efec8807c63c752b5bd61f862c165c115b0a35685bdcfd9238c7aeb592b7"
+dependencies = [
+ "cfg-if",
+ "unicode-width",
+]
 
 [[package]]
 name = "nb"
@@ -474,6 +503,15 @@ name = "nb"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8d5439c4ad607c3c23abf66de8c8bf57ba8adcd1f129e699851a6e43935d339d"
+
+[[package]]
+name = "num-traits"
+version = "0.2.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
+dependencies = [
+ "autocfg",
+]
 
 [[package]]
 name = "once_cell"
@@ -771,6 +809,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "thiserror"
+version = "2.0.28"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4dc5c747d4823c24c0773989248e657999da4f3e6eba09d54d797c5f3f74dced"
+dependencies = [
+ "thiserror-impl",
+]
+
+[[package]]
+name = "thiserror-impl"
+version = "2.0.28"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "285a655135c72c8fd80c76908cedb9aeff76faef0b3dc113efee16578a50aa0d"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.3",
+ "unicode-ident",
+]
+
+[[package]]
 name = "toml"
 version = "1.1.4+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -782,7 +841,7 @@ dependencies = [
  "toml_datetime",
  "toml_parser",
  "toml_writer",
- "winnow",
+ "winnow 1.0.4",
 ]
 
 [[package]]
@@ -803,7 +862,7 @@ dependencies = [
  "indexmap",
  "toml_datetime",
  "toml_parser",
- "winnow",
+ "winnow 1.0.4",
 ]
 
 [[package]]
@@ -812,7 +871,7 @@ version = "1.1.3+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d38ac1cf9b95face32296c0a3ede1fdc270627c9d9c02a7274dd6d960dc4d56"
 dependencies = [
- "winnow",
+ "winnow 1.0.4",
 ]
 
 [[package]]
@@ -865,6 +924,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8"
 
 [[package]]
+name = "unicode-width"
+version = "0.1.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7dd6e30e90baa6f72411720665d41d89b9a3d039dc45b8faea1ddd07f617f6af"
+
+[[package]]
 name = "vcell"
 version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -906,6 +971,15 @@ name = "winapi-x86_64-pc-windows-gnu"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
+
+[[package]]
+name = "winnow"
+version = "0.7.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "winnow"
@@ -1038,7 +1112,7 @@ dependencies = [
 [[package]]
 name = "ww_crc"
 version = "0.5.0"
-source = "git+https://github.com/vhrdtech/ww_base#78e6c9cba69c9de2a71ea4dc39a751bd5a4c1fd3"
+source = "git+https://github.com/vhrdtech/ww_base#818ca9306c84fd36f1ad9f4008e1edf713bef57d"
 dependencies = [
  "crc",
 ]
@@ -1065,7 +1139,7 @@ dependencies = [
 [[package]]
 name = "ww_error"
 version = "0.1.0"
-source = "git+https://github.com/vhrdtech/ww_base#78e6c9cba69c9de2a71ea4dc39a751bd5a4c1fd3"
+source = "git+https://github.com/vhrdtech/ww_base#818ca9306c84fd36f1ad9f4008e1edf713bef57d"
 dependencies = [
  "shrink_wrap",
  "ww_si",
@@ -1083,7 +1157,7 @@ dependencies = [
 [[package]]
 name = "ww_global"
 version = "0.2.0"
-source = "git+https://github.com/vhrdtech/ww_base#78e6c9cba69c9de2a71ea4dc39a751bd5a4c1fd3"
+source = "git+https://github.com/vhrdtech/ww_base#818ca9306c84fd36f1ad9f4008e1edf713bef57d"
 dependencies = [
  "convert_case",
  "serde_json",
@@ -1096,6 +1170,14 @@ version = "0.3.0"
 dependencies = [
  "ww_api",
  "ww_si",
+]
+
+[[package]]
+name = "ww_kdl"
+version = "0.34.0"
+dependencies = [
+ "exact_units",
+ "kdl",
 ]
 
 [[package]]
@@ -1144,10 +1226,30 @@ dependencies = [
 [[package]]
 name = "ww_numeric"
 version = "0.3.0"
-source = "git+https://github.com/vhrdtech/ww_base#78e6c9cba69c9de2a71ea4dc39a751bd5a4c1fd3"
+source = "git+https://github.com/vhrdtech/ww_base#818ca9306c84fd36f1ad9f4008e1edf713bef57d"
 dependencies = [
  "serde",
  "shrink_wrap",
+]
+
+[[package]]
+name = "ww_panel"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+ "ww_api",
+ "ww_si",
+]
+
+[[package]]
+name = "ww_panel_kdl"
+version = "0.34.0"
+dependencies = [
+ "exact_units",
+ "thiserror",
+ "ww_api",
+ "ww_kdl",
+ "ww_panel",
 ]
 
 [[package]]
@@ -1192,7 +1294,7 @@ dependencies = [
 [[package]]
 name = "ww_si"
 version = "0.5.0"
-source = "git+https://github.com/vhrdtech/ww_base#78e6c9cba69c9de2a71ea4dc39a751bd5a4c1fd3"
+source = "git+https://github.com/vhrdtech/ww_base#818ca9306c84fd36f1ad9f4008e1edf713bef57d"
 dependencies = [
  "exact_units",
  "shrink_wrap",
@@ -1257,7 +1359,7 @@ dependencies = [
 [[package]]
 name = "ww_version"
 version = "0.2.0"
-source = "git+https://github.com/vhrdtech/ww_base#78e6c9cba69c9de2a71ea4dc39a751bd5a4c1fd3"
+source = "git+https://github.com/vhrdtech/ww_base#818ca9306c84fd36f1ad9f4008e1edf713bef57d"
 dependencies = [
  "hex",
  "semver 1.0.28",
