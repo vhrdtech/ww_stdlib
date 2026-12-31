@@ -7,6 +7,8 @@ the repository.
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-31
+
 ### Changed
 
 - **Breaking:** the crates need wire_weaver 0.31.0, which has no hold requests and no `ww hold` (SRV-118).
