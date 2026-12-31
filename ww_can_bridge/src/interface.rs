@@ -3,14 +3,17 @@
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use anyhow::{Context as _, Result};
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{broadcast, mpsc, oneshot};
 use tokio::task::AbortHandle;
 use tracing::debug;
 use wire_weaver::shrink_wrap::MaxLen;
 use wire_weaver_client::can::{BusBitRates, CanFormat, CanFrame, CanInterface, RxQueue};
-use wire_weaver_client::{CallError, ClientConfig, Commander, DynClient, StreamEvent};
+use wire_weaver_client::{
+    CallError, ClientConfig, Commander, ConnectionEvent, DynClient, StreamEvent,
+};
 use ww_can_bus::{
     CanConfig, CanId, FilterConfigOwned, FrameKind, FrameOwned, NonMatching, RxFrameOwned,
     TxFrameOwned,
@@ -24,6 +27,10 @@ const RX_QUEUE_MAX: usize = 256;
 /// Frames handed to the sending task and not written to the device yet: one at a time keeps send's waiting for
 /// the device's queue.
 const TX_QUEUE_MAX: usize = 1;
+
+/// How long the bus waits for the reason the connection to its device ended, which comes right after the end. A
+/// connection that doesn't reconnect ([`ClientConfig::hub_reconnect`] of `None`) says none.
+const REASON_WAIT_MAX: Duration = Duration::from_secs(1);
 
 /// Client of `ww_can_bus::Can` at an absolute path.
 struct CanClient {
@@ -110,6 +117,7 @@ impl Bridge {
             .map_err(|e| call_error(&e))
             .context("configuring it for the bus")?;
         let filtered = set_filters(&client, extended_only()).await?;
+        let link = cmd.connection_events();
         let stream = client
             .rx()
             .call()
@@ -119,7 +127,7 @@ impl Bridge {
 
         let received = Arc::new(RxQueue::new("ww_can", RX_QUEUE_MAX));
         let (to_device, from_bus) = mpsc::channel(TX_QUEUE_MAX);
-        let reader = tokio::spawn(read_frames(stream, received.clone()));
+        let reader = tokio::spawn(read_frames(stream, link, received.clone()));
         let writer = tokio::spawn(write_frames(sink, from_bus));
         Ok(Self {
             cmd,
@@ -189,6 +197,7 @@ fn call_error(e: &CallError<ww_can_bus::CanError>) -> anyhow::Error {
 /// Passes the device's frames to the bus until the stream ends.
 async fn read_frames(
     mut stream: wire_weaver_client::PositionedStream<RxFrameOwned>,
+    link: broadcast::Receiver<ConnectionEvent>,
     received: Arc<RxQueue>,
 ) {
     loop {
@@ -199,7 +208,11 @@ async fn read_frames(
                 }
             }
             Ok(StreamEvent::Gap { .. }) => received.overflow(),
-            Ok(StreamEvent::Disconnected | StreamEvent::Closed) => {
+            Ok(StreamEvent::Disconnected) => {
+                received.close(link_end(link).await);
+                return;
+            }
+            Ok(StreamEvent::Closed) => {
                 received.close("the device closed the frame stream".to_owned());
                 return;
             }
@@ -209,6 +222,23 @@ async fn read_frames(
                 return;
             }
         }
+    }
+}
+
+/// Why the connection to the device ended: a program on the bus reads it.
+async fn link_end(mut link: broadcast::Receiver<ConnectionEvent>) -> String {
+    let reason = async {
+        loop {
+            match link.recv().await {
+                Ok(ConnectionEvent::Disconnected { reason, .. }) => return Some(reason),
+                Err(broadcast::error::RecvError::Closed) => return None,
+                Ok(_) | Err(broadcast::error::RecvError::Lagged(_)) => {}
+            }
+        }
+    };
+    match tokio::time::timeout(REASON_WAIT_MAX, reason).await {
+        Ok(Some(reason)) => reason.to_string(),
+        Ok(None) | Err(_) => "the connection to the device ended".to_owned(),
     }
 }
 

@@ -15,7 +15,7 @@ ignored = ["exact_units", "ww_si"]
 [dependencies]
 anyhow.workspace = true
 exact_units.workspace = true
-tokio = { workspace = true, features = ["rt", "sync"] }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
 tracing.workspace = true
 wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client = { workspace = true, features = ["can", "usb"] }
