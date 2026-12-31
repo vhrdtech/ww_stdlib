@@ -7,6 +7,10 @@ the repository.
 
 ## [Unreleased]
 
+### Fixed
+
+- `ww_can_bridge`: a bus whose board goes says why (STD-146).
+
 ## [0.32.0] - 2026-12-31
 
 ### Changed

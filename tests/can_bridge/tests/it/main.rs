@@ -322,7 +322,7 @@ async fn an_interface_that_cannot_switch_leaves_the_channel_alone() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn receiving_fails_once_the_board_is_unplugged() {
+async fn receiving_names_why_the_board_is_gone() {
     LocalSet::new()
         .run_until(async {
             let (_bus, board) = board("can_bridge/unplug", 32);
@@ -336,7 +336,10 @@ async fn receiving_fails_once_the_board_is_unplugged() {
             .expect("the board opens");
             board.unplug();
             let error = bridge.receive().await.expect_err("the board is gone");
-            assert!(error.to_string().starts_with("ww_can: "), "{error}");
+            assert!(
+                error.to_string().starts_with("ww_can: link lost: "),
+                "{error}"
+            );
         })
         .await;
 }
