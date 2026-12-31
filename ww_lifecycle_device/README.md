@@ -1,6 +1,6 @@
 # ww_lifecycle_device
 
-Device side of ww_lifecycle: stores what a person chose for held levels and applies it to the holds.
+Device side of ww_lifecycle: stores what a person chose for armed levels and applies it to their table.
 
 Read [the documentation page](../docs/ww_lifecycle.md) for how a firmware uses it and what is stored.
 

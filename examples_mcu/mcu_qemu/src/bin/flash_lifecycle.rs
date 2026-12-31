@@ -1,5 +1,5 @@
 //! Flash and static memory that `ww_lifecycle` and `ww_lifecycle_device` add to a server behind its link with one level
-//! that can be held (STD-149): `just lifecycle-size`. Built only, never run: the packet, the clock and the flash are
+//! that programs arm (STD-149): `just lifecycle-size`. Built only, never run: the packet, the clock and the flash are
 //! opaque, so nothing of the server is dropped.
 #![no_main]
 #![no_std]
@@ -18,7 +18,7 @@ use wire_weaver::WireWeaverAsyncApiBackend;
 use wire_weaver::lifecycle::{Gate, Levels};
 use wire_weaver::prelude::*;
 use wire_weaver::shrink_wrap::Error as ShrinkWrapError;
-use ww_device::lifecycle::Holds;
+use ww_device::arming::Arms;
 use ww_device::{Clock, Instant, LinkConfig, MessageRx, MessageTx, Server};
 #[cfg(any(feature = "lifecycle-choices", feature = "lifecycle-device"))]
 use ww_settings::Store;
@@ -45,22 +45,22 @@ mod own {
     }
 }
 
-static HOLDS: Holds<{ api_impl::PLACES }> = Holds::new();
+static ARMS: Arms<{ api_impl::PLACES }> = Arms::new(&api_impl::ARMING);
 
-/// What shows the holds: with the choices it also stores them.
+/// What shows the armed levels: with the choices it also stores them.
 #[cfg(feature = "lifecycle-choices")]
-type Held = ww_lifecycle_device::HeldLevels<{ api_impl::PLACES }>;
+type Held = ww_lifecycle_device::ArmedLevels<{ api_impl::PLACES }>;
 #[cfg(all(feature = "lifecycle-shown", not(feature = "lifecycle-choices")))]
-type Held = ww_lifecycle_device::ShownHolds<{ api_impl::PLACES }>;
+type Held = ww_lifecycle_device::ShownArms<{ api_impl::PLACES }>;
 
 #[cfg(feature = "lifecycle-choices")]
 fn new_held() -> Held {
-    Held::new(&HOLDS, ww_settings::Key(2))
+    Held::new(&ARMS, ww_settings::Key(2))
 }
 
 #[cfg(all(feature = "lifecycle-shown", not(feature = "lifecycle-choices")))]
 const fn new_held() -> Held {
-    Held::new(&HOLDS)
+    Held::new(&ARMS)
 }
 
 /// The output; its pin is opaque.
@@ -90,7 +90,7 @@ impl Board {
     }
 
     fn lifecycle_gate(&self) -> &Gate {
-        HOLDS.gate()
+        ARMS.gate()
     }
 
     fn set_motor_enabled(
@@ -141,7 +141,7 @@ impl Board {
         &mut self,
         _cx: &mut Context<'_, impl EventOut>,
     ) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_>> {
-        self.held.open_holds()
+        self.held.open_holds(OpaqueClock.now())
     }
 }
 
@@ -210,7 +210,7 @@ macro_rules! server {
             method_model = "_=immediate",
             property_model = "_=get_set",
             introspect = "no_docs",
-            omit = [$($omit),*],
+            omit = ["motor.arming.state" $(, $omit)*],
         );
     };
 }
@@ -430,7 +430,7 @@ fn main() -> ! {
         #[cfg(not(feature = "lifecycle-choices"))]
         board.held.set_levels(levels);
     }
-    let mut server = server.with_lifecycle(&HOLDS);
+    let mut server = server.with_arming(&ARMS);
     #[cfg(any(feature = "lifecycle-shown", feature = "lifecycle-device"))]
     let update = {
         static UPDATE: ConstStaticCell<[u8; MESSAGE_LEN_MAX]> =

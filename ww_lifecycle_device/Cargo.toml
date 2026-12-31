@@ -2,7 +2,7 @@
 name = "ww_lifecycle_device"
 version = "0.1.1"
 authors.workspace = true
-description = "Device side of ww_lifecycle: stores what a person chose for held or armed levels and applies it"
+description = "Device side of ww_lifecycle: stores what a person chose for armed levels and applies it"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -14,8 +14,6 @@ wire = "w1.1"
 
 [features]
 default = []
-# `ArmedLevels` and `ShownArms`: levels that programs arm through `ww_arming::Arming` (SRV-122)
-arming = ["dep:ww_arming", "ww_device/arming"]
 # defmt::Format on the stored types
 defmt = [
     "dep:defmt",
@@ -29,9 +27,9 @@ defmt = [
 defmt = { workspace = true, optional = true }
 embedded-storage-async.workspace = true
 wire_weaver.workspace = true
-ww_arming = { workspace = true, optional = true }
-ww_client_server = { workspace = true, features = ["lifecycle"] }
-ww_device = { workspace = true, features = ["lifecycle"] }
+ww_arming.workspace = true
+ww_client_server = { workspace = true, features = ["hold-terms"] }
+ww_device = { workspace = true, features = ["arming"] }
 ww_error.workspace = true
 ww_lifecycle.workspace = true
 ww_settings.workspace = true

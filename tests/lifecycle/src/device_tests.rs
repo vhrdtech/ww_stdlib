@@ -1,28 +1,31 @@
-//! A device with its holds shown and its choices stored, through the real client.
+//! A device with its armed levels shown and its choices stored, through the real client.
 
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use lifecycle_api::Voltage;
-use tests_common::{Fate, TestDevice, TestProcessEventsAsync};
+use tests_common::{ARM_PLACES, Fate, TestDevice, TestProcessEventsAsync};
 use tokio::time::sleep;
 use wire_weaver::lifecycle::{Gate, Instant, Level, Levels};
 use wire_weaver::prelude::*;
 use wire_weaver::shrink_wrap::{Error as ShrinkWrapError, UNib32};
 use wire_weaver_client::observe::{Observed, on_change};
-use wire_weaver_client::{CallError, ClientConfig, Commander, Error, Hold, WwClient};
+use wire_weaver_client::{Armed, ArmingLoss, CallError, ClientConfig, Commander, Error, WwClient};
+use ww_arming::{End, Ended};
 use ww_client_server::ResourceIndex;
-use ww_client_server::hold::{HoldEnd, HoldEvent, HoldStateOwned};
-use ww_device::lifecycle::{HoldTable, Holds};
+use ww_device::arming::Arms;
 use ww_error::CommonError;
 use ww_lifecycle::{
     ChoiceError, Event, HoldTime, LastAction, LastActionOwned, LevelChoices, LevelChoicesOwned,
     OpenHold, OpenHoldOwned, Outcome, PathId, StoreState, WithoutHost,
 };
-use ww_lifecycle_device::HeldLevels;
+use ww_lifecycle_device::ArmedLevels;
 use ww_settings::fake_flash::FakeFlash;
 use ww_settings::{Key, Store};
+use ww_si::Millis;
+
+use crate::stored_tests::chosen_with_holds;
 
 pub const MS: Duration = Duration::from_millis(1);
 
@@ -46,8 +49,8 @@ pub struct Seen {
 }
 
 struct Server {
-    holds: &'static Holds<{ api_impl::PLACES }>,
-    held: HeldLevels<{ api_impl::PLACES }>,
+    arms: &'static Arms<ARM_PLACES>,
+    held: ArmedLevels<ARM_PLACES>,
     store: Store<Flash, 256>,
     observe: api_impl::ObserveState,
     now_ms: u64,
@@ -65,10 +68,10 @@ struct Server {
 )]
 impl Server {
     async fn new(flash: Flash, seen: Arc<Mutex<Seen>>) -> Self {
-        let holds: &'static Holds<_> = Box::leak(Box::new(Holds::new()));
+        let arms: &'static Arms<_> = Box::leak(Box::new(Arms::new(&api_impl::ARMING)));
         let mut server = Self {
-            holds,
-            held: HeldLevels::new(holds, CHOICES),
+            arms,
+            held: ArmedLevels::new(arms, CHOICES),
             store: store_of(flash),
             observe: api_impl::ObserveState::new(Default::default()),
             now_ms: 0,
@@ -86,7 +89,11 @@ impl Server {
     }
 
     fn lifecycle_gate(&self) -> &Gate {
-        self.holds.gate()
+        self.arms.gate()
+    }
+
+    fn arming(&self) -> &Arms<ARM_PLACES> {
+        self.arms
     }
 
     fn observe_state(&mut self) -> &mut api_impl::ObserveState {
@@ -109,7 +116,7 @@ impl Server {
         &mut self,
         _cx: &mut Context<'_, impl EventOut>,
     ) -> GetResult<RefVec<'_, OpenHold<'_>>, CommonError<'_>> {
-        self.held.open_holds()
+        self.held.open_holds(Instant::from_millis(self.now_ms))
     }
 
     async fn get_lifecycle_levels(
@@ -150,11 +157,8 @@ impl Server {
         index_chain: [ResourceIndex; 1],
         value: Voltage,
     ) -> SetResult<CommonError<'_>> {
-        self.note(format!(
-            "supply[{}]={}",
-            index_chain[0].get().0,
-            value.get()
-        ));
+        let index = index_chain[0].get().0;
+        self.note(format!("supply[{index}]={}", value.get()));
         Set
     }
 
@@ -235,8 +239,8 @@ impl TestProcessEventsAsync for Server {
         _ = self.poll_properties(out, (), now_ms * 1000, &mut buf).await;
     }
 
-    fn holds(&self) -> Option<&'static dyn HoldTable> {
-        Some(self.holds)
+    fn arms(&self) -> Option<&'static Arms<ARM_PLACES>> {
+        Some(self.arms)
     }
 
     fn levels(&mut self) -> Option<&mut dyn Levels> {
@@ -336,15 +340,27 @@ impl Bench {
             .await
     }
 
-    async fn hold_supply(&self, index: u32, who: &str) -> Hold {
-        let hold = self.client.supply(index).hold(who).auto_feed();
-        hold.take().await.unwrap()
+    async fn arm_motor(&self) -> Armed {
+        self.client.motor().arm("ramp test").send().await.unwrap()
+    }
+
+    /// The motor's last action, once the device is through with it.
+    async fn motor_ended(&self) -> (Event, Outcome) {
+        loop {
+            let (event, level, who, outcome) = action(self.last_action().await);
+            assert_eq!((level, who.as_str()), (path(MOTOR), "ramp test"));
+            if outcome != Outcome::Acting {
+                return (event, outcome);
+            }
+        }
     }
 
     fn writes(&self) -> Vec<String> {
         std::mem::take(&mut self.seen.lock().unwrap().writes)
     }
 }
+
+const NOBODY: [OpenHoldOwned; 0] = [];
 
 #[track_caller]
 pub fn action(last: LastActionOwned) -> (Event, Vec<PathId>, String, Outcome) {
@@ -374,38 +390,36 @@ pub fn local(test: impl Future<Output = ()> + 'static) -> Pin<Box<dyn Future<Out
 }
 
 #[tokio::test(start_paused = true)]
-async fn every_client_sees_what_happened_last_and_who_holds_what() {
+async fn every_client_sees_what_happened_last_and_who_has_what() {
     local(async {
         let bench = Bench::start("std_lifecycle/shown", new_flash()).await;
         assert_eq!(
             bench.last_action().await,
             LastActionOwned::NothingSinceStart
         );
-        assert_eq!(
-            bench.open_holds().await,
-            [] as [ww_lifecycle::OpenHoldOwned; 0]
-        );
+        assert_eq!(bench.open_holds().await, NOBODY);
 
-        let supply = bench.hold_supply(1, "bench").await;
-        let motor = bench.client.motor().hold("ramp test").take().await.unwrap();
+        let supply = bench.client.supply(1).arm("bench").auto_ping();
+        let supply = supply.send().await.unwrap();
+        // pinged several times: the age is that of the arming, not of the last ping
+        sleep(3000 * MS).await;
+        let motor = bench.arm_motor().await;
         let open = bench.open_holds().await;
+        let shown: Vec<_> = open
+            .iter()
+            .map(|open| (open.level.clone(), open.who.as_str(), open.time))
+            .collect();
         let expected = [
-            OpenHoldOwned {
-                level: path(SUPPLY_1),
-                who: "bench".into(),
-                time: ms(2000),
-                ago: None,
-            },
-            OpenHoldOwned {
-                level: path(MOTOR),
-                who: "ramp test".into(),
-                time: ms(500),
-                ago: None,
-            },
+            (path(SUPPLY_1), "bench", ms(2000)),
+            (path(MOTOR), "ramp test", ms(500)),
         ];
-        assert_eq!(open, expected);
+        assert_eq!(shown, expected);
+        let ages = open.iter().map(|open| open.ago.expect("known").get().0);
+        let ages: Vec<_> = ages.collect();
+        assert!((2950..=3050).contains(&ages[0]), "{ages:?}");
+        assert!(ages[1] <= 50, "{ages:?}");
 
-        // nobody feeds the motor's hold
+        // nobody pings the motor
         sleep(600 * MS).await;
         let last = bench.last_action().await;
         let LastActionOwned::Action { ago, failed, .. } = &last else {
@@ -413,67 +427,135 @@ async fn every_client_sees_what_happened_last_and_who_holds_what() {
         };
         assert!((50..=150).contains(&ago.get().0), "{ago:?}");
         assert_eq!(failed.get().0, 0);
-        let lost = (Event::Lost, path(MOTOR), "ramp test".into(), Outcome::Done);
-        assert_eq!(action(last), lost);
+        let over = (
+            Event::TimeOver,
+            path(MOTOR),
+            "ramp test".into(),
+            Outcome::Done,
+        );
+        assert_eq!(action(last), over);
         assert_eq!(bench.writes(), ["motor=false"]);
-        assert_eq!(bench.open_holds().await, expected[..1]);
+        let open = bench.open_holds().await;
+        assert_eq!(open.len(), 1);
+        assert_eq!(open[0].level, path(SUPPLY_1));
         drop(motor);
 
-        supply.end(HoldEnd::Closed).send().await.unwrap();
+        supply.disarm(End::Closed).send().await.unwrap();
+        sleep(50 * MS).await;
         let closed = (Event::Closed, path(SUPPLY_1), "bench".into(), Outcome::Done);
         assert_eq!(action(bench.last_action().await), closed);
-        assert_eq!(
-            bench.open_holds().await,
-            [] as [ww_lifecycle::OpenHoldOwned; 0]
-        );
+        assert_eq!(bench.open_holds().await, NOBODY);
+    })
+    .await;
+}
+
+/// The three reasons of a loss, and the end in order beside them.
+#[tokio::test(start_paused = true)]
+async fn an_arming_that_ends_says_why() {
+    local(async {
+        let bench = Bench::start("std_lifecycle/why", new_flash()).await;
+        let silent = bench.arm_motor().await;
+        sleep(600 * MS).await;
+        let ended = bench.motor_ended().await;
+        assert_eq!(ended, (Event::TimeOver, Outcome::Done));
+
+        let stopped = bench.arm_motor().await;
+        stopped.disarm(End::Stopped).send().await.unwrap();
+        let ended = bench.motor_ended().await;
+        assert_eq!(ended, (Event::Stopped, Outcome::Done));
+
+        let closed = bench.arm_motor().await;
+        closed.disarm(End::Closed).send().await.unwrap();
+        let ended = bench.motor_ended().await;
+        assert_eq!(ended, (Event::Closed, Outcome::Done));
+
+        // a handle that is dropped says that its program is gone, long before the time is over
+        drop(bench.arm_motor().await);
+        sleep(100 * MS).await;
+        let ended = bench.motor_ended().await;
+        assert_eq!(ended, (Event::Lost, Outcome::Done));
+        assert_eq!(bench.writes(), ["motor=false"; 4]);
+        drop(silent);
     })
     .await;
 }
 
 #[tokio::test(start_paused = true)]
-async fn an_observer_hears_of_holds_and_actions_and_of_no_sign_of_life() {
+async fn an_observer_hears_of_armings_and_actions_and_of_no_ping() {
     local(async {
         let bench = Bench::start("std_lifecycle/observed", new_flash()).await;
         let lifecycle = bench.client.lifecycle();
-        let mut open = lifecycle
-            .observe_open_holds(on_change(MS))
-            .subscribe()
-            .await
-            .unwrap();
-        let mut last = lifecycle
-            .observe_last_action(on_change(MS))
-            .subscribe()
-            .await
-            .unwrap();
+        let open = lifecycle.observe_open_holds(on_change(MS));
+        let mut open = open.subscribe().await.unwrap();
+        let last = lifecycle.observe_last_action(on_change(MS));
+        let mut last = last.subscribe().await.unwrap();
+
         // the values to start from: the second subscription at a level sends those of the first again
         sleep(50 * MS).await;
         while let Some(start) = open.try_recv().unwrap() {
-            assert_eq!(start.value, [] as [ww_lifecycle::OpenHoldOwned; 0]);
+            assert_eq!(start.value, NOBODY);
         }
         while let Some(start) = last.try_recv().unwrap() {
             assert_eq!(start.value, LastActionOwned::NothingSinceStart);
         }
 
-        let hold = bench.hold_supply(0, "bench").await;
+        let supply = bench.client.supply(0).arm("bench").auto_ping();
+        let supply = supply.send().await.unwrap();
         let held = value(open.recv().await);
         assert_eq!(held.len(), 1);
         assert_eq!(held[0].who, "bench");
-        // fed twenty times and more
+        // pinged twenty times
         sleep(10_000 * MS).await;
-        assert!(open.try_recv().unwrap().is_none(), "no traffic for a feed");
-        assert!(last.try_recv().unwrap().is_none());
+        assert!(open.try_recv().unwrap().is_none(), "no traffic for a ping");
+        assert!(last.try_recv().unwrap().is_none(), "nothing ended");
 
-        hold.end(HoldEnd::Closed).send().await.unwrap();
-        assert_eq!(
-            value(open.recv().await),
-            [] as [ww_lifecycle::OpenHoldOwned; 0]
-        );
+        supply.disarm(End::Closed).send().await.unwrap();
+        assert_eq!(value(open.recv().await), NOBODY);
         let closed = (Event::Closed, path(SUPPLY_0), "bench".into(), Outcome::Done);
         let mut told = action(value(last.recv().await));
         if told.3 == Outcome::Acting {
             told = action(value(last.recv().await));
         }
         assert_eq!(told, closed);
+        sleep(100 * MS).await;
+        assert!(open.try_recv().unwrap().is_none(), "once for an end");
+
+        // another program takes it: the last action is the same
+        let again = bench.client.supply(0).arm("other").auto_ping();
+        let _again = again.send().await.unwrap();
+        assert_eq!(value(open.recv().await)[0].who, "other");
+        sleep(100 * MS).await;
+        assert!(last.try_recv().unwrap().is_none(), "nothing ended");
+    })
+    .await;
+}
+
+/// The choices are stored by the names of the levels, so a device that had holds before keeps them.
+#[tokio::test(start_paused = true)]
+async fn choices_stored_by_a_device_with_holds_count() {
+    let flash = chosen_with_holds();
+    local(async {
+        let bench = Bench::start("std_lifecycle/moved", flash).await;
+        let levels = bench.levels().await;
+        assert_eq!(levels.stored, StoreState::Loaded);
+        let levels: Vec<_> = levels
+            .levels
+            .into_iter()
+            .map(|level| (level.level, level.time, level.without_host))
+            .collect();
+        let expected = [
+            (path(SUPPLY_0), None, WithoutHost::KeepGoing),
+            (path(SUPPLY_1), Some(ms(4000)), WithoutHost::Stop),
+            (path(MOTOR), Some(ms(300)), WithoutHost::Stop),
+        ];
+        assert_eq!(levels, expected);
+        let supply = bench.client.supply(0).arm("bench").send().await.unwrap();
+        assert!(supply.keeps_going());
+        assert_eq!(supply.time(), Millis::new(2000));
+        let supply = bench.client.supply(1).arm("bench").send().await.unwrap();
+        assert!(!supply.keeps_going());
+        assert_eq!(supply.time(), Millis::new(4000));
+        assert_eq!(bench.arm_motor().await.time(), Millis::new(300));
     })
     .await;
 }
@@ -492,36 +574,48 @@ async fn a_choice_counts_and_outlives_a_restart() {
         chosen.await.unwrap();
         let flash = bench.seen.lock().unwrap().flash.clone().unwrap();
 
-        // another device with this flash, as after a restart: the choice is there before the first hold
+        // another device with this flash, as after a restart: the choice is there before the first arming
         let bench = Bench::start("std_lifecycle/choice_after", flash).await;
-        let levels = bench.levels().await.levels;
+        let mut levels = bench.levels().await.levels;
         assert_eq!(levels[0].without_host, WithoutHost::Stop);
-        assert_eq!(levels[1].without_host, WithoutHost::KeepGoing);
-        assert_eq!(levels[1].time, Some(ms(3000)));
-        assert_eq!(levels[1].time_default, ms(2000));
-        let hold = bench.client.supply(1).hold("bench").take().await.unwrap();
+        let level = levels.swap_remove(1);
+        assert_eq!(level.time_min, Some(ms(10)));
+        assert_eq!((level.time_default, level.time_max), (ms(2000), ms(5000)));
+        assert_eq!(level.time, Some(ms(3000)));
+        assert_eq!(level.without_host, WithoutHost::KeepGoing);
+        let armed = bench.client.supply(1).arm("bench").send().await.unwrap();
+        assert!(armed.keeps_going());
         assert_eq!(bench.open_holds().await[0].time, ms(3000));
         sleep(3100 * MS).await;
-        let HoldStateOwned::Ended { record } = hold.feed().send().await.unwrap() else {
-            panic!("still held");
+        // the program hears that its time was over, and that the outputs stayed
+        let Error::ArmingLost(lost) = armed.alive().await.unwrap_err() else {
+            panic!("still armed");
         };
-        assert_eq!(record.event, HoldEvent::Left);
+        let ArmingLoss::Ended(end) = lost.why() else {
+            panic!("{lost:?}");
+        };
+        assert_eq!((end.why, end.kept), (Ended::TimeOver, true));
         assert!(bench.writes().is_empty(), "the output stays");
-        let kept = (Event::Lost, path(SUPPLY_1), "bench".into(), Outcome::Kept);
+        let kept = (
+            Event::TimeOver,
+            path(SUPPLY_1),
+            "bench".into(),
+            Outcome::Kept,
+        );
         assert_eq!(action(bench.last_action().await), kept);
     })
     .await;
 }
 
 #[tokio::test(start_paused = true)]
-async fn keep_going_counts_for_an_open_hold_and_a_time_for_the_next_one() {
+async fn keep_going_counts_for_an_open_arming_and_a_time_for_the_next_one() {
     local(async {
         let bench = Bench::start("std_lifecycle/when", new_flash()).await;
-        let hold = bench.client.supply(0).hold("bench").take().await.unwrap();
-        let chosen = bench.choose(SUPPLY_0, Some(ms(500)), WithoutHost::KeepGoing);
-        chosen.await.unwrap();
+        let armed = bench.client.supply(0).arm("bench").send().await.unwrap();
+        let lifecycle = bench.client.lifecycle();
+        let both = lifecycle.set_level(path(SUPPLY_0), Some(ms(500)), WithoutHost::KeepGoing);
+        both.call().await.unwrap();
         assert_eq!(bench.open_holds().await[0].time, ms(2000), "as granted");
-
         // over the chosen time, under the granted one
         sleep(1500 * MS).await;
         assert_eq!(
@@ -529,13 +623,24 @@ async fn keep_going_counts_for_an_open_hold_and_a_time_for_the_next_one() {
             LastActionOwned::NothingSinceStart
         );
         sleep(700 * MS).await;
-        let kept = (Event::Lost, path(SUPPLY_0), "bench".into(), Outcome::Kept);
-        assert_eq!(action(bench.last_action().await), kept);
+        let (event, _, _, outcome) = action(bench.last_action().await);
+        assert_eq!((event, outcome), (Event::TimeOver, Outcome::Kept));
         assert!(bench.writes().is_empty(), "the output stays");
-        drop(hold);
+        drop(armed);
 
-        let _hold = bench.client.supply(0).hold("bench").take().await.unwrap();
-        assert_eq!(bench.open_holds().await[0].time, ms(500));
+        let armed = bench.client.supply(0).arm("bench").send().await.unwrap();
+        assert_eq!(armed.time(), Millis::new(500));
+        // back to a stop, for this arming too
+        let stop = lifecycle.stop_without_host(path(SUPPLY_0));
+        stop.call().await.unwrap();
+        sleep(700 * MS).await;
+        let (event, _, _, outcome) = action(bench.last_action().await);
+        assert_eq!((event, outcome), (Event::TimeOver, Outcome::Done));
+        assert_eq!(bench.writes(), ["supply[0]=0"]);
+
+        lifecycle.reset_levels().call().await.unwrap();
+        let levels = bench.levels().await.levels;
+        assert!(levels.iter().all(|level| level.time.is_none()));
     })
     .await;
 }
@@ -562,13 +667,15 @@ async fn a_choice_the_api_does_not_allow_is_refused() {
             };
             assert_eq!(refused(time), range);
         }
-        for level in [&[][..], &[0], &[1], &[1, 2], &[2, 0], &[9]] {
+        // the trait of a level is not a level
+        for level in [&[][..], &[0], &[1], &[1, 2], &[2, 0], &[2, 1], &[9]] {
             let none = bench.choose(level, None, WithoutHost::Stop).await;
             assert_eq!(refused(none), ChoiceError::NoSuchLevel, "{level:?}");
         }
         let levels = bench.levels().await.levels;
         assert!(levels.iter().all(|l| l.time.is_none()));
         assert!(levels.iter().all(|l| l.without_host == WithoutHost::Stop));
+        assert!(!bench.arm_motor().await.keeps_going());
     })
     .await;
 }

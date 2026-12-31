@@ -39,10 +39,6 @@ macro_rules! choice_handlers {
 }
 
 #[cfg(test)]
-mod arming_tests;
-#[cfg(test)]
-mod blocking_arming_tests;
-#[cfg(test)]
 mod blocking_tests;
 #[cfg(test)]
 mod device_tests;

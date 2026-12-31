@@ -9,7 +9,7 @@ static GATE: Gate = Gate::new();
 
 /// A server of the root `$root` that is only asked for its levels.
 macro_rules! version {
-    ($(#[$lint:meta])* $name:ident, $module:ident, $root:ident, { $($handlers:tt)* }) => {
+    ($(#[$lint:meta])* $name:ident, $module:ident, $root:ident, [$($omit:tt),*], { $($handlers:tt)* }) => {
         struct $name {
             motor_enabled: bool,
             fan_enabled: bool,
@@ -43,6 +43,7 @@ macro_rules! version {
                 server = true, no_alloc = true, use_async = false,
                 property_model = "_=value_on_changed",
                 hold_elements = 2,
+                omit = [$($omit),*],
             );
         }
     };
@@ -56,6 +57,11 @@ version!(
     More,
     more,
     BenchMore,
+    [
+        "fan.arming.state",
+        "motor.arming.state",
+        "supply.arming.state"
+    ],
     {
         fn valid_indices_root_supply(&mut self) -> ValidIndices<'_> {
             ValidIndices::range_u32(0..2)
@@ -71,7 +77,7 @@ version!(
     }
 );
 
-version!(Strict, strict, BenchStrict, {
+version!(Strict, strict, BenchStrict, ["supply.arming.state"], {
     fn valid_indices_root_supply(&mut self) -> ValidIndices<'_> {
         ValidIndices::range_u32(0..2)
     }
@@ -83,7 +89,7 @@ version!(Strict, strict, BenchStrict, {
     }
 });
 
-version!(Short, short, BenchShort, {
+version!(Short, short, BenchShort, ["motor.arming.state"], {
     fn changed_motor_enabled(&mut self, _cx: &mut Context<'_, impl BlockingEventOut>) {}
 });
 

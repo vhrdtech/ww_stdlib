@@ -1,18 +1,17 @@
 // ww_lifecycle_device 0.1.1 traits and types, saved by `ww api save`.
 // Do not edit, bump the crate version and save a new snapshot instead.
-// shrink_wrap sha256: 731a941d470bdc581eeaa3c428984f1f6362a882a6387fdb602b6c8a72258370
+// shrink_wrap sha256: 13d5de61202d82592951fac7fd30167904a57aa0458ca848fc1766af5509abf0
 (magic: 2837124336, ww_self_version: (major: 0, minor: 19, patch: 0), root: (docs: [
-    "Device side of [`ww_lifecycle`] (STD-149): [`HeldLevels`] shows what the holds of a device do, stores what a person",
-    "chose for its levels, and applies it. `ArmedLevels`, with the feature `arming`, does the same for levels that",
-    "programs arm through `ww_arming::Arming`.",
+    "Device side of [`ww_lifecycle`] (STD-149): [`ArmedLevels`] shows which levels of a device programs have armed",
+    "through `ww_arming::Arming`, stores what a person chose for its levels, and applies it.",
     "",
     "```ignore",
-    "static HOLDS: Holds<{ api_impl::PLACES }> = Holds::new();",
+    "static ARMS: Arms<{ api_impl::PLACES }> = Arms::new(&api_impl::ARMING);",
     "",
     "// a field of the backend, whose API has a level `lifecycle: ww_lifecycle::LifecycleInfo`",
-    "held: HeldLevels::new(&HOLDS, Key(2)),",
+    "held: ArmedLevels::new(&ARMS, Key(2)),",
     "",
-    "// before a server of the device runs, so before a hold can be taken",
+    "// before a server of the device runs, so before a level can be armed",
     "let levels = board.levels();",
     "board.held.load(levels, &mut board.store).await?;",
     "",
@@ -23,9 +22,7 @@
     "if changed.levels { board.mark_changed_lifecycle_levels() }",
     "```",
     "",
-    "With `static ARMS: Arms<{ api_impl::PLACES }> = Arms::new(&api_impl::ARMING)` it is `ArmedLevels::new(&ARMS, Key(2))`.",
-    "Its `open_holds` also takes the time, as `last_action` does. The rest is the same, and so are the stored choices: a",
-    "device that moves from holds to arming keeps them, when its levels keep their names.",
+    "A device whose programs took holds before keeps the stored choices, when its levels keep their names.",
     "",
     "[stored] says what is kept and why it survives another version of the API.",
 ], crate_idx: 0, trait_name: "ww_lifecycle_device", items: [], compact_id: None, meta: None), types: [

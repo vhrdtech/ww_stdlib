@@ -386,11 +386,11 @@ and what is planned. It serves humans and AI agents alike.
 ## Server / device side (`SRV`)
 
 - ✅ **STD-149 Holds of a device in one place** — `ww_lifecycle::LifecycleInfo`: the last action, the open holds, and per
-  level the hold time and "keep going" a person chose. `ww_lifecycle_device::HeldLevels` serves it, async and blocking.
+  level the hold time and "keep going" a person chose. `ww_lifecycle_device::ArmedLevels` serves it, async and blocking.
   - Stored as a `ww_settings` group on wire `w1`, keyed by the CRC-32C of the level's names (`LevelKey`), so it survives
     levels that are added, removed or reordered. Docs `docs/ww_lifecycle.md`, tests `tests/lifecycle`.
-  - Feature `arming`: `ArmedLevels` and `ShownArms` do the same for levels that programs arm through
-    `ww_arming::Arming` (wire_weaver's SRV-122), with the age of an arming and the reasons `TimeOver` and `Stopped`.
+  - Programs arm the levels through `ww_arming::Arming` (wire_weaver's SRV-122). `ShownArms` serves it without a store.
+    Firmware with the older holds (SRV-118) is still read: `Lost` for every loss, and no age of a hold.
   - `set_time`, `stop_without_host` and `keep_going_without_host` change one part of a choice, on wire `w1.1`.
   - Flash of `w1.1` over `w1.0` on a Cortex-M0+: 1.8 KB with the choices, 132 B with the open holds, 8 B with the last
     action alone. No more stack.
@@ -399,9 +399,8 @@ and what is planned. It serves humans and AI agents alike.
   - Feature `ww_device`: the servers on an `embassy-net` stack. One network client of the API at a time, over WebSocket
     or UDP, beside USB, until its session ends or it is silent for the link's peer timeout (10 s). The USB class and the
     tasks stay in the firmware.
-  - Feature `lifecycle`: the network client can hold levels (`ApiServer::with_lifecycle`). A hold ends by its own time and
-    goes on over a new connection.
-  - Feature `arming`: the same for levels that programs arm (`ApiServer::with_arming`), with a limit for each send.
+  - Feature `arming`: the network client can arm levels (`ApiServer::with_arming`), with a limit for each send. An arming
+    ends by its own time and goes on over a new connection.
   - Tested against a second IP stack over a cable in memory (`src/serve/tests.rs`) and on B135 rev B. Docs `docs/usb_net.md`.
 - ✅ **SRV-26 Device-side engine for I2C and SPI slaves** — `ww_bus_slave`, no_std, sans-IO, no alloc. `I2cSlave` and
   `SpiSlave` do what STD-35's API promises, so a firmware only wires its peripheral's interrupts to them.

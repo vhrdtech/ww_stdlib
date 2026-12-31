@@ -1,14 +1,14 @@
 //! What is stored survives a restart and another version of the API, and gives a level nothing that its API refuses.
 
 use embassy_futures::block_on;
-use wire_weaver::lifecycle::{HoldRule, Level, LevelKey, Place};
+use wire_weaver::lifecycle::{ArmTable, HoldRule, Level, LevelKey, Place};
 use wire_weaver::prelude::*;
 use wire_weaver::shrink_wrap::{ArrayVec, UNib32};
-use ww_device::lifecycle::Holds;
+use ww_device::arming::Arms;
 use ww_lifecycle::WithoutHost::{KeepGoing, Stop};
 use ww_lifecycle::{ChoiceError, HoldTime, LevelChoices, PathId, StoreState, WithoutHost};
 use ww_lifecycle_device::stored::{ARRAYS_MAX, CHOICES_MAX, LifecycleSettings, StoredChoice};
-use ww_lifecycle_device::{HeldLevels, SetError};
+use ww_lifecycle_device::{ArmedLevels, SetError};
 use ww_settings::{Debounce, Settings, Store};
 use ww_si::{Fixed, Millis};
 
@@ -18,9 +18,16 @@ use crate::versions;
 /// Places of every table here.
 const PLACES: usize = 12;
 
+/// Nothing is armed here: the levels come with `load`.
+static NO_API: ArmTable = ArmTable {
+    levels: &[],
+    items: &[],
+    version: ww_arming::ARMING_FULL_GID.version,
+};
+
 /// A firmware of one version of the API, started on `flash`.
 struct Firmware {
-    held: HeldLevels<PLACES>,
+    held: ArmedLevels<PLACES>,
     store: Store<Flash, 256>,
 }
 
@@ -29,8 +36,8 @@ type InForce = (Vec<u32>, Option<u32>, bool);
 
 impl Firmware {
     fn start(levels: &'static [Level], flash: Flash) -> Self {
-        let holds: &'static Holds<PLACES> = Box::leak(Box::new(Holds::new()));
-        let mut held = HeldLevels::new(holds, CHOICES);
+        let arms: &'static Arms<PLACES> = Box::leak(Box::new(Arms::new(&NO_API)));
+        let mut held = ArmedLevels::new(arms, CHOICES);
         let mut store = store_of(flash);
         block_on(held.load(levels, &mut store)).expect("the flash works");
         Self { held, store }
@@ -74,7 +81,7 @@ impl Firmware {
     }
 }
 
-fn shown<const P: usize>(held: &mut HeldLevels<P>) -> LevelChoices<'_> {
+fn shown<const P: usize>(held: &mut ArmedLevels<P>) -> LevelChoices<'_> {
     match held.levels() {
         GetResult::<_, CommonError>::Value(levels) => levels,
         _ => panic!("no room"),
@@ -83,6 +90,27 @@ fn shown<const P: usize>(held: &mut HeldLevels<P>) -> LevelChoices<'_> {
 
 fn ms(ms: u32) -> HoldTime {
     HoldTime::new(UNib32(ms))
+}
+
+/// What `ww_lifecycle_device` 0.1.1 wrote for [`chosen`] on a device whose programs took holds. It never changes:
+/// such devices are in use.
+const STORED_WITH_HOLDS: &[u8] = &[
+    0x57, 0x53, 0x01, 0xff, 0x01, 0x00, 0x00, 0x00, 0x8e, 0x52, 0xf3, 0x24, 0xff, 0xff, 0xff, 0xff,
+    0x0e, 0x00, 0x02, 0xa5, 0x01, 0x00, 0x00, 0x00, 0xa3, 0x88, 0xf8, 0xc5, 0x01, 0x01, 0x10, 0x11,
+    0x01, 0x8b, 0x51, 0xa9, 0xca, 0x00, 0x10, 0x11, 0x71, 0x09, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+    0x18, 0x00, 0x02, 0xa5, 0x02, 0x00, 0x00, 0x00, 0x8e, 0x6b, 0xa2, 0x3c, 0x01, 0x01, 0x10, 0x11,
+    0x01, 0x8b, 0x51, 0xa9, 0xca, 0x00, 0x10, 0x11, 0x8b, 0x51, 0xa9, 0xca, 0x18, 0x8c, 0xe7, 0x00,
+    0x11, 0x19, 0x72, 0x2a, 0xff, 0xff, 0xff, 0xff, 0x21, 0x00, 0x02, 0xa5, 0x03, 0x00, 0x00, 0x00,
+    0x5b, 0x27, 0x0b, 0xd9, 0x01, 0x01, 0x10, 0x11, 0x01, 0x8b, 0x51, 0xa9, 0xca, 0x00, 0x10, 0x11,
+    0x8b, 0x51, 0xa9, 0xca, 0x18, 0x8c, 0xe7, 0x00, 0x11, 0x5d, 0x4a, 0x64, 0xd8, 0x8c, 0xd4, 0x00,
+    0x10, 0x09, 0x19, 0x73, 0x3b, 0xff, 0xff, 0xff,
+];
+
+/// Flash of a device that had holds, with [`STORED_WITH_HOLDS`].
+pub fn chosen_with_holds() -> Flash {
+    let mut image = new_flash().image().to_vec();
+    image[..STORED_WITH_HOLDS.len()].copy_from_slice(STORED_WITH_HOLDS);
+    Flash::from_image(device_tests::FLASH_BASE, &image)
 }
 
 /// Flash of the bench with a choice for each of its levels.
@@ -104,6 +132,12 @@ fn choices_are_there_after_a_restart() {
         (vec![2], Some(300), false),
     ];
     assert_eq!(bench.in_force(), expected);
+}
+
+/// A device that had holds keeps its choices, and its older firmware reads the ones made since.
+#[test]
+fn choices_are_stored_as_a_device_with_holds_stored_them() {
+    assert_eq!(chosen().image(), chosen_with_holds().image());
 }
 
 /// The fan is new, the motor and the supply changed their places and ids.
@@ -294,8 +328,8 @@ fn a_choice_that_is_not_stored_changes_nothing() {
 
 #[test]
 fn before_the_store_is_read_nothing_is_changed() {
-    let holds: &'static Holds<PLACES> = Box::leak(Box::new(Holds::new()));
-    let mut held = HeldLevels::<PLACES>::new(holds, CHOICES);
+    let arms: &'static Arms<PLACES> = Box::leak(Box::new(Arms::new(&NO_API)));
+    let mut held = ArmedLevels::<PLACES>::new(arms, CHOICES);
     let mut store = store_of(new_flash());
     let busy = block_on(held.set_level(&mut store, &RefVec::new(), None, KeepGoing));
     assert_eq!(busy, Err(CommonError::Busy.into()));
@@ -315,8 +349,8 @@ fn the_longest_entry_fits() {
         }),
         ..level(1, 1, PATH, 0)
     }];
-    let holds: &'static Holds<1> = Box::leak(Box::new(Holds::new()));
-    let mut held = HeldLevels::<1>::new(holds, CHOICES);
+    let arms: &'static Arms<1> = Box::leak(Box::new(Arms::new(&NO_API)));
+    let mut held = ArmedLevels::<1>::new(arms, CHOICES);
     let mut store = store_of(new_flash());
     block_on(held.load(LONG, &mut store)).unwrap();
     let path = [PathId::new(UNib32(u32::MAX)); 8];

@@ -25,15 +25,16 @@ lifecycle_api = { path = "../../tests/lifecycle_api", default-features = false, 
 portable-atomic = { version = "1", default-features = false, features = ["critical-section"], optional = true }
 static_cell = { version = "2", optional = true }
 wire_weaver = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
-ww_client_server = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["lifecycle"], optional = true }
-ww_device = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["lifecycle"], optional = true }
+ww_arming = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
+ww_client_server = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
+ww_device = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, features = ["arming"], optional = true }
 ww_lifecycle = { path = "../../ww_lifecycle", default-features = false, optional = true }
 ww_lifecycle_device = { path = "../../ww_lifecycle_device", optional = true }
 ww_settings = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
 ww_stream = { git = "https://github.com/vhrdtech/wire_weaver", default-features = false, optional = true }
 
 [features]
-# qemu-flash-lifecycle, a server with one level that can be held: `lifecycle-shown` serves the last action,
+# qemu-flash-lifecycle, a server with one level that programs arm: `lifecycle-shown` serves the last action,
 # `lifecycle-holds` the open holds too, `lifecycle-choices` also the choices and their store. With `lifecycle-device` it
 # has an observed property and stored settings of its own in any case
 lifecycle = [
@@ -43,6 +44,7 @@ lifecycle = [
     "dep:portable-atomic",
     "dep:static_cell",
     "dep:wire_weaver",
+    "dep:ww_arming",
     "dep:ww_client_server",
     "dep:ww_device",
     "dep:ww_lifecycle",

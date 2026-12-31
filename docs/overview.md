@@ -72,7 +72,7 @@ Every device implements these crates, whatever it does, so generic tools have on
 * [`ww_recorder`](ww_recorder.md) — `Recorder`, `Track`: control a logger that writes tracks to an SD card or flash:
   status, card facts, two-step format, recordings, [[recorder markers]], flush settings, counters; [reference](ww_recorder_reference.md)
 * [`ww_indication`](ww_indication.md) — `Indication`: LED and buzzer mode, brightness, identify
-* [`ww_lifecycle`](ww_lifecycle.md) — `LifecycleInfo`: the last action of a device's held levels, who holds what, and
+* [`ww_lifecycle`](ww_lifecycle.md) — `LifecycleInfo`: the last action of a device's armed levels, who has which, and
   what a person chose for each level; `ww_lifecycle_device` is the device side
 * [`ww_dfu`](ww_dfu.md) — `UpdateNode`, `BootControl`, `Inventory`, `Stage`, `StageBulk`: firmware updates, A/B or
   in place, step by step or bulk; [reference](ww_dfu_reference.md)

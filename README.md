@@ -86,7 +86,7 @@ Every device implements these, so one host tool asks the same questions of any o
 | `ww_dfu` | firmware update: A/B and one-slot schemes, inventory, staging, boot control |
 | `ww_indication` | the device's indication LED |
 | `ww_pixels` | a strip of addressable pixels (WS2812, SK6812): effects, colour, brightness, host-drawn frames |
-| `ww_lifecycle`, `ww_lifecycle_device` | what happened to held levels last, who holds what, and what a person chose for them |
+| `ww_lifecycle`, `ww_lifecycle_device` | what happened to armed levels last, who has which, and what a person chose for them |
 | `ww_recorder` | control a recorder writing many tracks to an SD card or flash |
 
 ### IO

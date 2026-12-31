@@ -11,7 +11,7 @@ use ww_si::{Fixed, Range};
 pub type Voltage = Fixed<Volt, Milli, u16, Range<0, 5000>>;
 
 // --8<-- [start:bench]
-/// A test bench.
+/// A test bench whose levels programs arm.
 #[ww_api_root]
 pub trait Bench {
     ww_impl!(lifecycle: ww_lifecycle::LifecycleInfo);
@@ -47,40 +47,7 @@ pub trait BenchShort {
     ww_impl!(motor: Motor);
 }
 
-// --8<-- [start:armed]
-/// The [Bench] of a device whose levels programs arm through a trait: the same names, times and safe values.
-#[ww_api_root]
-pub trait ArmedBench {
-    ww_impl!(lifecycle: ww_lifecycle::LifecycleInfo);
-    #[lifecycle(hold = optional, time = "2 s", time_max = "5 s", keep_going = allowed)]
-    ww_impl!(supply[]: ArmedSupply);
-    #[lifecycle(hold = required, time = "500 ms", time_max = "1 s")]
-    ww_impl!(motor: ArmedMotor);
-}
-
-/// One output of a supply.
-#[ww_trait]
-#[effect(actuate)]
-pub trait ArmedSupply {
-    /// Output voltage
-    #[safe(Voltage::bounded(0))]
-    property!(rw voltage: Voltage);
-    /// Who watches it.
-    ww_impl!(arming: ww_arming::Arming);
-}
-// --8<-- [end:armed]
-
-/// Something that turns.
-#[ww_trait]
-#[effect(actuate)]
-pub trait ArmedMotor {
-    /// It turns.
-    #[safe(false)]
-    property!(rw enabled: bool);
-    /// Who watches it.
-    ww_impl!(arming: ww_arming::Arming);
-}
-
+// --8<-- [start:supply]
 /// One output of a supply.
 #[ww_trait]
 #[effect(actuate)]
@@ -88,7 +55,10 @@ pub trait Supply {
     /// Output voltage
     #[safe(Voltage::bounded(0))]
     property!(rw voltage: Voltage);
+    /// Who watches it.
+    ww_impl!(arming: ww_arming::Arming);
 }
+// --8<-- [end:supply]
 
 /// Something that turns.
 #[ww_trait]
@@ -97,9 +67,11 @@ pub trait Motor {
     /// It turns.
     #[safe(false)]
     property!(rw enabled: bool);
+    /// Who watches it.
+    ww_impl!(arming: ww_arming::Arming);
 }
 
-/// One level that can be held, weighed by `examples_mcu/mcu_qemu`.
+/// One level that programs arm, weighed by `examples_mcu/mcu_qemu`.
 #[ww_api_root]
 pub trait Bare {
     #[lifecycle(hold = required, time = "500 ms", time_max = "1 s", keep_going = allowed)]

@@ -21,11 +21,11 @@ tokio = { workspace = true, features = ["sync", "rt-multi-thread", "rt", "macros
 wire_weaver = { workspace = true, features = ["std"] }
 wire_weaver_client.workspace = true
 ww_arming = { workspace = true, features = ["std"] }
-ww_client_server = { workspace = true, features = ["lifecycle"] }
-ww_device = { workspace = true, features = ["arming", "client", "lifecycle"] }
+ww_client_server.workspace = true
+ww_device = { workspace = true, features = ["arming", "client"] }
 ww_error = { workspace = true, features = ["std"] }
 ww_lifecycle = { workspace = true, features = ["std"] }
-ww_lifecycle_device = { workspace = true, features = ["arming"] }
+ww_lifecycle_device.workspace = true
 ww_settings = { workspace = true, features = ["fake-flash"] }
 ww_si.workspace = true
 ww_stream.workspace = true

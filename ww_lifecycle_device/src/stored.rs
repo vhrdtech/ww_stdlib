@@ -3,7 +3,7 @@
 use wire_weaver::lifecycle::{HoldRule, Level, SAFE_PATH_LEN_MAX};
 use wire_weaver::prelude::*;
 use wire_weaver::shrink_wrap::ArrayVec;
-use ww_client_server::hold::HOLD_TIME_MIN;
+use ww_client_server::terms::HOLD_TIME_MIN;
 use ww_lifecycle::{ChoiceError, HoldTime, PathId, WithoutHost};
 
 /// Levels whose choices a device stores.
