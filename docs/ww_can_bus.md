@@ -165,9 +165,8 @@ bus, so the API crate declares none. Without `steps`, the controller stays on th
 With `hold = required`, the device refuses `set_termination` and `test_pins` until a program has armed the controller.
 It does not refuse `configure` and `tx`, because they do not drive an output of the device itself.
 
-A bridge that mounts `Can` without such a declaration has no `arming`, and its firmware does not change. A device that
-already declares a `hold` for a controller and serves it with the table `Holds` leaves the trait out with
-`omit = ["can.arming"]`.
+A bridge that mounts `Can` without such a declaration has no `arming`, and its firmware does not change. A device whose
+API declares it can still leave the trait out with `omit = ["can.arming"]`. No program can arm its controller then.
 
 ## A CAN interface for the host
 

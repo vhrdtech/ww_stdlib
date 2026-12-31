@@ -2,7 +2,7 @@
 
 ### Breaking
 
-- A device that serves a held `Can` with `Holds` writes `omit = ["can.arming"]`, with its own path (STD-151).
+- A device whose API gives `Can` a hold time serves `arming` with `Arms`, or writes `omit = ["can.arming"]` (STD-151).
 - Servers of `Can` add an `ObserveState` and `poll_properties`, or name the properties in `not_observed`; the wire stays compatible (STD-152).
 - Clients' `observe_status()`, `observe_bus_load()`, `observe_transceiver_state()` now take a mode (STD-152).
 

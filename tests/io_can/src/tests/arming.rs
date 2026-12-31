@@ -278,6 +278,29 @@ async fn a_gateway_leaves_the_bus_without_its_program() {
     .await;
 }
 
+/// The library pings, and the handle's end tells the device that the program is gone.
+#[tokio::test(start_paused = true)]
+async fn a_gateway_leaves_the_bus_when_its_program_drops_the_handle() {
+    local(async {
+        let (_device, client, model) = start("io_can/gateway_dropped").await;
+        let armed = client.can().arm("gateway").auto_ping().send().await;
+        let armed = armed.unwrap();
+        let mut tx = client.can().tx().await.unwrap();
+        let frame = MockFrame::std(0x42, &[1]);
+        tx.send_owned(tx_frame(&frame, None)).await.unwrap();
+        tx.flush().await.unwrap();
+        // longer than the time in force
+        sleep(1000 * MS).await;
+        assert_eq!(model.lock().unwrap().sent, [frame]);
+        assert_eq!(mode(&model), Mode::InternalLoopback);
+
+        drop(armed);
+        sleep(100 * MS).await;
+        assert_eq!(mode(&model), Mode::Off, "long before the time is over");
+    })
+    .await;
+}
+
 /// The hold is optional: a bench tool sends without arming anything.
 #[tokio::test(start_paused = true)]
 async fn a_gateway_works_for_a_program_that_arms_nothing() {

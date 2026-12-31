@@ -1,5 +1,5 @@
-//! The gateway of [`arming`](super::arming) on a device that takes holds: its table is `Holds`, and it leaves
-//! `Can::arming` out.
+//! The gateway of [`arming`](super::arming) on a device that leaves `Can::arming` out, though its API declares a hold
+//! time: nobody arms it, and it works for every program.
 
 use super::arming::{Controller, local};
 use super::{
@@ -14,14 +14,13 @@ use wire_weaver::prelude::*;
 use wire_weaver_client::{ClientConfig, Commander, Error, WwClient};
 use ww_can_bus::{CanConfig, CanError, Capabilities, Mode, Status, TxFrame};
 use ww_client_server::ErrorKindOwned;
-use ww_device::lifecycle::{HoldTable, Holds};
 use ww_stream::sink::SinkCredit;
 use ww_stream::tx::Counted;
 
 const MS: Duration = Duration::from_millis(1);
 
 struct Server {
-    holds: &'static Holds<{ api_impl::PLACES }>,
+    gate: Gate,
     controller: Controller,
     can_rx_stream: Counted,
     can_tx_credit: SinkCredit,
@@ -31,7 +30,7 @@ struct Server {
 
 impl Server {
     fn lifecycle_gate(&self) -> &Gate {
-        self.holds.gate()
+        &self.gate
     }
 
     gateway_handlers!();
@@ -72,10 +71,6 @@ impl TestProcessEventsAsync for Server {
             .await
     }
 
-    fn holds(&self) -> Option<&'static dyn HoldTable> {
-        Some(self.holds)
-    }
-
     fn levels(&mut self) -> Option<&mut dyn Levels> {
         Some(self)
     }
@@ -106,7 +101,7 @@ mod api_client {
 async fn start(path: &str) -> (TestDevice, Client, Arc<Mutex<Model>>) {
     let model = Arc::<Mutex<Model>>::default();
     let server = Server {
-        holds: Box::leak(Box::new(Holds::new())),
+        gate: Gate::new(),
         controller: Controller {
             model: model.clone(),
         },
@@ -135,10 +130,9 @@ async fn start(path: &str) -> (TestDevice, Client, Arc<Mutex<Model>>) {
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_held_gateway_leaves_the_bus_without_its_program() {
+async fn a_gateway_without_the_trait_refuses_to_be_armed() {
     local(async {
-        let (_device, client, model) = start("io_can/held_lost").await;
-        // nobody can arm it: the device takes holds
+        let (_device, client, model) = start("io_can/left_out").await;
         let armed = client.can().arm("gateway").send().await;
         let error = armed.map(drop).expect_err("no arming here");
         assert!(
@@ -146,21 +140,14 @@ async fn a_held_gateway_leaves_the_bus_without_its_program() {
             "{error:?}"
         );
 
-        let hold = client.can().hold("gateway").auto_feed().take().await;
-        let hold = hold.unwrap();
+        // the refusal took nothing: a program sends as before, also past the hold time
         let mut tx = client.can().tx().await.unwrap();
         let frame = MockFrame::std(0x42, &[1]);
         tx.send_owned(tx_frame(&frame, None)).await.unwrap();
         tx.flush().await.unwrap();
-        // longer than the hold time
         sleep(1000 * MS).await;
         assert_eq!(model.lock().unwrap().sent, [frame]);
-        let mode = || model.lock().unwrap().config.mode;
-        assert_eq!(mode(), Mode::InternalLoopback);
-
-        drop(hold);
-        sleep(700 * MS).await;
-        assert_eq!(mode(), Mode::Off);
+        assert_eq!(model.lock().unwrap().config.mode, Mode::InternalLoopback);
     })
     .await;
 }
